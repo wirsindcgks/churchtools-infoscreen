@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.76.0] – 2026-12-02
+
+### Neu
+
+- **Hell lesen im Lesemodus** (Plan.md 139). Neben dem Auge steht im Lesemodus eine Sonne: Ein Tipp macht die
+  Handyseite hell – dunkle Schrift auf Weiß, Akkorde in dunklem Blau, gut bei Tageslicht. Der Mond stellt wieder dunkel
+  ein. Hell gilt nur beim Lesen, die Bühnensteuerung bleibt dunkel; jedes Gerät merkt sich die Wahl.
+
+### Behoben
+
+- **Der Designer im Dunkelmodus von ChurchTools** (Plan.md 139). Wer in ChurchTools unter „Mein Profil“ →
+  „Erscheinungsbild“ „Dunkel“ gewählt hat, sah im Designer weiße Karten mit heller Schrift. Jetzt nimmt der Designer die
+  dunklen Flächen von ChurchTools auf, Knöpfe, Felder und Hinweise sind lesbar. Die Folie selbst sieht weiter aus wie am
+  Fernseher; der helle Designer bleibt, wie er war.
+
 ## [0.75.1] – 2026-11-27
 
 ### Geändert
@@ -2373,6 +2388,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.76.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.0
 [0.75.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.75.1
 [0.75.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.75.0
 [0.74.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.74.1
