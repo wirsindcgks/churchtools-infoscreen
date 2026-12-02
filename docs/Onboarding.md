@@ -80,6 +80,9 @@ flowchart LR
   ihre Adresse ohne Anmeldung abrufbar.
 - **Sagt die Startseite „Dir fehlen Rechte"**, gib die Meldung an einen Administrator weiter.
 - **Was neu ist**, steht unter **„Über & Neuigkeiten"** unten in der Seitenleiste.
+- **Hell oder dunkel** richtet sich nach deiner Einstellung in ChurchTools: Profilbild oben rechts → **„Mein Profil“** →
+  **„Erscheinungsbild“** mit „Hell“, „Dunkel“ oder „Systemeinstellung“. Der Designer hat keinen eigenen Schalter. Die
+  Folien sehen in beiden Fällen gleich aus, so wie später am Fernseher.
 
 ## Gerät – der Fernseher
 

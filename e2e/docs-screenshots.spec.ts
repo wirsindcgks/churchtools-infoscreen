@@ -6,10 +6,18 @@
  * instance ends up in the repository. Every write is answered here too and
  * never reaches the instance. Skipped in the normal test run.
  */
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { addBlock, choose, openSection, openSlides } from './helpers';
 
-const OUT = 'docs/bilder';
+const OUT = process.env.DOCS_OUT ?? 'docs/bilder';
+/**
+ * The designer inside ChurchTools' look (Plan.md 139): `DOCS_HOST_CSS` names the host page's stylesheet, saved
+ * outside the repository (G25, G43; it never goes into it), `DOCS_DARK=1` adds ChurchTools' dark mode. With
+ * `DOCS_OUT` the pictures go elsewhere than docs/bilder – for looking, not for the documentation.
+ */
+const HOST_CSS = process.env.DOCS_HOST_CSS ? readFileSync(process.env.DOCS_HOST_CSS, 'utf8') : null;
+const DARK = process.env.DOCS_DARK === '1';
 
 test.skip(!process.env.DOCS_SCREENSHOTS, 'Nur mit npm run docs:screenshots.');
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -345,6 +353,22 @@ async function frame(page: Page, box: { x: number; y: number; width: number; hei
 
 async function shoot(page: Page, name: string): Promise<void> {
     await page.addStyleTag({ content: '[data-testid^="demo-notice"] { display: none !important; }' });
+    if (HOST_CSS) {
+        // First in the head, as in ChurchTools: the module's own rules come after the host's.
+        await page.evaluate(
+            ({ css, dark }) => {
+                if (!document.getElementById('host-css')) {
+                    const style = document.createElement('style');
+                    style.id = 'host-css';
+                    style.textContent = css;
+                    document.head.prepend(style);
+                }
+                document.documentElement.classList.toggle('dark', dark);
+                document.body.classList.toggle('dark', dark);
+            },
+            { css: HOST_CSS, dark: DARK },
+        );
+    }
     // Pictures and fonts; in the editor also the draft, which is saved 2 s after the last change (Plan.md 79, E).
     await page.waitForTimeout(2500);
     const status = page.getByTestId('save-status');

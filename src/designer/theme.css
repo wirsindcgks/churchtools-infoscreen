@@ -35,6 +35,11 @@
     /* Green of "+ Gruppe erstellen": creating something new. */
     --d-create: var(--color-constructive-b-bright, oklch(72.3% 0.219 149.579));
     --d-create-text: var(--color-constructive-inverted, #fff);
+    /*
+     * The frame around a slide's picture, like the edge of a TV: dark in the light and in the dark designer alike
+     * (Plan.md 139 – the slide looks as it does on the screen). The value of the host's light text colour.
+     */
+    --d-screen: oklch(20.8% 0.042 265.755);
     /* The distances on the stage (Plan.md 79, A1); the guides stay pink. */
     --d-measure: #ea580c;
     --d-radius: var(--radius-md, 0.375rem);
@@ -77,6 +82,17 @@
 /* The dark mode of the host (G25) sets `.dark` on an ancestor. */
 .dark .infoscreen-designer {
     --d-help: var(--color-teal-300, oklch(85.5% 0.138 181.071));
+    /*
+     * Surfaces (Plan.md 139): `--color-basic-inverted` stays white in the dark – it is the text on coloured buttons –
+     * so cards, fields and dialogs take the host's own surface, the workspace its page ground. Only here, so that
+     * the light designer stays as it is.
+     */
+    --d-surface: var(--color-foreground-primary);
+    --d-workspace: var(--color-background-primary);
+    /* The pale ground of search, segments and bars: in the host's grey, not its bluish `b-pale`. */
+    --d-panel: var(--color-foreground-elevated);
+    /* Checkboxes, time fields, sliders and scrollbars of the browser dark too: the host does not say so itself. */
+    color-scheme: dark;
 }
 /* Headings and `strong` are semi-bold, never bold – whether the host resets them (Tailwind) or not. */
 .infoscreen-designer :where(h1, h2, h3, h4, strong, b) {
@@ -572,6 +588,18 @@
     white-space: pre-line;
     box-shadow: var(--d-shadow);
     pointer-events: none;
+}
+
+/* `--d-accent-strong` is a pale blue in the dark – white text on it would vanish: the hover only brightens the accent. */
+.dark .infoscreen-designer :where(button.d-btn--primary:hover:not(:disabled)) {
+    border-color: var(--d-accent);
+    background: var(--d-accent);
+    filter: brightness(1.12);
+}
+/* In the dark the hint's own dark face would vanish into the page: it stands on the host's raised surface. */
+.dark .infoscreen-designer .d-tip {
+    background: var(--color-foreground-elevated);
+    color: var(--d-text);
 }
 
 /* A row of a sortable list in the hand (useSortable.ts): lifted above the others, which slide aside. */

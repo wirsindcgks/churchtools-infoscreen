@@ -45,7 +45,7 @@ onBeforeUnmount(() => observer?.disconnect());
     position: relative;
     overflow: hidden;
     width: 100%;
-    background: var(--d-text);
+    background: var(--d-screen);
     /* Nothing inside a picture reacts to the pointer: the tile around it is the target. */
     pointer-events: none;
 }
