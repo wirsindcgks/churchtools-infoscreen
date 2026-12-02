@@ -18,6 +18,8 @@ const OUT = process.env.DOCS_OUT ?? 'docs/bilder';
  */
 const HOST_CSS = process.env.DOCS_HOST_CSS ? readFileSync(process.env.DOCS_HOST_CSS, 'utf8') : null;
 const DARK = process.env.DOCS_DARK === '1';
+// Pictures in the host's look are for looking only: they never overwrite the documentation's.
+if (HOST_CSS && !process.env.DOCS_OUT) throw new Error('DOCS_HOST_CSS nur zusammen mit DOCS_OUT.');
 
 test.skip(!process.env.DOCS_SCREENSHOTS, 'Nur mit npm run docs:screenshots.');
 test.use({ viewport: { width: 1440, height: 900 } });
