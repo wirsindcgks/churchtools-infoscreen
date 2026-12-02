@@ -715,6 +715,10 @@ test.describe('on a phone', () => {
         await page.getByTestId('control-read').click();
         await expect(page.getByTestId('reader-scroller')).toBeVisible();
         await shoot(page, 'steuerung-lesen');
+        await page.getByTestId('reader-light').click();
+        // Light reading (Plan.md 139 C).
+        await shoot(page, 'steuerung-lesen-hell');
+        await page.getByTestId('reader-light').click();
     });
 });
 

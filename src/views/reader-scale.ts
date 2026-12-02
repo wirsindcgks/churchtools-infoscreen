@@ -3,6 +3,7 @@ export const scaleSteps = [0.7, 0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const START = scaleSteps.indexOf(1);
 const SCALE_KEY = 'infoscreen-designer.control-reading-scale';
 const READING_KEY = 'infoscreen-designer.control-reading';
+const LIGHT_KEY = 'infoscreen-designer.control-reading-light';
 
 /** The step remembered on this device. */
 export function readScale(): number {
@@ -34,6 +35,24 @@ export function writeReading(on: boolean): void {
     try {
         if (on) localStorage.setItem(READING_KEY, '1');
         else localStorage.removeItem(READING_KEY);
+    } catch {
+        // Not remembered, the page still works.
+    }
+}
+
+/** Light reading (Plan.md 139 C): dark text on white while the reading mode is on; remembered on this device. */
+export function readLight(): boolean {
+    try {
+        return localStorage.getItem(LIGHT_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+export function writeLight(on: boolean): void {
+    try {
+        if (on) localStorage.setItem(LIGHT_KEY, '1');
+        else localStorage.removeItem(LIGHT_KEY);
     } catch {
         // Not remembered, the page still works.
     }

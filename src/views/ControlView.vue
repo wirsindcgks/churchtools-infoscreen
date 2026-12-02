@@ -27,7 +27,7 @@ import './control-card.css';
 import { controlMemory } from './control-memory';
 import { monitorList, monitorState, pickMonitor, rehearsalWithoutSheet, type Monitor } from './monitor-state';
 import { useRehearsalControl } from './useRehearsalControl';
-import { readReading, writeReading } from './reader-scale';
+import { readLight, readReading, writeLight, writeReading } from './reader-scale';
 import { useWakeLock } from './useWakeLock';
 
 // On stage the phone must not lock while the page is open (user, 2026-11-13).
@@ -41,8 +41,10 @@ let scrollLocked: { el: HTMLElement; overflow: string; background: string }[] = 
 onMounted(() => {
     scrollLocked = [document.documentElement, document.body].map((el) => ({ el, overflow: el.style.overflow, background: el.style.backgroundColor }));
     // Dark behind it as well: the keyboard of iOS shifts the window and showed the white page of ChurchTools below the sheet (user, 2026-11-27).
-    for (const { el } of scrollLocked) Object.assign(el.style, { overflow: 'hidden', backgroundColor: '#101114' });
+    for (const { el } of scrollLocked) Object.assign(el.style, { overflow: 'hidden', backgroundColor: ground() });
 });
+/** The ground behind the page as well: dark, or white while reading light (Plan.md 139 C). */
+const ground = () => (lightOn.value ? '#ffffff' : '#101114');
 onBeforeUnmount(() => {
     for (const { el, overflow, background } of scrollLocked) Object.assign(el.style, { overflow, backgroundColor: background });
     scrollLocked = [];
@@ -100,6 +102,13 @@ watch(reading, writeReading);
 const hasSong = computed(() => middle.value === 'service' || middle.value === 'rehearsal');
 const readingOn = computed(() => reading.value && hasSong.value);
 watch(readingOn, (on) => on && (sheetOpen.value = false));
+/** Light reading (Plan.md 139 C): the whole page turns light, but only while reading; the stage stays dark. */
+const light = ref(readLight());
+watch(light, writeLight);
+const lightOn = computed(() => readingOn.value && light.value);
+watch(lightOn, () => {
+    for (const { el } of scrollLocked) el.style.backgroundColor = ground();
+});
 
 // --- reading the position of the monitor: every 3 seconds, every second for 15 after an own click (G16), only while the page is seen ---
 
@@ -267,7 +276,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <main class="infoscreen-designer control">
+    <main class="infoscreen-designer control" :class="{ light: lightOn }" data-testid="control-page">
         <header class="head" data-testid="control-head">
             <a href="/" class="back" data-testid="control-back" :aria-label="t.control.backAria" @click.prevent="leaveControl(!!router.options.history.state.back)"><Icon name="back" :size="20" /></a>
             <template v-if="monitor && !unavailable">
@@ -284,6 +293,8 @@ onBeforeUnmount(() => {
                 </div>
                 <span v-else class="monitor-switch"><Icon name="tv" :size="18" class="monitor-icon" /><span class="monitor-name" data-testid="monitor-name">{{ monitor.name }}</span></span>
             </template>
+            <!-- Beside the eye, only while reading (in the head of the sheet it squeezed the title); the icon shows what a tap brings. -->
+            <button v-if="readingOn && !unavailable && !loading" type="button" class="read" :aria-label="light ? t.control.readerDark : t.control.readerLight" data-testid="reader-light" @click="light = !light"><Icon :name="light ? 'moon' : 'sun'" :size="22" /></button>
             <button v-if="hasSong && !unavailable && !loading" type="button" class="read" :class="{ on: reading }" :aria-pressed="reading" :aria-label="t.control.reading" data-testid="control-read" @click="reading = !reading"><Icon name="eye" :size="22" /></button>
             <h1>{{ t.control.title }}</h1>
         </header>
@@ -380,6 +391,46 @@ onBeforeUnmount(() => {
     --c-accent: #8ab4ff;
     --c-accent-2: #6ea8ff;
     --c-accent-fill: #2f6fed;
+}
+/*
+ * Light reading (Plan.md 139 C): the same roles, dark text on white; the chords in a dark blue. Only the reading mode turns it on – the
+ * stage keeps the dark. `color-scheme` lets the scroll bars follow.
+ */
+.control.light {
+    color-scheme: light;
+    --c-ground: #ffffff;
+    --c-ink: #ffffff;
+    --c-band: #eef0f3;
+    --c-card: #ffffff;
+    --c-raised: #e3e6eb;
+    --c-line: #d3d7de;
+    --c-line-strong: #8a909c;
+    --c-text: #14161a;
+    --c-text-soft: #22252c;
+    --c-text-2: #3a3f49;
+    --c-muted: #4b515c;
+    --c-muted-2: #5c626d;
+    --c-faint: #646a75;
+    --c-fainter: #737985;
+    --c-accent: #1d4ed8;
+    --c-accent-2: #1e56c8;
+    --c-accent-fill: #2f6fed;
+}
+/* The band stays in the reading mode (ControlMonitorCard.vue): light, it gets a pale ground and a dark word. */
+.control.light :deep(.tone-rehearsal) {
+    --band: #fdf3c4;
+    --dot: #ca8a04;
+    --word: #854d0e;
+}
+.control.light :deep(.tone-presentation) {
+    --band: #ede9fe;
+    --dot: #7c3aed;
+    --word: #5b21b6;
+}
+.control.light :deep(.tone-service) {
+    --band: #dcfce7;
+    --dot: #16a34a;
+    --word: #166534;
 }
 /*
  * The page is also `.infoscreen-designer`: ChurchTools' dark mode gives the designer its own surfaces (theme.css, Plan.md 139), which
