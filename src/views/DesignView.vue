@@ -656,7 +656,7 @@ h3 {
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: var(--d-radius);
-    background: var(--d-text);
+    background: var(--d-screen);
 }
 /* Narrow: the preview on top. */
 @media (max-width: 60rem) {

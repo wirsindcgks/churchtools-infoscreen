@@ -360,6 +360,13 @@ onBeforeUnmount(() => {
     --d-help: var(--color-teal-300, oklch(85.5% 0.138 181.071));
     --d-surface: #101114;
 }
+/*
+ * The page is also `.infoscreen-designer`: ChurchTools' dark mode gives the designer its own surfaces (theme.css, Plan.md 139), which
+ * would reach this page too, depending on the order of the stylesheets. The page keeps its own – this selector weighs more.
+ */
+:global(.dark) .infoscreen-designer.control {
+    --d-surface: #101114;
+}
 /* The title stays for screen readers; the link says it for the eyes. */
 h1 {
     position: absolute;
