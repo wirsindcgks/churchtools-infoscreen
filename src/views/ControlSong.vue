@@ -89,16 +89,16 @@ p {
     margin: 0;
 }
 .note {
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 .small {
     font-size: 0.8em;
 }
 button {
     min-height: 56px;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 8px;
-    background: #1d2027;
+    background: var(--c-card);
     color: inherit;
     font: inherit;
     cursor: pointer;
@@ -115,14 +115,14 @@ button:disabled {
     text-align: left;
 }
 .shown > .song {
-    border-color: #6ea8ff;
+    border-color: var(--c-accent-2);
 }
 /* Played songs stay in their place, pale but still to be tapped – for a song sung again. */
 .played > .song {
     opacity: 0.45;
 }
 .key {
-    color: #b8bcc4;
+    color: var(--c-muted);
     font-variant-numeric: tabular-nums;
 }
 /* Tiles (Plan.md 137 B): two columns, flat, 68 px; the running one blue. */
@@ -137,13 +137,13 @@ button:disabled {
     padding: 6px 8px;
     border: 0;
     border-radius: 14px;
-    background: #1b1e25;
+    background: var(--c-band);
     font-size: 20px;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .part.active {
-    background: #2f6fed;
+    background: var(--c-accent-fill);
     font-weight: 600;
 }
 </style>

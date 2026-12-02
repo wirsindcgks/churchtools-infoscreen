@@ -333,7 +333,7 @@ p {
     margin: 0;
 }
 .note {
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 /* The line under the parts: one line, quiet. */
 .note.small {
@@ -370,9 +370,9 @@ p {
     align-items: center;
     height: 30px;
     padding: 0 12px;
-    border: 1px solid #6b7180;
+    border: 1px solid var(--c-line-strong);
     border-radius: 999px;
-    color: #e6e8ec;
+    color: var(--c-text-soft);
     font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
@@ -394,7 +394,7 @@ p {
     padding: 0 16px;
     border: 0;
     background: none;
-    color: #b8bcc4;
+    color: var(--c-muted);
     font: inherit;
     font-size: 0.95rem;
     text-align: center;
@@ -406,22 +406,22 @@ p {
     width: 100%;
     min-height: 52px;
     padding: 0 14px;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #101114;
-    color: #f2f2f2;
+    background: var(--c-ground);
+    color: var(--c-text);
     font: inherit;
 }
 .search:focus {
     outline: none;
-    border-color: #6b7180;
+    border-color: var(--c-line-strong);
 }
 button {
     min-height: 56px;
     padding: 8px 14px;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 8px;
-    background: #1d2027;
+    background: var(--c-card);
     color: inherit;
     font: inherit;
     text-align: left;
@@ -439,7 +439,7 @@ button {
     padding: 0;
     border: 0;
     border-radius: 12px;
-    background: #1b1e25;
+    background: var(--c-band);
     text-align: center;
 }
 .pick.words {
@@ -462,7 +462,7 @@ button {
     border-radius: 999px;
     background: transparent;
     font-size: 0.8em;
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 /* Only the name is cut; the key stays whole – it is what the musicians look for. */
 .pill-name {
@@ -474,7 +474,7 @@ button {
     flex: none;
 }
 .pill.chosen {
-    border-color: #e6e8ec;
+    border-color: var(--c-text-soft);
     color: inherit;
     font-weight: 600;
 }
@@ -486,7 +486,7 @@ button {
 .results button {
     width: 100%;
     border: none;
-    border-bottom: 1px solid #2a2e36;
+    border-bottom: 1px solid var(--c-raised);
     border-radius: 0;
     background: transparent;
 }

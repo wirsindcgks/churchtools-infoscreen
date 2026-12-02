@@ -353,7 +353,7 @@ p {
     margin: 0;
 }
 .note {
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 /* The line under the parts: one line, quiet. */
 .note.small {
@@ -408,15 +408,15 @@ p {
     min-height: 56px;
     padding: 0 12px;
     border-radius: 8px;
-    border: 1px solid #3a3f4a;
-    background: #1d2027;
+    border: 1px solid var(--c-line);
+    background: var(--c-card);
     color: inherit;
     font-size: 1.1rem;
 }
 button {
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 8px;
-    background: #1d2027;
+    background: var(--c-card);
     color: inherit;
     font: inherit;
     cursor: pointer;
@@ -434,7 +434,7 @@ button:disabled {
     padding: 0 16px;
     border: 0;
     border-radius: 12px;
-    background: #1b1e25;
+    background: var(--c-band);
     font-size: 16px;
     text-align: left;
 }
@@ -445,7 +445,7 @@ button:disabled {
     white-space: nowrap;
 }
 .after-label {
-    color: #8b919c;
+    color: var(--c-faint);
 }
 /* A word in a frame instead of "›", like "Ändern" in the band (user, 2026-11-27); the whole row stays the target. */
 .after-pill {
@@ -454,9 +454,9 @@ button:disabled {
     align-items: center;
     height: 30px;
     padding: 0 12px;
-    border: 1px solid #6b7180;
+    border: 1px solid var(--c-line-strong);
     border-radius: 999px;
-    color: #e6e8ec;
+    color: var(--c-text-soft);
     font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
@@ -475,7 +475,7 @@ button:disabled {
     padding: 0;
     border: 0;
     background: none;
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 .all-toggle[aria-expanded='true'] .fold {
     transform: rotate(180deg);

@@ -80,10 +80,10 @@ onBeforeUnmount(() => {
     flex-direction: column;
     gap: 14px;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
-    border-top: 1px solid #3a3f4a;
+    border-top: 1px solid var(--c-line);
     border-radius: 16px 16px 0 0;
-    background: #1d2027;
-    color: #f2f2f2;
+    background: var(--c-card);
+    color: var(--c-text);
     font-size: 1.1rem;
     touch-action: auto;
 }
@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
     margin: 0;
     font-size: 1.3rem;
     line-height: 1.25;
-    color: #f2f2f2;
+    color: var(--c-text);
     overflow-wrap: anywhere;
 }
 /* Only the body rolls – the title and the buttons stay. */
@@ -118,13 +118,13 @@ onBeforeUnmount(() => {
     min-height: 48px;
     border: 0;
     background: none;
-    color: #b8bcc4;
+    color: var(--c-muted);
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
 }
 .sheet-icon {
     flex: none;
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 </style>

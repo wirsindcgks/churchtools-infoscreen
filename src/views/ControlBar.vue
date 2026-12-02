@@ -42,8 +42,8 @@ button {
     padding: 4px 8px;
     border: 0;
     border-radius: 18px;
-    background: #1b1e25;
-    color: #f1f2f4;
+    background: var(--c-band);
+    color: var(--c-text);
     font: inherit;
     cursor: pointer;
 }
@@ -53,8 +53,8 @@ button {
 }
 /* "Vor" is the main button: light with dark letters, and it names what follows. Bold, but not heavier than 600 (Plan.md 79). */
 .step-forward {
-    background: #f1f2f4;
-    color: #111318;
+    background: var(--c-text);
+    color: var(--c-ink);
     font-size: 28px;
     font-weight: 600;
 }
@@ -65,12 +65,12 @@ button {
     white-space: nowrap;
     font-size: 14px;
     font-weight: 400;
-    color: #3a3f4a;
+    color: var(--c-line);
 }
 /* Greyed out is grey, also for "Vor": no light face that looks half active (user, 2026-11-27). */
 button:disabled {
-    background: #1b1e25;
-    color: #7d828c;
+    background: var(--c-band);
+    color: var(--c-fainter);
     cursor: default;
 }
 button:disabled small {
