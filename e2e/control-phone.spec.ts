@@ -177,6 +177,13 @@ for (const [name, viewport] of [
                 return { page: document.scrollingElement!.scrollWidth - window.innerWidth, sheet: el.scrollWidth - el.clientWidth };
             });
             expect(sideways).toEqual({ page: 0, sheet: 0 });
+            // Light reading (Plan.md 139 C): the page turns white, the title stays whole beside the size buttons.
+            await page.getByTestId('reader-light').click();
+            const ground = await page.getByTestId('control-page').evaluate((el) => getComputedStyle(el).backgroundColor);
+            expect(ground).toBe('rgb(255, 255, 255)');
+            await page.getByTestId('control-read').click();
+            await expect(page.getByTestId('control-page')).not.toHaveClass(/light/);
+            await page.evaluate(() => localStorage.removeItem('infoscreen-designer.control-reading-light'));
         });
     });
 }

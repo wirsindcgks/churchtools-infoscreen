@@ -82,6 +82,12 @@ zeigt dein Handy oder Tablet das ganze Lied:
 - **Schrift größer oder kleiner** mit **−** und **+** neben dem Liedtitel; dazwischen steht die Größe, etwa „130 %“. Ein
   Tipp darauf stellt wieder 100 % ein. Jedes Gerät merkt sich seine Größe. Lange Zeilen brechen um, die Seite rutscht
   nie zur Seite.
+- **Hell oder dunkel.** Neben dem Auge steht im Lesemodus eine **Sonne**: Ein Tipp macht die Seite hell – dunkle Schrift
+  auf Weiß, gut bei Tageslicht oder auf einem Notenständer im Hellen. Der **Mond** stellt wieder dunkel ein. Verlässt du
+  den Lesemodus, ist die Seite wieder dunkel wie auf der Bühne; beim nächsten Lesen ist sie wieder so, wie du sie
+  zuletzt hattest. Jedes Gerät merkt sich das für sich.
+
+  <img src="bilder/steuerung-lesen-hell.png" alt="Der Lesemodus hell: dunkle Schrift auf Weiß, Akkorde in Blau, oben rechts der Mond neben dem Auge" width="300">
 - **Nur lesen.** Im Lesemodus kannst du nichts umschalten – keine Kacheln, kein „Vor", kein „Ändern". So schaltet ein
   Tablet am Notenständer nie aus Versehen. Zum Steuern tippst du wieder auf das Auge.
 - Das Auge gibt es, solange ein Lied läuft (Gottesdienst oder Probe). Dein Gerät merkt sich, ob du zuletzt gelesen hast.

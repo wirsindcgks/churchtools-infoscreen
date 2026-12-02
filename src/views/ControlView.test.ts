@@ -475,5 +475,28 @@ describe('ControlView (Plan.md 135 C)', () => {
             expect(again.wrapper.get('[data-testid="control-read"]').attributes('aria-pressed')).toBe('true');
             expect(again.wrapper.find('[data-testid="control-reader"]').exists()).toBe(true);
         });
+
+        it('turns the page light only while reading, and remembers it (Plan.md 139 C)', async () => {
+            const first = setup({ catalog: catalog(), positions: { s1: position({ rehearsal, songsheet: { source: 'rehearsal' } }) }, rehearsal: song });
+            await flushPromises();
+            const page = () => first.wrapper.get('[data-testid="control-page"]');
+            expect(first.wrapper.find('[data-testid="reader-light"]').exists()).toBe(false);
+            await first.wrapper.get('[data-testid="control-read"]').trigger('click');
+            const sun = first.wrapper.get('[data-testid="reader-light"]');
+            expect(sun.attributes('aria-label')).toBe('Hell lesen');
+            await sun.trigger('click');
+            expect(page().classes()).toContain('light');
+            expect(first.wrapper.get('[data-testid="reader-light"]').attributes('aria-label')).toBe('Dunkel lesen');
+            expect(localStorage.getItem('infoscreen-designer.control-reading-light')).toBe('1');
+            // Leaving the reading mode, the stage is dark again – the choice stays for the next time.
+            await first.wrapper.get('[data-testid="control-read"]').trigger('click');
+            expect(page().classes()).not.toContain('light');
+            expect(first.wrapper.find('[data-testid="reader-light"]').exists()).toBe(false);
+            first.wrapper.unmount();
+            localStorage.setItem('infoscreen-designer.control-reading', '1');
+            const again = setup({ catalog: catalog(), positions: { s1: position({ rehearsal, songsheet: { source: 'rehearsal' } }) }, rehearsal: song });
+            await flushPromises();
+            expect(again.wrapper.get('[data-testid="control-page"]').classes()).toContain('light');
+        });
     });
 });
