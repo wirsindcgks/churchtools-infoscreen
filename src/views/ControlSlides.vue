@@ -199,7 +199,7 @@ p {
     margin: 0;
 }
 .note {
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 .warn {
     padding: 10px 12px;
@@ -210,7 +210,7 @@ p {
 .last {
     margin-top: -8px;
     font-size: 13px;
-    color: #8b919c;
+    color: var(--c-faint);
 }
 .slide-list {
     flex: 1 1 0;
@@ -234,7 +234,7 @@ button {
     padding: 0 14px;
     border: 0;
     border-radius: 12px;
-    background: #1b1e25;
+    background: var(--c-band);
     color: inherit;
     font: inherit;
     font-size: 17px;
@@ -244,17 +244,17 @@ button {
 .n {
     flex: none;
     width: 18px;
-    color: #8b919c;
+    color: var(--c-faint);
     font-variant-numeric: tabular-nums;
 }
 /* Played: no background, pale – the slides before the running one. */
 button.played {
     background: none;
-    color: #8b919c;
+    color: var(--c-faint);
 }
 button.active {
     min-height: 58px;
-    background: #2f6fed;
+    background: var(--c-accent-fill);
     font-size: 18px;
     font-weight: 600;
 }

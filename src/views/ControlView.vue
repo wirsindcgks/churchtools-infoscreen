@@ -348,8 +348,8 @@ onBeforeUnmount(() => {
     display: flex;
     flex-direction: column;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: #101114;
-    color: #f2f2f2;
+    background: var(--c-ground);
+    color: var(--c-text);
     font-size: 1.1rem;
     /* The side margin grows with the window: 16 px on a phone, about 30 px on an iPad upright, 43 px across. */
     /* The edge all round (user, 2026-11-27: symmetric, top and bottom too, a step narrower than before): on phones the old 12 px above and
@@ -358,14 +358,35 @@ onBeforeUnmount(() => {
     --gutter: max(16px, var(--edge));
     /* The page is always dark: the help "?" takes the turquoise of the dark mode of the designer. */
     --d-help: var(--color-teal-300, oklch(85.5% 0.138 181.071));
-    --d-surface: #101114;
+    --d-surface: var(--c-ground);
+    /*
+     * The colours of the page (Plan.md 139 B), dark – so that the reading mode can make them light in one place. The signals
+     * (live yellow, green, red, the purple of the bands, "Beenden") stay fixed in their components.
+     */
+    --c-ground: #101114;
+    --c-ink: #111318;
+    --c-band: #1b1e25;
+    --c-card: #1d2027;
+    --c-raised: #2a2e37;
+    --c-line: #3a3f4a;
+    --c-line-strong: #6b7180;
+    --c-text: #f1f2f4;
+    --c-text-soft: #e6e8ec;
+    --c-text-2: #c9ced6;
+    --c-muted: #b8bcc4;
+    --c-muted-2: #9aa0aa;
+    --c-faint: #8b919c;
+    --c-fainter: #7d828c;
+    --c-accent: #8ab4ff;
+    --c-accent-2: #6ea8ff;
+    --c-accent-fill: #2f6fed;
 }
 /*
  * The page is also `.infoscreen-designer`: ChurchTools' dark mode gives the designer its own surfaces (theme.css, Plan.md 139), which
  * would reach this page too, depending on the order of the stylesheets. The page keeps its own – this selector weighs more.
  */
 :global(.dark) .infoscreen-designer.control {
-    --d-surface: #101114;
+    --d-surface: var(--c-ground);
 }
 /* The title stays for screen readers; the link says it for the eyes. */
 h1 {
@@ -393,14 +414,14 @@ h1 {
     box-sizing: border-box;
     width: 44px;
     height: 44px;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #1d2027;
-    color: #f1f2f4;
+    background: var(--c-card);
+    color: var(--c-text);
     text-decoration: none;
 }
 .back:active {
-    border-color: #6b7180;
+    border-color: var(--c-line-strong);
 }
 /* The eye at the right of the head: flat like the back button; lit while the reading mode is on. */
 .read {
@@ -415,8 +436,8 @@ h1 {
     border-radius: 10px;
 }
 .read.on {
-    border-color: #8ab4ff;
-    color: #8ab4ff;
+    border-color: var(--c-accent);
+    color: var(--c-accent);
 }
 /* A flex box of its own: with a percentage width on the button, Safari sized the name to almost nothing ("Confide…", user, 2026-11-27). */
 .monitor-switch {
@@ -431,7 +452,7 @@ h1 {
     padding: 0 6px 0 0;
     font-size: 16px;
     font-weight: 600;
-    color: #c9ced6;
+    color: var(--c-text-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -445,13 +466,13 @@ span.monitor-switch {
 .monitor-icon {
     flex: none;
     margin-left: 6px;
-    color: #9aa0aa;
+    color: var(--c-muted-2);
 }
 button {
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 8px;
-    background: #1d2027;
-    color: #f1f2f4;
+    background: var(--c-card);
+    color: var(--c-text);
     font: inherit;
     cursor: pointer;
 }
@@ -468,10 +489,10 @@ button {
 }
 .switch-chevron {
     flex: none;
-    color: #9aa0aa;
+    color: var(--c-muted-2);
 }
 .switch-button[aria-expanded='true'] .switch-chevron {
-    color: #f1f2f4;
+    color: var(--c-text);
 }
 .switch-list {
     position: absolute;
@@ -483,9 +504,9 @@ button {
     min-width: 200px;
     max-width: calc(100vw - 32px);
     list-style: none;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #1d2027;
+    background: var(--c-card);
 }
 .switch-list button {
     width: 100%;
@@ -496,7 +517,7 @@ button {
     text-align: left;
 }
 .switch-list button.chosen {
-    background: #2a2e37;
+    background: var(--c-raised);
     font-weight: 600;
 }
 /* A column: the card stands, the song or the slides take what is left and roll inside their own card – the page does not scroll. */
@@ -521,7 +542,7 @@ button {
     flex: none;
     /* As in the drafts (Plan.md 137 C): no rule above; 18 px below, so eight parts of a song fit a small phone with the bar. */
     padding: 12px max(12px, var(--edge)) max(18px, var(--edge));
-    background: #101114;
+    background: var(--c-ground);
 }
 .bar:empty {
     display: none;
@@ -530,7 +551,7 @@ p {
     margin: 0;
 }
 .note {
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 .warn {
     flex: none;
@@ -544,8 +565,8 @@ p {
     padding: 0 16px;
     border: 0;
     border-radius: 12px;
-    background: #1b1e25;
-    color: #f1f2f4;
+    background: var(--c-band);
+    color: var(--c-text);
     font: inherit;
     font-size: 16px;
     text-align: left;

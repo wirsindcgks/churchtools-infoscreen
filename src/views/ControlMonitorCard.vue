@@ -89,9 +89,9 @@ p {
 }
 /* The colours of the drafts (Plan.md 137 A): background, dot, word. */
 .band {
-    --band: #1b1e25;
-    --dot: #8b909a;
-    --word: #c9ced6;
+    --band: var(--c-band);
+    --dot: var(--c-faint);
+    --word: var(--c-text-2);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -102,7 +102,7 @@ p {
     border: 0;
     border-radius: 12px;
     background: var(--band);
-    color: #f1f2f4;
+    color: var(--c-text);
     font: inherit;
     font-size: 15px;
     text-align: left;
@@ -167,7 +167,7 @@ button.band {
     padding: 0 8px;
     border: 0;
     background: none;
-    color: #c9ced6;
+    color: var(--c-text-2);
     font: inherit;
     cursor: pointer;
 }
@@ -179,10 +179,10 @@ button.band {
     flex: 1 1 0;
     min-height: 52px;
     padding: 0 12px;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #2a2e37;
-    color: #f1f2f4;
+    background: var(--c-raised);
+    color: var(--c-text);
     font: inherit;
     cursor: pointer;
 }
@@ -215,7 +215,7 @@ button.band {
     height: 14px;
     margin-right: 8px;
     vertical-align: -2px;
-    border: 2px solid #3a3f4a;
+    border: 2px solid var(--c-line);
     border-top-color: #facc15;
     border-radius: 50%;
     animation: transfer-turn 0.8s linear infinite;

@@ -56,7 +56,7 @@ p {
     font-weight: 600;
 }
 .note {
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 .note.small {
     font-size: 0.85rem;
@@ -79,22 +79,22 @@ button {
     flex: 1 1 0;
     min-height: 52px;
     padding: 6px 12px;
-    border: 1px solid #3a3f4a;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #101114;
-    color: #b8bcc4;
+    background: var(--c-ground);
+    color: var(--c-muted);
 }
 .choice.chosen {
-    border-color: #e6e8ec;
-    color: #f2f2f2;
+    border-color: var(--c-text-soft);
+    color: var(--c-text);
     font-weight: 600;
 }
 .start {
     min-height: 64px;
-    border: 1px solid #6ea8ff;
+    border: 1px solid var(--c-accent-2);
     border-radius: 10px;
-    background: #2f6fed;
-    color: #f2f2f2;
+    background: var(--c-accent-fill);
+    color: var(--c-text);
     font-size: 1.3rem;
     font-weight: 600;
 }

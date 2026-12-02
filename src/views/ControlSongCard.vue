@@ -74,7 +74,7 @@ const now = computed(() => {
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
-    color: #f2f2f2;
+    color: var(--c-text);
     overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -84,7 +84,7 @@ const now = computed(() => {
 /* Behind the title, quiet: "Halleluja · C". */
 .song-key {
     flex: none;
-    color: #8b919c;
+    color: var(--c-faint);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
 }

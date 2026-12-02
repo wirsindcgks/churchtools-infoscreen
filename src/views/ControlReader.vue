@@ -177,12 +177,12 @@ async function setScale(index: number): Promise<void> {
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
-    color: #f2f2f2;
+    color: var(--c-text);
     overflow-wrap: anywhere;
 }
 .reader-key {
     flex: none;
-    color: #8b919c;
+    color: var(--c-faint);
     font-variant-numeric: tabular-nums;
 }
 .reader-key::before {
@@ -202,8 +202,8 @@ async function setScale(index: number): Promise<void> {
     padding: 0;
     border: 0;
     border-radius: 12px;
-    background: #1b1e25;
-    color: #f1f2f4;
+    background: var(--c-band);
+    color: var(--c-text);
     cursor: pointer;
 }
 .size:disabled {
@@ -215,7 +215,7 @@ async function setScale(index: number): Promise<void> {
     min-width: 64px;
     padding: 0 8px;
     background: none;
-    color: #c9ced6;
+    color: var(--c-text-2);
     font: inherit;
     font-size: 15px;
     font-variant-numeric: tabular-nums;
@@ -226,7 +226,7 @@ async function setScale(index: number): Promise<void> {
 }
 .none {
     margin: 0;
-    color: #b8bcc4;
+    color: var(--c-muted);
 }
 .body {
     position: relative;
@@ -248,7 +248,7 @@ async function setScale(index: number): Promise<void> {
     max-width: 46em;
     font-size: calc(clamp(20px, 2.6vw + 10px, 32px) * var(--reader-scale, 1));
     line-height: 1.35;
-    color: #f1f2f4;
+    color: var(--c-text);
 }
 .part {
     margin-bottom: 1em;
@@ -284,7 +284,7 @@ async function setScale(index: number): Promise<void> {
     font-weight: 600;
     line-height: 1.1;
     white-space: pre;
-    color: #8ab4ff;
+    color: var(--c-accent);
 }
 .syllable {
     min-height: 1.25em;
@@ -298,10 +298,10 @@ async function setScale(index: number): Promise<void> {
     transform: translateX(-50%);
     min-height: 44px;
     padding: 0 18px;
-    border: 1px solid #6b7180;
+    border: 1px solid var(--c-line-strong);
     border-radius: 999px;
-    background: #1d2027;
-    color: #f1f2f4;
+    background: var(--c-card);
+    color: var(--c-text);
     font: inherit;
     font-size: 16px;
     font-weight: 600;
