@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.76.1] – 2026-12-02
+
+### Behoben
+
+- **Gelbe Hinweise im Dunkelmodus lesbar** (Plan.md 139). Der Hinweis „Player …, installiert …“ auf der Bildschirmkarte
+  stand im Dunkelmodus von ChurchTools als helle Schrift auf Braun und war kaum zu lesen, bei einem Bildschirm offline
+  noch blasser. Jetzt steht er auf fast schwarzem Grund in gelblicher Schrift und wird nicht mehr abgeschwächt. Auch
+  die übrigen gelben Hinweise im Designer sind dunkel besser lesbar.
+
 ## [0.76.0] – 2026-12-02
 
 ### Neu
@@ -2388,6 +2397,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.76.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.1
 [0.76.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.0
 [0.75.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.75.1
 [0.75.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.75.0
