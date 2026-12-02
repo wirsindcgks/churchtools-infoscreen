@@ -226,10 +226,11 @@ const scheduleLabel = computed(() => {
     padding: 0 6px;
     border-radius: var(--d-radius);
     background: var(--d-warning-pale);
-    box-shadow: inset 0 0 0 1px var(--d-warning);
-    color: var(--d-text);
+    box-shadow: inset 0 0 0 1px var(--d-warning-line);
+    color: var(--d-warning-ink);
 }
-.alive-detail.is-muted {
+/* A notice is not dimmed: it should stand out, also for a screen that is offline (user, 2026-12-02). */
+.alive-detail.is-muted:not(.is-notice) {
     opacity: 0.6;
 }
 .by-rule {
