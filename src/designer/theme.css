@@ -25,6 +25,9 @@
     --d-danger-pale: var(--color-destructive-b-pale, oklch(93.6% 0.032 17.717));
     --d-warning: var(--color-warning-bright, oklch(76.9% 0.188 70.08));
     --d-warning-pale: var(--color-warning-b-pale, oklch(97.3% 0.071 103.193));
+    /* The frame and the word of a small yellow notice (the screen card); the dark mode tones them down (below). */
+    --d-warning-line: var(--d-warning);
+    --d-warning-ink: var(--d-text);
     --d-success: var(--color-success-bright, oklch(62.7% 0.194 149.214));
     /* The "?" of the help (Plan.md 98): turquoise, apart from the blue of switches and buttons; teal-700 on white reads at about 5:1, teal-300 on the dark surface at more. */
     --d-help: var(--color-teal-700, oklch(51.1% 0.096 186.391));
@@ -91,6 +94,13 @@
     --d-workspace: var(--color-background-primary, oklch(21% 0.006 285.885));
     /* The pale ground of search, segments and bars: in the host's grey, not its bluish `b-pale`. */
     --d-panel: var(--color-foreground-elevated, oklch(37% 0.013 285.805));
+    /*
+     * Notices (user, 2026-12-02: the hint "Player …, installiert …" hardly readable): the host's dark `b-pale` is a middle
+     * brown (yellow-900) under a glaring yellow frame. Almost black brown instead, the word yellowish, the frame quieter.
+     */
+    --d-warning-pale: var(--color-yellow-950, oklch(28.6% 0.066 53.813));
+    --d-warning-line: var(--color-yellow-700, oklch(55.4% 0.135 66.442));
+    --d-warning-ink: var(--color-yellow-200, oklch(94.5% 0.129 101.54));
     /* Checkboxes, time fields, sliders and scrollbars of the browser dark too: the host does not say so itself. */
     color-scheme: dark;
 }
