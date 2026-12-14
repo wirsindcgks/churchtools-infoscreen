@@ -626,6 +626,14 @@ Wirkung, muss es neu vergeben werden (`PUT /permissions/person/16` mit `{authId:
 
 **Folgen:** heute keine. Es wird nichts auf Verdacht umgebaut; geprüft wird an der Beta.
 
+**Rückfragen am 2026-12-14** vom Nutzer in der Forumsrubrik „Extensions" gestellt, **Antwort steht aus:**
+
+1. **Gerätelogin** (die wichtigste): Gibt es für die Kioskansicht einen Anmeldeweg für unbeaufsichtigte Geräte, mit eng begrenzten Rechten und einzeln widerrufbar? Hat die Ansicht eine feste Adresse, die den Bildschirm mitträgt?
+2. **Connections:** Gelten sie auch für eingebettete Seiten (`iframe`)? Kann ein Admin nach der Installation weitere Adressen freigeben?
+3. **Umzug der Daten:** Ist eine Übernahme aus dem KV-Store in die Collections vorgesehen? Wie groß darf ein Eintrag werden, und lassen sich mehrere in einem Schritt speichern?
+
+Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
+
 **G46 – Zur Hälfte: Dienste am Termin – woher das Event-Recht kommt und welche Dienste ein Gerät sieht.** *(2026-10-01, Testinstanz, nur lesend, als Entwicklungskonto und als Geräte-Konto; dazu die OpenAPI-Spezifikation der Instanz; Anlass: Plan.md, Punkt 51)* **Academy vorab:** Ist an einer Dienstgruppe „Ohne Berechtigung einsehbar" gesetzt, sehen alle Personen die Dienste dieser Gruppe und die dafür Eingeteilten ([Dienstkategorie anlegen](https://churchtools.academy/de/help/app/verwalten-events/40-wie-lege-ich-eine-dienstkategorie-an)).
 
 - **306 kommt beim Geräte-Konto aus dem Personenstatus, nicht aus der Geräte-Gruppe.** `GET /permissions/status/0` trägt 306 und 403 für die Kalender 1–3; die Rollen der Gruppe „Infoscreen-Devices" tragen nur 403 und 205, die Person selbst nichts. Auf einer Instanz, deren Status dieses Recht nicht hat, fehlte es dem Gerät – der Assistent muss 306 selbst vergeben. Beantwortet die offene Frage aus Plan.md, Punkt 46.3.
