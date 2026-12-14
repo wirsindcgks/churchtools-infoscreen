@@ -600,6 +600,32 @@ Wirkung, muss es neu vergeben werden (`PUT /permissions/person/16` mit `{authId:
 
 **Was das Modul vom PoC braucht und keine Doku zusagt:** den KV-Store mit seinen Grenzen (G2, G3, G11, G22), `login_token` in der Adresse einer Extension-Seite (G9, Weg B), einen Service Worker aus dem Wurzelordner des ZIPs (G10, G66), die Rechte je Kategorie für Gerät und Gestalter (G54, G67) und die Einrichtung dieser Rechte über `/permissions` (G65, G68). Die `/custommodules`-Pfade sind bis 3.138 nicht in der Spezifikation dokumentiert (G68). **Jede dieser Stellen kann beim Übergang wegfallen oder sich ändern.** Die Datenschicht liegt hinter einer Naht (Plan.md, Risiko 5). Gerätelogin und Service Worker haben eine solche Naht nicht. **Folgen:** heute keine, weil der PoC bleibt. Vor dem Umzug zu prüfen: Lassen sich die Daten aus dem KV-Store in die Persistenz übertragen? Gibt es für unbeaufsichtigte Geräte einen Anmeldeweg? Wird ein Service Worker ausgeliefert? Gilt für die Rechte dasselbe Modell? G17 (Store) bekommt damit eine Richtung, bleibt aber geparkt. **Neuigkeiten gelegentlich prüfen** (Gruppe, Forum, Wiki) und hier nachtragen, mit Datum und Quelle. **Feedback am 2026-10-28** vom Nutzer an Thomas Boch: Gerätelogin, Service Worker, Speicher (Schlüssel, Version, mehrere Werte in einem Schritt), Rechtebedarf der Extension, Kürzel und Updates, fehlende Doku zu `/custommodules`; dazu das Angebot, den Umzug früh mitzutesten. Der Nutzer ist Mitglied der Forumsrubrik.
 
+**Nachtrag, übergeben am 2026-12-14: „Update zum Extensions Framework"** *(Beitrag von ChurchTools in der Community, vom Nutzer übergeben; nichts gemessen. Der Umfang von Beta und Release kann sich laut Beitrag noch ändern.)* Eine **Beta** ist in Arbeit, weiter **ohne Termin**; Konkreteres soll im neuen Jahr folgen. Die bestehende „Rezeptur" wird ausgebaut, nicht ersetzt. **Angekündigt:**
+
+- **Dev Platform:** allein oder im Team arbeiten, Versionen verwalten und auf einem eigenen **Dev System** installieren, Store-Auftritt pflegen, Rechtliches und ein **Review**. Veröffentlicht wird für alle **oder nur für einzelne Gemeinden**.
+- **Dev CLI:** dieselben Schritte im Terminal, auch für Agenten und Automatisierung, auf demselben Stand wie die Weboberfläche.
+- **Extension SDK** mit:
+    - **Entry Points:** eigenes Modul und bei Bedarf eine Seite in den ChurchTools-Einstellungen; das Modul kann eine **vollflächige Kioskansicht** anbieten; für Offline-Funktionen lässt sich ein **eigener Worker** mitliefern.
+    - **Connections:** legen fest und beschränken, mit welchen Adressen die Extension spricht; der Admin sieht das bei der Installation.
+    - **Persistence & Permissions:** Collections mit festgelegten Feldern statt des heutigen KV-Stores; Scopes und Permissions steuern, welches Team welche Einträge sieht oder bearbeitet, etwa über Gruppenberechtigungen.
+    - **Setup-Wizard:** Einrichtung beim Admin, Schritte aus dem, was die Extension mitbringt, auch die Vergabe der Rechte.
+    - **Dev Tools:** viele Funktionen lokal ausprobieren, ohne Installation.
+
+**Was das für die offenen Fragen heißt** (unsere Einordnung, nicht zugesagt):
+
+| Stelle im Modul | Stand nach dem Beitrag |
+|---|---|
+| Service Worker (G10, G66) | Ein eigener Worker ist vorgesehen. Offen: Geltungsbereich, und ob er die Seite selbst nach einem Neustart ohne Netz ausliefert. |
+| Player als Vollbild | Eine Kioskansicht ist vorgesehen. Offen: ob sie eine feste Adresse mit Parametern je Bildschirm hat. |
+| Gerätelogin (G9) | **Nicht erwähnt.** Die Kioskansicht sagt nichts darüber, wie sich ein unbeaufsichtigtes Gerät anmeldet. Bleibt die wichtigste Frage. |
+| Speicher (G2, G3, G11, G22) | Collections mit Feldern. Offen: Größe je Eintrag, Versionen, mehrere Einträge in einem Schritt, Übernahme aus dem KV-Store. |
+| Rechte (G54, G67) | Feiner als je Kategorie angekündigt. Offen: ob sie je Eintrag gelten – daran hängen die Zuständigkeiten (Plan.md, Punkt 99). |
+| Einrichtungsassistent (G65, G68) | Der Setup-Wizard könnte die Rechtevergabe übernehmen. Offen: Gruppen und Wiki-Bereich anlegen. |
+| Baustein „Webseite" | Adressen gibt die Gemeinde frei ein. Offen: ob Connections auch für Rahmen (`iframe`) gelten und ob sich Adressen nach der Installation ergänzen lassen. |
+| Store (G17) | Review und Rechtstexte kommen; die Freigabe für einzelne Gemeinden wäre ein Weg ohne öffentlichen Store. Aufnahmekriterien weiter offen. |
+
+**Folgen:** heute keine. Es wird nichts auf Verdacht umgebaut; geprüft wird an der Beta.
+
 **G46 – Zur Hälfte: Dienste am Termin – woher das Event-Recht kommt und welche Dienste ein Gerät sieht.** *(2026-10-01, Testinstanz, nur lesend, als Entwicklungskonto und als Geräte-Konto; dazu die OpenAPI-Spezifikation der Instanz; Anlass: Plan.md, Punkt 51)* **Academy vorab:** Ist an einer Dienstgruppe „Ohne Berechtigung einsehbar" gesetzt, sehen alle Personen die Dienste dieser Gruppe und die dafür Eingeteilten ([Dienstkategorie anlegen](https://churchtools.academy/de/help/app/verwalten-events/40-wie-lege-ich-eine-dienstkategorie-an)).
 
 - **306 kommt beim Geräte-Konto aus dem Personenstatus, nicht aus der Geräte-Gruppe.** `GET /permissions/status/0` trägt 306 und 403 für die Kalender 1–3; die Rollen der Gruppe „Infoscreen-Devices" tragen nur 403 und 205, die Person selbst nichts. Auf einer Instanz, deren Status dieses Recht nicht hat, fehlte es dem Gerät – der Assistent muss 306 selbst vergeben. Beantwortet die offene Frage aus Plan.md, Punkt 46.3.
