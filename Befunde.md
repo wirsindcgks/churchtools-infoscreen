@@ -1063,6 +1063,13 @@ Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
 - **Typen gelockert:** In `/whoami` dürfen Personenfelder `null` sein (vorher nur Text). Wir lesen davon nichts; `nickname` kommt bei uns aus den Gruppenmitgliedern und wird mit `?? ''` gelesen. Koordinaten in Adressen stehen nur noch als `null` – vermutlich ein Fehler der erzeugten Doku, wir nutzen sie nicht.
 - **Folge:** keine Änderung am Code. Ab jetzt prüft `npm run ct:check` jeden Versionssprung beim Release (AGENTS.md, „Release“).
 
+**G86 – Beantwortet: ChurchTools 3.140 ändert 5 der Endpunkte, die wir aufrufen, aber nichts, was wir lesen.** *(2026-12-15, Testinstanz 3.140.0, Build 32971; nur lesend: `npm run ct:check` gegen die Aufzeichnung von 3.139.1 (G85); Anlass: [Blog zu 3.140](https://blog.church.tools/blog/v3-140-0-neue-dropdowns-und-sammelbestaetigungen-per-e-mail/))* **Blog vorab:** Neu sind Sammelaktionen in der Mitgliedertabelle von Gruppen, Dateien und Links im Wiki als Karten, ein Inhaltsverzeichnis im Wiki, ein neues Design für Klappmenüs, Sammelbestätigungen für Spenden per E-Mail und ein Protokoll der Finanz-Stammdaten. Zu Extensions, Custom Modules, KV-Store, Login-Token oder CORS steht nichts darin. Von den Fehlerbehebungen berührt uns nur eine: Termine und Ressourcenbuchungen nehmen Stunden und Minuten frei an (*„eine gespeicherte Zeit wie 9:07 Uhr bleibt beim Bearbeiten erhalten“*), und die Konfliktprüfung bei Buchungen arbeitet minutengenau. Der Player zeigt die Zeiten so an, wie sie kommen; eine krumme Minute ändert daran nichts. Von 49 Aufrufen im Code: 37 unverändert, 5 geändert, keiner entfallen, 7 wie bisher nicht beschrieben (`/custommodules` samt KV-Store, `GET`/`PATCH /groups/{id}`, `PUT /groups/{id}/members/{personId}`).
+
+- **Nur Zusätze ohne Folgen:** `GET /config` hat acht neue Schalter (u. a. `feature_probe_*`, `privacy_policy_minimum_age`, `post_email_summary_without_account`); `feature_eubp`, `feature_finance_donators_datatable` und `feature_person_probe_filter` fehlen. Wir lesen keinen davon. `POST /groups` liefert in den Einstellungen `defaultPostSummaryWithoutAccount`, `GET /groups/{id}/memberfields` je Feld `isAvailableInDuplicateMerge`.
+- **`GET /bookings`:** Konflikte tragen `quantity`. Die Raumbelegung liest keine Konflikte.
+- **`GET /permissions/locked`:** neuer, optionaler Filter `groupId`. Der Assistent fragt ohne Filter (`src/setup/locks.ts`) und bekommt dasselbe wie bisher.
+- **Folge:** keine Änderung am Code.
+
 ## Der Betriebsbenutzer – wie er eingerichtet wird und wie nicht
 
 
