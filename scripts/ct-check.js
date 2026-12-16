@@ -40,12 +40,14 @@ function recordings() {
  */
 export function usedEndpoints(sources) {
     const found = new Map();
-    const call = /churchtoolsClient\.(get|post|put|patch|delete)\b[^(]*?\(\s*([`'])([^`']*)\2/g;
+    const call = /churchtoolsClient\.(getAllPages|deleteApi|get|post|put|patch|delete)\b[^(]*?\(\s*([`'])([^`']*)\2/g;
+    const verb = { getAllPages: 'get', deleteApi: 'delete' };
     for (const [file, text] of sources) {
         for (const m of text.matchAll(call)) {
             const route = m[3].replace(/\$\{[^}]*\}/g, '{}').split('?')[0];
-            const key = `${m[1].toUpperCase()} ${route}`;
-            if (!found.has(key)) found.set(key, { method: m[1], route, files: new Set() });
+            const method = verb[m[1]] ?? m[1];
+            const key = `${method.toUpperCase()} ${route}`;
+            if (!found.has(key)) found.set(key, { method, route, files: new Set() });
             found.get(key).files.add(file);
         }
     }
@@ -62,7 +64,7 @@ function sourceFiles(dir) {
     return out;
 }
 
-/** The path of the specification an own route stands for: equal segments, or a placeholder on either side; the most literal wins. */
+/** The path of the specification an own route stands for: equal segments, or a placeholder of the specification; the most literal wins. */
 export function matchPath(route, specPaths) {
     const ours = route.split('/');
     let best = null;
@@ -76,7 +78,7 @@ export function matchPath(route, specPaths) {
             const a = ours[i];
             const b = theirs[i];
             if (a === b) score += 2;
-            else if (/^\{.*\}$/.test(b) || a === '{}') score += 0;
+            else if (/^\{.*\}$/.test(b)) score += 0; // a literal of the specification never stands for our placeholder
             else {
                 ok = false;
                 break;
@@ -159,8 +161,9 @@ export function compare(oldSpec, newSpec, endpoints) {
             report.undocumented.push(`${label} (KV-Store, nicht in der Spezifikation)`);
             continue;
         }
-        const oldPath = matchPath(e.route, oldPaths);
-        const newPath = matchPath(e.route, newPaths);
+        // Only paths that know the method: `/files/{domainType}` (get) must not hide `/files/{id}` (delete).
+        const oldPath = matchPath(e.route, oldPaths.filter((p) => oldSpec.paths[p][e.method]));
+        const newPath = matchPath(e.route, newPaths.filter((p) => newSpec.paths[p][e.method]));
         const oldOp = oldPath && oldSpec.paths[oldPath][e.method];
         const newOp = newPath && newSpec.paths[newPath][e.method];
         if (!oldOp && !newOp) report.undocumented.push(label);
@@ -168,7 +171,7 @@ export function compare(oldSpec, newSpec, endpoints) {
         else if (!oldOp && newOp) report.changed.push({ label, path: newPath, lines: ['+ neu beschrieben in der Spezifikation'] });
         else {
             const lines = diffLines(describeOperation(oldSpec, oldOp), describeOperation(newSpec, newOp));
-            if (oldOp.deprecated !== newOp.deprecated) lines.unshift(`~ deprecated: ${!!oldOp.deprecated} → ${!!newOp.deprecated}`);
+            if (!!oldOp.deprecated !== !!newOp.deprecated) lines.unshift(`~ deprecated: ${!!oldOp.deprecated} → ${!!newOp.deprecated}`);
             if (lines.length) report.changed.push({ label, path: newPath, lines });
             else report.same++;
         }
@@ -223,6 +226,7 @@ async function main(args) {
         const { base, token } = readEnv();
         const info = await fetchJson(`${base}/api/info`, token);
         to = info.version;
+        if (!/^\d+\.\d+(?:\.\d+)?$/.test(to ?? '')) throw new Error(`Unerwartete Version von /api/info: ${to}`);
         const file = path.join(SCHEMA_DIR, `openapi-${to}.json`);
         if (!known.includes(to)) {
             console.log(`Neue Version ${to} (Build ${info.build}) – lade die Spezifikation …`);
