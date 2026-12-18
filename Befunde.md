@@ -626,13 +626,30 @@ Wirkung, muss es neu vergeben werden (`PUT /permissions/person/16` mit `{authId:
 
 **Folgen:** heute keine. Es wird nichts auf Verdacht umgebaut; geprüft wird an der Beta.
 
-**Rückfragen am 2026-12-14** vom Nutzer in der Forumsrubrik „Extensions" gestellt, **Antwort steht aus:**
+**Rückfragen am 2026-12-14** vom Nutzer in der Forumsrubrik „Extensions" gestellt (Antwort unten):
 
 1. **Gerätelogin** (die wichtigste): Gibt es für die Kioskansicht einen Anmeldeweg für unbeaufsichtigte Geräte, mit eng begrenzten Rechten und einzeln widerrufbar? Hat die Ansicht eine feste Adresse, die den Bildschirm mitträgt?
 2. **Connections:** Gelten sie auch für eingebettete Seiten (`iframe`)? Kann ein Admin nach der Installation weitere Adressen freigeben?
 3. **Umzug der Daten:** Ist eine Übernahme aus dem KV-Store in die Collections vorgesehen? Wie groß darf ein Eintrag werden, und lassen sich mehrere in einem Schritt speichern?
 
 Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
+
+**Antwort von Thomas Boch, übergeben am 2026-12-18** *(Antwort im Forum, vom Nutzer übergeben; nichts gemessen. Der Datenumzug ist laut Antwort noch nicht entschieden.)*
+
+1. **Gerätelogin: kommt mit dem Extensions-Release nicht.** Die Anforderung aus dem Feedback vom 2026-10-28 ist erfasst. ChurchTools sieht sie als Frage der Authentifizierung in ChurchTools insgesamt, nicht der Extensions. **Eine feste Adresse mit eigenen Parametern** (etwa für die Wahl des Bildschirms) **ist vorgesehen.**
+2. **Connections gelten auch für `iframe`.** Je Dienst lassen sich mehrere Zieladressen vorsehen, die der Admin der Instanz **jederzeit** ändern kann. Innerhalb einer freigegebenen Domain sind Unterseiten frei.
+3. **Umzug der Daten:** Die Extension liest ihre KV-Daten über die bestehende ChurchTools-API und bietet die Übernahme etwa im Einrichtungsassistenten an. ChurchTools will dazu eine Anleitung und Beispiele bereitstellen. Zu Größe je Eintrag und Speichern in einem Schritt sagt die Antwort nichts.
+4. **Kein Druck zum Umzug:** Die bestehende Extension darf weiterlaufen, auch **parallel** zur neuen. So lässt sich die neue Fassung in Ruhe testen. Das Angebot zum frühen Mittesten ist vermerkt.
+
+**Was das heißt** (unsere Einordnung):
+
+- **Gerätelogin bleibt bei uns.** Der Player meldet sich weiter über `login_token` in der Adresse an (G9, Weg B). Offen und an der Beta zu prüfen: ob die Kioskansicht `login_token` in ihrer Adresse annimmt, so wie heute die Seite der Extension. Wenn nicht, kann der Player nicht in die neue Fassung umziehen und bleibt auf dem PoC.
+- **Bildschirm in der Adresse:** gelöst, wenn die Parameter frei wählbar sind.
+- **Baustein „Webseite":** Die Gemeinde gibt Adressen heute frei ein. In der neuen Fassung muss der Admin jede Domain vorher freigeben. Der Designer sollte deshalb sagen, warum eine Seite nicht lädt, und auf die Freigabe verweisen.
+- **Datenumzug:** Weg und Ort (Assistent) passen zu unserem Aufbau. Die Naht der Datenschicht (Plan.md, Risiko 5) bekommt eine zweite Umsetzung, der Assistent einen Schritt „Übernahme".
+- **Reihenfolge:** Weil beide Fassungen parallel laufen dürfen, kann die neue Fassung zuerst neben der alten getestet werden.
+
+**Folgen:** heute keine. Geprüft wird an der Beta, zuerst der Gerätelogin in der Kioskansicht.
 
 **G46 – Zur Hälfte: Dienste am Termin – woher das Event-Recht kommt und welche Dienste ein Gerät sieht.** *(2026-10-01, Testinstanz, nur lesend, als Entwicklungskonto und als Geräte-Konto; dazu die OpenAPI-Spezifikation der Instanz; Anlass: Plan.md, Punkt 51)* **Academy vorab:** Ist an einer Dienstgruppe „Ohne Berechtigung einsehbar" gesetzt, sehen alle Personen die Dienste dieser Gruppe und die dafür Eingeteilten ([Dienstkategorie anlegen](https://churchtools.academy/de/help/app/verwalten-events/40-wie-lege-ich-eine-dienstkategorie-an)).
 
