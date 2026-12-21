@@ -141,6 +141,26 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(read({ hideTagIds: [1.5] }).issues).not.toHaveLength(0);
     });
 
+    it('reads skipSoonMinutes on the next appointment and the list (schema 1.72): optional, 15 to 720 whole minutes', () => {
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(72);
+        const old = makeSlide({ blocks: [textBlock('a')] });
+        const style = (old.blocks[0] as { style: object }).style;
+        const blocks = (extra: Record<string, unknown>) => [
+            { id: 'l', type: 'appointment-list', x: 0, y: 0, width: 900, height: 360, calendarIds: [2], horizonDays: 14, limit: 5, style, ...extra },
+            { id: 'n', type: 'next-appointment', x: 0, y: 0, width: 900, height: 360, calendarIds: [2], style, ...extra },
+        ];
+        const read = (extra: Record<string, unknown> = {}) => readSlide({ ...old, blocks: blocks(extra) });
+        expect(read().issues).toHaveLength(0);
+        expect(read().doc.blocks[0]).not.toHaveProperty('skipSoonMinutes');
+        const accepted = read({ skipSoonMinutes: 120 });
+        expect(accepted.issues).toHaveLength(0);
+        expect(accepted.doc.blocks.map((b) => (b as { skipSoonMinutes?: number }).skipSoonMinutes)).toEqual([120, 120]);
+        expect(read({ skipSoonMinutes: 720 }).issues).toHaveLength(0);
+        expect(read({ skipSoonMinutes: 14 }).issues).not.toHaveLength(0);
+        expect(read({ skipSoonMinutes: 721 }).issues).not.toHaveLength(0);
+        expect(read({ skipSoonMinutes: 30.5 }).issues).not.toHaveLength(0);
+    });
+
     it('reads the agenda block (schema 1.61, Plan.md 118): countdown and delay on by default, at least one calendar', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(61);
         const old = makeSlide({ blocks: [textBlock('a')] });

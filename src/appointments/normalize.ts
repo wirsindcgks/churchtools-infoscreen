@@ -214,6 +214,8 @@ export interface UpcomingOptions {
     calendarIds?: number[];
     /** Appointments with one of these tags are left out (schema 1.37, Plan.md 82 C). */
     hideTagIds?: readonly number[];
+    /** Appointments that are running or begin within this many minutes are left out (schema 1.72, Plan.md 140). */
+    skipSoonMinutes?: number;
 }
 
 /**
@@ -224,8 +226,10 @@ export function selectUpcoming(appointments: Appointment[], options: UpcomingOpt
     const horizonEnd = startOfZonedDay(options.now, options.timeZone, options.horizonDays);
     const calendars = options.calendarIds ? new Set(options.calendarIds) : null;
     const hidden = options.hideTagIds?.length ? new Set(options.hideTagIds) : null;
+    const soonEnd = options.skipSoonMinutes ? options.now.getTime() + options.skipSoonMinutes * 60_000 : null;
     return appointments
         .filter((a) => a.end > options.now && a.start < horizonEnd)
+        .filter((a) => soonEnd === null || a.start.getTime() >= soonEnd)
         .filter((a) => !calendars || calendars.has(a.calendarId))
         .filter((a) => !hidden || !a.tagIds.some((id) => hidden.has(id)))
         .slice(0, options.limit);

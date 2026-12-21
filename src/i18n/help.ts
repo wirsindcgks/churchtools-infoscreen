@@ -8,6 +8,11 @@ import { t } from './designer';
 
 const i = t.inspector;
 
+/** Plan.md 140: the help of the skip, the same for the next appointment and the list. */
+const SKIP_SOON_TEXT =
+    'Zeigt vor und nach dem Gottesdienst schon den nächsten. Termine, die gerade laufen oder in weniger als der gewählten Zeit beginnen, werden ausgelassen. ' +
+    'Ein zweiter Gottesdienst am selben Tag erscheint, sobald er weiter entfernt ist. Liegen zwei Termine enger beieinander als die gewählte Zeit, die Zeit kürzer stellen.';
+
 export const th = {
     /** The page "Verlauf" (Plan.md 100). */
     history: {
@@ -409,6 +414,7 @@ export const th = {
                 '„Schlicht“ zeigt den Termin als Text, „Hervorgehoben“ als Karte. „Wie im Design“ folgt der Wahl auf der Seite „Design“ und ändert sich mit ihr.',
         },
         showCalendar: { term: i.showCalendar, text: 'Zeigt auf der Karte, aus welchem Kalender der Termin stammt.' },
+        skipSoon: { term: i.skipSoon, text: SKIP_SOON_TEXT },
         showImage: {
             term: i.showAppointmentImage,
             text: 'Zeigt das Bild, das der Termin in ChurchTools hat, neben dem Text. Hat der Termin keins, bekommt der Text den ganzen Platz.',
@@ -677,6 +683,7 @@ export const th = {
                 'Zeigt jeden Termin des Zeitraums und blättert, wenn nicht alle auf eine Seite passen. Darunter steht, wie viele Seiten es werden; ' +
                 'reicht die Dauer der Folie dafür nicht, läuft sie länger.',
         },
+        skipSoon: { term: i.skipSoonList, text: SKIP_SOON_TEXT },
         secondsPerPage: { term: i.secondsPerPage, text: 'Wie lange jede Seite stehen bleibt, bevor die Liste weiterblättert. Vorgegeben sind 10 Sekunden.' },
     },
 
