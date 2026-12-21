@@ -706,6 +706,13 @@ export const t = {
         pageProgress: 'Fortschritt',
         showAll: 'Alle Termine, seitenweise',
         showAppointmentImage: 'Terminbild zeigen',
+        /** Plan.md 140: leave out what runs or begins soon; the list says it in the plural. */
+        skipSoon: 'Nachfolgenden Termin anzeigen',
+        skipSoonList: 'Laufende und bald beginnende Termine auslassen',
+        skipSoonMinutes: 'Auslassen, wenn er läuft oder beginnt in weniger als',
+        skipSoonMinutesList: 'Auslassen, wenn sie laufen oder beginnen in weniger als',
+        /** The lead of the skip: "15 Min.", "2 Std.". */
+        skipSoonLead: (minutes: number) => (minutes < 60 ? `${minutes} Min.` : `${minutes / 60} Std.`),
         showRoom: 'Raum zeigen',
         showCalendar: 'Kalender zeigen',
         showRoomInfo: (visitor = false) =>

@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 71 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 72 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -191,6 +191,11 @@ export const AppointmentListBlock = v.object({
     showCalendar: v.optional(v.boolean()),
     /** Since 1.37: ids of appointment tags; appointments with one of them are left out (Plan.md 82 C). Missing or empty = none hidden. */
     hideTagIds: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer())), v.maxLength(20))),
+    /**
+     * Since 1.72 (Plan.md 140): appointments that are running or begin within this many minutes are left out – the next one after
+     * them shows. Missing = off, as before. Older players ignore it.
+     */
+    skipSoonMinutes: v.optional(v.pipe(v.number(), v.integer(), v.minValue(15), v.maxValue(720))),
     style: TextStyle,
 });
 
@@ -217,6 +222,11 @@ export const NextAppointmentBlock = v.object({
     showCalendar: v.optional(v.boolean()),
     /** Since 1.37: ids of appointment tags; appointments with one of them are left out (Plan.md 82 C). Missing or empty = none hidden. */
     hideTagIds: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer())), v.maxLength(20))),
+    /**
+     * Since 1.72 (Plan.md 140): appointments that are running or begin within this many minutes are left out – the next one after
+     * them shows. Missing = off, as before. Older players ignore it.
+     */
+    skipSoonMinutes: v.optional(v.pipe(v.number(), v.integer(), v.minValue(15), v.maxValue(720))),
     style: TextStyle,
 });
 

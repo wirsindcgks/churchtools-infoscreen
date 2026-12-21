@@ -38,6 +38,7 @@ const items = computed(() =>
         limit: props.block.showAll ? SHOW_ALL_CAP : props.block.limit,
         calendarIds: props.block.calendarIds,
         hideTagIds: props.block.hideTagIds,
+        skipSoonMinutes: props.block.skipSoonMinutes,
     }),
 );
 

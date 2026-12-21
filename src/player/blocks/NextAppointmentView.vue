@@ -22,6 +22,7 @@ const next = computed(
             limit: 1,
             calendarIds: props.block.calendarIds,
             hideTagIds: props.block.hideTagIds,
+            skipSoonMinutes: props.block.skipSoonMinutes,
         })[0] ?? null,
 );
 

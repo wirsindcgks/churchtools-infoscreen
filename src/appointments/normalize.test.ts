@@ -132,6 +132,33 @@ describe('selectUpcoming', () => {
     });
 });
 
+describe('selectUpcoming with skipSoonMinutes (schema 1.72, Plan.md 140)', () => {
+    // Sundays 10:00-11:30 and 18:00-19:30 local (CET); ids 1 and 2 on the 20th, 3 on the 27th.
+    const services = normalizeAppointments(
+        [
+            response(1, '2026-12-20T09:00:00Z', '2026-12-20T10:30:00Z'),
+            response(2, '2026-12-20T17:00:00Z', '2026-12-20T18:30:00Z'),
+            response(3, '2026-12-27T09:00:00Z', '2026-12-27T10:30:00Z'),
+        ],
+        BERLIN,
+    );
+    const first = (now: string, skipSoonMinutes?: number) =>
+        selectUpcoming(services, { now: new Date(now), timeZone: BERLIN, horizonDays: 30, limit: 1, skipSoonMinutes })[0]?.baseId;
+
+    it('shows the same day\'s second service and the next week\'s first once the lead has passed', () => {
+        expect(first('2026-12-19T19:00:00Z', 120)).toBe(1); // Saturday 20:00
+        expect(first('2026-12-20T08:30:00Z', 120)).toBe(2); // Sunday 9:30, the first begins within the lead
+        expect(first('2026-12-20T10:15:00Z', 120)).toBe(2); // 11:15, the first is running
+        expect(first('2026-12-20T11:00:00Z', 120)).toBe(2); // 12:00
+        expect(first('2026-12-20T16:30:00Z', 120)).toBe(3); // 17:30, the second begins within the lead
+        expect(first('2026-12-20T18:45:00Z', 120)).toBe(3); // 19:45, both are over
+    });
+
+    it('is unchanged without the option', () => {
+        expect(first('2026-12-20T10:15:00Z')).toBe(1);
+    });
+});
+
 describe('all-day entries as ChurchTools sends them (G23)', () => {
     const [freizeit] = normalizeAppointments([response(10, '2026-10-16', '2026-10-18', { allDay: true })], BERLIN);
 

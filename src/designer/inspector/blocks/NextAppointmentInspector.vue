@@ -21,6 +21,7 @@ import { nextAppointmentTiles } from '../layouts';
 import { useBlockEdit } from '../use-block';
 import AppointmentExtras from './AppointmentExtras.vue';
 import { showRoomHelp } from './appointment-help';
+import SkipSoonField from './SkipSoonField.vue';
 
 const props = defineProps<{ block: Extract<Block, { type: 'next-appointment' }> }>();
 const stage = useStageContext();
@@ -34,7 +35,7 @@ const card = computed(() => nextLayout(props.block, themeOf(stage)) === 'card');
 const n = th.nextAppointment;
 const appearanceHelp = computed(() => ({
     intro: n.intro,
-    items: [n.view, ...(card.value ? [n.showCalendar] : []), n.showImage, showRoomHelp(props.block, themeOf(stage))],
+    items: [n.view, ...(card.value ? [n.showCalendar] : []), n.showImage, n.skipSoon, showRoomHelp(props.block, themeOf(stage))],
 }));
 const summary = computed(() => (card.value ? t.inspector.layoutCard : t.inspector.layoutClassic));
 </script>
@@ -62,6 +63,7 @@ const summary = computed(() => (card.value ? t.inspector.layoutCard : t.inspecto
             @update:model-value="setBlock({ showCalendar: $event ? undefined : false })"
         />
         <ToggleField quick :model-value="block.showImage" :label="t.inspector.showAppointmentImage" :quick-label="t.quick.short.image" testid="show-image" @update:model-value="setBlock({ showImage: $event })" />
+        <SkipSoonField :block="block" />
         <AppointmentExtras :block="block" part="toggle" />
     </InspectorSection>
     <AppointmentExtras :block="block" part="sections" />

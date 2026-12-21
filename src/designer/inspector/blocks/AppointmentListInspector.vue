@@ -29,6 +29,7 @@ import { useBlockEdit } from '../use-block';
 import { useInspectorMode } from '../mode';
 import AppointmentExtras from './AppointmentExtras.vue';
 import { showRoomHelp } from './appointment-help';
+import SkipSoonField from './SkipSoonField.vue';
 
 const props = defineProps<{ block: Extract<Block, { type: 'appointment-list' }> }>();
 /** Only fields stand in the short menu; a hint or a line of text belongs to the inspector. */
@@ -58,6 +59,7 @@ const appearanceHelp = computed(() => {
             h.period,
             props.block.showAll ? h.secondsPerPage : h.count,
             ...(props.block.showAll ? [th.pageProgress('die nächste Seite'), th.pageProgressStyle, th.pageProgressPlacement] : []),
+            h.skipSoon,
             h.showAll,
             showRoomHelp(props.block, themeOf(stage)),
         ],
@@ -133,6 +135,7 @@ const pageHint = computed(() => {
         <PageProgressToggle v-if="block.showAll" :block="block" />
         <PageProgressOptions v-if="block.showAll" :block="block" />
         <PageProgressHint v-if="block.showAll" />
+        <SkipSoonField :block="block" list />
         <!-- Plan.md, 23: every appointment of the horizon, page by page. -->
         <ToggleField :model-value="block.showAll ?? false" :label="t.inspector.showAll" testid="show-all" @update:model-value="setBlock({ showAll: $event })" />
         <p v-if="mode === 'full' && block.showAll" class="hint" data-testid="page-hint">{{ pageHint }}</p>
