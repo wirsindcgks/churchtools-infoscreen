@@ -136,11 +136,35 @@ export function ownFileUrl(fileUrl: string): string {
     return `${window.location.origin}${parsed.pathname}${parsed.search}`;
 }
 
-/** The text of a file of an arrangement, over the session of the page (`302` with the cookie, then `200`, G82); the byte order mark is dropped. */
-export async function fetchSheetText(fileUrl: string): Promise<string> {
+/** The download answered with the page of ChurchTools instead of the file: no session (G82, Nachtrag 2026-12-21). */
+export class SheetNotSignedInError extends Error {}
+
+/** Whether a download is the HTML page of ChurchTools rather than a file: by its type, or by its first characters. */
+function isHtmlPage(contentType: string | null, text: string): boolean {
+    return /text\/html/i.test(contentType ?? '') || /^\s*<(!doctype\s+html|html[\s>])/i.test(text.replace(/^\uFEFF/, ''));
+}
+
+async function downloadText(fileUrl: string): Promise<string> {
     const response = await fetch(ownFileUrl(fileUrl), { credentials: 'include' });
     if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { response: { status: response.status } });
-    return new TextDecoder('utf-8').decode(await response.arrayBuffer());
+    const text = new TextDecoder('utf-8').decode(await response.arrayBuffer());
+    if (isHtmlPage(response.headers.get('content-type'), text)) throw new SheetNotSignedInError('Die Datei kam als Seite von ChurchTools, nicht als Text.');
+    return text;
+}
+
+/**
+ * The text of a file of an arrangement, over the session of the page (`302` with the cookie, then `200`, G82). Without a session the
+ * download answers `200` with the page of ChurchTools – never read as lyrics. Then one call to `/whoami`, which answers `401` and lets
+ * the client sign the device in again with its token, and the file once more.
+ */
+export async function fetchSheetText(fileUrl: string): Promise<string> {
+    try {
+        return await downloadText(fileUrl);
+    } catch (error) {
+        if (!(error instanceof SheetNotSignedInError)) throw error;
+        await churchtoolsClient.get('/whoami', { only_allow_authenticated: 'true' }).catch(() => undefined);
+        return downloadText(fileUrl);
+    }
 }
 
 /** The live position cannot be read for lack of a right: `403`, or `200` with `status: "fail"` (G81). */

@@ -1,6 +1,6 @@
 import { churchtoolsClient } from '@churchtools/churchtools-client';
-import { describe, expect, it, vi } from 'vitest';
-import { fetchAppointments, fetchAppointmentTags, fetchGroupHomepage, fetchGroupHomepageList, fetchGroupMembers, fetchLivePosition, fetchPersonFields, fetchPublicCalendars, fetchSecurityLevels, LiveAgendaDeniedError } from './api';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fetchAppointments, fetchAppointmentTags, fetchGroupHomepage, fetchGroupHomepageList, fetchGroupMembers, fetchLivePosition, fetchPersonFields, fetchPublicCalendars, fetchSecurityLevels, fetchSheetText, LiveAgendaDeniedError, SheetNotSignedInError } from './api';
 
 vi.mock('@churchtools/churchtools-client', () => ({ churchtoolsClient: { get: vi.fn(async () => []), getAllPages: vi.fn(async () => []), oldApi: vi.fn(async () => ({})) } }));
 
@@ -137,5 +137,32 @@ describe('fetchLivePosition (Plan.md 118, G81)', () => {
         await expect(fetchLivePosition(1)).rejects.toBeInstanceOf(LiveAgendaDeniedError);
         oldApi.mockRejectedValueOnce({ response: { status: 200, data: { status: 'fail', message: 'Die Berechtigung fehlt.' } } });
         await expect(fetchLivePosition(1)).rejects.toThrow('Die Berechtigung fehlt.');
+    });
+});
+
+describe('fetchSheetText (Plan.md 121, G82)', () => {
+    const page = '<!DOCTYPE html>\n\n<html lang="de" dir="ltr">\n<!--\n*   /$$      /$$\n';
+    const lyrics = '#Title=Lied\n---\nVerse 1\nErfundene Zeile\n';
+    const file = (body: string, type: string) => new Response(body, { status: 200, headers: { 'content-type': type } });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('reads the text of a file', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => file(lyrics, 'text/plain; charset=utf-8')));
+        expect(await fetchSheetText('/?q=public/filedownload&id=1&filename=a')).toBe(lyrics);
+    });
+
+    it('takes the page of ChurchTools for a lost session: signs in again over /whoami and loads the file once more', async () => {
+        const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(file(page, 'text/html; charset=UTF-8')).mockResolvedValueOnce(file(lyrics, 'text/plain'));
+        vi.stubGlobal('fetch', fetcher);
+        vi.mocked(churchtoolsClient.get).mockClear();
+        expect(await fetchSheetText('/?q=public/filedownload&id=1&filename=a')).toBe(lyrics);
+        expect(vi.mocked(churchtoolsClient.get).mock.calls[0]).toEqual(['/whoami', { only_allow_authenticated: 'true' }]);
+        expect(fetcher).toHaveBeenCalledTimes(2);
+    });
+
+    it('never gives the page as text – also when the type says text/plain', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => file(`\uFEFF${page}`, 'text/plain')));
+        vi.mocked(churchtoolsClient.get).mockRejectedValueOnce(new Error('401'));
+        await expect(fetchSheetText('/?q=public/filedownload&id=1&filename=a')).rejects.toBeInstanceOf(SheetNotSignedInError);
     });
 });
