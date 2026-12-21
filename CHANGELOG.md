@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.77.0] – 2026-12-21
+
+Danke an HBUERGER für den Wunsch, vor und nach dem Gottesdienst schon den nächsten zu zeigen
+([Beitrag im ChurchTools-Forum](https://forum.church.tools/topic/12108/infoscreen-designer-f%C3%BCr-churchtools/13)).
+
+### Neu
+
+- **Nachfolgenden Termin anzeigen** (Plan.md 140). Vor dem Gottesdienst zeigte „Nächster Termin“ den, der gleich
+  beginnt, und danach denselben, bis der Kalendereintrag endete. Mit dem neuen Schalter „Nachfolgenden Termin anzeigen“
+  unter „Darstellung“ lässt der Baustein Termine aus, die gerade laufen oder in Kürze beginnen, und zeigt den nächsten
+  danach – am Sonntag also schon den Gottesdienst der kommenden Woche. Wie lange „in Kürze“ ist, wählt man darunter
+  (15 Minuten bis 12 Stunden, vorgegeben 2 Stunden). Ein zweiter Gottesdienst am selben Tag erscheint weiterhin, sobald
+  er weiter entfernt ist. Die Terminliste kann dasselbe („Laufende und bald beginnende Termine auslassen“).
+
 ## [0.76.2] – 2026-12-21
 
 ### Behoben
@@ -2408,6 +2422,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.77.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.0
 [0.76.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.2
 [0.76.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.1
 [0.76.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.0
