@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.76.2] – 2026-12-21
+
+### Behoben
+
+- **Liedblatt zeigt keinen HTML-Code mehr statt des Liedtexts** (Punkt 121). Auf einem Confidence Monitor stand bei
+  manchen Liedern statt des Textes `<!DOCTYPE html>`, beim Blättern dann Zeilen voller `$`. Ursache: War die Anmeldung
+  des Bildschirms abgelaufen, schickte ChurchTools beim Laden der Liedtext-Datei seine eigene Seite, und der Player hielt
+  sie für den Liedtext. Jetzt erkennt der Player die Seite, meldet den Bildschirm mit seinem Token neu an und lädt die
+  Datei noch einmal. Gelingt das nicht, zeigt das Liedblatt den Titel ohne Text, und beim nächsten Lied versucht er es
+  erneut.
+
 ## [0.76.1] – 2026-12-02
 
 ### Behoben
@@ -2397,6 +2408,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.76.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.2
 [0.76.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.1
 [0.76.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.0
 [0.75.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.75.1
