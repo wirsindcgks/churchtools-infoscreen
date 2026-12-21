@@ -98,8 +98,8 @@ Administrator freigeben. Die **Terminliste** zeigt sie als Zeilen, als Karten od
 Foyer – mit dem Raum, in den man gehen muss. Auf Wunsch stehen am Termin die gebuchten **Räume** und die **Dienste**
 („Predigt: Anna Beispiel"); Dienste erscheinen nur nach Freigabe durch einen Administrator. Termine mit bestimmten
 Tags, etwa „Intern", lassen sich ausblenden. Wer vor und nach dem Gottesdienst schon den nächsten zeigen will, schaltet bei
-**Nächster Termin** und **Terminliste** „Nachfolgenden Termin anzeigen“ ein: Termine, die laufen oder bald beginnen
-(einstellbar, vorgegeben 2 Stunden), werden ausgelassen.
+**Nächster Termin** „Nachfolgenden Termin anzeigen“ ein, bei der **Terminliste** „Laufende und bald beginnende Termine
+auslassen“: Termine, die laufen oder bald beginnen (einstellbar, vorgegeben 2 Stunden), werden ausgelassen.
 
 ![Terminliste mit Besucherübersicht, rechts Raum oder Ort](bilder/terminliste-besucher.png)
 
