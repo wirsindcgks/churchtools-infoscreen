@@ -520,6 +520,7 @@ const hasAgendaEnd = computed(() => rules.value.some((r) => r.kind === 'appointm
                             v-tip="`${fromMinutes(segment.start)}–${fromMinutes(segment.end === 1440 ? 1439 : segment.end)}: ${nameOf(segment.playlistId)}`"
                             type="button"
                             class="segment"
+                            :aria-label="`${fromMinutes(segment.start)}–${fromMinutes(segment.end === 1440 ? 1439 : segment.end)}: ${nameOf(segment.playlistId)}`"
                             :style="{
                                 flexGrow: segment.end - segment.start,
                                 background: colorOf(segment.playlistId),

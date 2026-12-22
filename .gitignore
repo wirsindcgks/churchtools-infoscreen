@@ -7,5 +7,6 @@ releases/
 *.log
 fixtures/
 test-results/
+crawl-results/
 playwright-report/
 .vitest/

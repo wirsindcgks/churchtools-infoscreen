@@ -113,8 +113,30 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 | `npm run typecheck` | TypeScript, auch in `.vue`-Dateien | nein |
 | `npm run build` | Release-Bündel plus `scripts/check-dist.js`: ein JS-Bündel, kein Inline-Skript, keine Instanz-URL, keine fremde Schriftquelle, Lizenztexte der Schriften, kein Demo-Code | nein |
 | `npm run smoke` | e2e-Tests (Playwright) in **Chromium und WebKit** | **ja** – über die `.env` |
+| `npm run crawl` | Klicktest: klickt sich ohne festen Weg durch alle Bereiche | nein |
 
 Das CI auf GitHub führt die ersten vier bei jedem Push aus; die e2e-Tests laufen nur lokal.
+
+### Klicktest
+
+```sh
+npm run crawl                                   # alle Bereiche, Desktop und Handy (rund 8 Minuten)
+CRAWL_MS=4000 npm run crawl                     # kurzer Durchgang (rund 3 Minuten)
+CRAWL_SEED=7 npm run crawl                      # andere Reihenfolge der Klicks
+npm run crawl -- --grep "handy.*zeitplaene"     # ein Bereich
+```
+
+Der Klicktest öffnet jede Seite des Designers, jeden Baustein, die Steuerung und den Player in einer erfundenen Gemeinde und
+klickt an, was er findet. So kommt er auch dorthin, wo kein geschriebener Test hinsieht. Einige Bereiche laufen zusätzlich ohne
+Rechte oder mit einem ChurchTools, das nicht antwortet. Zur Testinstanz geht keine Anfrage.
+
+- **Der Test schlägt fehl** bei einer Ausnahme, einer Vue-Warnung, einer leeren Seite, `undefined` oder `NaN` im Text und wenn
+  die Seite seitlich rollt.
+- **Alles andere steht im Bericht** `crawl-results/report.md`, mit den Schritten davor: Knöpfe ohne Namen, Tippflächen unter 24 px,
+  abgeschnittener Text, verdeckte Knöpfe. Das sind Hinweise, die jemand ansehen muss.
+- **Einen Befund wiederholen:** denselben Bereich mit demselben `CRAWL_SEED` laufen lassen.
+- **Neue Seite oder neuer Baustein:** in `e2e/crawl/crawl.ts` eintragen. Steht im Bericht „Nicht nachgestellt“, fehlt die
+  Antwort zu diesem Pfad in `e2e/crawl/church.ts`.
 
 ### e2e-Tests
 

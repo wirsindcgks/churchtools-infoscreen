@@ -140,6 +140,36 @@ button.segment:focus-visible {
     box-shadow: 0 0 0 1px var(--d-surface);
     pointer-events: none;
 }
+@media (pointer: coarse) {
+    /* The band stays 10 px, the rows keep apart; the hit area is 24 px high for a finger. */
+    .week {
+        gap: 0;
+    }
+    .strip {
+        height: 24px;
+    }
+    .segment {
+        padding: 7px 0;
+        border-right: 0;
+        background-clip: content-box !important;
+    }
+    .segment + .segment {
+        margin-left: 1px;
+    }
+    /* The round ends of the band: its corner is what the padding leaves of 10 px. */
+    .segment:first-child {
+        border-top-left-radius: 3px 10px;
+        border-bottom-left-radius: 3px 10px;
+    }
+    .segment:not(:has(+ .segment)) {
+        border-top-right-radius: 3px 10px;
+        border-bottom-right-radius: 3px 10px;
+    }
+    .needle {
+        top: 7px;
+        bottom: 7px;
+    }
+}
 .ticks {
     display: flex;
     justify-content: space-between;
