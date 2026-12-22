@@ -366,7 +366,8 @@ eingestellten Zeit von selbst; eine Zeitleiste zeigt, wann es auf welchem Fernse
 ## Mediathek
 
 Bilder und Videos einmal hochladen und überall verwenden. Unter jeder Datei steht, wo sie läuft; „Unbenutzt" hilft
-beim Aufräumen, und vor dem Löschen warnt die Mediathek, wenn eine Datei noch gezeigt wird.
+beim Aufräumen, und vor dem Löschen warnt die Mediathek, wenn eine Datei noch verwendet wird – auch in einem Entwurf
+oder einer Vorlage.
 
 ![Mediathek mit Suche, Filtern und der Angabe, wo ein Bild verwendet wird](bilder/mediathek.png)
 

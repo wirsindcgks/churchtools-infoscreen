@@ -1086,7 +1086,10 @@ describe('ScreenRepository', () => {
             );
             await repo.saveScreen(withTemplate(), { ...save, expectedRevision: null });
             expect(await repo.calendarIdsInUse()).toEqual([9]);
-            expect(await repo.mediaUsage('logo')).toEqual([{ playlist: 'Standard', slide: 'Begrüßung' }]);
+            expect(await repo.mediaUsage('logo')).toMatchObject([
+                { playlist: { name: 'Standard' }, slide: { name: 'Begrüßung' } },
+                { slide: { name: 'Seitenkopf' }, template: true },
+            ]);
         });
 
         it('reads on when the category holds a document of a kind it does not know (an older player with a template)', async () => {

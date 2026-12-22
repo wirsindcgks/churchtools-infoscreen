@@ -46,14 +46,15 @@ export type MediaShow = 'all' | 'used' | 'unused';
 
 /**
  * Where an image is shown, one line per screen: "Foyer › Gottesdienst ›
- * Begrüßung". A playlist no screen runs has no screen in front.
+ * Begrüßung". A playlist no screen runs has no screen in front; a draft and a template say what they are.
  */
 export function usageLines(uses: readonly MediaUse[]): string[] {
-    const lines = uses.flatMap((u) =>
-        u.screens.length
-            ? u.screens.map((s) => `${s.name} › ${u.playlist.name} › ${u.slide.name}`)
-            : [`${u.playlist.name} › ${u.slide.name}`],
-    );
+    const lines = uses.flatMap((u) => {
+        if (u.template) return [t.media.library.inTemplate(u.playlist.name)];
+        const place = `${u.playlist.name} › ${u.slide.name}`;
+        if (u.draft) return [t.media.library.inDraft(place)];
+        return u.screens.length ? u.screens.map((s) => `${s.name} › ${place}`) : [place];
+    });
     return [...new Set(lines)];
 }
 
@@ -121,10 +122,10 @@ export const MEDIA_PAGE = { slug: 'mediathek', name: t.media.title } as const;
 
 export class MediaInUseError extends Error {
     constructor(
-        readonly usage: { playlist: string; slide: string }[],
+        readonly usage: readonly MediaUse[],
         what: string = t.media.kindName.image,
     ) {
-        super(t.media.library.inUse(what, usage.map((u) => `${u.playlist} › ${u.slide}`).join(', ')));
+        super(t.media.library.inUse(what, usageLines(usage).join(', ')));
         this.name = 'MediaInUseError';
     }
 }
@@ -275,11 +276,11 @@ export class MediaLibrary {
         return this.backend.remove(fileId);
     }
 
-    async usage(item: MediaItem): Promise<{ playlist: string; slide: string }[]> {
+    async usage(item: MediaItem): Promise<MediaUse[]> {
         return item.mediaId ? this.repository.mediaUsage(item.mediaId) : [];
     }
 
-    /** Deletes an image or video – unless it is still shown somewhere and `force` is not set. */
+    /** Deletes an image or video – unless it is still needed somewhere (asked afresh, drafts and templates too) and `force` is not set. */
     async remove(item: MediaItem, force = false): Promise<void> {
         const usage = await this.usage(item);
         if (usage.length && !force) throw new MediaInUseError(usage, t.media.kindName[item.kind]);

@@ -202,10 +202,15 @@ export interface ScreenRef {
 
 export type StagedPlaylist = PlaylistDoc & { stage: { width: number; height: number }; revision: number };
 
-/** A place a medium is shown: a slide of a playlist, and the screens that run the playlist. */
+/**
+ * A place a medium is needed: a slide of a playlist, and the screens that run the playlist. `draft` marks a slide nobody
+ * has published yet; for a template (`template`), playlist and slide both name it.
+ */
 export interface MediaUse {
     playlist: { id: string; name: string };
     slide: { id: string; name: string };
+    draft?: true;
+    template?: true;
     /** Empty for a playlist no screen shows – the image is still in use there. */
     screens: ScreenRef[];
 }
@@ -1692,32 +1697,42 @@ export class ScreenRepository {
     }
 
     /**
-     * Where every medium is shown, by media id (Plan.md, Nächste Schritte 18):
+     * Where every medium is needed, by media id (Plan.md, Nächste Schritte 18):
      * one pass over screens, playlists and slides for the whole library, not
-     * one per image. Derived, never stored – so it cannot go stale.
+     * one per image. Slide drafts and templates count like published slides – the library
+     * deletes for good, and what it calls unused must not be missing somewhere. Derived, never stored – so it cannot go stale.
      */
     async mediaUses(): Promise<Map<string, MediaUse[]>> {
         const running = await this.readRunningScreens();
         const screens = running.screens.map((s) => s.doc);
         const slides = new Map((await this.readShownSlides()).map((s) => [s.id, s]));
+        const templates = new Map(running.templates.map((t) => [t.doc.id, t.doc]));
+        const names = new Map(running.playlists.map(({ doc }) => [doc.id, withPlaylistDefaults(doc, screens).name]));
         const uses = new Map<string, MediaUse[]>();
+        const add = (content: Pick<SlideDoc, 'blocks'> & Partial<Pick<SlideDoc, 'background'>>, use: MediaUse) => {
+            for (const mediaId of new Set(referencedMedia(content))) uses.set(mediaId, [...(uses.get(mediaId) ?? []), use]);
+        };
         for (const { doc } of running.playlists) {
-            const playlist = { id: doc.id, name: withPlaylistDefaults(doc, screens).name };
+            const playlist = { id: doc.id, name: names.get(doc.id)! };
             const showing = screensShowing(doc.id, screens, running.playlists.map((p) => p.doc));
             for (const slide of doc.slideIds.map((id) => slides.get(id))) {
-                if (!slide) continue;
-                for (const mediaId of new Set(referencedMedia(slide))) {
-                    const use = { playlist, slide: { id: slide.id, name: slide.name }, screens: showing };
-                    uses.set(mediaId, [...(uses.get(mediaId) ?? []), use]);
-                }
+                if (slide) add(slide, { playlist, slide: { id: slide.id, name: slide.name }, screens: showing });
             }
+        }
+        for (const { playlistId, slide } of await this.drafts.listSlides()) {
+            const playlist = { id: playlistId, name: names.get(playlistId) ?? tr.newPlaylist };
+            add(expandTemplates(slide, templates), { playlist, slide: { id: slide.id, name: slide.name }, draft: true, screens: [] });
+        }
+        for (const template of templates.values()) {
+            const named = { id: template.id, name: template.name };
+            add(template, { playlist: named, slide: named, template: true, screens: [] });
         }
         return uses;
     }
 
     /** Where a medium is shown – asked before deleting it, so nobody deletes blind. */
-    async mediaUsage(mediaId: string): Promise<{ playlist: string; slide: string }[]> {
-        return ((await this.mediaUses()).get(mediaId) ?? []).map((u) => ({ playlist: u.playlist.name, slide: u.slide.name }));
+    async mediaUsage(mediaId: string): Promise<MediaUse[]> {
+        return (await this.mediaUses()).get(mediaId) ?? [];
     }
 
     /**
@@ -1908,7 +1923,7 @@ export class ScreenRepository {
     }
 }
 
-function referencedMedia(slide: SlideDoc): string[] {
+function referencedMedia(slide: Pick<SlideDoc, 'blocks'> & Partial<Pick<SlideDoc, 'background'>>): string[] {
     const ids = slide.blocks.flatMap((b) => {
         if (b.type === 'image' && b.mediaId) return [b.mediaId];
         if (b.type === 'church-header' && b.logoMediaId) return [b.logoMediaId];
@@ -1916,7 +1931,7 @@ function referencedMedia(slide: SlideDoc): string[] {
         if (b.type === 'video' && b.mediaId) return [b.mediaId];
         return [];
     });
-    if (slide.background.kind === 'media') ids.push(slide.background.mediaId);
+    if (slide.background?.kind === 'media') ids.push(slide.background.mediaId);
     return ids;
 }
 
