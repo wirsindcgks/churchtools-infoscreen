@@ -1,8 +1,7 @@
 # Onboarding – der Einstieg je Rolle
 
-Wer mit dem Infoscreen Designer arbeitet, hat eine von drei Rollen. Hier steht für jede, was zu tun ist – in der
-Reihenfolge, in der es passiert. Die Einzelheiten stehen in der [Einrichtungsanleitung](Einrichtung.md), welche
-Rechte wer braucht in der [Rechte-Übersicht](Rechte.md). Was der Designer kann, zeigt die Übersicht
+Wer mit dem Infoscreen Designer arbeitet, hat eine von drei Rollen. Hier steht für jede, was in welcher Reihenfolge zu
+tun ist. Einzelheiten: [Einrichtungsanleitung](Einrichtung.md), Rechte: [Rechte-Übersicht](Rechte.md), Funktionen:
 [Der Designer in Bildern](Funktionen.md).
 
 | Rolle | Wer | Aufgabe |
@@ -41,8 +40,8 @@ Etwa eine halbe Stunde, den Fernseher nicht mitgezählt.
 
 ## Gestalter – Inhalte gestalten
 
-Du brauchst nur die Mitgliedschaft in „Infoscreen-Designer". Was der Designer alles kann, zeigt
-[Der Designer in Bildern](Funktionen.md); hier steht der Weg zur ersten eigenen Folie.
+Du brauchst nur die Mitgliedschaft in „Infoscreen-Designer". Hier steht der Weg zur ersten eigenen Folie, alles Weitere in
+[Der Designer in Bildern](Funktionen.md).
 
 ```mermaid
 flowchart LR
@@ -57,7 +56,7 @@ flowchart LR
 - [ ] **Kachel anklicken** – die laufende Präsentation öffnet sich im Editor.
 - [ ] **Gestalten:** links die Folien, oben **„+ Baustein"**, in der Mitte die Folie. Ein Doppelklick auf einen Text
       schreibt direkt darauf. Das türkise **„?"** erklärt jede Einstellung.
-- [ ] **Speichern musst du nicht** – der Editor sichert alles als **Entwurf**. Die Fernseher sehen davon noch nichts.
+- [ ] **Speichern musst du nicht** – der Editor sichert alles als **Entwurf**, die Fernseher sehen davon noch nichts.
 - [ ] **„Vorschau"** spielt die Präsentation im Vollbild ab, genau wie am Fernseher.
 - [ ] **„Veröffentlichen"** – erst jetzt übernehmen die Fernseher die Änderung.
 
@@ -82,11 +81,11 @@ flowchart LR
 - **Was neu ist**, steht unter **„Über & Neuigkeiten"** unten in der Seitenleiste.
 - **Hell oder dunkel** richtet sich nach deiner Einstellung in ChurchTools: Profilbild oben rechts → **„Mein Profil“** →
   **„Erscheinungsbild“** mit „Hell“, „Dunkel“ oder „Systemeinstellung“. Der Designer hat keinen eigenen Schalter. Die
-  Folien sehen in beiden Fällen gleich aus, so wie später am Fernseher.
+  Folien sehen in beiden Fällen so aus wie am Fernseher.
 
 ## Gerät – der Fernseher
 
-Das Gerät tut nichts selbst; es braucht nur einmal die richtige Adresse.
+Das Gerät braucht nur einmal die richtige Adresse.
 
 - [ ] Ein Administrator hat ein **Geräte-Konto** angelegt und unter **Einstellungen → Adressen der Bildschirme die Adresse** erzeugt.
 - [ ] Die Adresse ist die **Startseite des Kiosk-Browsers**, im Vollbild. Tastatur und Maus braucht es nicht.

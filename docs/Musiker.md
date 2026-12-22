@@ -1,8 +1,8 @@
 # Für Musiker – das Liedblatt vom Handy oder Tablet steuern und mitlesen
 
 Auf dem Bildschirm vor der Band steht der Liedtext mit den Akkorden. Mit dem Handy oder Tablet wählst du, welcher Teil
-gerade zu sehen ist – Strophe, Refrain, Bridge. Oder du liest Text und Akkorde direkt auf deinem Gerät mit, etwa auf dem
-iPad am Notenständer. Du brauchst nichts zu installieren.
+gerade zu sehen ist – Strophe, Refrain, Bridge. Oder du liest auf deinem Gerät mit, etwa auf dem iPad am Notenständer.
+Du brauchst nichts zu installieren.
 
 ## Was du brauchst
 
@@ -15,8 +15,8 @@ iPad am Notenständer. Du brauchst nichts zu installieren.
 So kommst du hin – einer der drei Wege reicht:
 
 - In ChurchTools im Menü auf **„Infoscreen Designer"** tippen.
-- Die Adresse öffnen, die du vom Admin bekommen hast (sie endet auf `/steuerung`). **Tipp:** als Lesezeichen oder auf dem
-  Home-Bildschirm ablegen.
+- Die Adresse vom Admin öffnen (sie endet auf `/steuerung`). **Tipp:** als Lesezeichen oder auf dem Home-Bildschirm
+  ablegen.
 - In der Probe zeigt der Bildschirm einen **QR-Code**, solange noch kein Lied gewählt ist – mit der Kamera scannen.
 
 Solange die Seite offen ist, geht das Gerät nicht in den Ruhezustand – auch nicht das Tablet am Notenständer.
@@ -27,11 +27,13 @@ Solange die Seite offen ist, geht das Gerät nicht in den Ruhezustand – auch n
 
 Die Seite hat drei Teile:
 
-1. **Oben – der Bildschirm.** Links der Pfeil zurück zu ChurchTools, daneben der **Name des Bildschirms** mit dem kleinen
-   Fernseher davor. Gibt es mehrere Bildschirme, tippst du auf den Namen (mit dem kleinen Pfeil) und wählst einen anderen.
+1. **Oben – der Bildschirm.** Links der Pfeil zurück zu ChurchTools, daneben der **Name des Bildschirms** mit einem kleinen
+   Fernseher. Gibt es mehrere Bildschirme, tippst du auf den Namen (mit dem kleinen Pfeil) und wählst einen anderen.
    Rechts das **Auge** für den [Lesemodus](#mitlesen--der-lesemodus). Darunter sagt ein farbiges **Band**, was der Bildschirm
    gerade zeigt: grün **Gottesdienst**, gelb **Probe**, lila **Präsentation**, grau **Zeitplan**.
-2. **Mitte – das Lied.** Die blaue **„Jetzt“-Zeile** sagt, welcher Teil gerade läuft („Refrain · 3 von 5“). Darunter alle Teile als große Kacheln; die blaue läuft gerade. Antippen, und der Bildschirm springt dorthin. Bei einer Präsentation stehen hier stattdessen die Folien als Zeilen.
+2. **Mitte – das Lied.** Die blaue **„Jetzt“-Zeile** sagt, welcher Teil gerade läuft („Refrain · 3 von 5“). Darunter
+   alle Teile als große Kacheln; die blaue läuft gerade. Tippe eine an, und der Bildschirm springt dorthin. Bei einer
+   Präsentation stehen hier stattdessen die Folien als Zeilen.
 3. **Unten – Zurück und Vor.** Links das schmale **Zurück**, rechts das große helle **Vor**; darauf steht klein „Als Nächstes: …".
 
 **Wichtig:** Alle Bildschirme zeigen dasselbe. Tippt jemand anderes in der Band, siehst du das auch auf deinem Handy.
@@ -57,7 +59,7 @@ flowchart LR
 
 1. Im Band oben **„Probe starten"** tippen, die Dauer wählen (1 bis 3 Stunden) und bestätigen. Während eines
    Gottesdienstes gibt es den Knopf nicht – so kann niemand den Bildschirm aus Versehen umschalten.
-   Der Bildschirm braucht dann **einen kurzen Moment** – solange dreht sich ein Kreis mit „Wechselt zur Probe …".
+   Der Bildschirm braucht **einen kurzen Moment** – solange dreht sich ein Kreis mit „Wechselt zur Probe …".
 2. Mit der **Lupe** ein Lied suchen und antippen. Hat es mehrere Arrangements, wählst du darunter das richtige – sie
    stehen dort kurz mit ihrer Tonart, etwa „Standard · G" oder „Neu · A".
 3. Teile antippen oder mit **Vor** und **Zurück** schalten – wie im Gottesdienst. Für das nächste Lied wieder die Lupe.
@@ -70,22 +72,22 @@ ihn unten in der Suche (Lupe).
 
 ## Mitlesen – der Lesemodus
 
-Du möchtest Text und Akkorde vor dir haben, statt zum Bildschirm zu schauen? Tippe oben rechts auf das **Auge**. Dann
-zeigt dein Handy oder Tablet das ganze Lied:
+Du möchtest Text und Akkorde vor dir haben? Tippe oben rechts auf das **Auge**. Dann zeigt dein Handy oder Tablet das
+ganze Lied:
 
 <img src="bilder/steuerung-lesen.png" alt="Der Lesemodus am Handy: oben Bildschirm und Band, darunter das Lied mit Akkorden über dem Text, der laufende Refrain hell, die anderen Teile blass" width="300">
 
 - **Es läuft mit.** Der Teil, der gerade dran ist, steht hell oben; die anderen Teile sind blass. Schaltet jemand weiter,
   rollt die Seite von selbst zum nächsten Teil.
-- **Selbst blättern geht.** Rollst du von Hand weg, erscheint unten **„Zum laufenden Teil"** – ein Tipp, und du bist
-  wieder dort, wo die Band ist.
+- **Selbst blättern geht.** Rollst du weg, erscheint unten **„Zum laufenden Teil"** – ein Tipp, und du bist wieder dort,
+  wo die Band ist.
 - **Schrift größer oder kleiner** mit **−** und **+** neben dem Liedtitel; dazwischen steht die Größe, etwa „130 %“. Ein
   Tipp darauf stellt wieder 100 % ein. Jedes Gerät merkt sich seine Größe. Lange Zeilen brechen um, die Seite rutscht
   nie zur Seite.
 - **Hell oder dunkel.** Neben dem Auge steht im Lesemodus eine **Sonne**: Ein Tipp macht die Seite hell – dunkle Schrift
-  auf Weiß, gut bei Tageslicht oder auf einem Notenständer im Hellen. Der **Mond** stellt wieder dunkel ein. Verlässt du
-  den Lesemodus, ist die Seite wieder dunkel wie auf der Bühne; beim nächsten Lesen ist sie wieder so, wie du sie
-  zuletzt hattest. Jedes Gerät merkt sich das für sich.
+  auf Weiß, gut bei Tageslicht. Der **Mond** stellt wieder dunkel ein. Verlässt du den Lesemodus, ist die Seite wieder
+  dunkel wie auf der Bühne; beim nächsten Lesen ist sie so, wie du sie zuletzt hattest. Jedes Gerät merkt sich das für
+  sich.
 
   <img src="bilder/steuerung-lesen-hell.png" alt="Der Lesemodus hell: dunkle Schrift auf Weiß, Akkorde in Blau, oben rechts der Mond neben dem Auge" width="300">
 - **Nur lesen.** Im Lesemodus kannst du nichts umschalten – keine Kacheln, kein „Vor", kein „Ändern". So schaltet ein
@@ -109,8 +111,7 @@ Lied führt weiter.
 ## Mit einem Presenter statt Tippen
 
 Ein **Bluetooth-Presenter** (die kleine Fernbedienung für Präsentationen) funktioniert auch: mit dem Handy koppeln, die
-Seite offen lassen. Die Taste nach vorn wirkt wie **Vor**, die Taste zurück wie **Zurück**. Das Handy muss dabei
-entsperrt sein.
+Seite offen lassen und das Handy entsperrt halten. Die Taste nach vorn wirkt wie **Vor**, die Taste zurück wie **Zurück**.
 
 ## Wenn etwas nicht klappt
 

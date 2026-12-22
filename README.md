@@ -9,15 +9,15 @@
 
 Mit dem Infoscreen Designer gestaltet eure Gemeinde die Bildschirme im Foyer selbst – im Browser, direkt in
 [ChurchTools](https://church.tools) und ohne Programmierkenntnisse. Termine, Gruppen und Räume kommen live aus
-ChurchTools und erscheinen von selbst auf dem Bildschirm. Ein Fernseher mit Kiosk-Browser zeigt das Ergebnis.
+ChurchTools. Ein Fernseher mit Kiosk-Browser zeigt das Ergebnis.
 
 ![Der Editor: Folien, Bausteine, Bildfläche und Inspektor](docs/bilder/editor.png)
 
 ## Was ihr damit macht
 
 - **Folien gestalten wie in einem Folien-Editor:** Text, Bilder, Uhr, Countdown, QR-Code, Galerie, Video und mehr
-  per Drag and drop, Text direkt auf der Folie, mit dem Finger genauso wie mit der Maus. Die Vorschau zeigt genau das,
-  was der Fernseher zeigt – auch am Handy und auf dem Tablet.
+  per Drag and drop, Text direkt auf der Folie, mit Finger oder Maus. Die Vorschau zeigt genau das, was der Fernseher
+  zeigt – auch am Handy und auf dem Tablet.
 - **Ausprobieren ohne Risiko:** Der Editor sichert jede Änderung als Entwurf; die Fernseher zeigen sie erst nach
   „Veröffentlichen".
 - **Inhalte aus ChurchTools zeigen:** Termine als Liste oder als Karten (auf Wunsch mit Ort, Raum und Diensten),
@@ -28,9 +28,9 @@ ChurchTools und erscheinen von selbst auf dem Bildschirm. Ein Fernseher mit Kios
   Zeit von selbst.
 - **Mehrere Bildschirme:** quer oder hochkant, jeder unter einer festen Adresse. Die Startseite zeigt, was jeder
   Bildschirm gerade zeigt und ob er online ist.
-- **Einheitliches Aussehen:** Farben, Schriften und Darstellung der Termine legt ihr einmal für alle Bildschirme fest.
-  Bilder lädt ihr einmal in die Mediathek und nutzt sie überall. Einen Seitenkopf baut ihr einmal als Vorlage – ändert
-  ihr ihn, ändern sich alle Folien mit.
+- **Einheitliches Aussehen:** Farben, Schriften und Darstellung der Termine legt ihr einmal für alle Bildschirme fest,
+  Bilder lädt ihr einmal in die Mediathek. Einen Seitenkopf baut ihr einmal als Vorlage – ändert ihr ihn, ändern sich
+  alle Folien mit.
 
 Mehr Bilder zeigt [**Der Designer in Bildern**](docs/Funktionen.md).
 
@@ -44,7 +44,7 @@ Mehr Bilder zeigt [**Der Designer in Bildern**](docs/Funktionen.md).
 
 1. **Paket laden:** das ZIP unter [Releases](https://github.com/wirsindcgks/churchtools-infoscreen/releases)
    herunterladen.
-2. **Hochladen:** in ChurchTools in der Extension-Verwaltung hochladen.
+2. **Hochladen:** in der Extension-Verwaltung von ChurchTools.
 3. **Einrichten:** Ein Assistent legt die Gruppen für Gestalter und Geräte samt Rechten an – mit einem Knopf.
 4. **Gestalten:** Folien bauen, Präsentation und Bildschirm zusammenstellen, die Adresse des Bildschirms im Kiosk-Browser
    des Fernsehers eintragen.
@@ -75,8 +75,8 @@ nach Freigabe durch einen Administrator.
 ## Stand
 
 Die aktuelle Version steht unter [Releases](https://github.com/wirsindcgks/churchtools-infoscreen/releases). Bei uns
-zeigen seit dem 6. Oktober 2026 zwei Fernseher im Foyer ihre Folien damit; getestet ist es auf ChurchTools 3.140.2. Was
-sich je Version geändert hat, steht im [Changelog](CHANGELOG.md), was als Nächstes kommt, in [`Plan.md`](Plan.md). Fehler und Wünsche gerne im
+laufen damit seit dem 6. Oktober 2026 zwei Fernseher im Foyer; getestet ist es auf ChurchTools 3.140.2. Änderungen je
+Version stehen im [Changelog](CHANGELOG.md), was als Nächstes kommt, in [`Plan.md`](Plan.md). Fehler und Wünsche gerne im
 [Issue-Tracker](https://github.com/wirsindcgks/churchtools-infoscreen/issues).
 
 ## Mitentwickeln
