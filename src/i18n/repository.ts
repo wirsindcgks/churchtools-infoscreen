@@ -13,6 +13,11 @@ export const tr = {
         (playlist ? ` (in „${playlist}")` : '') +
         (by ? `, von ${by}` : '') +
         '.',
+    /** A tab from before an update of the extension: it must not save over what the newer one stored. */
+    newerData: 'Der Infoscreen Designer wurde inzwischen aktualisiert. Bitte lade diese Seite neu – mit dem alten Stand würde Speichern neue Inhalte löschen. Hilft das nicht, installiert ein Administrator die neueste Version.',
+    /** Some slides arrived, the presentation did not: screens may show both states mixed. */
+    partlyPublished: (reason: string) =>
+        `Nur ein Teil der Folien wurde veröffentlicht (${reason}). Deine Änderungen sind noch da – bitte veröffentliche noch einmal.`,
     draftConflict: (revision: number, by: string | undefined) =>
         `Der Entwurf wurde inzwischen weitergeführt (Stand ${revision}` + (by ? `, von ${by}` : '') + ').',
     draftsUnavailable: 'Entwürfe sind nicht verfügbar: Die Kategorie „Entwürfe" fehlt, oder das Recht darauf.',

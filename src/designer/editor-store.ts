@@ -11,6 +11,7 @@ import { blockCalendarIds, DEFAULT_THEME, SCHEMA_VERSION, sameStage, type Block,
 import {
     ConflictError,
     copySlide,
+    PartialPublishError,
     SlideConflictError,
     type ConflictInfo,
     type LoadedPlaylist,
@@ -18,6 +19,7 @@ import {
     type ScreenRepository,
     type SlideConflictInfo,
 } from '../store/screen-repository';
+import { isNewer } from '../store/guarded-kv';
 import { DraftConflictError, DraftsUnavailableError, type DraftConflictInfo } from '../store/drafts';
 import { t } from '../i18n/designer';
 import { tr } from '../i18n/repository';
@@ -137,6 +139,8 @@ export const useEditorStore = defineStore('editor', () => {
     const draftFromOpen = ref(false);
     const draftConflict = ref<DraftConflictInfo | null>(null);
     const draftError = ref<string | null>(null);
+    /** What is open was stored by a newer build and is shown without what this one does not know: nothing may be saved over it. */
+    const outdated = ref(false);
     let draftTimer: ReturnType<typeof setTimeout> | null = null;
     let draftSaving: Promise<void> | null = null;
     let lastDraftStart = 0;
@@ -384,6 +388,8 @@ export const useEditorStore = defineStore('editor', () => {
         templates.value = storedTemplates;
         screens.value = loaded.screens;
         reset({ playlist: loaded.playlist, slides: loaded.slides }, loaded.playlist.revision, loaded.sharedWith);
+        outdated.value = [loaded.playlist, ...loaded.slides, ...(stored ? [stored.playlist, ...stored.slides] : [])].some(isNewer);
+        if (outdated.value) error.value = tr.newerData;
         embedded.value = Object.fromEntries(loaded.embedded.map((e) => [e.playlist.id, { playlist: e.playlist, slides: e.slides }]));
         embeddedIn.value = loaded.embeddedIn;
         if (!stored || !draft.value) return;
@@ -1497,6 +1503,11 @@ export const useEditorStore = defineStore('editor', () => {
     }
 
     async function writeDraft(repo: ScreenRepository, bundle: PlaylistBundle): Promise<boolean> {
+        if (outdated.value) {
+            draftError.value = tr.newerData;
+            draftStatus.value = 'error';
+            return false;
+        }
         const json = bundleJson.value;
         const playlistId = bundle.playlist.id;
         draftStatus.value = 'saving';
@@ -1574,6 +1585,11 @@ export const useEditorStore = defineStore('editor', () => {
             status.value = 'error';
             return false;
         }
+        if (outdated.value) {
+            error.value = tr.newerData;
+            status.value = 'error';
+            return false;
+        }
         status.value = 'publishing';
         error.value = null;
         clearDraftTimer();
@@ -1607,6 +1623,10 @@ export const useEditorStore = defineStore('editor', () => {
                 conflict.value = e.current;
                 status.value = 'conflict';
             } else {
+                // What arrived carries the new time: publishing again then finds no conflict with this very save.
+                if (e instanceof PartialPublishError) {
+                    for (const s of draft.value.slides) if (e.slideIds.includes(s.id)) s.updatedAt = e.writtenAt;
+                }
                 error.value = e instanceof Error ? e.message : String(e);
                 status.value = 'error';
             }

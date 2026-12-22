@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readSettings } from '../model/read';
 import { SCHEMA_VERSION, type SettingsDoc } from '../model/schema';
-import { releasedClickScreens, releasedRehearsalScreens, settingsToSave } from './settings-doc';
+import { changedFields, releasedClickScreens, releasedRehearsalScreens, settingsToSave } from './settings-doc';
 
 const stored: SettingsDoc = {
     schema: { major: 1, minor: 19 },
@@ -77,5 +77,23 @@ describe('settingsToSave', () => {
         expect(releasedRehearsalScreens(settings, [])).toEqual([]);
         expect(releasedRehearsalScreens({}, [{ id: 'a' }])).toEqual([]);
         expect(releasedRehearsalScreens(null, [{ id: 'a' }])).toEqual([]);
+    });
+});
+
+describe('changedFields', () => {
+    it('leaves alone what another page saved since this one read the settings', () => {
+        const before = { designerGroupId: 11, deviceGroupId: 12, musicianGroupId: undefined, createdGroupIds: [11, 12] };
+        const current: SettingsDoc = { ...stored, musicianGroupId: 13, createdGroupIds: [11, 12, 13] };
+        const changes = changedFields(before, { ...before, designerGroupId: 21 }, current);
+        expect(changes).toEqual({ designerGroupId: 21 });
+        expect(settingsToSave(current, changes)).toMatchObject({ designerGroupId: 21, musicianGroupId: 13, createdGroupIds: [11, 12, 13] });
+    });
+
+    it('adds and removes created groups on top of those stored now, and clears a field given up', () => {
+        const current: SettingsDoc = { ...stored, createdGroupIds: [11, 12, 13] };
+        expect(changedFields({ createdGroupIds: [11, 12] }, { createdGroupIds: [11, 12, 14] }, current)).toEqual({ createdGroupIds: [11, 12, 13, 14] });
+        expect(changedFields({ createdGroupIds: [11, 12] }, { createdGroupIds: undefined }, current)).toEqual({ createdGroupIds: [13] });
+        const changes = changedFields({ peopleGroupId: 5 }, { peopleGroupId: undefined }, current);
+        expect(changes).toHaveProperty('peopleGroupId', undefined);
     });
 });

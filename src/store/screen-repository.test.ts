@@ -448,6 +448,20 @@ describe('ScreenRepository', () => {
                 });
             });
 
+            it('finishes a save that broke off halfway when it is tried again', async () => {
+                const { first, second } = await twoPlaylists();
+                const changes = [
+                    { playlistId: first, expectedRevision: 0, banner: banner() },
+                    { playlistId: second, expectedRevision: 1, banner: banner() },
+                ];
+                await repo.changelogSettled();
+                kv.failFromWrite = kv.writes.length + 1;
+                await expect(repo.saveBanners(changes, { updatedBy: 'Anna' })).rejects.toThrow('simulated failure');
+                kv.failFromWrite = null;
+                expect((await repo.saveBanners(changes, { updatedBy: 'Anna' })).map((p) => p.id)).toEqual([second]);
+                expect((await repo.loadPlaylist(first)).playlist.banner?.text).toBe('Heute Parkplatz gesperrt');
+            });
+
             it('writes nothing when one of several revisions is stale', async () => {
                 const { first, second } = await twoPlaylists();
                 // Someone else saved the second playlist in between – its revision is now 2, not the assumed 1.

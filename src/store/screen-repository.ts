@@ -39,6 +39,7 @@ import { playlistStand } from '../model/stand';
 import { agendaRuleCalendars } from '../player/schedule';
 import { expandTemplates, templateIdsOf } from '../model/templates';
 import {
+    bannerKey,
     blockCalendarIds,
     CUSTOM_FONT_PREFIX,
     INTERACTION_WAIT_SECONDS,
@@ -64,6 +65,7 @@ import {
     THEME_ID,
     type ThemeDoc,
 } from '../model/schema';
+import { GuardedKv } from './guarded-kv';
 import type { KvBackend, KvCategory, KvValue } from './kv';
 import { LOCALE, tp } from '../i18n/player';
 import { tr } from '../i18n/repository';
@@ -152,6 +154,18 @@ export class SlideConflictError extends Error {
     constructor(readonly current: SlideConflictInfo) {
         super(tr.slideConflict(current.slide.name, current.playlist, current.updatedBy));
         this.name = 'SlideConflictError';
+    }
+}
+
+/** A publish that broke off after some slides were written: they carry `writtenAt` now, the rest and the playlist are as before. */
+export class PartialPublishError extends Error {
+    constructor(
+        readonly slideIds: string[],
+        readonly writtenAt: string,
+        cause: unknown,
+    ) {
+        super(tr.partlyPublished(errorMessage(cause)), { cause });
+        this.name = 'PartialPublishError';
     }
 }
 
@@ -365,6 +379,7 @@ export class ScreenRepository {
     /** The value of the position of each screen (by `ScreenDoc.id`), once known – so that a write is one request. */
     private readonly positionValueIds = new Map<string, number>();
     /** The drafts of playlists and slides (Plan.md 79, Paket E). */
+    private readonly kv: GuardedKv;
     readonly drafts: DraftStore;
     /** The changelog (Plan.md 100): written after a save has succeeded, never part of it. */
     readonly changelog: ChangelogStore;
@@ -377,11 +392,12 @@ export class ScreenRepository {
      * Without them every address passes: development and tests, where the instance sits behind a proxy.
      */
     constructor(
-        private readonly kv: KvBackend,
+        kv: KvBackend,
         private readonly mediaOrigins: readonly string[] = [],
     ) {
-        this.drafts = new DraftStore(kv);
-        this.changelog = new ChangelogStore(kv);
+        this.kv = new GuardedKv(kv);
+        this.drafts = new DraftStore(this.kv);
+        this.changelog = new ChangelogStore(this.kv);
     }
 
     /**
@@ -1300,9 +1316,11 @@ export class ScreenRepository {
 
     /**
      * The designers' save (Plan.md, F): one playlist and its slides. Slides
-     * first, the playlist last and with the revision – a save that breaks off
-     * halfway leaves the old order visible, and two designers saving the same
-     * playlist notice each other. Screens and schedules stay untouched.
+     * first, the playlist last and with the revision – two designers saving the
+     * same playlist notice each other. A save that breaks off halfway leaves the
+     * old order, but slides already written show at once (the store has no
+     * transactions); {@link PartialPublishError} names them, so that saving again
+     * finishes the job. Screens and schedules stay untouched.
      *
      * With `changedSlideIds` only those slides are written (Plan.md 49): a
      * slide that another playlist shows too must not be overwritten with the
@@ -1342,6 +1360,7 @@ export class ScreenRepository {
         }
         const playlist: StagedPlaylist = {
             ...bundle.playlist,
+            schema: { ...SCHEMA_VERSION },
             revision: current + 1,
             updatedBy: options.updatedBy,
             updatedAt: now,
@@ -1359,6 +1378,8 @@ export class ScreenRepository {
             for (const doc of shared) {
                 const onDisk = storedDocs.get(doc.id);
                 if (!onDisk || onDisk.updatedAt === doc.updatedAt) continue;
+                // Already there, only the time differs: this very save reached the store before, though its answer did not come back.
+                if (sameSlide(onDisk, doc)) continue;
                 // savePlaylist stamps a playlist and its slides with the same time – that finds who saved the slide.
                 const saver = others.find((p) => p.doc.slideIds.includes(doc.id) && p.doc.updatedAt === onDisk.updatedAt);
                 throw new SlideConflictError({
@@ -1369,13 +1390,23 @@ export class ScreenRepository {
                 });
             }
         }
-        const slides = toWrite.map((doc) => serialize({ ...doc, updatedAt: now }));
+        const slides = toWrite.map((doc) => serialize({ ...doc, schema: { ...SCHEMA_VERSION }, updatedAt: now }));
         const text = serialize(playlist);
 
         const ids = await this.ensureCategories();
         const storedSlides = await this.valueIdsById('slides');
-        for (const [i, doc] of toWrite.entries()) await this.upsert(ids.slides, storedSlides.get(doc.id), slides[i]!);
-        await this.kv.updateValue(ids.playlists, stored.valueId, text);
+        this.kv.assertWritable(ids.playlists, [stored.valueId]);
+        this.kv.assertWritable(ids.slides, toWrite.map((doc) => storedSlides.get(doc.id)));
+        const written: string[] = [];
+        try {
+            for (const [i, doc] of toWrite.entries()) {
+                await this.upsert(ids.slides, storedSlides.get(doc.id), slides[i]!);
+                written.push(doc.id);
+            }
+            await this.kv.updateValue(ids.playlists, stored.valueId, text);
+        } catch (error) {
+            throw written.length ? new PartialPublishError(written, now, error) : error;
+        }
         const before = new Set(stored.doc.slideIds);
         const names = new Map(bundle.slides.map((s) => [s.id, s.name]));
         const removed = stored.doc.slideIds.filter((id) => !playlist.slideIds.includes(id)).length;
@@ -1407,7 +1438,9 @@ export class ScreenRepository {
      * Sets or clears the band on several playlists at once, for "Hinweise"
      * (Plan.md, Nächste Schritte 34): only the playlist documents, never
      * their slides. Every revision is checked before anything is written, so
-     * a conflict on one playlist does not leave the others half-saved.
+     * a conflict on one playlist does not leave the others half-saved. One that
+     * already has the wanted band is left alone – so trying again after a save
+     * that broke off halfway is no conflict with one's own first half.
      */
     async saveBanners(
         changes: { playlistId: string; expectedRevision: number; banner: Banner | null }[],
@@ -1415,11 +1448,13 @@ export class ScreenRepository {
     ): Promise<StagedPlaylist[]> {
         const now = (options.now ?? new Date()).toISOString();
         const running = await this.readRunningScreens();
-        const targets = changes.map((change) => {
+        const targets = changes.flatMap((change) => {
             const stored = running.playlists.find((p) => p.doc.id === change.playlistId);
             if (!stored) throw new PlaylistNotFoundError(change.playlistId);
             const current = stored.doc.revision ?? 0;
             if (current !== change.expectedRevision) {
+                const has = stored.doc.banner ? bannerKey(stored.doc.banner) : null;
+                if (has === (change.banner ? bannerKey(change.banner) : null)) return [];
                 throw new ConflictError({
                     name: withPlaylistDefaults(stored.doc, running.screens.map((s) => s.doc)).name,
                     revision: current,
@@ -1427,10 +1462,11 @@ export class ScreenRepository {
                     updatedAt: stored.doc.updatedAt,
                 });
             }
-            return { change, stored };
+            return [{ change, stored }];
         });
 
         const ids = await this.ensureCategories();
+        this.kv.assertWritable(ids.playlists, targets.map(({ stored }) => stored.valueId));
         const saved: StagedPlaylist[] = [];
         for (const { change, stored } of targets) {
             const playlist: StagedPlaylist = {
@@ -1931,6 +1967,12 @@ function parseId(value: KvValue): string | null {
 
 function rethrowIfTooNew(error: unknown): void {
     if (error instanceof SchemaTooNewError) throw error;
+}
+
+/** The same slide but for when and with which version it was stored; both read by this build, so the keys stand in the same order. */
+function sameSlide(a: SlideDoc, b: SlideDoc): boolean {
+    const content = (doc: SlideDoc) => serialize({ ...doc, schema: { ...SCHEMA_VERSION }, updatedAt: '' });
+    return content(a) === content(b);
 }
 
 function errorMessage(error: unknown): string {
