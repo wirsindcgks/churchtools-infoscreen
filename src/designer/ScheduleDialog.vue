@@ -23,6 +23,7 @@ import { vTip } from './tip';
 import {
     createAppointmentRule,
     createTimeRule,
+    endsNextDay,
     dayTimeline,
     fromMinutes,
     PALETTE,
@@ -424,6 +425,7 @@ function segmentLabel(segment: { start: number; end: number; playlistId: string 
                                         data-testid="rule-to"
                                         @change="setTime(index, 'to', ($event.target as HTMLInputElement).value)"
                                     >
+                                    <span v-if="endsNextDay(rule)" class="muted" data-testid="rule-next-day">{{ t.schedules.nextDay }}</span>
                                 </label>
                             </div>
 
@@ -705,11 +707,16 @@ ol {
     flex: 1;
 }
 .days {
-    display: inline-flex;
+    display: flex;
+    width: 100%;
+    max-width: calc(7 * 2.4em + 6 * 4px);
     gap: 4px;
 }
+/* All seven stay in one row on a phone: they give way instead of pushing the dialog wider. */
 .day {
-    min-width: 2.4em;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
     min-height: 2.1em;
     border: 1px solid var(--d-divider);
     border-radius: var(--d-radius);

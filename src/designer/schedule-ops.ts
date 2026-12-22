@@ -8,7 +8,7 @@ import type { Appointment } from '../appointments/normalize';
 import { zonedParts, zonedTimeToInstant } from '../appointments/zoned';
 import { t } from '../i18n/designer';
 import { sameStage, type AppointmentEndPoint, type AppointmentPoint, type PlaylistDoc, type ScheduleRule, type ScreenDoc } from '../model/schema';
-import { matchingRuleIndex, ruleWindow } from '../player/schedule';
+import { matchingRuleIndex, ruleWindow, timeRuleMinutes } from '../player/schedule';
 
 export type TimeRule = Extract<ScheduleRule, { kind: 'time' }>;
 export type AppointmentRule = Extract<ScheduleRule, { kind: 'appointment' }>;
@@ -114,7 +114,7 @@ export function scheduleProblems(screen: ScreenDoc, playlists: PlaylistDoc[]): s
             if (!rule.weekdays.length) problems.push(t.schedules.problems.noWeekday(label));
             if (!/^\d{2}:\d{2}$/.test(rule.from) || !/^\d{2}:\d{2}$/.test(rule.to)) {
                 problems.push(t.schedules.problems.timeFormat(label));
-            } else if (toMinutes(rule.to) <= toMinutes(rule.from)) {
+            } else if (rule.to === rule.from && rule.to !== '00:00') {
                 problems.push(t.schedules.problems.timeOrder(label));
             }
         } else {
@@ -220,9 +220,14 @@ export function weekdaysLabel(days: readonly number[]): string {
         .join(', ');
 }
 
+/** Whether a time rule runs beyond midnight; one until midnight itself does not. */
+export function endsNextDay(rule: { from: string; to: string }): boolean {
+    return timeRuleMinutes(rule).to > 24 * 60;
+}
+
 /** A rule in one line: "So 09:00–12:00" or "30 Min. vor Beginn bis 10 Min. nach Beginn von Terminen in Gottesdienste". */
 export function ruleSummary(rule: ScheduleRule, calendarName: (id: number) => string): string {
-    if (rule.kind === 'time') return `${weekdaysLabel(rule.weekdays)} ${rule.from}–${rule.to}`;
+    if (rule.kind === 'time') return `${weekdaysLabel(rule.weekdays)} ${rule.from}–${rule.to}${endsNextDay(rule) ? ` ${t.schedules.nextDay}` : ''}`;
     const calendars = rule.calendarIds.map(calendarName).join(', ');
     const { from, to } = ruleWindow(rule);
     return t.schedules.appointmentSummary(pointLabel(from), pointLabel(to), calendars);
