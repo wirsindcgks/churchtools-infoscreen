@@ -515,6 +515,21 @@ describe('the live agenda (schema 1.61, Plan.md 118)', () => {
         expect(api.fetchAgenda).not.toHaveBeenCalledWith(5);
     });
 
+    it('brings an event of the evening before only while it still counts, and asks for no agenda of one long over', async () => {
+        vi.mocked(api.fetchEventList).mockResolvedValue([
+            { id: 1, startDate: '2026-12-24T09:00:00Z', endDate: '2026-12-24T10:00:00Z', calendar: { domainIdentifier: '2' } },
+            { id: 2, startDate: '2026-12-24T22:00:00Z', endDate: '2026-12-24T23:30:00Z', calendar: { domainIdentifier: '2' } },
+            { id: 3, startDate: '2026-12-25T09:00:00Z', endDate: '2026-12-25T10:00:00Z', calendar: { domainIdentifier: '2' } },
+        ]);
+        vi.mocked(api.fetchAgenda).mockClear();
+        vi.mocked(api.fetchAgenda).mockResolvedValue({ items: [{ title: 'Begrüßung', duration: 300 }] });
+        const from = new Date('2026-12-24T23:00:00Z');
+        const events = await churchToolsPlayerData.agendaEvents([2], from, new Date('2026-12-25T23:00:00Z'), 'Europe/Berlin', { stillAt: new Date('2026-12-24T23:10:00Z') });
+        expect(events.map((e) => e.eventId)).toEqual([2, 3]);
+        expect(vi.mocked(api.fetchEventList).mock.lastCall![0].toISOString()).toBe('2026-12-23T23:00:00.000Z');
+        expect(api.fetchAgenda).not.toHaveBeenCalledWith(1);
+    });
+
     it('writes the names of the service groups into the notes of the points, once; without the names the notes stay (Plan.md 119)', async () => {
         vi.mocked(api.fetchEventList).mockResolvedValue([{ id: 1, startDate: '2026-11-10T10:00:00Z', endDate: '2026-11-10T11:00:00Z', calendar: { domainIdentifier: '2' } }]);
         vi.mocked(api.fetchAgenda).mockResolvedValue({ items: [{ title: 'Lesung', duration: 60, serviceGroupNotes: [{ serviceGroupId: 7, note: 'Mikro 2' }] }] });

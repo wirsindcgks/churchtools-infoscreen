@@ -353,7 +353,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         const clock = checkClock(serverDate, now);
         clockSkewMs = clock.skewMs ?? 0;
         const needs = appointmentNeeds(state.screen.screen, state.screen.slides, state.screen.allowedServiceIds ?? []);
-        const window = appointmentWindow(now, timeZone, needs.days);
+        const window = appointmentWindow(now, timeZone, needs.days, 1);
         const appointments = needs.calendarIds.length
             ? await data.appointments(needs.calendarIds, window.from, window.to, timeZone, { rooms: needs.rooms, services: needs.services, roomTypeIds: state.screen.roomTypeIds, tags: needs.tags, releasedCalendarIds: state.screen.screenCalendarIds })
             : [];
@@ -391,9 +391,11 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         // The agendas are decoration too: a failure keeps the last ones. The positions are not asked here but by `agendaCycle`.
         const agendaCalendars = [...new Set([...agendaNeeds(state.screen.slides), ...agendaRuleCalendars(state.screen.screen)])].sort((a, b) => a - b);
         const agendaWindow = appointmentWindow(now, timeZone, 1);
+        // One from last night stays as long as its position is read – not all day with its closing part.
+        const stillAt = new Date(now.getTime() - Math.max(POLL_AFTER_MS, agendaRuleBufferMs(state.screen.screen)));
         const agendaEvents = !agendaCalendars.length
             ? undefined
-            : await data.agendaEvents(agendaCalendars, agendaWindow.from, agendaWindow.to, timeZone, { sheets: sheetsNeeded(state.screen.slides) }).catch((error: unknown) => {
+            : await data.agendaEvents(agendaCalendars, agendaWindow.from, agendaWindow.to, timeZone, { sheets: sheetsNeeded(state.screen.slides), stillAt }).catch((error: unknown) => {
                   console.warn('Ablaufpläne konnten nicht geladen werden:', error);
                   return state.agenda?.events;
               });

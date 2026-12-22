@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotAuthenticatedError, WrongPersonError } from '../ct/client';
+import type { Appointment } from '../appointments/normalize';
 import { SchemaTooNewError } from '../model/read';
 import { DEMO_BUNDLE } from '../dev/demo';
 import { DEFAULT_THEME, type Block } from '../model/schema';
@@ -16,6 +17,7 @@ import type { PlayerData } from './data';
 import type { ClickDoc } from '../agenda/control';
 import type { PositionDoc } from '../model/position';
 import { askServiceWorkerHasPage } from './service-worker';
+import { activePlaylistId } from './schedule';
 import { INTERVALS } from './timing';
 
 const NOW = new Date('2026-10-04T08:00:00Z');
@@ -464,7 +466,7 @@ describe('player controller', () => {
         const agendaPosition = vi.fn<PlayerData['agendaPosition']>(async () => samplePosition);
         const player = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents, agendaPosition }), deps);
         await player.start();
-        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false });
+        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false, stillAt: expect.any(Date) });
         expect(player.state.agenda?.events).toHaveLength(1);
         expect(deps.saved[0]?.agendaEvents).toHaveLength(1);
         // The position arrives with the fast loop and is not part of what is saved.
@@ -647,12 +649,28 @@ describe('player controller', () => {
         return { ...base, screen: { ...base.screen, schedule: [rule] } };
     };
 
+    it('keeps the playlist of a rule running after midnight for an appointment that ended the evening before', async () => {
+        const base = loaded();
+        const rule = { kind: 'appointment' as const, playlistId: 'nachher', calendarIds: [2], minutesBefore: 0, minutesAfter: 0, from: { anchor: 'end' as const, minutes: 0 }, to: { anchor: 'end' as const, minutes: 30 } };
+        const screen = { ...base, screen: { ...base.screen, schedule: [rule] } };
+        const mass = { calendarId: 2, start: new Date('2026-12-24T21:30:00Z'), end: new Date('2026-12-24T22:45:00Z'), tagIds: [] } as unknown as Appointment;
+        // As ChurchTools answers: nothing that ended before `from`.
+        const appointments = vi.fn<PlayerData['appointments']>(async (_ids, from) => (mass.end >= from ? [mass] : []));
+        // 0:05 in Berlin, twenty minutes after the end.
+        const night = new Date('2026-12-24T23:05:00Z');
+        const player = createPlayer('demo', fakeData({ loadScreen: async () => screen, appointments, serverDate: async () => night.toUTCString() }), { ...fakeDeps(), now: () => night });
+        await player.start();
+        const context = { now: night, timeZone: 'Europe/Berlin', clockConfirmed: true, appointments: player.state.appointments };
+        expect(activePlaylistId(screen.screen, context)).toBe('nachher');
+        player.stop();
+    });
+
     it('loads and reads the agenda for a rule that ends with it, without an agenda block (Plan.md 118)', async () => {
         const agendaEvents = vi.fn<PlayerData['agendaEvents']>(async () => [agendaEvent(0)]);
         const agendaPosition = vi.fn<PlayerData['agendaPosition']>(async () => samplePosition);
         const player = createPlayer('demo', fakeData({ loadScreen: async () => withAgendaRule(), agendaEvents, agendaPosition }), fakeDeps());
         await player.start();
-        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false });
+        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false, stillAt: expect.any(Date) });
         await vi.advanceTimersByTimeAsync(INTERVALS.agendaMs * 1.5);
         expect(agendaPosition).toHaveBeenCalledWith(1);
         expect(player.state.agenda?.positions[1]).toEqual(samplePosition);
