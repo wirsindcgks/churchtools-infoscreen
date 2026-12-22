@@ -295,6 +295,10 @@ const decision = computed(() => {
 
 const hasAppointmentRules = computed(() => rules.value.some((r) => r.kind === 'appointment'));
 const hasAgendaEnd = computed(() => rules.value.some((r) => r.kind === 'appointment' && ruleWindow(r).to.anchor === 'agendaEnd'));
+
+function segmentLabel(segment: { start: number; end: number; playlistId: string }): string {
+    return `${fromMinutes(segment.start)}–${fromMinutes(segment.end === 1440 ? 1439 : segment.end)}: ${nameOf(segment.playlistId)}`;
+}
 </script>
 
 <template>
@@ -517,10 +521,10 @@ const hasAgendaEnd = computed(() => rules.value.some((r) => r.kind === 'appointm
                         <button
                             v-for="segment in timeline"
                             :key="segment.start"
-                            v-tip="`${fromMinutes(segment.start)}–${fromMinutes(segment.end === 1440 ? 1439 : segment.end)}: ${nameOf(segment.playlistId)}`"
+                            v-tip="segmentLabel(segment)"
                             type="button"
                             class="segment"
-                            :aria-label="`${fromMinutes(segment.start)}–${fromMinutes(segment.end === 1440 ? 1439 : segment.end)}: ${nameOf(segment.playlistId)}`"
+                            :aria-label="segmentLabel(segment)"
                             :style="{
                                 flexGrow: segment.end - segment.start,
                                 background: colorOf(segment.playlistId),

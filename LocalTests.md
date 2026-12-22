@@ -128,12 +128,13 @@ npm run crawl -- --grep "handy.*zeitplaene"     # ein Bereich
 
 Der Klicktest öffnet jede Seite des Designers, jeden Baustein, die Steuerung und den Player in einer erfundenen Gemeinde und
 klickt an, was er findet. So kommt er auch dorthin, wo kein geschriebener Test hinsieht. Einige Bereiche laufen zusätzlich ohne
-Rechte oder mit einem ChurchTools, das nicht antwortet. Zur Testinstanz geht keine Anfrage.
+Rechte oder mit einem ChurchTools, das nicht antwortet. Zur Testinstanz geht keine Anfrage. Ein laufender
+Dev-Server dieses Ordners muss vorher beendet sein.
 
 - **Der Test schlägt fehl** bei einer Ausnahme, einer Vue-Warnung, einer leeren Seite, `undefined` oder `NaN` im Text und wenn
   die Seite seitlich rollt.
 - **Alles andere steht im Bericht** `crawl-results/report.md`, mit den Schritten davor: Knöpfe ohne Namen, Tippflächen unter 24 px,
-  abgeschnittener Text, verdeckte Knöpfe. Das sind Hinweise, die jemand ansehen muss.
+  abgeschnittener Text, verdeckte oder aus dem Bild ragende Knöpfe, Meldungen in der Konsole. Das sind Hinweise, die jemand ansehen muss.
 - **Einen Befund wiederholen:** denselben Bereich mit demselben `CRAWL_SEED` laufen lassen.
 - **Neue Seite oder neuer Baustein:** in `e2e/crawl/crawl.ts` eintragen. Steht im Bericht „Nicht nachgestellt“, fehlt die
   Antwort zu diesem Pfad in `e2e/crawl/church.ts`.

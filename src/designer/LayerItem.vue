@@ -115,6 +115,10 @@ function hint(event: PointerEvent, id: string | null): void {
         position: absolute;
         inset: -2px -8px;
     }
+    /* Locked, it takes no more of the row than its own size: a tap beside it chooses the row. */
+    .layer-list .layer-handle:disabled::after {
+        content: none;
+    }
 }
 .layer-list .layer-handle:disabled {
     opacity: 0.3;

@@ -9,6 +9,10 @@ export interface AreaResult {
     area: string;
     seed: number;
     clicks: number;
+    /** `false`: the test broke off, the area is covered only in part. */
+    finished: boolean;
+    /** The steps before it broke off. */
+    last: string[];
     /** Paths of ChurchTools nobody made up – there the test sees only an error. */
     unknown: string[];
     findings: { what: string; count: number; steps: string[] }[];
@@ -33,6 +37,7 @@ function write(): void {
         }
     }
     const unknown = [...new Set(results.flatMap((r) => r.unknown))].sort();
+    const broken = results.filter((r) => !r.finished).map((r) => `${r.view} ${r.area} (${r.last.join(' → ')})`);
     const clicks = results.reduce((sum, r) => sum + r.clicks, 0);
     const lines = [
         '# Klicktest',
@@ -40,6 +45,7 @@ function write(): void {
         `${results.length} Bereiche, ${clicks} Schritte, Startwert ${results[0]?.seed ?? '–'}, ${all.size} Befunde.`,
         '',
         ...[...all].sort(([a], [b]) => a.localeCompare(b)).flatMap(([what, f]) => [`- **${what}** – ${f.count}×, ${f.where.slice(0, 4).join(', ')}${f.where.length > 4 ? ` und ${f.where.length - 4} weitere` : ''}`, `  - Schritte: ${f.steps.join(' → ')}`]),
+        ...(broken.length ? ['', `Abgebrochen: ${broken.join(', ')}`] : []),
         ...(unknown.length ? ['', `Nicht nachgestellt: ${unknown.map((p) => `\`${p}\``).join(', ')}`] : []),
         '',
         `Schritte je Bereich: ${results.map((r) => `${r.view} ${r.area} ${r.clicks}`).join(', ')}`,

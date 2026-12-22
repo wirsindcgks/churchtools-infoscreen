@@ -1294,6 +1294,8 @@ function onKey(event: KeyboardEvent): void {
     height: calc(100vh - var(--editor-top, 0px));
     height: calc(100dvh - var(--editor-top, 0px));
     min-height: 480px;
+    /* A block may be wider than the page ("Genaue Maße"): its frame ends at the edge instead of making the page roll sideways. */
+    overflow-x: clip;
     /* The calm ground the cards and the stage lie on (Plan.md 79, B3). */
     background: var(--d-workspace);
 }

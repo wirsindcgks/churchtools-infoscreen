@@ -14,7 +14,8 @@ import { OUT, type AreaResult } from './report';
 const BUDGET_MS = Number(process.env.CRAWL_MS ?? 20_000);
 const SEED = Number(process.env.CRAWL_SEED ?? 1);
 const BASE = '/ccm/infoscreen-designer/';
-const HEAVY = /^(Ausnahme|Vue|Leere Seite|Rohtext|Seite rollt seitlich)/;
+const HANGS_MS = 2000;
+const HEAVY = /^(Ausnahme|Reagiert|Vue|Leere Seite|Rohtext|Seite rollt seitlich)/;
 
 interface Area {
     name: string;
@@ -26,6 +27,8 @@ interface Area {
     seed?: (page: Page) => Promise<void>;
     /** From the opened page to where the clicking starts. */
     enter?: (page: Page) => Promise<void>;
+    /** Nothing to click there. */
+    still?: boolean;
     /** Controls in here come first. */
     focus?: string;
 }
@@ -58,7 +61,7 @@ const AREAS: Area[] = [
     })),
     { name: 'steuerung', path: 'steuerung' },
     { name: 'steuerung-probe', path: 'steuerung', seed: startRehearsal },
-    { name: 'player', path: 'player?screen=demo' },
+    { name: 'player', path: 'player?screen=demo', still: true },
     { name: 'unbekannte-seite', path: 'gibt-es-nicht' },
     { name: 'editor-ohne-rechte', church: 'powerless', enter: openEditor },
     { name: 'editor-abbruch', enter: openEditor, breaksDown: true },
@@ -145,7 +148,7 @@ function inspect(page: Page, width: number): Promise<string[]> {
                 if (!p || p === document.documentElement || p === document.body) out.push(`Ragt aus dem Bild: ${name(e)}`);
             }
             // A link within a sentence is as high as its line.
-            if (phone && e.tagName === 'BUTTON' && testid(e) !== 'reset-demo' && !e.closest('p') && (b.width < 24 || b.height < 24) && !reachable(e)) {
+            if (phone && e.tagName === 'BUTTON' && !field.disabled && testid(e) !== 'reset-demo' && !e.closest('p') && (b.width < 24 || b.height < 24) && !reachable(e)) {
                 // It may only lie at the edge of what rolls: once more from the middle.
                 e.scrollIntoView({ block: 'center' });
                 if (!reachable(e)) out.push(`Tippfläche unter 24 px: ${name(e)}`);
@@ -166,6 +169,23 @@ function coveredBy(e: Element): string | null {
     return `<${hit.tagName.toLowerCase()} class="${hit.className}"> in [${holder?.dataset.testid ?? ''}]`;
 }
 
+/** Numbers from 0 to n − 1 that look random but are the same for the same seed and area (mulberry32). */
+function dice(seed: number, area: string): (n: number) => number {
+    let state = [...area].reduce((sum, c) => Math.imul(sum, 31) + c.charCodeAt(0), Math.imul(seed, 7919)) >>> 0;
+    return (n) => {
+        state = (state + 0x6d2b79f5) >>> 0;
+        let x = Math.imul(state ^ (state >>> 15), state | 1);
+        x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+        return Math.floor((((x ^ (x >>> 14)) >>> 0) / 4_294_967_296) * n);
+    };
+}
+
+/** A page that is just being left cannot be asked; every other error is one of this test and must not pass for "nothing found". */
+function unlessLeaving(error: unknown): [] {
+    if (/context was destroyed|navigat|Cannot find context/i.test(String(error))) return [];
+    throw error;
+}
+
 const TEXTS = ['', 'Ä ö ß „Test“ <b>&', 'Sehr langer Text ohne Ende '.repeat(8)];
 const NUMBERS = ['0', '-5', '99999', '7'];
 
@@ -175,8 +195,7 @@ for (const view of VIEWS) {
         for (const area of AREAS) {
             test(area.name, async ({ page, baseURL }) => {
                 const width = view.use.viewport.width;
-                let random = SEED * 7919 + [...area.name].reduce((sum, c) => sum * 31 + c.charCodeAt(0), width) % 1_000_003;
-                const next = (n: number) => (random = (random * 1_103_515_245 + 12_345) % 2_147_483_648) % n;
+                const next = dice(SEED, `${view.name} ${area.name}`);
 
                 const unknown = new Set<string>();
                 const found = new Map<string, { count: number; steps: string[] }>();
@@ -219,76 +238,87 @@ for (const view of VIEWS) {
                 };
                 /** Only what still stands after a moment counts – a page on its way is no fault. */
                 const look = async () => {
-                    const all = await inspect(page, width).catch(() => []);
+                    const all = await inspect(page, width).catch(unlessLeaving);
                     all.filter((x) => found.has(x)).forEach(report);
                     const first = all.filter((x) => !found.has(x));
                     if (!first.length) return;
                     await page.waitForTimeout(350);
-                    const again = new Set(await inspect(page, width).catch(() => []));
+                    const again = new Set(await inspect(page, width).catch(unlessLeaving));
                     first.filter((x) => again.has(x)).forEach(report);
                 };
 
-                await enter();
-                await look();
-                const home = new URL(page.url()).pathname;
-                const done = new Set<string>();
-                const end = Date.now() + BUDGET_MS;
                 let clicks = 0;
-                let idle = 0;
-                let restarts = 0;
-                while (Date.now() < end && restarts < 4) {
-                    // One page per test: a link away is followed, looked at and left again.
-                    if (new URL(page.url()).pathname !== home) {
-                        await page.waitForTimeout(300);
-                        await look();
-                        await enter();
-                        continue;
-                    }
-                    const open = (await items(page, area.focus).catch(() => [])).filter((x) => !done.has(x.key));
-                    if (!open.length) {
-                        await page.keyboard.press('Escape');
-                        await page.waitForTimeout(150);
-                        if (++idle > 2) {
-                            idle = 0;
-                            restarts++;
-                            await enter();
-                        }
-                        continue;
-                    }
-                    idle = 0;
-                    const near = open.filter((x) => x.near);
-                    const pool = near.length && next(10) < 8 ? near : open;
-                    const item = pool[next(pool.length)]!;
-                    done.add(item.key);
-                    const id = item.key.split('|')[2];
-                    steps.push(`${item.tag.toLowerCase()}${item.type ? `:${item.type}` : ''} „${item.label}“ (${id})`);
-                    const target = page.locator(`[data-crawl="${item.i}"]`).first();
-                    try {
-                        if (item.type === 'range' || item.type === 'color') continue;
-                        if (item.tag === 'SELECT') await target.selectOption({ index: next(3) }, { timeout: 1500 });
-                        else if (item.tag === 'TEXTAREA' || (item.tag === 'INPUT' && !['checkbox', 'radio', 'button'].includes(item.type))) {
-                            const values = item.type === 'number' ? NUMBERS : item.type === 'time' ? ['23:59'] : item.type === 'date' ? ['2026-12-31'] : TEXTS;
-                            await target.fill(values[next(values.length)]!, { timeout: 1500 });
-                            await target.press('Tab', { timeout: 1500 });
-                        } else await target.click({ timeout: 1500 });
-                    } catch (e) {
-                        if (!/intercepts pointer events/.test(String(e))) continue;
-                        // An open menu or the backdrop of a dialog covers on purpose; a field may be hidden under its own label (tiles, switches).
-                        await page.keyboard.press('Escape');
-                        await page.waitForTimeout(200);
-                        const by = await target.evaluate(coveredBy).catch(() => null);
-                        if (by) report(`Verdeckt, nicht klickbar: „${item.label}“ (${id}) durch ${by}`);
-                        else await target.evaluate((el) => (el as HTMLElement).click()).catch(() => undefined);
-                    }
-                    clicks++;
-                    await page.waitForTimeout(100);
+                let finished = false;
+                const heavy = () => [...found].filter(([what]) => HEAVY.test(what)).map(([what, f]) => ({ what, steps: f.steps }));
+                try {
+                    await enter();
                     await look();
+                    const home = new URL(page.url()).pathname;
+                    const done = new Set<string>();
+                    const end = Date.now() + BUDGET_MS;
+                    let idle = 0;
+                    let restarts = 0;
+                    while (Date.now() < end && restarts < 4) {
+                        // One page per test: a link away is followed, looked at and left again.
+                        if (new URL(page.url()).pathname !== home) {
+                            await page.waitForTimeout(300);
+                            await look();
+                            await enter();
+                            continue;
+                        }
+                        const open = (await items(page, area.focus).catch(unlessLeaving)).filter((x) => !done.has(x.key));
+                        if (!open.length) {
+                            await page.keyboard.press('Escape');
+                            await page.waitForTimeout(150);
+                            if (++idle > 2) {
+                                idle = 0;
+                                restarts++;
+                                await enter();
+                            }
+                            continue;
+                        }
+                        idle = 0;
+                        const near = open.filter((x) => x.near);
+                        const pool = near.length && next(10) < 8 ? near : open;
+                        const item = pool[next(pool.length)]!;
+                        done.add(item.key);
+                        const id = item.key.split('|')[2];
+                        steps.push(`${item.tag.toLowerCase()}${item.type ? `:${item.type}` : ''} „${item.label}“ (${id})`);
+                        const target = page.locator(`[data-crawl="${item.i}"]`).first();
+                        try {
+                            if (item.type === 'range' || item.type === 'color') continue;
+                            if (item.tag === 'SELECT') await target.selectOption({ index: next(3) }, { timeout: 1500 });
+                            else if (item.tag === 'TEXTAREA' || (item.tag === 'INPUT' && !['checkbox', 'radio', 'button'].includes(item.type))) {
+                                const values = item.type === 'number' ? NUMBERS : item.type === 'time' ? ['23:59'] : item.type === 'date' ? ['2026-12-31'] : TEXTS;
+                                await target.fill(values[next(values.length)]!, { timeout: 1500 });
+                                await target.press('Tab', { timeout: 1500 });
+                            } else await target.click({ timeout: 1500 });
+                        } catch (e) {
+                            if (!/intercepts pointer events/.test(String(e))) continue;
+                            // An open menu or the backdrop of a dialog covers on purpose; a field may be hidden under its own label (tiles, switches).
+                            await page.keyboard.press('Escape');
+                            await page.waitForTimeout(200);
+                            // With a limit: Escape may have closed what the control stood in.
+                            const by = await target.evaluate(coveredBy, undefined, { timeout: 500 }).catch(() => null);
+                            if (by) report(`Verdeckt, nicht klickbar: „${item.label}“ (${id}) durch ${by}`);
+                            else await target.evaluate((el) => (el as HTMLElement).click(), undefined, { timeout: 500 }).catch(() => undefined);
+                        }
+                        clicks++;
+                        await page.waitForTimeout(100);
+                        const asked = Date.now();
+                        await page.evaluate(() => undefined).catch(unlessLeaving);
+                        if (Date.now() - asked > HANGS_MS) report('Reagiert über 2 s nicht');
+                        await look();
+                    }
+                    finished = true;
+                } finally {
+                    // Also when it broke off: what it found until then belongs in the report.
+                    const result: AreaResult = { view: view.name, area: area.name, seed: SEED, clicks, finished, last: finished ? [] : steps.slice(-8), unknown: [...unknown], findings: [...found].map(([what, f]) => ({ what, ...f })) };
+                    fs.mkdirSync(OUT, { recursive: true });
+                    fs.writeFileSync(`${OUT}/${view.name}-${area.name}.json`, JSON.stringify(result, null, 1));
                 }
-
-                const result: AreaResult = { view: view.name, area: area.name, seed: SEED, clicks, unknown: [...unknown], findings: [...found].map(([what, f]) => ({ what, ...f })) };
-                fs.mkdirSync(OUT, { recursive: true });
-                fs.writeFileSync(`${OUT}/${view.name}-${area.name}.json`, JSON.stringify(result, null, 1));
-                expect(result.findings.filter((f) => HEAVY.test(f.what))).toEqual([]);
+                expect(heavy()).toEqual([]);
+                if (!area.still) expect(clicks, 'nichts zum Anklicken gefunden').toBeGreaterThan(0);
             });
         }
     });

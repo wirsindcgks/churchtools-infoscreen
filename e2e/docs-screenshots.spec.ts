@@ -1,7 +1,7 @@
 /**
  * The pictures of the documentation (docs/bilder), for people new to the
  * designer: `npm run docs:screenshots`. Everything ChurchTools would answer is
- * made up here – a "Gemeinde am Markt" with its calendars, appointments,
+ * made up (`fake-church.ts`) – a "Gemeinde am Markt" with its calendars, appointments,
  * logo and pictures – so that no name, appointment or picture of a real
  * instance ends up in the repository. Every write is answered here too and
  * never reaches the instance. Skipped in the normal test run.
