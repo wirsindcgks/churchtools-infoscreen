@@ -34,6 +34,8 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 18. **Nachfolgenden Termin anzeigen** (Punkt 140) – Wunsch von außen im ChurchTools-Forum (HBUERGER, 2026-12-21): vor und nach dem Gottesdienst den Termin der nächsten Woche zeigen statt des laufenden. Veröffentlicht mit `v0.77.0`, im Forum beantwortet am 2026-12-22. Offen: an einem Sonntag am Bildschirm sehen, dann ins Archiv.
 19. **Durchsicht auf Fehler und Datenverlust, mit Klicktest** (Punkt 141) – sechs Korrekturen (PRs 482–487) und der Klicktest als eigener PR, gebaut am 2026-12-22, **veröffentlicht mit `v0.77.1`**. Offen: Probe des Offline-Starts am Fernseher, drei Entscheidungen des Nutzers.
 20. **Einstellungen ordnen und Texte kürzen** (Punkt 142) – die kleine Fassung nach den Entwürfen vom 2026-12-22; gebaut, unveröffentlicht. Offen: Durchsicht des Nutzers, dann ins nächste Release.
+21. **Liedblatt: deutsche Akkorde und Überschriften** (Punkt 143) – gebaut, unveröffentlicht. Offen: an einem Lied mit deutscher ChordPro-Datei am Bühnenmonitor ansehen.
+22. **Zeitregeln über Mitternacht** (Punkt 144) – gebaut, unveröffentlicht. Offen: nach dem Release eine Regel über Mitternacht am Bildschirm sehen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -647,6 +649,16 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Texte:** kurz steht da, was man zum Bedienen braucht, der Rest hinter „Mehr dazu“. Sichtbar bleiben die Datenschutz-Hinweise und was noch zu tun ist (die Mitglieder von „Infoscreen-People“).
     - **Namen und Symbole:** „Personen auf Bildschirmen“ statt „Gruppen für ‚Personen‘“; „Gruppen und Rechte“ mit Schloss, Karte und Seitenkopf tragen dasselbe Symbol.
     - **Verworfen:** die Freigaben auf einer Seite mit einem „Speichern“. Sie wäre lang, die Datenschutz-Hinweise gingen darin unter, und „Musiker“ wird mit einer Leitungssteuerung ohnehin umgebaut (Punkt 136).
+
+143. **Liedblatt: deutsche Akkorde und Überschriften** *(gefunden bei der Durchsicht am 2026-12-22)*. **Gebaut, unveröffentlicht.** Beim Umrechnen in die Tonart des Arrangements blieben `Hm` und `C6/9` stehen, während die Nachbarn wanderten; Wörter in Klammern wurden zu falschen Akkorden („[Chorus]“ → „Dhorus“).
+    - **Notennamen:** Steht in der Datei ein H (Akkord, Bass oder Tonart), gelten die deutschen Namen: H ist der Ton unter C, B der darunter. Umgerechnet wird in derselben Schreibweise. Ohne H bleibt B der englische Ton.
+    - **Überschriften:** „Vers“, „Vorspiel“, „Zwischenspiel“, „Schluss“, „Nachspiel“, auch mit Doppelpunkt; „[Chorus]“ allein in einer Zeile ist eine Überschrift.
+    - **Bewusst nicht:** kleingeschriebene Mollakkorde („am“, „e“) – sie sind von Text in Klammern nicht sicher zu unterscheiden.
+
+144. **Zeitregeln über Mitternacht** *(gefunden bei der Durchsicht am 2026-12-22)*. **Gebaut, unveröffentlicht**, Schema 1.73. „22:00–02:00“ und „bis 00:00“ lehnte der Dialog ab und riet zu zwei Regeln; die erste endete dann spätestens um 23:59, und jede Nacht lief kurz die Standard-Präsentation.
+    - **Jetzt:** Liegt „bis“ vor „von“, endet die Regel am Folgetag; der Wochentag ist der des Beginns. „00:00“ ist Mitternacht, „00:00–00:00“ der ganze Tag. Dialog und Seite „Zeitpläne“ schreiben „(Folgetag)“ dazu.
+    - **Bestehende Regeln „bis 23:59“** laufen ohne Zutun bis Mitternacht.
+    - **Ältere Player** führen eine solche Regel nicht aus, sie zeigen bis zum Neuladen die nächste passende Regel oder die Standard-Präsentation.
 
 ### Verzeichnis der erledigten Punkte
 
