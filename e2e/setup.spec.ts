@@ -58,15 +58,33 @@ test('the overview is one column of whole rows: symbol, title with its sentence,
     }
     await expect(rows.first()).not.toContainText('Öffnen');
     await expect(rows.first().locator('.settings-card-icon')).toBeVisible();
-    await expect(rows.first().locator('h2')).toBeVisible();
+    await expect(rows.first().locator('h3')).toBeVisible();
     // The mark stands between the words and the arrow.
     const mark = page.locator('[data-testid^="settings-status-"]').first();
     await expect(mark).toBeVisible({ timeout: 15_000 });
     const row = mark.locator('xpath=ancestor::a[1]');
-    const [markBox, titleBox, arrowBox] = await Promise.all([mark.boundingBox(), row.locator('h2').boundingBox(), row.locator('.settings-card-forward').boundingBox()]);
+    const [markBox, titleBox, arrowBox] = await Promise.all([mark.boundingBox(), row.locator('h3').boundingBox(), row.locator('.settings-card-forward').boundingBox()]);
     expect(markBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width - 1);
     expect(arrowBox!.x).toBeGreaterThanOrEqual(markBox!.x + markBox!.width - 1);
     if (test.info().project.name === 'chromium') await page.screenshot({ path: 'test-results/setup-overview.png' });
+});
+
+test('the overview groups its cards under headings, and the finer points wait behind "Mehr dazu"', async ({ page }) => {
+    await page.goto('./einstellungen');
+    const cards = (section: string) => page.getByTestId(`settings-section-${section}`).locator('[data-testid^="settings-card-"]');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Einrichtung', 'Bildschirme', 'Was Bildschirme zeigen dürfen']);
+    await expect(cards('setup').first()).toContainText('Gruppen und Rechte');
+    await expect(cards('screens').first()).toContainText('Adressen der Bildschirme');
+    await expect(cards('shown')).toHaveCount(4);
+
+    await page.getByTestId('settings-card-people').click();
+    await expect(page.getByTestId('setup-heading')).toHaveText('Personen auf Bildschirmen');
+    const more = page.getByTestId('people-groups').locator('details');
+    await expect(more.locator('p').first()).toBeHidden();
+    await more.getByText('Mehr dazu').click();
+    await expect(more.locator('p').first()).toBeVisible();
+    // What concerns privacy is never folded away.
+    await expect(page.getByText('Datenschutz beachten')).toBeVisible();
 });
 
 // Reads groups and rights of the test instance, writes nothing.

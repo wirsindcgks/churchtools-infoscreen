@@ -127,12 +127,12 @@ const HEADERS: Record<SetupPage, { icon: IconName; title: string; intro: string 
         intro: t.setup.overview.intro,
     },
     groups: {
-        icon: 'person',
+        icon: 'lock',
         title: t.setup.groups.title,
         intro: t.setup.groups.intro,
     },
     tv: {
-        icon: 'tv',
+        icon: 'link',
         title: t.setup.tv.title,
         intro: t.setup.tv.intro,
     },
@@ -301,7 +301,7 @@ function abilityHint(button: SettingsButton): string | null {
 /** The wiki category the assistant created itself – the only one it may ever delete (Plan.md, F). */
 const createdWikiCategoryId = ref<number | null>(null);
 const assistant = reactive({ allowed: false, running: false, log: [] as string[], error: null as string | null });
-/** What the last „Eigene Gruppe" run reported – kept apart, so the page „Gruppen für Personen" does not repeat an assistant run of the other page. */
+/** What the last „Eigene Gruppe" run reported – kept apart, so the page „Personen auf Bildschirmen" does not repeat an assistant run of the other page. */
 const peopleOwn = reactive({ ran: false, log: [] as string[], error: null as string | null });
 function keepPeopleOwn(): void {
     peopleOwn.ran = true;
@@ -1780,7 +1780,7 @@ const musiciansStatus = computed<CardStatus | null>(() => {
 const overviewCards = computed(() => {
     const wiki = settingsLoaded.value && wikiCategory.value && !demo.value;
     const cards: { key: string; route: string; icon: IconName; title: string; intro: string; status: CardStatus | null; dim?: boolean }[] = [
-        { key: 'groups', route: 'setup-groups', icon: 'people', title: t.setup.groups.title, intro: t.setup.groups.intro, status: groupsStatus.value },
+        { key: 'groups', route: 'setup-groups', icon: 'lock', title: t.setup.groups.title, intro: t.setup.groups.intro, status: groupsStatus.value },
         { key: 'tv', route: 'setup-tv', icon: 'link', title: t.setup.tv.title, intro: t.setup.tv.intro, status: null },
     ];
     if (wiki) {
@@ -1805,6 +1805,16 @@ const overviewCards = computed(() => {
         });
     }
     return cards;
+});
+
+/** The cards under three headings: set up once, needed per screen, released for the screens. */
+const overviewSections = computed(() => {
+    const words = t.setup.overview.sections;
+    return [
+        { key: 'setup', title: words.setup, keys: ['groups', 'wiki'] },
+        { key: 'screens', title: words.screens, keys: ['tv', 'musicians'] },
+        { key: 'shown', title: words.shown, keys: ['services', 'rooms', 'calendars', 'people'] },
+    ].map(({ key, title, keys }) => ({ key, title, cards: overviewCards.value.filter((card) => keys.includes(card.key)) }));
 });
 
 // RouterView keeps this instance: arriving on the page later loads the services then.
@@ -1927,34 +1937,37 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
             <template v-else>
                 <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-                <div v-if="page === 'overview'" class="cards">
-                    <component
-                        :is="card.dim ? 'div' : RouterLink"
-                        v-for="card in overviewCards"
-                        :key="card.key"
-                        class="d-card settings-card"
-                        :class="{ 'settings-card--dim': card.dim }"
-                        :to="card.dim ? undefined : { name: card.route }"
-                        :aria-disabled="card.dim || undefined"
-                        :data-testid="`settings-card-${card.key}`"
-                    >
-                        <span class="settings-card-icon"><Icon :name="card.icon" :size="20" /></span>
-                        <span class="settings-card-body">
-                            <h2>{{ card.title }}</h2>
-                            <p class="muted">{{ card.intro }}</p>
-                        </span>
-                        <span
-                            v-if="card.status"
-                            class="status"
-                            :class="`status--${card.status.tone}`"
-                            :data-testid="`settings-status-${card.key}`"
+                <template v-if="page === 'overview'">
+                    <section v-for="section in overviewSections" :key="section.key" class="cards" :aria-labelledby="`cards-${section.key}`" :data-testid="`settings-section-${section.key}`">
+                        <h2 :id="`cards-${section.key}`" class="cards-title">{{ section.title }}</h2>
+                        <component
+                            :is="card.dim ? 'div' : RouterLink"
+                            v-for="card in section.cards"
+                            :key="card.key"
+                            class="d-card settings-card"
+                            :class="{ 'settings-card--dim': card.dim }"
+                            :to="card.dim ? undefined : { name: card.route }"
+                            :aria-disabled="card.dim || undefined"
+                            :data-testid="`settings-card-${card.key}`"
                         >
-                            <Icon v-if="card.status.tone === 'ok'" name="check" :size="12" />
-                            {{ card.status.text }}
-                        </span>
-                        <Icon v-if="!card.dim" name="forward" class="settings-card-forward" />
-                    </component>
-                </div>
+                            <span class="settings-card-icon"><Icon :name="card.icon" :size="20" /></span>
+                            <span class="settings-card-body">
+                                <h3>{{ card.title }}</h3>
+                                <p class="muted">{{ card.intro }}</p>
+                            </span>
+                            <span
+                                v-if="card.status"
+                                class="status"
+                                :class="`status--${card.status.tone}`"
+                                :data-testid="`settings-status-${card.key}`"
+                            >
+                                <Icon v-if="card.status.tone === 'ok'" name="check" :size="12" />
+                                {{ card.status.text }}
+                            </span>
+                            <Icon v-if="!card.dim" name="forward" class="settings-card-forward" />
+                        </component>
+                    </section>
+                </template>
 
                 <template v-if="page === 'groups'">
                     <p class="lead">{{ t.setup.groups.lead }}</p>
@@ -1964,7 +1977,11 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                         <template v-if="createdGroupIds.length">
                             <p>{{ t.setup.groups.done(groupName('designer'), groupName('device')) }}</p>
                             <p v-if="peopleGroupId !== null" data-testid="people-group-hint">{{ t.setup.groups.donePeople(groups.find((g) => g.id === peopleGroupId)?.name ?? GROUP_NAMES.people) }}</p>
-                            <p class="muted small">{{ t.setup.groups.doneHint }}</p>
+                            <p>{{ t.setup.groups.doneHint }}</p>
+                            <details class="more-info">
+                                <summary>{{ t.setup.more }}</summary>
+                                <p>{{ t.setup.groups.doneDetail }}</p>
+                            </details>
                             <div class="actions">
                                 <button
                                     class="d-btn d-btn--primary"
@@ -2172,8 +2189,12 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                 <template v-if="page === 'people'">
                     <!-- Plan.md 112, Stück 2a: an administrator releases existing groups for the block "Personen". -->
                     <section class="d-card card" data-testid="people-groups">
+                        <h2>{{ t.setup.peopleGroups.heading }}</h2>
                         <p class="lead">{{ t.setup.peopleGroups.lead }}</p>
-                        <p class="muted">{{ t.setup.peopleGroups.detail }}</p>
+                        <details class="more-info">
+                            <summary>{{ t.setup.more }}</summary>
+                            <p v-for="text in t.setup.peopleGroups.detail" :key="text">{{ text }}</p>
+                        </details>
                         <p v-if="!settingsLoaded" class="empty">{{ t.common.loading }}</p>
                         <template v-else>
                             <label class="d-field">
@@ -2243,7 +2264,10 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                         </div>
                         <h2>{{ t.setup.personFields.title }}</h2>
                         <p class="lead">{{ t.setup.personFields.lead }}</p>
-                        <p class="muted">{{ t.setup.personFields.detail }}</p>
+                        <details class="more-info">
+                            <summary>{{ t.setup.more }}</summary>
+                            <p v-for="text in t.setup.personFields.detail" :key="text">{{ text }}</p>
+                        </details>
                         <p v-if="!settingsLoaded" class="empty">{{ t.common.loading }}</p>
                         <template v-else>
                             <p v-if="!personFieldsFailed && personFieldInfo" class="muted" data-testid="person-fields-reach">
@@ -2552,6 +2576,30 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
     grid-template-columns: minmax(0, 1fr);
     gap: var(--d-space-3);
 }
+.cards + .cards {
+    margin-top: var(--d-space-3);
+}
+.cards-title {
+    margin: 0;
+    color: var(--d-text-muted);
+    font-size: 1em;
+    font-weight: var(--d-weight-heading);
+}
+/* The finer points under a short text, for whoever wants them. */
+.more-info summary {
+    width: fit-content;
+    color: var(--d-accent);
+    cursor: pointer;
+}
+.setup .more-info p {
+    margin: var(--d-space-2) 0 0;
+    color: var(--d-text-muted);
+}
+@media (pointer: coarse) {
+    .more-info summary {
+        padding: 10px 0;
+    }
+}
 .settings-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -2587,7 +2635,7 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
     gap: var(--d-space-1);
     min-width: 0;
 }
-.settings-card-body h2 {
+.settings-card-body h3 {
     margin: 0;
     font-size: 1.15em;
     font-weight: var(--d-weight-heading);
