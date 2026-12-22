@@ -105,6 +105,21 @@ function hint(event: PointerEvent, id: string | null): void {
     color: var(--d-text-faint);
     cursor: grab;
 }
+@media (pointer: coarse) {
+    /* The grip stays small; a finger reaches it across the whole row's height and to the symbol beside it. */
+    .layer-list .layer-handle {
+        position: relative;
+    }
+    .layer-list .layer-handle::after {
+        content: '';
+        position: absolute;
+        inset: -2px -8px;
+    }
+    /* Locked, it takes no more of the row than its own size: a tap beside it chooses the row. */
+    .layer-list .layer-handle:disabled::after {
+        content: none;
+    }
+}
 .layer-list .layer-handle:disabled {
     opacity: 0.3;
     cursor: default;

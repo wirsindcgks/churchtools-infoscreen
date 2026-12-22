@@ -32,6 +32,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 16. **Lesemodus auf der Handyseite** (Punkt 138) – das Liedblatt mit Akkorden zum Mitlesen, etwa am iPad, über einen Knopf mit Auge; alle Musiker gleich, keine eigene Rolle. Entschieden: Akkorde und Text, keine Noten und PDFs. Gebaut am 2026-11-27 (mitlaufen, nur lesen, Schrift „−“/„+“, Rand am Tablet), **veröffentlicht mit `v0.75.0`**; nach dem ersten Test am Handy **`v0.75.1`**: nichts rollt seitlich bei großer Schrift, die Größe steht zwischen „−“ und „+“ und setzt per Tipp auf 100 % zurück. Offen: am iPad und am Handy mit dem Fernseher durchspielen.
 17. **Hell auch beim Steuern?** (Archiv Punkt 139) – offene Frage: vorerst nicht, die Bühnensteuerung bleibt dunkel; hell gibt es nur im Lesemodus. Wieder aufgreifen, wenn Musiker es wünschen (etwa Gottesdienst im Freien); dann stünden Sonne/Mond immer in der Kopfzeile, und die Signalfarben der Steuerung bräuchten je eine helle Fassung.
 18. **Nachfolgenden Termin anzeigen** (Punkt 140) – Wunsch von außen im ChurchTools-Forum (HBUERGER, 2026-12-21): vor und nach dem Gottesdienst den Termin der nächsten Woche zeigen statt des laufenden. Veröffentlicht mit `v0.77.0`, im Forum beantwortet am 2026-12-22. Offen: an einem Sonntag am Bildschirm sehen, dann ins Archiv.
+19. **Durchsicht auf Fehler und Datenverlust, mit Klicktest** (Punkt 141) – sechs Korrekturen (PRs 482–487) und der Klicktest als eigener PR, gebaut am 2026-12-22. Offen: zusammenführen und veröffentlichen (Termin-Regeln über Mitternacht am besten vor Heiligabend), Probe des Offline-Starts am Fernseher, drei Entscheidungen des Nutzers.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -628,6 +629,16 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - **Bausteine:** „Nächster Termin“ und die **Terminliste** (die Liste beginnt mit dem ersten nicht ausgelassenen Termin). **Nicht** der Countdown – der zählt gerade auf den nahen Termin.
       - **Designer:** Schalter „Nachfolgenden Termin anzeigen“, darunter „Termine auslassen, die gerade laufen oder in weniger als [2 Std. ▾] beginnen“; in der Terminliste sinngemäß. Übersicht im Designer und einheitliche Klappmenüs mitdenken.
     - **Gebaut am 2026-12-21, veröffentlicht mit `v0.77.0`:** Schema 1.72, optional `skipSoonMinutes` (15 bis 720, ganze Minuten) an `NextAppointmentBlock` und `AppointmentListBlock` (`src/model/schema.ts`; fehlt = aus, ältere Player übergehen es). `selectUpcoming` (`src/appointments/normalize.ts`) lässt Termine mit `start < now + Vorlauf` weg; durchgereicht in `NextAppointmentView.vue` und `AppointmentListView.vue` (die Liste ruft es nur an einer Stelle auf). Inspektor: neuer Baustein `SkipSoonField.vue` (Schalter `skip-soon`, Standard 120 Minuten; Klappmenü `skip-soon-minutes` mit 15 Min. bis 12 Std., ein gespeicherter fremder Wert bleibt als eigener Eintrag), eingesetzt in `NextAppointmentInspector.vue` und `AppointmentListInspector.vue` (Liste mit eigenem Wortlaut im Plural); kein `quick`. Texte in `designer.ts` und `help.ts`, Anwenderdoku in `docs/Funktionen.md`. Tests: `normalize.test.ts` (die sechs Fälle der Entscheidung plus „ohne Option unverändert“), `read.test.ts`. Offen zum Veröffentlichen: im Changelog HBUERGER mit Link zum Forenbeitrag danken; im Forum antworten.
+
+141. **Durchsicht auf Fehler und Datenverlust, mit Klicktest** *(Nutzer, 2026-12-22)*. Das ganze Repository gelesen, die Befunde nach Gewicht geordnet und einzeln behoben, jeder Zweig für sich:
+    - **Mediathek** (PR 482): Entwürfe und Vorlagen zählen als Verwendung, bevor ein Bild gelöscht wird.
+    - **Zeitplan** (PR 483): Termin-Regeln laufen über Mitternacht weiter (Christmette, Silvester).
+    - **Speichern** (PR 484): Ein alter Tab überschreibt nichts Neueres, ein abgebrochenes Veröffentlichen lässt sich fortsetzen, Einstellungen schreiben nur Geändertes.
+    - **Rechte** (PR 485): aus Präsentationen entfernte Folien zählen nicht mehr.
+    - **Offline** (PR 486): Die Kopie des Players enthält seine Skripte und Stile; die alte geht erst, wenn die neue vollständig ist. Geprüft in Chromium, nicht am Fernseher.
+    - **Lieferkette** (PR 487): Bauen ohne Schreibrecht, Actions auf festem Stand.
+    - **Klicktest** `npm run crawl` ([`LocalTests.md`](LocalTests.md)): klickt sich in einer erfundenen Gemeinde durch alle Bereiche, ohne Testinstanz. Gefunden und behoben: Abschnitte der Tagesleiste ohne Namen, zu kleine Tippflächen am Wochenstreifen und am Ziehgriff der Ebenenliste.
+    - **Zu entscheiden (Nutzer):** ob der Klicktest auf GitHub von selbst läuft (kurz je PR, lang jede Nacht); ob entfernte Folien wirklich gelöscht werden (Entwürfe können noch auf sie zeigen); ob Instanz-Adressen in der Git-Historie stehen bleiben (Vorschlag: ja).
 
 ### Verzeichnis der erledigten Punkte
 

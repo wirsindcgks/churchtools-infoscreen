@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "smoke": "playwright test",
+    "crawl": "playwright test --config playwright.crawl.config.ts",
     "docs:screenshots": "DOCS_SCREENSHOTS=1 playwright test e2e/docs-screenshots.spec.ts --project=chromium"
   },
   "dependencies": {
