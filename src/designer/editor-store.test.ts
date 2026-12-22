@@ -462,6 +462,22 @@ describe('content of a newer version (a tab left open across an update)', () => 
         expect(await now()).toContain('hologramm');
     });
 
+    it('neither overwrites nor deletes a draft a newer version saved', async () => {
+        const { repository, playlistId, kv } = await setup();
+        const id = (await repository.drafts.ensureCategory())!;
+        const slide = (await repository.loadPlaylist(playlistId)).slides[0]!;
+        await repository.drafts.save({ playlistId, name: 'Neu', slideIds: [slide.id], slides: [slide] }, { expectedRevision: 0, updatedBy: 'Ben' });
+        for (const v of await kv.listValues(id)) {
+            const doc = JSON.parse(v.value) as { schema: { minor: number } };
+            doc.schema.minor = SCHEMA_VERSION.minor + 1;
+            await kv.updateValue(id, v.id, JSON.stringify(doc));
+        }
+        kv.writes.length = 0;
+        await expect(repository.drafts.save({ playlistId, name: 'Alt', slideIds: [], slides: [] }, { expectedRevision: 1, updatedBy: 'Anna' })).rejects.toThrow('inzwischen aktualisiert');
+        await expect(repository.drafts.discard(playlistId)).rejects.toThrow('inzwischen aktualisiert');
+        expect(kv.writes).toEqual([]);
+    });
+
     it('says so on opening, and saves neither a draft nor the presentation', async () => {
         const { editor, repository, playlistId, kv } = await setup();
         await repository.drafts.ensureCategory();
@@ -532,6 +548,26 @@ describe('linked slides (Plan.md 49)', () => {
         editor.updateSlide({ name: 'Willkommen!' });
         expect(await editor.publish()).toBe(true);
         expect((await repository.loadPlaylist(playlistId)).slides.map((s) => s.name)).toEqual(['Willkommen!', editor.slides[1]!.name]);
+    });
+
+    it('takes its own presentation for no conflict when only the answer to the last write was lost', async () => {
+        const { editor, repository, playlistId, kv } = await setup();
+        editor.updateSlide({ name: 'Begrüßung' });
+        const update = kv.updateValue.bind(kv);
+        let calls = 0;
+        kv.updateValue = async (...args) => {
+            await update(...args);
+            if (++calls === 2) throw new Error('Netz weg');
+        };
+        expect(await editor.publish()).toBe(false);
+        kv.updateValue = update;
+        expect(await editor.publish()).toBe(true);
+        // Someone else's newer state is a conflict as before.
+        const other = await repository.loadPlaylist(playlistId);
+        await repository.savePlaylist(other, { expectedRevision: other.playlist.revision, updatedBy: 'Ben' });
+        editor.updateSlide({ name: 'Von Anna' });
+        expect(await editor.publish()).toBe(false);
+        expect(editor.conflict).toMatchObject({ updatedBy: 'Ben' });
     });
 
     it('takes its own slide for no conflict when only the answer to the write was lost', async () => {

@@ -157,14 +157,17 @@ export class SlideConflictError extends Error {
     }
 }
 
-/** A publish that broke off after some slides were written: they carry `writtenAt` now, the rest and the playlist are as before. */
+/**
+ * A publish that broke off while writing: the slides named carry `writtenAt` now. Whether the write that failed arrived is
+ * unknown – handing `writtenAt` to the next try as `attemptAt` keeps it from taking its own playlist for someone else's.
+ */
 export class PartialPublishError extends Error {
     constructor(
         readonly slideIds: string[],
         readonly writtenAt: string,
         cause: unknown,
     ) {
-        super(tr.partlyPublished(errorMessage(cause)), { cause });
+        super(slideIds.length ? tr.partlyPublished(errorMessage(cause)) : errorMessage(cause), { cause });
         this.name = 'PartialPublishError';
     }
 }
@@ -367,6 +370,8 @@ export interface SaveOptions {
     now?: Date;
     /** {@link ScreenRepository.savePlaylist} only: the slides to write; without it all of them are. */
     changedSlideIds?: readonly string[];
+    /** {@link ScreenRepository.savePlaylist} only: `writtenAt` of the try that broke off before this one. */
+    attemptAt?: string;
 }
 
 export class ScreenRepository {
@@ -1338,7 +1343,9 @@ export class ScreenRepository {
         const stored = running.playlists.find((p) => p.doc.id === bundle.playlist.id);
         if (!stored) throw new PlaylistNotFoundError(bundle.playlist.id);
         const current = stored.doc.revision ?? 0;
-        if (current !== (options.expectedRevision ?? 0)) {
+        // The last try did arrive, only its answer was lost: the newer state is one's own.
+        const ownAttempt = options.attemptAt !== undefined && stored.doc.updatedAt === options.attemptAt && stored.doc.updatedBy === options.updatedBy;
+        if (current !== (options.expectedRevision ?? 0) && !ownAttempt) {
             throw new ConflictError({
                 name: withPlaylistDefaults(stored.doc, running.screens.map((s) => s.doc)).name,
                 revision: current,
@@ -1405,7 +1412,7 @@ export class ScreenRepository {
             }
             await this.kv.updateValue(ids.playlists, stored.valueId, text);
         } catch (error) {
-            throw written.length ? new PartialPublishError(written, now, error) : error;
+            throw new PartialPublishError(written, now, error);
         }
         const before = new Set(stored.doc.slideIds);
         const names = new Map(bundle.slides.map((s) => [s.id, s.name]));

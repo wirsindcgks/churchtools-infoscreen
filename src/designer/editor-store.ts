@@ -141,6 +141,8 @@ export const useEditorStore = defineStore('editor', () => {
     const draftError = ref<string | null>(null);
     /** What is open was stored by a newer build and is shown without what this one does not know: nothing may be saved over it. */
     const outdated = ref(false);
+    /** The time of a publish that broke off (see `PartialPublishError`), for the next try. */
+    let attemptAt: string | undefined;
     let draftTimer: ReturnType<typeof setTimeout> | null = null;
     let draftSaving: Promise<void> | null = null;
     let lastDraftStart = 0;
@@ -388,6 +390,7 @@ export const useEditorStore = defineStore('editor', () => {
         templates.value = storedTemplates;
         screens.value = loaded.screens;
         reset({ playlist: loaded.playlist, slides: loaded.slides }, loaded.playlist.revision, loaded.sharedWith);
+        attemptAt = undefined;
         outdated.value = [loaded.playlist, ...loaded.slides, ...(stored ? [stored.playlist, ...stored.slides] : [])].some(isNewer);
         if (outdated.value) error.value = tr.newerData;
         embedded.value = Object.fromEntries(loaded.embedded.map((e) => [e.playlist.id, { playlist: e.playlist, slides: e.slides }]));
@@ -1605,7 +1608,9 @@ export const useEditorStore = defineStore('editor', () => {
                 expectedRevision: revision.value,
                 updatedBy: author.value,
                 changedSlideIds,
+                attemptAt,
             });
+            attemptAt = undefined;
             revision.value = saved.revision;
             draft.value.playlist.revision = saved.revision;
             draft.value.playlist.updatedBy = saved.updatedBy;
@@ -1625,6 +1630,7 @@ export const useEditorStore = defineStore('editor', () => {
             } else {
                 // What arrived carries the new time: publishing again then finds no conflict with this very save.
                 if (e instanceof PartialPublishError) {
+                    attemptAt = e.writtenAt;
                     for (const s of draft.value.slides) if (e.slideIds.includes(s.id)) s.updatedAt = e.writtenAt;
                 }
                 error.value = e instanceof Error ? e.message : String(e);

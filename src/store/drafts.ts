@@ -18,6 +18,7 @@ import {
     type SlideDoc,
     type SlideDraftDoc,
 } from '../model/schema';
+import { GuardedKv } from './guarded-kv';
 import type { KvBackend, KvValue } from './kv';
 
 /**
@@ -87,6 +88,10 @@ interface Entry {
     issues: ReadIssue[];
 }
 
+function belongsTo(entry: Entry, playlistId: string): boolean {
+    return entry.doc.kind === 'playlist-draft' ? entry.doc.id === playlistId : entry.doc.playlistId === playlistId;
+}
+
 /** A missing right comes as `401` or `403` – the `401` even says „Session abgelaufen" (G56). */
 function missingRight(error: unknown): boolean {
     const status = httpStatus(error);
@@ -97,7 +102,11 @@ export class DraftStore {
     /** The `drafts` category, once found; a missing one is looked for again – it may appear later. */
     private id: number | null = null;
 
-    constructor(private readonly kv: KvBackend) {}
+    private readonly kv: GuardedKv;
+
+    constructor(kv: KvBackend) {
+        this.kv = kv instanceof GuardedKv ? kv : new GuardedKv(kv);
+    }
 
     /** The id of the `drafts` category, or null while there is none this person can see. Creates nothing. */
     async categoryId(): Promise<number | null> {
@@ -164,6 +173,8 @@ export class DraftStore {
                 });
             }
 
+            this.assertNotNewer(categoryId, entries, change.playlistId);
+
             const updatedAt = (options.now ?? new Date()).toISOString();
             const schema = { ...SCHEMA_VERSION };
             const playlist: PlaylistDraftDoc = {
@@ -217,12 +228,14 @@ export class DraftStore {
             const categoryId = await this.categoryId();
             if (categoryId === null) return;
             const { entries } = await this.readEntries(categoryId);
-            for (const entry of entries) {
-                const own =
-                    entry.doc.kind === 'playlist-draft' ? entry.doc.id === playlistId : entry.doc.playlistId === playlistId;
-                if (own) await this.kv.deleteValue(categoryId, entry.value.id);
-            }
+            this.assertNotNewer(categoryId, entries, playlistId);
+            for (const entry of entries) if (belongsTo(entry, playlistId)) await this.kv.deleteValue(categoryId, entry.value.id);
         });
+    }
+
+    /** Throws before anything is written or deleted when a newer build saved this draft: deleting it would lose that work too. */
+    private assertNotNewer(categoryId: number, entries: Entry[], playlistId: string): void {
+        this.kv.assertWritable(categoryId, entries.filter((e) => belongsTo(e, playlistId)).map((e) => e.value.id));
     }
 
     /** Who last saved a draft, and when, per playlist with one. Empty without the category or the right to see it. */
