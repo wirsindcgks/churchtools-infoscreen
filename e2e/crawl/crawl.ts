@@ -133,7 +133,8 @@ function inspect(page: Page, width: number): Promise<string[]> {
             const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
             // Covered or out of the window as a whole: not a question of size.
             if (!reaches(e, x, y)) return true;
-            return (b.width >= 24 || (reaches(e, x - 11, y) && reaches(e, x + 11, y))) && (b.height >= 24 || (reaches(e, x, y - 11) && reaches(e, x, y + 11)));
+            // On a time line the width is a length of time.
+            return (b.width >= 24 || testid(e) === 'week-segment' || (reaches(e, x - 11, y) && reaches(e, x + 11, y))) && (b.height >= 24 || (reaches(e, x, y - 11) && reaches(e, x, y + 11)));
         };
         const shown = [...document.querySelectorAll('[role=dialog],[role=alertdialog]')].filter((d) => d.checkVisibility()).at(-1) ?? document;
         for (const e of shown.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,summary')) {
@@ -290,6 +291,8 @@ for (const view of VIEWS) {
                             if (item.tag === 'SELECT') await target.selectOption({ index: next(3) }, { timeout: 1500 });
                             else if (item.tag === 'TEXTAREA' || (item.tag === 'INPUT' && !['checkbox', 'radio', 'button'].includes(item.type))) {
                                 const values = item.type === 'number' ? NUMBERS : item.type === 'time' ? ['23:59'] : item.type === 'date' ? ['2026-12-31'] : TEXTS;
+                                // The press comes first, as with a finger: it closes a list that is still open.
+                                await target.click({ timeout: 1500 });
                                 await target.fill(values[next(values.length)]!, { timeout: 1500 });
                                 await target.press('Tab', { timeout: 1500 });
                             } else await target.click({ timeout: 1500 });
