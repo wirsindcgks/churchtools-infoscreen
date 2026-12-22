@@ -67,6 +67,18 @@ describe('media cache', () => {
         expect(store?.entries.size).toBe(0);
     });
 
+    it('keeps no page of ChurchTools in place of an image, and replaces one kept before', async () => {
+        const page = () => new Response('<html>Wartung</html>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+        const { deps, store, cache } = setup();
+        deps.fetch.mockResolvedValueOnce(page());
+        expect((await cache.sync([A])).size).toBe(0);
+        expect(store?.entries.size).toBe(0);
+
+        await store!.put(A, page());
+        expect((await cache.sync([A])).has(A)).toBe(true);
+        expect(await store!.entries.get(A)!.clone().text()).toBe(`bytes of ${A}`);
+    });
+
     it('forgets images no slide shows any more', async () => {
         const { deps, store, cache } = setup();
         const before = await cache.sync([A, B]);

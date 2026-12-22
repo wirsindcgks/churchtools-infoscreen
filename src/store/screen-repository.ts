@@ -396,6 +396,8 @@ export class ScreenRepository {
     /** Who is working, for the changelog: the name as in `updatedBy`, and the person. Set where the repository is made. */
     actor: (() => Promise<{ by: string; personId?: number } | null>) | null = null;
     private readonly logging = new Set<Promise<void>>();
+    /** The settings `loadScreen` used last – what a player falls back to while they cannot be read. */
+    private lastSettings: SettingsDoc | null = null;
 
     /**
      * `mediaOrigins`: the origins media addresses may point to – the instance's own (`withOwnAddresses`).
@@ -889,8 +891,10 @@ export class ScreenRepository {
         const slidesRead = await this.readSlides();
         issues.push(...slidesRead.issues);
 
-        // Settings that cannot be read allow no service: the strict side. The rooms then follow the type "Raum".
-        const settings = await this.loadSettings().catch(() => null);
+        // Settings that cannot be read allow no service: the strict side. The rooms then follow the type "Raum". A mere
+        // hiccup of the network is no such case: a screen that knew its releases a moment ago keeps them (not without the right to read).
+        const settings = await this.loadSettings().catch((error: unknown) => ([401, 403].includes(httpStatus(error) ?? 0) ? null : this.lastSettings));
+        this.lastSettings = settings;
         const released = !!settings?.rehearsalScreenIds?.includes(screen.id);
         const clickReleased = !!settings?.clickScreenIds?.includes(screen.id);
 
