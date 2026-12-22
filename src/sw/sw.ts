@@ -131,9 +131,9 @@ async function cachedPage(url: string): Promise<Response | undefined> {
     return (await (await caches.open(CURRENT_CACHE)).match(pageCacheKey(url))) ?? matchOlder(pageCacheKey(url));
 }
 
-/** Looks a request up in the caches of older versions; they are deleted only once this version has all it needs. */
+/** Looks a request up in the caches of older versions, the last one first (`keys` answers in the order of creation); they are deleted only once this version has all it needs. */
 async function matchOlder(request: Request | string): Promise<Response | undefined> {
-    for (const key of await caches.keys()) {
+    for (const key of (await caches.keys()).reverse()) {
         if (!key.startsWith(CACHE_PREFIX) || key === CURRENT_CACHE) continue;
         const found = await (await caches.open(key)).match(request);
         if (found) return found;
@@ -146,7 +146,7 @@ async function matchOlder(request: Request | string): Promise<Response | undefin
  * (at the earliest the nightly reload) before this version's cache holds anything. A plain `fetch` here –
  * not the intercepted `event.request` of a navigation – follows the login redirect (G9) itself and lands
  * on the real page. Its scripts and styles come along, or a restart without network shows a blank screen.
- * Answers whether every open player page is complete now.
+ * Answers whether every open player page is complete now; without an open one nothing is known, so `false`.
  */
 async function refreshOpenPlayerPages(cache: Cache): Promise<boolean> {
     const clients = await scope.clients.matchAll({ type: 'window' });
@@ -166,7 +166,7 @@ async function refreshOpenPlayerPages(cache: Cache): Promise<boolean> {
                 }
             }),
     );
-    return complete.every(Boolean);
+    return complete.length > 0 && complete.every(Boolean);
 }
 
 scope.addEventListener('install', (event) => {
@@ -186,7 +186,8 @@ scope.addEventListener('activate', (event) => {
  * Network first, with a time limit; the cached page when the network fails, is too slow, or answers with
  * something other than the player.
  */
-async function handlePlayerNavigation(request: Request): Promise<Response> {
+async function handlePlayerNavigation(event: SwFetchEvent): Promise<Response> {
+    const request = event.request;
     const cache = await caches.open(CURRENT_CACHE);
     let response: Response;
     try {
@@ -197,7 +198,12 @@ async function handlePlayerNavigation(request: Request): Promise<Response> {
     // A redirect (still carrying the login token, or the opaque one a navigation's own fetch gets for
     // it) is passed through unchanged – the browser follows it itself and asks again without the token.
     if (response.redirected || response.type === 'opaqueredirect') return response;
-    if (await cachePlayerPageIfMatching(cache, request.url, response)) return response;
+    if (await cachePlayerPageIfMatching(cache, request.url, response)) {
+        // The browser may take them from its memory without asking here; the copy would stay without them.
+        const html = response.clone().text();
+        event.waitUntil(html.then((text) => cacheOwnAssets(cache, text, request.url)).catch(() => undefined));
+        return response;
+    }
     // An error or maintenance page of a ChurchTools that is down (docs/Ausfall.md): on a page without our
     // script nothing would ever load the player again – the copy shows the last state and keeps trying.
     return (await cachedPage(request.url)) ?? response;
@@ -305,7 +311,7 @@ scope.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/api/') || url.pathname === '/logo' || url.pathname.startsWith('/images/')) return;
 
     if (request.destination === 'document') {
-        if (isPlayerNavigation(url.toString(), BASE)) event.respondWith(handlePlayerNavigation(request));
+        if (isPlayerNavigation(url.toString(), BASE)) event.respondWith(handlePlayerNavigation(event));
         return; // the designer, or any other page of the module: untouched
     }
     if (request.destination === 'video' && isVideoDownload(url.toString())) {
@@ -328,7 +334,10 @@ scope.addEventListener('message', (event) => {
             const page = await cache.match(pageCacheKey(url));
             const assets = page ? ownAssets(await page.text(), BASE) : [];
             const stored = await Promise.all(assets.map((address) => cache.match(new URL(address, url).toString())));
-            port.postMessage(assets.length > 0 && stored.every(Boolean));
+            const complete = assets.length > 0 && stored.every(Boolean);
+            port.postMessage(complete);
+            // The update may have come while no player was open, or without network: now the old copy has served.
+            if (complete) await deleteOldCaches();
         })(),
     );
 });
