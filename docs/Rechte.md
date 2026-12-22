@@ -1,7 +1,7 @@
 # Rechte im Infoscreen Designer – wer braucht was?
 
-Die Übersicht für ChurchTools-Administratoren: welche Rolle welche Rechte braucht und woher sie kommen. Wie man
-einrichtet, steht in der [Einrichtungsanleitung](Einrichtung.md).
+Für ChurchTools-Administratoren: welche Rolle welche Rechte braucht und woher sie kommen. Eingerichtet wird nach der
+[Einrichtungsanleitung](Einrichtung.md).
 
 ## Die drei Rollen auf einen Blick
 
@@ -11,12 +11,8 @@ einrichtet, steht in der [Einrichtungsanleitung](Einrichtung.md).
 | **Gestalter** | Mitglieder von **„Infoscreen-Designer"** | Folien, Präsentationen, Zeitpläne und Bilder gestalten – nicht die Bildschirme selbst und nicht die Einstellungen |
 | **Gerät** | Konten der Fernseher in **„Infoscreen-Devices"** | nur lesen; schreiben nur sein Lebenszeichen |
 
-Auf Wunsch kommt die Gruppe **„Infoscreen-People"** dazu: Wer dort Mitglied ist, darf im Baustein „Personen" auf den Bildschirmen erscheinen.
-Sie ist keine Rolle mit eigenen Rechten, sondern die Freigabe von Personen – wie jede andere freigegebene Gruppe, nur dass die Geräte
-dort automatisch Mitglied werden ([unten](#personen--für-den-baustein-personen)). Der Assistent legt sie nicht von selbst an.
-
-Ebenso auf Wunsch die Gruppe **„Infoscreen-Musiker"**: Ihre Mitglieder steuern das Liedblatt vom Handy und dürfen dafür genau eine Kategorie
-beschreiben ([unten](#musiker--für-die-handysteuerung)).
+Auf Wunsch kommen dazu: **„Infoscreen-People"** für den Baustein „Personen" ([unten](#personen--für-den-baustein-personen))
+und **„Infoscreen-Musiker"** für die Handysteuerung des Liedblatts ([unten](#musiker--für-die-handysteuerung)).
 
 ```mermaid
 flowchart LR
@@ -33,10 +29,12 @@ flowchart LR
     OB["Öffentlicher Benutzer"] -.->|"öffentliche Kalender"| GV
 ```
 
-**Rechte vergibt niemand von Hand an Personen.** Der Assistent gibt sie den beiden Gruppen
-([Einrichtung, Schritt 4](Einrichtung.md#4-gruppen-und-rechte-anlegen-lassen)); du nimmst danach nur noch Personen auf
-oder heraus. Einzige Ausnahme sind die Modulrechte der Administratoren
-([Schritt 2](Einrichtung.md#2-dir-selbst-die-modulrechte-geben)). Die Tabellen unten sind zum Nachschlagen und Prüfen.
+**Rechte vergibt niemand von Hand an Personen.** Der Assistent gibt sie den Gruppen „Infoscreen-Designer",
+„Infoscreen-Devices" und, falls angelegt, „Infoscreen-Musiker" ([Einrichtung, Schritt
+4](Einrichtung.md#4-gruppen-und-rechte-anlegen-lassen)); du nimmst danach nur Personen auf oder heraus. Mit dem
+Assistenten vergibt ein Administrator von Hand nur die Modulrechte der Administratoren ([Schritt
+2](Einrichtung.md#2-dir-selbst-die-modulrechte-geben)) und, wenn der Baustein „Personen" Mitglieds- oder Personenfelder
+zeigen soll, `10126`, `125` oder `10101` ([unten](#personen--für-den-baustein-personen)).
 
 **Gruppen und Beiträge brauchen kein eigenes Recht** – die Bausteine zeigen nur, was ChurchTools ohnehin öffentlich
 zeigt.
@@ -61,19 +59,22 @@ zeigt.
 
 ¹ Nur damit der Designer beim ersten Öffnen seine Kategorien anlegen kann.
 
-Die Kategorie **Steuerung** steht nicht in der Tabelle: Das Gerät bekommt dort „Kategorien sehen" und „Daten in Kategorie sehen", sobald ein
-Baustein „Liedblatt" gezeigt wird **oder** Bildschirme für Proben vom Handy freigegeben sind (Einstellungen → Musiker); fällt beides weg,
-nimmt „Rechte aktualisieren" es wieder zurück; dasselbe gilt für Bildschirme, die für die Klicksteuerung freigegeben sind. Gestalter bekommen dasselbe Leserecht, sobald Bildschirme für Proben freigegeben sind, und
-behalten es – ein Leserecht auf die Steuerung schadet ihnen nicht. Schreiben dürfen nur die Musiker ([unten](#musiker--für-die-handysteuerung)).
+Die Kategorie **Steuerung** steht nicht in der Tabelle:
+
+- Das Gerät bekommt dort „Kategorien sehen" und „Daten in Kategorie sehen", sobald ein Baustein „Liedblatt" gezeigt
+  wird **oder** Bildschirme für Proben vom Handy (Einstellungen → Musiker) oder für die Klicksteuerung freigegeben sind.
+  Fällt das weg, nimmt „Rechte aktualisieren" die Rechte zurück.
+- Gestalter bekommen dasselbe Leserecht, sobald Bildschirme für Proben freigegeben sind, und behalten es; es schadet
+  ihnen nicht.
 
 Weil das Gerät die Entwürfe nicht sieht, kann ein Fernseher **nie einen Entwurf zeigen**.
 
-**Die Adresse eines Fernsehers ist ein Schlüssel.** Wer sie samt Token kennt, liest alles, was das Gerätekonto lesen darf –
-auch freigegebene interne Kalender und Personen. Schreiben kann er nur in der Kategorie „Status“, dort aber die Lebenszeichen
-**aller** Bildschirme ändern oder löschen: ChurchTools vergibt das Recht je Kategorie, nicht je Eintrag, und prüft das Löschen
-über „bearbeiten“ (Befunde.md G54). An Bildschirmen, Folien und Einstellungen ändert er nichts. Ist eine Adresse in falsche
-Hände geraten, änderst du das Passwort des Gerätekontos – damit gilt sie nicht mehr – und erzeugst eine neue
-([Einrichtung](Einrichtung.md)).
+**Die Adresse eines Fernsehers ist ein Schlüssel.** Wer sie samt Token kennt, liest alles, was das Gerätekonto lesen
+darf, auch freigegebene interne Kalender und Personen. Schreiben kann er nur in der Kategorie „Status“, dort aber die
+Lebenszeichen **aller** Bildschirme ändern oder löschen: ChurchTools vergibt das Recht je Kategorie, nicht je Eintrag,
+und prüft das Löschen über „bearbeiten“ (Befunde.md G54). An Bildschirmen, Folien und Einstellungen ändert er nichts.
+Ist eine Adresse in falsche Hände geraten, änderst du das Passwort des Gerätekontos (damit gilt sie nicht mehr) und
+erzeugst eine neue ([Einrichtung](Einrichtung.md)).
 
 ### Wiki – für die Mediathek
 
@@ -94,8 +95,8 @@ Hände geraten, änderst du das Passwort des Gerätekontos – damit gilt sie ni
 | Einzelnen Kalender sehen | Einzelnen Kalender sehen (`view category`, 403) | für die Vorschau | freigegebene interne Kalender | freigegebene interne Kalender ³ |
 
 ³ **Öffentliche Kalender** sieht das Gerät ohne eigenes Recht, über den öffentlichen Benutzer (Berechtigungen →
-Benutzer → „Öffentlicher Benutzer" → Kalender). Das Recht gibt der Assistent nur für **interne Kalender, die ein
-Administrator für Bildschirme freigegeben hat** – über die Adresse des Fernsehers sind sie dann ganz lesbar.
+Benutzer → „Öffentlicher Benutzer" → Kalender). Der Assistent gibt das Recht nur für **interne Kalender, die ein
+Administrator für Bildschirme freigegeben hat**; über die Adresse des Fernsehers sind sie dann ganz lesbar.
 
 ### Ressourcen – für die Raumbelegung
 
@@ -134,14 +135,14 @@ Der Baustein „Liedblatt" liest denselben Ablauf; seine Kalender zählen hier w
 
 Damit liest das Gerät die Lieder des Ablaufs mit ihren Arrangements und Dateien (ChordPro, `.sng`, `.txt`). Fehlt das
 Recht, bleiben die Liedblätter leer, und die Einstellungsseite warnt. Gilt es nur für einzelne Kategorien, zeigt der
-Baustein Lieder anderer Kategorien ohne Liedtext – die Einstellungsseite nennt das als Hinweis. Liedtexte auf einem
+Baustein Lieder anderer Kategorien ohne Liedtext; die Einstellungsseite weist darauf hin. Liedtexte auf einem
 Bildschirm zu zeigen, fällt unter die CCLI-Lizenz der Gemeinde.
 
 ### Musiker – für die Handysteuerung
 
-Die Gruppe **„Infoscreen-Musiker"** legt der Assistent auf der Einstellungsseite „Musiker" an, sobald ein Liedblatt gezeigt wird. Ihre Rollen
-sehen das Modul und lesen Ablauf und Lieder wie das Gerät, schreiben aber nur in die Kategorie **Steuerung**; auf Screens, Playlists, Slides,
-Medien und Einstellungen haben sie kein Recht. Die Beiträge der Gruppe sind abgeschaltet.
+Die Gruppe **„Infoscreen-Musiker"** legt der Assistent auf der Einstellungsseite „Musiker" an, sobald ein Liedblatt
+gezeigt wird. Ihre Rollen lesen Ablauf und Lieder wie das Gerät; auf Screens, Playlists, Slides, Medien und
+Einstellungen haben sie kein Recht. Die Beiträge der Gruppe sind abgeschaltet.
 
 | Im Assistenten | In der Rechteverwaltung | Musiker |
 | --- | --- | --- |
@@ -156,19 +157,22 @@ Medien und Einstellungen haben sie kein Recht. Die Beiträge der Gruppe sind abg
 | Ablaufpläne für einzelne Kalender sehen | `view agenda`, 331 | dieselben Kalender |
 | Alle Song-Kategorien sehen (für den Baustein „Liedblatt") | `view songcategory`, 313, alle Kategorien | ✓ |
 
-Das Leserecht auf **Status** (Einstellungen → Musiker → „Bildschirme für Proben" oder „Bildschirme für die Klicksteuerung") brauchen die Musiker, um zu sehen,
-was ein Bildschirm zeigt – welche Präsentation läuft, ob eine Probe gilt und, bei der Klicksteuerung, wo er in seiner Präsentation steht; schreiben dürfen sie
-dort nicht. Die Kategorie gibt es erst, wenn ein Administrator die Startseite geöffnet hat; „Rechte
-aktualisieren" nimmt das Recht zurück, sobald weder ein Bildschirm für Proben noch einer für die Klicksteuerung freigegeben ist.
+Das Leserecht auf **Status** brauchen die Musiker, um zu sehen, was ein Bildschirm zeigt: welche Präsentation läuft, ob
+eine Probe gilt und, bei der Klicksteuerung, wo er in seiner Präsentation steht. Freigegeben wird unter Einstellungen →
+Musiker („Bildschirme für Proben", „Bildschirme für die Klicksteuerung"); ohne Freigabe nimmt „Rechte aktualisieren"
+das Recht zurück. Die Kategorie gibt es erst, wenn ein Administrator die Startseite geöffnet hat.
 
-Die Mitglieder kommen aus den **Bandgruppen**, die du auf der Einstellungsseite wählst: Der Assistent richtet dafür die „Automatische
-Mitgliedschaft" der Gruppe ein (dazu braucht er „Personen verwalten"). Wer in einer Bandgruppe ist, wird Teilnehmer; **von Hand aufgenommene
-Mitglieder entfernt der nächste Abgleich.** Ohne „Personen verwalten" legt der Assistent die Gruppe und ihre Rechte an und lässt die Mitgliedschaft
-dir: in ChurchTools unter Gruppe → „Automatische Mitgliedschaft".
+Die Mitglieder kommen aus den gewählten **Bandgruppen** über die „Automatische Mitgliedschaft" der Gruppe; **von Hand
+aufgenommene Mitglieder entfernt der nächste Abgleich.** Zum Einrichten braucht der Assistent „Personen verwalten",
+sonst machst du das selbst ([Einrichtung](Einrichtung.md#musiker-steuern-das-liedblatt)).
 
 ### Personen – für den Baustein „Personen"
 
-Der Baustein zeigt Mitglieder **freigegebener vorhandener Gruppen** (unten) oder die Mitglieder einer eigenen Gruppe „Infoscreen-People", die sich **auf Wunsch** anlegen lässt (Einstellungen → Personen auf Bildschirmen). Für diese eigene Gruppe liest das Gerät mit zwei Rechten und **nur** diese Gruppe. Das erste vergibt der Assistent beim Anlegen, das zweite der Administrator in ChurchTools; die Geräte werden dort automatisch Mitglied, daher gilt das zweite für alle Geräte mit einem Recht an der Standardrolle:
+Der Baustein zeigt Mitglieder **freigegebener vorhandener Gruppen** (unten) oder einer eigenen Gruppe
+„Infoscreen-People". Diese ist keine Rolle mit eigenen Rechten, sondern die Freigabe von Personen wie jede andere
+freigegebene Gruppe, und lässt sich **auf Wunsch** anlegen (Einstellungen → Personen auf Bildschirmen); der Assistent
+legt sie nicht von selbst an. Für sie liest das Gerät mit zwei Rechten und **nur** diese Gruppe. Das erste vergibt der
+Assistent beim Anlegen. Weil die Geräte dort automatisch Mitglied werden, gilt ein Recht an der Standardrolle für alle:
 
 | Im Assistenten | In der Rechteverwaltung | Administrator | Gestalter | Gerät |
 | --- | --- | --- | --- | --- |
@@ -176,42 +180,49 @@ Der Baustein zeigt Mitglieder **freigegebener vorhandener Gruppen** (unten) oder
 | – (setzt der Administrator) | Gruppenmitgliedsfelder sehen (`10126`, gruppenintern, auf der Stufe der gewünschten Mitgliedsfelder) | – | – | an der **Standardrolle von „Infoscreen-People"**, in der die Geräte Mitglied sind |
 | Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`, global, je freigegebener Gruppe) | – | – | **nur die Gruppen, die ein Administrator unter „Personen auf Bildschirmen" freigegeben hat** – Name, Bild, Rolle |
 
-Das zweite Recht ist **gruppenintern** und gilt für alle, die diese Rolle haben; die Sicherheitsstufe begrenzt es auf
-Mitgliedsfelder bis zu dieser Stufe. Die Stufen sind je Gemeinde frei (G73); der Infoscreen vergibt das Recht nicht und nimmt
-es nicht zurück. Die Prüfung der Gerätegruppe weist darauf hin, wenn es fehlt, und warnt, wenn es auf eine Stufe zeigt, die es nicht gibt. „Personendaten sehen" (`125`) und „Gruppenmitglieder sehen" (`10101`) vergibt der
-Assistent **nie**: Beide geben schon in der ersten Stufe die E-Mail-Adresse einer Person frei. Nur wenn ein Administrator
-unter *Einstellungen → Personen auf Bildschirmen* **Personenfelder** freischalten will, setzt er in ChurchTools entweder `125` (gilt für alle Personen)
-oder `10101` in der gezeigten Gruppe (gilt nur für deren Mitglieder; unten). `10101` in einer Gruppe, die kein Bildschirm zeigt,
-und `125` ohne Freischaltung warnt die Prüfung der Gerätegruppe.
+Das zweite Recht gilt für alle, die diese Rolle haben, und nur für Mitgliedsfelder bis zur vergebenen Stufe. Der
+Infoscreen vergibt es nicht und nimmt es nicht zurück. Die Prüfung der Gerätegruppe weist darauf hin, wenn es fehlt, und
+warnt, wenn es auf eine Stufe zeigt, die es nicht gibt.
 
-**Personenfelder:** ChurchTools gibt Personendaten einem Gerät nur als ganze Sicherheitsstufe frei, über „Personendaten sehen"
-(`125`, global) mit der Stufe als Datenangabe (gemessen, Befunde.md G71). Die Stufen sind je Gemeinde frei, ihre Nummer ist ihre
-Reihenfolge, und sie bauen aufeinander auf: Wer eine Stufe sieht, sieht alle mit kleinerer Nummer mit (G73). Der **Administrator** gibt
-der Gerätegruppe `125` in ChurchTools auf der niedrigsten Stufe, in der die gewünschten Felder liegen; der Infoscreen vergibt es nicht
-und nimmt es nicht zurück. Enger geht es mit dem gruppeninternen „Gruppenmitglieder sehen" (`10101`, G74): Es öffnet Personenfelder nach
-Stufe wie `125`, aber nur für die Mitglieder der Gruppe, in der es gilt. Je gezeigter Gruppe („Infoscreen-People" und freigegebene
-Gruppen) zählt die höhere Stufe aus `125` und `10101` dort; die Reichweite eines Geräts ist die kleinste über alle gezeigten Gruppen, die
-der Geräte die kleinste aller Geräte. Der Designer liest die Stufen und die Rechte der Geräte bei jedem Aufruf frisch und bietet nur Felder an,
-die in dieser Reichweite liegen. Die Auswahl **je Feld** trifft der Infoscreen (Einstellungen, dann der Baustein), nicht ChurchTools:
-Technisch kann das Gerät **alle Felder bis zu seiner Stufe** lesen, der Baustein zeigt nur die freigeschalteten. Ändert eine Gemeinde
-in ChurchTools die Stufe eines Feldes, ändert sich damit, was das Gerät liest. Die Prüfung der Gerätegruppe zeigt den Hinweis
-„Personenfelder freigeschaltet“ und warnt, wenn das Gerät höher sieht als die Felder brauchen, wenn Felder außerhalb seiner Reichweite
-liegen und wenn `125` oder `10101` auf eine Stufe zeigt, die es nicht gibt (ChurchTools nimmt ein solches Recht ohne Fehlermeldung an). `10101` in einer Gruppe, die kein Bildschirm zeigt, warnt sie mit dem Gruppennamen.
+„Personendaten sehen" (`125`) und „Gruppenmitglieder sehen" (`10101`) vergibt der Assistent **nie**: Beide geben schon
+in der ersten Stufe die E-Mail-Adresse einer Person frei. Ein Administrator setzt eines davon nur für
+**Personenfelder** (Schritte und Datenschutz: [Einrichtung](Einrichtung.md#personenfelder-freischalten)):
 
-**Freigegebene Gruppen:** Für eine vorhandene Gruppe, die du unter *Einstellungen → Personen auf Bildschirmen* freigibst, setzt der
-Assistent `1104` mit dieser Gruppen-id an den Rollen der **Gerätegruppe**. Die freigegebene Gruppe selbst fasst er nie an:
-keine Mitgliedschaft, kein `10126`, keine Beitragseinstellung. Das geschieht schon beim **Speichern** der Seite; nimmst du
-eine Freigabe zurück, fällt die Gruppen-id wieder aus `1104` heraus – nur die Ids, die vorher freigegeben waren; ein `1104`,
-das du von Hand auf eine andere Gruppe vergeben hast, bleibt stehen. Gelingt der Rechte-Teil einmal nicht, bleibt die
-Freigabe gespeichert, und „Rechte aktualisieren" trägt fehlende Rechte nach. **Mitgliedsfelder** einer freigegebenen Gruppe sieht das Gerät nur mit dem gruppeninternen Recht
-`10126` auf der Stufe der gewünschten Felder – als Mitglied der Gruppe oder über eine Obergruppe: dort als vererbtes Recht der Rolle des Gerätekontos
-unter „Berechtigung für die Untergruppen", mit mindestens einer Ebene (gemessen, Befunde.md G72). Nimmst du das
-Gerätekonto von Hand in die Gruppe selbst auf, gibst du der Rolle des Kontos `10126`; das gilt dann für **alle** mit dieser Rolle in der Gruppe. Ohne das erscheinen Name, Bild und Rolle. Die Prüfung der Gerätegruppe zeigt das als Hinweis, nicht als Warnung.
+- ChurchTools gibt Personendaten einem Gerät nur als ganze Sicherheitsstufe frei, über „Personendaten sehen" (`125`,
+  global) mit der Stufe als Datenangabe (gemessen, Befunde.md G71). Die Stufen sind je Gemeinde frei, ihre Nummer ist
+  ihre Reihenfolge, und sie bauen aufeinander auf: Wer eine Stufe sieht, sieht alle mit kleinerer Nummer mit (G73).
+- Der **Administrator** gibt der Gerätegruppe `125` in ChurchTools auf der niedrigsten Stufe, in der die gewünschten
+  Felder liegen; der Infoscreen nimmt es auch nicht zurück.
+- Enger geht es mit dem gruppeninternen „Gruppenmitglieder sehen" (`10101`, G74): Es öffnet Personenfelder nach Stufe
+  wie `125`, aber nur für die Mitglieder der Gruppe, in der es gilt.
+- **Reichweite:** Je gezeigter Gruppe („Infoscreen-People" und freigegebene Gruppen) zählt die höhere Stufe aus `125`
+  und `10101` dort; die Reichweite eines Geräts ist die kleinste über alle gezeigten Gruppen, die der Geräte die
+  kleinste aller Geräte. Der Designer liest die Stufen und die Rechte der Geräte bei jedem Aufruf frisch und bietet nur
+  Felder in dieser Reichweite an.
+- Die Auswahl **je Feld** trifft der Infoscreen (Einstellungen, dann der Baustein), nicht ChurchTools: Technisch kann
+  das Gerät **alle Felder bis zu seiner Stufe** lesen, der Baustein zeigt nur die freigeschalteten. Ändert eine
+  Gemeinde in ChurchTools die Stufe eines Feldes, ändert sich damit, was das Gerät liest.
+- Die Prüfung der Gerätegruppe zeigt den Hinweis „Personenfelder freigeschaltet“ und warnt, wenn das Gerät höher sieht
+  als die Felder brauchen, wenn Felder außerhalb seiner Reichweite liegen und wenn `125` oder `10101` auf eine Stufe
+  zeigt, die es nicht gibt (ChurchTools nimmt ein solches Recht ohne Fehlermeldung an). Ebenso warnt sie vor `125` ohne
+  Freischaltung und, mit Gruppennamen, vor `10101` in einer Gruppe, die kein Bildschirm zeigt.
 
-**Beiträge** sind in „Infoscreen-Devices“ und „Infoscreen-People“ abgeschaltet: Der Gruppentyp „Merkmal“ gibt seinen Rollen
-sonst „Beitrag in Gruppe schreiben“ (`10130`, `10131`, gruppenintern). Mit abgeschalteten Beiträgen lehnt ChurchTools das
-Schreiben ab (`422`), Lesen von Mitgliedern und Feldern bleibt. Die Prüfung der Gerätegruppe warnt vor diesen
-Beitragsrechten nur, solange die Beiträge noch eingeschaltet sind.
+**Freigegebene Gruppen:** Für eine vorhandene Gruppe, die du unter *Einstellungen → Personen auf Bildschirmen*
+freigibst, setzt der Assistent schon beim **Speichern** `1104` mit dieser Gruppen-id an den Rollen der **Gerätegruppe**.
+Die freigegebene Gruppe selbst fasst er nie an: keine Mitgliedschaft, kein `10126`, keine Beitragseinstellung. Nimmst du
+eine Freigabe zurück, fällt die Gruppen-id wieder aus `1104` heraus, aber nur Ids, die vorher freigegeben waren;
+„Infoscreen-People" und ein `1104`, das du von Hand auf eine andere Gruppe vergeben hast, bleiben stehen. Gelingt der
+Rechte-Teil einmal nicht, bleibt die Freigabe gespeichert, und „Rechte aktualisieren" trägt fehlende Rechte nach.
+
+**Mitgliedsfelder** einer freigegebenen Gruppe sieht das Gerät nur mit dem gruppeninternen Recht `10126` auf der Stufe
+der gewünschten Felder, als Mitglied der Gruppe oder über eine Obergruppe mit mindestens einer Ebene (gemessen,
+Befunde.md G72; die Wege: [Einrichtung](Einrichtung.md#eine-vorhandene-gruppe-zeigen)). Ohne das Recht erscheinen nur
+Name, Bild und Rolle; die Prüfung der Gerätegruppe zeigt das als Hinweis, nicht als Warnung.
+
+**Beiträge** sind in „Infoscreen-Devices“ und „Infoscreen-People“ abgeschaltet: Der Gruppentyp „Merkmal“ gibt seinen
+Rollen sonst „Beitrag in Gruppe schreiben“ (`10130`, `10131`, gruppenintern). Dann lehnt ChurchTools das Schreiben ab
+(`422`), das Lesen von Mitgliedern und Feldern bleibt. Die Prüfung der Gerätegruppe warnt vor diesen Beitragsrechten
+nur, solange die Beiträge noch eingeschaltet sind.
 
 ### ChurchTools selbst – nur für Administratoren
 
@@ -233,8 +244,8 @@ andere Recht selbst geben. Ein **Super-Admin** hat alles davon und braucht auch 
 
 ## Was „Rechte aktualisieren" zurücknimmt
 
-„Rechte aktualisieren" nimmt auch zurück, was kein Bildschirm mehr braucht – **nur an den Gruppen des Assistenten** und
-nur an Kalendern und Räumen, die du selbst siehst (das `1104` für Gruppen nimmt schon das Speichern der Freigabeseite zurück). Vorher zeigt eine Vorschau, was wegfällt.
+„Rechte aktualisieren" nimmt auch zurück, was kein Bildschirm mehr braucht, **nur an den Gruppen des Assistenten** und
+nur an Kalendern und Räumen, die du selbst siehst. Vorher zeigt eine Vorschau, was wegfällt.
 
 | Im Assistenten | In der Rechteverwaltung (API) | Gruppe | Wann es wegfällt |
 | --- | --- | --- | --- |
@@ -244,7 +255,7 @@ nur an Kalendern und Räumen, die du selbst siehst (das `1104` für Gruppen nimm
 | Dienste einzelner Dienstkategorien sehen | Dienste einzelner Dienstkategorien sehen (`view servicegroup`, 304) | Gerät | Kein Baustein „Ablauf" zeigt die Notizen dieser Dienstgruppe mehr |
 | Events sehen (für den Baustein „Ablauf") | Events (`view`, 301), ohne Daten | Gerät | Kein Baustein „Ablauf" und keine Zeitplan-Regel „Ende des Ablaufs" hat mehr einen Kalender |
 | Ressource sehen | Ressource sehen (`view resource`, 205) | Gerät, Gestalter | Der Raum wird nicht mehr gebraucht |
-| Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`) | Gerät | Die Freigabe wird beim Speichern der Seite „Personen auf Bildschirmen" zurückgenommen („Infoscreen-People" und ein von Hand vergebenes `1104` bleiben) |
+| Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`) | Gerät | Schon beim Speichern, wenn du die Freigabe zurücknimmst ([oben](#personen--für-den-baustein-personen)) |
 | Anlegen von Bildschirmen und Einstellungen | `create custom data` | Gestalter, Gerät, Musiker | immer – das ist Sache der Administratoren |
 | Bearbeiten von Bildschirmen und Einstellungen | `edit custom data` | Gestalter, Gerät, Musiker | immer |
 | Löschen von Bildschirmen und Einstellungen | `delete custom data` | Gestalter, Gerät, Musiker | immer |
@@ -274,9 +285,9 @@ Die Startseite des Designers nennt fehlende Rechte selbst.
 
 ## Woher die Rechte kommen
 
-- **Über die Gruppen des Assistenten** – alle Rollen einer Gruppe bekommen dieselben Rechte. Nach einem Update einmal
+- **Über die Gruppen des Assistenten:** Alle Rollen einer Gruppe bekommen dieselben Rechte. Nach einem Update einmal
   **„Rechte aktualisieren"**.
 - **Rechte addieren sich.** Was der Personenstatus, der Gruppentyp oder eine andere Gruppe erlaubt, kommt dazu. Ein
-  Gerätekonto bekommt deshalb einen Status mit wenig Rechten und gehört in **keine weitere Gruppe** – sonst darf jeder,
+  Gerätekonto bekommt deshalb einen Status mit wenig Rechten und gehört in **keine weitere Gruppe**, sonst darf jeder,
   der die Adresse des Fernsehers kennt, mehr. Die Prüfung in den Einstellungen warnt davor und nennt die Herkunft.
 - **Gruppenrechte wirken nur, solange die Gruppe „aktiv" ist.**
