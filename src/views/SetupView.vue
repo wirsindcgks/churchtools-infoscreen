@@ -127,12 +127,12 @@ const HEADERS: Record<SetupPage, { icon: IconName; title: string; intro: string 
         intro: t.setup.overview.intro,
     },
     groups: {
-        icon: 'person',
+        icon: 'lock',
         title: t.setup.groups.title,
         intro: t.setup.groups.intro,
     },
     tv: {
-        icon: 'tv',
+        icon: 'link',
         title: t.setup.tv.title,
         intro: t.setup.tv.intro,
     },
@@ -301,7 +301,7 @@ function abilityHint(button: SettingsButton): string | null {
 /** The wiki category the assistant created itself – the only one it may ever delete (Plan.md, F). */
 const createdWikiCategoryId = ref<number | null>(null);
 const assistant = reactive({ allowed: false, running: false, log: [] as string[], error: null as string | null });
-/** What the last „Eigene Gruppe" run reported – kept apart, so the page „Gruppen für Personen" does not repeat an assistant run of the other page. */
+/** What the last „Eigene Gruppe" run reported – kept apart, so the page „Personen auf Bildschirmen" does not repeat an assistant run of the other page. */
 const peopleOwn = reactive({ ran: false, log: [] as string[], error: null as string | null });
 function keepPeopleOwn(): void {
     peopleOwn.ran = true;
@@ -1976,10 +1976,10 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                         <h2>{{ t.setup.groups.assistant }}</h2>
                         <template v-if="createdGroupIds.length">
                             <p>{{ t.setup.groups.done(groupName('designer'), groupName('device')) }}</p>
+                            <p v-if="peopleGroupId !== null" data-testid="people-group-hint">{{ t.setup.groups.donePeople(groups.find((g) => g.id === peopleGroupId)?.name ?? GROUP_NAMES.people) }}</p>
                             <p>{{ t.setup.groups.doneHint }}</p>
                             <details class="more-info">
                                 <summary>{{ t.setup.more }}</summary>
-                                <p v-if="peopleGroupId !== null" data-testid="people-group-hint">{{ t.setup.groups.donePeople(groups.find((g) => g.id === peopleGroupId)?.name ?? GROUP_NAMES.people) }}</p>
                                 <p>{{ t.setup.groups.doneDetail }}</p>
                             </details>
                             <div class="actions">

@@ -136,7 +136,7 @@ Der Baustein **„Personen“** zeigt Karten mit Name, Bild und ausgewählten An
 auf einer Freizeit. Er zeigt die Mitglieder **vorhandener Gruppen, die ein Administrator freigegeben hat**
 ([siehe unten](#eine-vorhandene-gruppe-zeigen)) – oder einer **eigenen Gruppe „Infoscreen-People"**, die sich auf Wunsch anlegen lässt:
 
-- **Eigene Gruppe auf Wunsch:** Unter **Einstellungen → Gruppen für „Personen"** gibt es **„Eigene Gruppe „Infoscreen-People" anlegen
+- **Eigene Gruppe auf Wunsch:** Unter **Einstellungen → Personen auf Bildschirmen** gibt es **„Eigene Gruppe „Infoscreen-People" anlegen
   lassen"**. Das ist freiwillig; der Vorteil gegenüber einer freigegebenen Gruppe: Die Geräte werden dort **automatisch Mitglied**,
   sodass ein „Gruppenmitgliedsfelder sehen", das der Administrator der Standardrolle gibt, für alle Geräte gilt (kein Aufnehmen von
   Hand). Der Knopf setzt voraus, dass der Assistent die Gruppen des Infoscreens eingerichtet hat. Eine Vorschau sagt vorher, was geschieht: Er legt nur diese
@@ -187,7 +187,7 @@ Monat, nie das Jahr). Das schaltet ein Administrator frei:
    eine Stufe sieht, sieht die darunter mit. Der Infoscreen vergibt diese Rechte nicht selbst. Der Designer bietet ein Feld nur an, wenn
    jedes Gerät es in jeder gezeigten Gruppe sieht („Infoscreen-People“ und die freigegebenen Gruppen); das kleinste Gerät und die
    kleinste Gruppe bestimmen die Reichweite.
-2. **Einstellungen → Gruppen für „Personen"**, Abschnitt **„Personenfelder"**: Der Designer zeigt, bis zu welcher
+2. **Einstellungen → Personen auf Bildschirmen**, Abschnitt **„Personenfelder"**: Der Designer zeigt, bis zu welcher
    Sicherheitsstufe die Geräte sehen, und listet die Personenfelder, die ChurchTools nennt; ankreuzen lässt sich ein Feld, das in dieser Reichweite liegt.
    Die Freigabe bleibt auch dann nötig, wenn ein Feld in der Reichweite liegt: Sie ist die zweite Schranke, die der Administrator bewusst setzt.
    Ein Feld in einer höheren Stufe ist ausgegraut und trägt den Hinweis, welche Stufe es braucht („Sicherheitsstufe … – sehen die Geräte nicht“). Die Stufen liest der Designer bei jedem
@@ -210,7 +210,7 @@ freigeschaltet“ und warnt, wenn das Gerät Personendaten über die Stufe der f
 Ein Baustein kann eine **vorhandene Gruppe** zeigen, etwa die Mitarbeitergruppe, die es
 längst gibt. Dafür gibst du sie frei:
 
-1. **Einstellungen → Gruppen für „Personen"**: Gruppe wählen (das Feld lässt sich durchsuchen), **Speichern**.
+1. **Einstellungen → Personen auf Bildschirmen**: Gruppe wählen (das Feld lässt sich durchsuchen), **Speichern**.
 2. Beim Speichern gibt der Assistent der **Gerätegruppe** das Recht „Gruppe inkl. ihrer Gruppenmitglieder sehen" für diese
    Gruppe. Die Gruppe selbst bleibt unberührt – keine Mitgliedschaft, keine Rechte, keine Beitragseinstellung. Nimmst du die
    Freigabe zurück, fällt das Recht wieder weg. Klappt der Rechte-Teil einmal nicht, bleibt die Freigabe gespeichert und

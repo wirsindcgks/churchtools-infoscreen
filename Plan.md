@@ -33,6 +33,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 17. **Hell auch beim Steuern?** (Archiv Punkt 139) – offene Frage: vorerst nicht, die Bühnensteuerung bleibt dunkel; hell gibt es nur im Lesemodus. Wieder aufgreifen, wenn Musiker es wünschen (etwa Gottesdienst im Freien); dann stünden Sonne/Mond immer in der Kopfzeile, und die Signalfarben der Steuerung bräuchten je eine helle Fassung.
 18. **Nachfolgenden Termin anzeigen** (Punkt 140) – Wunsch von außen im ChurchTools-Forum (HBUERGER, 2026-12-21): vor und nach dem Gottesdienst den Termin der nächsten Woche zeigen statt des laufenden. Veröffentlicht mit `v0.77.0`, im Forum beantwortet am 2026-12-22. Offen: an einem Sonntag am Bildschirm sehen, dann ins Archiv.
 19. **Durchsicht auf Fehler und Datenverlust, mit Klicktest** (Punkt 141) – sechs Korrekturen (PRs 482–487) und der Klicktest als eigener PR, gebaut am 2026-12-22, **veröffentlicht mit `v0.77.1`**. Offen: Probe des Offline-Starts am Fernseher, drei Entscheidungen des Nutzers.
+20. **Einstellungen ordnen und Texte kürzen** (Punkt 142) – die kleine Fassung nach den Entwürfen vom 2026-12-22; gebaut, unveröffentlicht. Offen: Durchsicht des Nutzers, dann ins nächste Release.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -640,6 +641,12 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Klicktest** `npm run crawl` ([`LocalTests.md`](LocalTests.md)): klickt sich in einer erfundenen Gemeinde durch alle Bereiche, ohne Testinstanz. Gefunden und behoben: Abschnitte der Tagesleiste ohne Namen, zu kleine Tippflächen am Wochenstreifen und am Ziehgriff der Ebenenliste.
     - **Offen:** Probe des Offline-Starts am Fernseher (`v0.77.1` läuft seit dem 2026-12-22 auf der Produktivinstanz).
     - **Zu entscheiden (Nutzer):** ob der Klicktest auf GitHub von selbst läuft (kurz je PR, lang jede Nacht); ob entfernte Folien wirklich gelöscht werden (Entwürfe können noch auf sie zeigen); ob Instanz-Adressen in der Git-Historie stehen bleiben (Vorschlag: ja).
+
+142. **Einstellungen ordnen und Texte kürzen** *(Nutzer, 2026-12-22: „Das Einstellungsmenü ist noch etwas umständlich“)*. **Gebaut, unveröffentlicht.** Nach den Entwürfen vom selben Tag:
+    - **Übersicht:** dieselben Karten unter „Einrichtung“, „Bildschirme“ und „Was Bildschirme zeigen dürfen“; Seiten und Adressen bleiben.
+    - **Texte:** kurz steht da, was man zum Bedienen braucht, der Rest hinter „Mehr dazu“. Sichtbar bleiben die Datenschutz-Hinweise und was noch zu tun ist (die Mitglieder von „Infoscreen-People“).
+    - **Namen und Symbole:** „Personen auf Bildschirmen“ statt „Gruppen für ‚Personen‘“; „Gruppen und Rechte“ mit Schloss, Karte und Seitenkopf tragen dasselbe Symbol.
+    - **Verworfen:** die Freigaben auf einer Seite mit einem „Speichern“. Sie wäre lang, die Datenschutz-Hinweise gingen darin unter, und „Musiker“ wird mit einer Leitungssteuerung ohnehin umgebaut (Punkt 136).
 
 ### Verzeichnis der erledigten Punkte
 

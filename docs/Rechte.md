@@ -168,20 +168,19 @@ dir: in ChurchTools unter Gruppe → „Automatische Mitgliedschaft".
 
 ### Personen – für den Baustein „Personen"
 
-Der Baustein zeigt Mitglieder **freigegebener vorhandener Gruppen** (unten) oder die Mitglieder einer eigenen Gruppe „Infoscreen-People", die sich **auf Wunsch** anlegen lässt (Einstellungen → Gruppen für „Personen"). Für diese eigene Gruppe liest das Gerät mit zwei Rechten und **nur** diese Gruppe. Das erste vergibt der Assistent beim Anlegen, das zweite der Administrator in ChurchTools; die Geräte werden dort automatisch Mitglied, daher gilt das zweite für alle Geräte mit einem Recht an der Standardrolle:
+Der Baustein zeigt Mitglieder **freigegebener vorhandener Gruppen** (unten) oder die Mitglieder einer eigenen Gruppe „Infoscreen-People", die sich **auf Wunsch** anlegen lässt (Einstellungen → Personen auf Bildschirmen). Für diese eigene Gruppe liest das Gerät mit zwei Rechten und **nur** diese Gruppe. Das erste vergibt der Assistent beim Anlegen, das zweite der Administrator in ChurchTools; die Geräte werden dort automatisch Mitglied, daher gilt das zweite für alle Geräte mit einem Recht an der Standardrolle:
 
 | Im Assistenten | In der Rechteverwaltung | Administrator | Gestalter | Gerät |
 | --- | --- | --- | --- | --- |
 | Gruppe „Infoscreen-People" inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`, global, für diese Gruppe) | für die Vorschau | für die Vorschau | **nur „Infoscreen-People"** – Name, Bild, Rolle |
 | – (setzt der Administrator) | Gruppenmitgliedsfelder sehen (`10126`, gruppenintern, auf der Stufe der gewünschten Mitgliedsfelder) | – | – | an der **Standardrolle von „Infoscreen-People"**, in der die Geräte Mitglied sind |
-
-| Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`, global, je freigegebener Gruppe) | – | – | **nur die Gruppen, die ein Administrator unter „Gruppen für Personen" freigegeben hat** – Name, Bild, Rolle |
+| Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`, global, je freigegebener Gruppe) | – | – | **nur die Gruppen, die ein Administrator unter „Personen auf Bildschirmen" freigegeben hat** – Name, Bild, Rolle |
 
 Das zweite Recht ist **gruppenintern** und gilt für alle, die diese Rolle haben; die Sicherheitsstufe begrenzt es auf
 Mitgliedsfelder bis zu dieser Stufe. Die Stufen sind je Gemeinde frei (G73); der Infoscreen vergibt das Recht nicht und nimmt
 es nicht zurück. Die Prüfung der Gerätegruppe weist darauf hin, wenn es fehlt, und warnt, wenn es auf eine Stufe zeigt, die es nicht gibt. „Personendaten sehen" (`125`) und „Gruppenmitglieder sehen" (`10101`) vergibt der
 Assistent **nie**: Beide geben schon in der ersten Stufe die E-Mail-Adresse einer Person frei. Nur wenn ein Administrator
-unter *Einstellungen → Gruppen für „Personen"* **Personenfelder** freischalten will, setzt er in ChurchTools entweder `125` (gilt für alle Personen)
+unter *Einstellungen → Personen auf Bildschirmen* **Personenfelder** freischalten will, setzt er in ChurchTools entweder `125` (gilt für alle Personen)
 oder `10101` in der gezeigten Gruppe (gilt nur für deren Mitglieder; unten). `10101` in einer Gruppe, die kein Bildschirm zeigt,
 und `125` ohne Freischaltung warnt die Prüfung der Gerätegruppe.
 
@@ -199,7 +198,7 @@ in ChurchTools die Stufe eines Feldes, ändert sich damit, was das Gerät liest.
 „Personenfelder freigeschaltet“ und warnt, wenn das Gerät höher sieht als die Felder brauchen, wenn Felder außerhalb seiner Reichweite
 liegen und wenn `125` oder `10101` auf eine Stufe zeigt, die es nicht gibt (ChurchTools nimmt ein solches Recht ohne Fehlermeldung an). `10101` in einer Gruppe, die kein Bildschirm zeigt, warnt sie mit dem Gruppennamen.
 
-**Freigegebene Gruppen:** Für eine vorhandene Gruppe, die du unter *Einstellungen → Gruppen für „Personen"* freigibst, setzt der
+**Freigegebene Gruppen:** Für eine vorhandene Gruppe, die du unter *Einstellungen → Personen auf Bildschirmen* freigibst, setzt der
 Assistent `1104` mit dieser Gruppen-id an den Rollen der **Gerätegruppe**. Die freigegebene Gruppe selbst fasst er nie an:
 keine Mitgliedschaft, kein `10126`, keine Beitragseinstellung. Das geschieht schon beim **Speichern** der Seite; nimmst du
 eine Freigabe zurück, fällt die Gruppen-id wieder aus `1104` heraus – nur die Ids, die vorher freigegeben waren; ein `1104`,
@@ -245,7 +244,7 @@ nur an Kalendern und Räumen, die du selbst siehst (das `1104` für Gruppen nimm
 | Dienste einzelner Dienstkategorien sehen | Dienste einzelner Dienstkategorien sehen (`view servicegroup`, 304) | Gerät | Kein Baustein „Ablauf" zeigt die Notizen dieser Dienstgruppe mehr |
 | Events sehen (für den Baustein „Ablauf") | Events (`view`, 301), ohne Daten | Gerät | Kein Baustein „Ablauf" und keine Zeitplan-Regel „Ende des Ablaufs" hat mehr einen Kalender |
 | Ressource sehen | Ressource sehen (`view resource`, 205) | Gerät, Gestalter | Der Raum wird nicht mehr gebraucht |
-| Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`) | Gerät | Die Freigabe wird beim Speichern der Seite „Gruppen für Personen" zurückgenommen („Infoscreen-People" und ein von Hand vergebenes `1104` bleiben) |
+| Freigegebene Gruppe inkl. ihrer Gruppenmitglieder sehen | Gruppe inkl. ihrer Gruppenmitglieder sehen (`1104`) | Gerät | Die Freigabe wird beim Speichern der Seite „Personen auf Bildschirmen" zurückgenommen („Infoscreen-People" und ein von Hand vergebenes `1104` bleiben) |
 | Anlegen von Bildschirmen und Einstellungen | `create custom data` | Gestalter, Gerät, Musiker | immer – das ist Sache der Administratoren |
 | Bearbeiten von Bildschirmen und Einstellungen | `edit custom data` | Gestalter, Gerät, Musiker | immer |
 | Löschen von Bildschirmen und Einstellungen | `delete custom data` | Gestalter, Gerät, Musiker | immer |
@@ -268,8 +267,8 @@ Gruppe. Entzogene Rechte wirken bei ChurchTools noch bis zu einer Dreiviertelstu
 | dass der Fernseher Räume, Dienste oder den Ablauf zeigt | Administrator | „Rechte aktualisieren" |
 | dass Musiker das Liedblatt vom Handy steuern | Administrator | Gruppe „Infoscreen-Musiker" auf der Einstellungsseite „Musiker" anlegen, Bandgruppen wählen; „Rechte aktualisieren" |
 | dass der Fernseher Personen zeigt | Administrator | Gerät in „Infoscreen-People" aufnehmen, Mitgliedsfelder an der Gruppe anlegen; „Rechte aktualisieren" |
-| dass der Fernseher Personen aus einer vorhandenen Gruppe zeigt | Administrator | die Gruppe unter „Gruppen für Personen" freigeben; „Rechte aktualisieren" |
-| dass der Fernseher Telefon, E-Mail, Ort oder Geburtstag einer Person zeigt | Administrator | in ChurchTools der Gerätegruppe „Personendaten sehen" auf der Stufe der Felder geben, dann unter „Gruppen für Personen" die Personenfelder freischalten |
+| dass der Fernseher Personen aus einer vorhandenen Gruppe zeigt | Administrator | die Gruppe unter „Personen auf Bildschirmen" freigeben; „Rechte aktualisieren" |
+| dass der Fernseher Telefon, E-Mail, Ort oder Geburtstag einer Person zeigt | Administrator | in ChurchTools der Gerätegruppe „Personendaten sehen" auf der Stufe der Felder geben, dann unter „Personen auf Bildschirmen" die Personenfelder freischalten |
 
 Die Startseite des Designers nennt fehlende Rechte selbst.
 

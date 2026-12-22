@@ -825,10 +825,10 @@ export const t = {
         peopleGroup: 'Gruppe',
         peopleStandardGroup: 'Infoscreen-People',
         peopleGroupGone: (id: number) => `Gruppe ${id} – nicht (mehr) freigegeben`,
-        peopleGroupHint: 'Weitere Gruppen gibt ein Administrator unter Einstellungen → „Gruppen für Personen“ frei.',
+        peopleGroupHint: 'Weitere Gruppen gibt ein Administrator unter Einstellungen → „Personen auf Bildschirmen“ frei.',
         peopleChooseGroup: 'Gruppe wählen',
-        peopleNoGroupsAtAll: 'Es ist noch keine Gruppe freigegeben. Ein Administrator gibt Gruppen unter Einstellungen → „Gruppen für Personen“ frei oder legt dort eine eigene Gruppe „Infoscreen-People“ an.',
-        peopleUnreleased: 'Diese Gruppe ist nicht für Bildschirme freigegeben. Ein Administrator gibt sie unter Einstellungen → „Gruppen für Personen“ frei; bis dahin zeigt der Fernseher den Baustein ohne Personen.',
+        peopleNoGroupsAtAll: 'Es ist noch keine Gruppe freigegeben. Ein Administrator gibt Gruppen unter Einstellungen → „Personen auf Bildschirmen“ frei oder legt dort eine eigene Gruppe „Infoscreen-People“ an.',
+        peopleUnreleased: 'Diese Gruppe ist nicht für Bildschirme freigegeben. Ein Administrator gibt sie unter Einstellungen → „Personen auf Bildschirmen“ frei; bis dahin zeigt der Fernseher den Baustein ohne Personen.',
         peopleNoGroup: 'Für diesen Baustein ist noch keine Gruppe gewählt.',
         peopleDenied: 'Das Gerät darf die Gruppe „Infoscreen-People“ nicht lesen. Ein Administrator gibt ihr mit „Rechte aktualisieren“ die nötigen Rechte.',
         details: 'Angaben',
@@ -2353,7 +2353,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             personDataGroups: (labels: string, groups: string[]) =>
                 `${labels} darf in ${groups.map((g) => `„${g}“`).join(', ')} die Gruppenmitglieder sehen – damit auch E-Mail-Adressen, obwohl kein Bildschirm diese Gruppe zeigt.`,
             personDataGroupsDetail:
-                'Das gruppeninterne Recht „Gruppenmitglieder sehen“ gibt schon in der ersten Sicherheitsstufe die E-Mail-Adresse der Mitglieder frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Nur in einer Gruppe, die ein Bildschirm zeigt, ist es ein Weg zu Personenfeldern. Hier in der Rechteverwaltung wegnehmen oder die Gruppe unter „Gruppen für Personen“ freigeben.',
+                'Das gruppeninterne Recht „Gruppenmitglieder sehen“ gibt schon in der ersten Sicherheitsstufe die E-Mail-Adresse der Mitglieder frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Nur in einer Gruppe, die ein Bildschirm zeigt, ist es ein Weg zu Personenfeldern. Hier in der Rechteverwaltung wegnehmen oder die Gruppe unter „Personen auf Bildschirmen“ freigeben.',
             groupMembersMissingLevel: (label: string, group: string, id: number) =>
                 `${label} hat „Gruppenmitglieder sehen“ in „${group}“ für eine Sicherheitsstufe, die es nicht gibt (ID ${id}).`,
             groupMembersMissingLevelDetail:
