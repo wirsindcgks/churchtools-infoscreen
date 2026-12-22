@@ -115,7 +115,7 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 | `npm run smoke` | e2e-Tests (Playwright) in **Chromium und WebKit** | **ja** – über die `.env` |
 | `npm run crawl` | Klicktest: klickt sich ohne festen Weg durch alle Bereiche | nein |
 
-Das CI auf GitHub führt die ersten vier bei jedem Push aus; die e2e-Tests laufen nur lokal.
+Das CI auf GitHub führt die ersten vier bei jedem Push aus, den Klicktest jede Nacht; die e2e-Tests laufen nur lokal.
 
 ### Klicktest
 
@@ -136,6 +136,8 @@ Dev-Server dieses Ordners muss vorher beendet sein.
 - **Alles andere steht im Bericht** `crawl-results/report.md`, mit den Schritten davor: Knöpfe ohne Namen, Tippflächen unter 24 px,
   abgeschnittener Text, verdeckte oder aus dem Bild ragende Knöpfe, Meldungen in der Konsole. Das sind Hinweise, die jemand ansehen muss.
 - **Einen Befund wiederholen:** denselben Bereich mit demselben `CRAWL_SEED` laufen lassen.
+- **Jede Nacht auf GitHub:** der Workflow „Klicktest“ läuft auf `main`, jedes Mal mit einem anderen Startwert. Der Bericht steht auf
+  der Seite des Laufs. Von Hand startet ihn „Run workflow“, auch mit dem Startwert eines früheren Laufs.
 - **Neue Seite oder neuer Baustein:** in `e2e/crawl/crawl.ts` eintragen. Steht im Bericht „Nicht nachgestellt“, fehlt die
   Antwort zu diesem Pfad in `e2e/crawl/church.ts`.
 

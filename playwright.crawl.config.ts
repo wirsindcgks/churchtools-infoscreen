@@ -12,6 +12,8 @@ export default defineConfig({
     outputDir: 'crawl-results/playwright',
     // Every test has its own browser store, nothing is shared.
     fullyParallel: true,
+    // A forgotten `test.only` would leave the night green with a single area.
+    forbidOnly: !!process.env.CI,
     workers: process.env.CI ? 2 : 6,
     reporter: 'line',
     timeout: Number(process.env.CRAWL_MS ?? 20_000) + 60_000,
