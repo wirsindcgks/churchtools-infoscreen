@@ -4,6 +4,35 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.77.1] – 2026-12-22
+
+### Geändert
+
+- **„Rechte aktualisieren“ nimmt Rechte auch wieder weg** (Plan.md 141). Folien, die aus einer Präsentation entfernt
+  wurden, zählten weiter als benutzt; das Gerät behielt deshalb Rechte, die es nicht mehr braucht. Jetzt zählen nur
+  Folien, die in einer Präsentation stehen.
+- **Leichter zu treffen und vorzulesen** (Plan.md 141). Am Handy haben der Wochenstreifen im Zeitplan und der Ziehgriff
+  in der Ebenenliste eine größere Tippfläche. Abschnitte der Tagesleiste und einige Eingabefelder haben jetzt einen
+  Namen für Vorleseprogramme.
+
+### Behoben
+
+- **Termin-Regeln laufen über Mitternacht weiter** (Plan.md 141). Eine Regel wie „bis 30 Minuten nach Ende“ verlor kurz
+  nach Mitternacht ihren Termin, und der Bildschirm sprang auf die Standard-Präsentation – etwa nach der Christmette
+  oder an Silvester. Jetzt bleibt die Präsentation stehen, bis die Regel wirklich endet.
+- **Beim Speichern geht nichts Neueres verloren** (Plan.md 141). War der Designer in einem Tab noch in einer älteren
+  Version offen, konnte er beim Veröffentlichen neuere Bausteine löschen; jetzt bittet er darum, die Seite neu zu laden.
+  Bricht das Veröffentlichen mittendrin ab, schließt der nächste Versuch es ab, statt einen Konflikt zu melden. Sind die
+  Einstellungen zweimal offen, überschreibt keine Seite mehr, was in der anderen geändert wurde.
+- **Bilder in Entwürfen und Vorlagen gelten als verwendet** (Plan.md 141). Die Mediathek führte sie als „Unbenutzt“, und
+  sie ließen sich ohne Hinweis endgültig löschen. Jetzt nennt sie den Entwurf oder die Vorlage beim Namen.
+- **Bildschirme starten zuverlässiger ohne Netz** (Plan.md 141). Nach einem Update konnte ein Neustart ohne Internet einen
+  weißen Bildschirm zeigen. Der Player legt jetzt alles, was er zum Starten braucht, gleich mit ab. Antwortet ChurchTools
+  kurz mit einer Hinweisseite, hält er sie nicht mehr für ein Bild, und interne Kalender bleiben sichtbar.
+- **Die Seite rollt nicht mehr zur Seite** (Plan.md 141), wenn ein Baustein sehr breit eingestellt ist.
+- **Wörter auf Kacheln sauber getrennt**. Am Handy brach „Hervorgehoben“ vor dem letzten Buchstaben um; jetzt trennen die
+  Kacheln an Silben.
+
 ## [0.77.0] – 2026-12-21
 
 Danke an HBUERGER für den Wunsch, vor und nach dem Gottesdienst schon den nächsten zu zeigen
@@ -2422,6 +2451,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.77.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.1
 [0.77.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.0
 [0.76.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.2
 [0.76.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.1
