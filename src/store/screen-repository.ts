@@ -1759,6 +1759,7 @@ export class ScreenRepository {
     }
 
     /**
+     * Not called yet: it deletes for good, and a draft may still list a slide that left the published playlist.
      * Deletes slides no playlist references and the schedules of deleted
      * screens. Playlists stay even when no screen shows them (schema 1.4):
      * they are content in their own right and go only when deleted.
@@ -1849,11 +1850,16 @@ export class ScreenRepository {
         };
     }
 
-    /** The slides as devices show them: every template block already expanded (schema 1.41). */
+    /**
+     * The slides as devices show them: those a playlist lists, every template block already expanded (schema 1.41). A slide
+     * taken out of its playlist stays in the store; it must not keep rights of the device alive. With a playlist that
+     * cannot be read all slides count – which ones it lists is unknown, and a right taken by mistake empties a screen.
+     */
     private async readShownSlides(): Promise<SlideDoc[]> {
-        const [slides, { templates }] = await Promise.all([this.readSlides(), this.readPlaylistCategory()]);
+        const [slides, { templates, playlists, issues }] = await Promise.all([this.readSlides(), this.readPlaylistCategory()]);
         const byId = new Map(templates.map((t) => [t.doc.id, t.doc]));
-        return slides.docs.map((s) => expandTemplates(s.doc, byId));
+        const listed = new Set(playlists.flatMap((p) => p.doc.slideIds));
+        return slides.docs.filter((s) => issues.length > 0 || listed.has(s.doc.id)).map((s) => expandTemplates(s.doc, byId));
     }
 
     private async readSlides() {

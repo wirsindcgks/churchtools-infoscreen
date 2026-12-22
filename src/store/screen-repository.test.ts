@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ValueTooLargeError } from '../model/read';
 import { makePlaylist, makeScreen, makeSlide, makeTemplate, templateBlock, textBlock } from '../model/testing';
-import { DEFAULT_THEME, SCHEMA_VERSION, type Banner, type ContentBlock, type ScreenBundle } from '../model/schema';
+import { DEFAULT_THEME, SCHEMA_VERSION, type Banner, type Block, type ContentBlock, type ScreenBundle } from '../model/schema';
 import { createBlock } from '../designer/ops';
 import { MemoryKv } from './memory-kv';
 import {
@@ -1126,6 +1126,36 @@ describe('ScreenRepository.fontUses (Plan.md 103)', () => {
             { playlist: { id: playlist.id, name: playlist.name }, slide: { id: 'slide-1', name: 'Begrüßung' }, blocks: 2 },
         ]);
         expect(uses.get('custom-b')).toHaveLength(1);
+    });
+});
+
+describe('what a device must be able to read', () => {
+    const list = (calendarId: number): Block => ({ ...createBlock('appointment-list', { width: 1920, height: 1080 }), calendarIds: [calendarId] }) as Block;
+
+    async function withRemovedSlide() {
+        const kv = new MemoryKv();
+        const repo = new ScreenRepository(kv);
+        const made = await repo.createPlaylist({ name: 'Foyer', stage: { width: 1920, height: 1080 } }, 'Anna');
+        const loaded = await repo.loadPlaylist(made.id);
+        const gone = makeSlide({ id: 'weg', blocks: [list(77)] });
+        const slides = [{ ...loaded.slides[0]!, blocks: [list(5)] }, gone];
+        const first = await repo.savePlaylist({ playlist: { ...loaded.playlist, slideIds: slides.map((s) => s.id) }, slides }, { expectedRevision: 1, updatedBy: 'Anna' });
+        expect(await repo.calendarIdsInUse()).toEqual([5, 77]);
+        await repo.savePlaylist({ playlist: { ...first, slideIds: [slides[0]!.id] }, slides: [slides[0]!] }, { expectedRevision: 2, updatedBy: 'Anna' });
+        return { kv, repo };
+    }
+
+    it('no longer counts a slide taken out of its presentation, though it stays in the store', async () => {
+        const { kv, repo } = await withRemovedSlide();
+        expect(await repo.calendarIdsInUse()).toEqual([5]);
+        const { slides } = await repo.ensureCategories();
+        expect((await kv.listValues(slides)).some((v) => v.value.includes('"weg"'))).toBe(true);
+    });
+
+    it('counts every slide while a presentation cannot be read', async () => {
+        const { kv, repo } = await withRemovedSlide();
+        await kv.createValue((await repo.ensureCategories()).playlists, '{"kind":"playlist","id":"kaputt"}');
+        expect(await repo.calendarIdsInUse()).toEqual([5, 77]);
     });
 });
 

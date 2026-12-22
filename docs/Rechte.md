@@ -66,8 +66,14 @@ Baustein „Liedblatt" gezeigt wird **oder** Bildschirme für Proben vom Handy f
 nimmt „Rechte aktualisieren" es wieder zurück; dasselbe gilt für Bildschirme, die für die Klicksteuerung freigegeben sind. Gestalter bekommen dasselbe Leserecht, sobald Bildschirme für Proben freigegeben sind, und
 behalten es – ein Leserecht auf die Steuerung schadet ihnen nicht. Schreiben dürfen nur die Musiker ([unten](#musiker--für-die-handysteuerung)).
 
-Weil das Gerät die Entwürfe nicht sieht, kann ein Fernseher **nie einen Entwurf zeigen**. Wer die Adresse eines
-Fernsehers kennt, kann höchstens dessen Lebenszeichen ändern.
+Weil das Gerät die Entwürfe nicht sieht, kann ein Fernseher **nie einen Entwurf zeigen**.
+
+**Die Adresse eines Fernsehers ist ein Schlüssel.** Wer sie samt Token kennt, liest alles, was das Gerätekonto lesen darf –
+auch freigegebene interne Kalender und Personen. Schreiben kann er nur in der Kategorie „Status“, dort aber die Lebenszeichen
+**aller** Bildschirme ändern oder löschen: ChurchTools vergibt das Recht je Kategorie, nicht je Eintrag, und prüft das Löschen
+über „bearbeiten“ (Befunde.md G54). An Bildschirmen, Folien und Einstellungen ändert er nichts. Ist eine Adresse in falsche
+Hände geraten, änderst du das Passwort des Gerätekontos – damit gilt sie nicht mehr – und erzeugst eine neue
+([Einrichtung](Einrichtung.md)).
 
 ### Wiki – für die Mediathek
 
