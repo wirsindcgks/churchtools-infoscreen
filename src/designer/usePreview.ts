@@ -5,7 +5,7 @@
  * calendars the screen uses.
  */
 import { onBeforeUnmount, reactive, ref, watch, type Ref } from 'vue';
-import { pickEvent, type LivePositions } from '../agenda/live';
+import { pickEvent, POLL_AFTER_MS, type LivePositions } from '../agenda/live';
 import { sampleAgenda, sampleSong } from '../agenda/sample';
 import { fetchCalendars, fetchGroupNames, fetchPersonFields, fetchPublicCalendars, type Calendar } from '../ct/api';
 import { instanceBaseUrl } from '../ct/client';
@@ -123,7 +123,7 @@ export function usePreview(
             return;
         }
         try {
-            const window = appointmentWindow(new Date(), context.timeZone, 90);
+            const window = appointmentWindow(new Date(), context.timeZone, 90, 1);
             const list = await churchToolsPlayerData.appointments(ids, window.from, window.to, context.timeZone, {
                 rooms: appointmentRooms.value,
                 services: appointmentServices.value,
@@ -221,7 +221,8 @@ export function usePreview(
         agendaSample = true;
         try {
             const window = appointmentWindow(new Date(), context.timeZone, 1);
-            const events = await churchToolsPlayerData.agendaEvents(ids, window.from, window.to, context.timeZone, { sheets: agendaSheets.value });
+            const stillAt = new Date(Date.now() - POLL_AFTER_MS);
+            const events = await churchToolsPlayerData.agendaEvents(ids, window.from, window.to, context.timeZone, { sheets: agendaSheets.value, stillAt });
             const positions: LivePositions = {};
             await Promise.all(events.map(async (e) => (positions[e.eventId] = await churchToolsPlayerData.agendaPosition(e.eventId))));
             if (mine === agendaRequest && pickEvent(events, positions, Date.now())) {

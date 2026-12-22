@@ -96,8 +96,9 @@ export interface PlayerData {
      * Plan.md 118). An event without an agenda (`404`) or one the account may not read (`403`) is left out; other errors fail.
      * With `sheets` (a `songsheet` block is shown) the text files of the songs are read and hang at their points (Plan.md 121 B);
      * where the account may not read them (right 313, G82) the points stay without.
+     * With `stillAt`, an event begun the day before `from` comes too if its end lies after that time – a service across midnight.
      */
-    agendaEvents(calendarIds: number[], from: Date, to: Date, timeZone: string, options?: { sheets?: boolean }): Promise<AgendaEvent[]>;
+    agendaEvents(calendarIds: number[], from: Date, to: Date, timeZone: string, options?: { sheets?: boolean; stillAt?: Date }): Promise<AgendaEvent[]>;
     /**
      * Per calendar the first event within `[from, to)` that has an agenda (Plan.md 123): not cancelled, by start; a `404`/`403` of the
      * agenda means none and the next event is tried; other errors fail. At most `MAX_UPCOMING_READS` agendas are read in all.
@@ -260,8 +261,14 @@ export const churchToolsPlayerData: PlayerData = {
     async agendaEvents(calendarIds, from, to, timeZone, options) {
         const budget = { left: MAX_SHEET_FILES };
         const wanted = new Set(calendarIds);
-        const events = (await withTimeout(fetchEventList(from, to, timeZone))).filter(
-            (e) => typeof e.id === 'number' && e.isCanceled !== true && wanted.has(Number(e.calendar?.domainIdentifier)),
+        const stillAt = options?.stillAt;
+        const listFrom = stillAt ? startOfZonedDay(from, timeZone, -1) : from;
+        const events = (await withTimeout(fetchEventList(listFrom, to, timeZone))).filter(
+            (e) =>
+                typeof e.id === 'number' &&
+                e.isCanceled !== true &&
+                wanted.has(Number(e.calendar?.domainIdentifier)) &&
+                (!stillAt || Date.parse(e.startDate ?? '') >= from.getTime() || Date.parse(e.endDate ?? '') > stillAt.getTime()),
         );
         const parts = await Promise.all(
             events.map(async (e): Promise<AgendaEvent | null> => {
@@ -464,8 +471,12 @@ export function appointmentNeeds(
     };
 }
 
-export function appointmentWindow(now: Date, timeZone: string, days: number): { from: Date; to: Date } {
-    return { from: startOfZonedDay(now, timeZone), to: startOfZonedDay(now, timeZone, days) };
+/**
+ * The days to read, whole ones in the time zone of the instance: from today, or from `pastDays` before. Appointments need the day
+ * before: a rule may run on after the end of one from last night, and one that began before midnight is still going.
+ */
+export function appointmentWindow(now: Date, timeZone: string, days: number, pastDays = 0): { from: Date; to: Date } {
+    return { from: startOfZonedDay(now, timeZone, -pastDays), to: startOfZonedDay(now, timeZone, days) };
 }
 
 /**

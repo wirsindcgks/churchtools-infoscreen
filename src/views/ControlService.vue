@@ -6,7 +6,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { type ControlDoc, type PartRef } from '../agenda/control';
-import { agendaDisplay, clockText, pickEvent, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
+import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
 import { sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
 import { fetchCalendars } from '../ct/api';
 import { t } from '../i18n/designer';
@@ -220,7 +220,7 @@ onMounted(async () => {
     try {
         const calendarIds = (await fetchCalendars()).map((c) => c.id);
         const { from, to } = appointmentWindow(new Date(), props.timeZone, 1);
-        const read = (await churchToolsPlayerData.agendaEvents(calendarIds, from, to, props.timeZone, { sheets: true })).filter(hasSong).sort((a, b) => a.startMs - b.startMs);
+        const read = (await churchToolsPlayerData.agendaEvents(calendarIds, from, to, props.timeZone, { sheets: true, stillAt: new Date(Date.now() - POLL_AFTER_MS) })).filter(hasSong).sort((a, b) => a.startMs - b.startMs);
         if (gone) return;
         events.value = read;
         // An event chosen on the last visit stays chosen while it is still there.
