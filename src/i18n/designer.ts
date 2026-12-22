@@ -1761,6 +1761,8 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         },
         overview: {
             intro: 'Hier verwalten ChurchTools-Administratoren die Gruppen und Rechte für Gestalter und Geräte, die Adressen der Bildschirme und die Mediathek im Wiki.',
+            /** The headings over the cards. */
+            sections: { setup: 'Einrichtung', screens: 'Bildschirme', shown: 'Was Bildschirme zeigen dürfen' },
             /** The marks on the cards (Plan.md 79, B3): only what the page knows without a request of its own. */
             status: {
                 allWell: 'Alles in Ordnung',
@@ -1777,15 +1779,18 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                 bands: (n: number) => `${n} ${n === 1 ? 'Bandgruppe' : 'Bandgruppen'}`,
             },
         },
+        /** Opens the finer points under a short text. */
+        more: 'Mehr dazu',
         groups: {
             title: 'Gruppen und Rechte',
-            intro: 'Der Assistent legt die Gruppen für Gestalter und Geräte samt Rechten an; hier prüfst und aktualisierst du sie oder entfernst die Einrichtung.',
-            lead: 'Rechte vergibt ChurchTools an Rollen in Gruppen. Am einfachsten legt der Assistent die Gruppen samt Rechten an. Wer eigene Gruppen nutzt, wählt sie unten aus – die Prüfung sagt, was fehlt, und ändert nichts.',
+            intro: 'Wer gestalten darf und was die Fernseher lesen dürfen.',
+            lead: 'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Du kannst unten auch eigene Gruppen wählen; die Prüfung sagt dann, was fehlt.',
             assistant: 'Automatisch einrichten',
             done: (designer: string, device: string) =>
                 `Die Gruppen des Infoscreens sind eingerichtet. Wer gestalten soll, wird Mitglied in „${designer}", die Konten der Fernseher in „${device}" – mehr ist nicht zu tun.`,
-            doneHint:
-                'Zeigt ein Bildschirm einen weiteren Kalender, bringt „Rechte aktualisieren" die Gruppen auf den Stand – und nimmt zurück, was kein Bildschirm mehr braucht. Vorher zeigt eine Vorschau, was sich ändert; geändert werden nur Rechte an Kalendern und Räumen, die du selbst siehst.',
+            doneHint: 'Zeigt ein Bildschirm etwas Neues, bringt „Rechte aktualisieren“ die Gruppen auf den Stand. Vorher siehst du, was sich ändert.',
+            doneDetail:
+                'Rechte, die kein Bildschirm mehr braucht, nimmt der Assistent dabei zurück. Geändert werden nur Rechte an Kalendern und Räumen, die du selbst siehst.',
             donePeople: (people: string) =>
                 `In „${people}“ nimmst du auf, wer im Baustein „Personen“ erscheinen darf; die Mitgliedsfelder legst du dort in ChurchTools an. Die Geräte sind schon Mitglied – sie müssen es bleiben, sonst bleiben die Felder leer.`,
             updateRights: 'Rechte aktualisieren',
@@ -1944,11 +1949,16 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             notPublic: 'nicht öffentlich',
         },
         peopleGroups: {
-            title: 'Gruppen für „Personen“',
-            intro: 'Welche vorhandenen Gruppen der Baustein „Personen“ zeigen darf.',
-            lead: 'Der Baustein „Personen“ zeigt die Gruppen, die du hier freigibst: Fernseher lesen dann Name, Bild und Rolle ihrer Mitglieder. Wer die Adresse eines Fernsehers kennt, kann dasselbe auch selbst abrufen – gib nur Gruppen frei, deren Mitglieder damit einverstanden sind. Bei Bedarf lässt sich unten auch eine eigene Gruppe „Infoscreen-People“ anlegen.',
-            detail:
-                'Die Gruppe selbst bleibt unberührt; der Assistent gibt nur der Gerätegruppe das Recht, sie zu sehen („Rechte aktualisieren“). Mitgliedsfelder sieht der Fernseher nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen“ (Stufe 1), als Mitglied der Gruppe oder über eine Obergruppe; nimmst du das Gerätekonto von Hand auf, gibst du der Rolle das Recht. Nimmst du eine Freigabe zurück, verschwindet die Gruppe sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
+            title: 'Personen auf Bildschirmen',
+            intro: 'Welche Gruppen und welche Angaben der Baustein „Personen“ zeigen darf.',
+            heading: 'Gruppen',
+            lead: 'Von diesen Gruppen zeigen die Fernseher Name, Bild und Rolle der Mitglieder. Wer die Adresse eines Fernsehers kennt, kann das auch selbst abrufen: Gib nur Gruppen frei, deren Mitglieder einverstanden sind.',
+            /** Behind "Mehr dazu", a paragraph each. */
+            detail: [
+                'Die Gruppe selbst bleibt unberührt. Der Assistent gibt nur der Gerätegruppe das Recht, sie zu sehen („Rechte aktualisieren“).',
+                'Mitgliedsfelder sieht der Fernseher nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen“ (Stufe 1), als Mitglied der Gruppe oder über eine Obergruppe. Nimmst du das Gerätekonto von Hand auf, gibst du der Rolle das Recht.',
+                'Nimmst du eine Freigabe zurück, verschwindet die Gruppe sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
+            ],
             add: 'Gruppe freigeben',
             choose: 'Gruppe wählen',
             none: 'Keine weitere Gruppe freigegeben.',
@@ -2037,9 +2047,13 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             privacy:
                 'Hier gibst du frei, welche Angaben aus dem Personenprofil der Baustein „Personen“ zeigen darf. ChurchTools gibt sie dem Gerät aber nur als ganze Sicherheitsstufe: Technisch kann das Gerät alle Felder bis zu seiner Stufe lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in den freigegebenen Gruppen und in „Infoscreen-People“. Das kann auch jeder lesen, der die Adresse eines Fernsehers kennt. Der Baustein zeigt nur die Felder, die du hier ankreuzt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab – und mit den Personen, deren Angaben erscheinen.',
-            lead: 'Welche Personenfelder Gestalter im Baustein „Personen“ wählen können. Angeboten werden die Personenfelder, die in ChurchTools aktiv und sichtbar sind; ankreuzen lässt sich ein Feld, wenn es in einer Sicherheitsstufe liegt, die die Geräte sehen. Die Stufe gibt ein Administrator in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe; der Infoscreen vergibt sie nicht selbst.',
-            detail:
-                'Die Stufen bauen aufeinander auf: Wer eine Stufe sieht, sieht die darunter mit. Ändert eine Gemeinde in ChurchTools die Sicherheitsstufe eines Feldes, ändert sich, was das Gerät lesen kann. Das Geburtsdatum zeigt der Baustein nur als Tag und Monat, nie mit dem Jahr.',
+            lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen.',
+            detail: [
+                'Angeboten werden die Personenfelder, die in ChurchTools aktiv und sichtbar sind und in einer Sicherheitsstufe liegen, die die Geräte sehen.',
+                'Die Stufe gibt ein Administrator in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe. Der Infoscreen vergibt sie nicht selbst.',
+                'Die Stufen bauen aufeinander auf: Wer eine Stufe sieht, sieht die darunter mit. Ändert eine Gemeinde in ChurchTools die Sicherheitsstufe eines Feldes, ändert sich, was das Gerät lesen kann.',
+                'Das Geburtsdatum zeigt der Baustein nur als Tag und Monat, nie mit dem Jahr.',
+            ],
             failed: 'Die Personenfelder konnten nicht geladen werden. Eine bestehende Freischaltung lässt sich trotzdem zurücknehmen.',
             none: 'ChurchTools nennt keine Personenfelder, die der Baustein zeigen kann.',
             level: (name: string) => `Sicherheitsstufe „${name}“`,
