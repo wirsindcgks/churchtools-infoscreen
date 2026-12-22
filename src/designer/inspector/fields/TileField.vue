@@ -38,7 +38,7 @@ const name = useId();
                 >
                 <span class="tile-face">
                     <Pictogram :name="option.pictogram" />
-                    <span class="tile-word">{{ option.label }}</span>
+                    <span class="tile-word" lang="de">{{ option.label }}</span>
                 </span>
             </label>
         </div>
@@ -94,7 +94,10 @@ const name = useId();
     color: var(--d-text);
     font-size: var(--d-size-sm);
     line-height: 1.2;
-    overflow-wrap: anywhere;
+    /* A long word ("Hervorgehoben") breaks at a syllable on a narrow phone, not after any letter; break-word stays as a last resort. */
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: break-word;
     text-align: center;
 }
 .tile:has(input:checked) .tile-face {
