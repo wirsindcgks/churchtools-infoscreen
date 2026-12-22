@@ -1,0 +1,50 @@
+name: Klicktest
+
+# The click test (LocalTests.md) over all pages, every night in another order. It runs in a made-up church: no instance, no secrets.
+# Not on pull requests: a finding by chance must not hold up a change that has nothing to do with it.
+on:
+  schedule:
+    # UTC, away from the full hour, when GitHub drops the most runs.
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Startwert (CRAWL_SEED), um einen Befund zu wiederholen'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      # Actions by commit, not by tag: a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run crawl -- --shard="$PART/3"
+        env:
+          PART: ${{ matrix.part }}
+          CRAWL_SEED: ${{ inputs.seed || github.run_number }}
+      # The report also names what does not fail the test.
+      - if: ${{ !cancelled() }}
+        run: test ! -f crawl-results/report.md || cat crawl-results/report.md >> "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: klicktest-${{ matrix.part }}
+          path: crawl-results/
+          if-no-files-found: ignore
+          retention-days: 14
