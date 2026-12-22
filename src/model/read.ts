@@ -27,6 +27,7 @@ import {
     type Block as BlockValue,
     type ContentBlock as ContentBlockValue,
 } from './schema';
+import { tr } from '../i18n/repository';
 
 /** One value of the KV store holds at most this many characters (G2). */
 export const MAX_VALUE_LENGTH = 10_000;
@@ -35,6 +36,14 @@ export class SchemaTooNewError extends Error {
     constructor(readonly found: number) {
         super(`Daten mit Schema-Version ${found} sind neuer als dieser Stand (${SCHEMA_VERSION.major}).`);
         this.name = 'SchemaTooNewError';
+    }
+}
+
+/** A save would replace what a newer build stored – this one would drop what it does not know. */
+export class NewerDataError extends Error {
+    constructor() {
+        super(tr.newerData);
+        this.name = 'NewerDataError';
     }
 }
 

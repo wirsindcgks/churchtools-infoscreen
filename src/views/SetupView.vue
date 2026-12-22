@@ -48,7 +48,7 @@ import {
     type GroupSummary,
 } from '../setup/load';
 import { catalogOutdated, releasedWithoutSheet } from '../setup/rehearsal-catalog';
-import { releasedClickScreens, releasedRehearsalScreens, settingsToSave, type SettingsFields } from '../setup/settings-doc';
+import { releasedClickScreens, releasedRehearsalScreens, changedFields, settingsToSave, type SettingsFields } from '../setup/settings-doc';
 import { churchToolsMusicianApi, provisionMusicians, updateMusicianSources } from '../setup/musicians';
 import { wikiCategoryCreation } from '../setup/wiki-creation';
 import { createDeviceLogin } from '../setup/device-token';
@@ -399,27 +399,35 @@ function planInput(people?: 'new', musician?: 'new'): PlanInput {
     };
 }
 
-/** Saves `changes` over the stored settings, read fresh – what they do not name stays (see `settingsToSave`). By default the assistant's fields. */
+/** The assistant's fields of the settings as this page has them. */
+function assistantFields(): Partial<SettingsFields> {
+    return {
+        designerGroupId: selected.designer ?? undefined,
+        deviceGroupId: selected.device ?? undefined,
+        peopleGroupId: peopleGroupId.value ?? undefined,
+        peopleDeviceIds: peopleGroupId.value === null ? undefined : peopleDeviceIds.value,
+        musicianGroupId: musicianGroupId.value ?? undefined,
+        musicianSourceGroupIds: musicianGroupId.value !== null && musicianSourceGroupIds.value.length ? musicianSourceGroupIds.value : undefined,
+        createdGroupIds: createdGroupIds.value.length ? createdGroupIds.value : undefined,
+        createdGroupTypeId: createdGroupIds.value.length ? (createdTypeId.value ?? undefined) : undefined,
+        createdWikiCategoryId: createdWikiCategoryId.value ?? undefined,
+    };
+}
+/** Those fields as read or last saved: only what differs from them is written (see `changedFields`). */
+let knownFields: Partial<SettingsFields> = {};
+
+/** Saves `changes` over the stored settings, read fresh – what they do not name stays (see `settingsToSave`). By default what changed of the assistant's fields. */
 async function persistSettings(changes?: Partial<SettingsFields>): Promise<void> {
     const current = await repository!.loadSettings();
     const groupsNow = { ...selected };
-    await repository!.saveSettings(
-        settingsToSave(
-            current,
-            changes ?? {
-                designerGroupId: selected.designer ?? undefined,
-                deviceGroupId: selected.device ?? undefined,
-                peopleGroupId: peopleGroupId.value ?? undefined,
-                peopleDeviceIds: peopleGroupId.value === null ? undefined : peopleDeviceIds.value,
-                musicianGroupId: musicianGroupId.value ?? undefined,
-                musicianSourceGroupIds: musicianGroupId.value !== null && musicianSourceGroupIds.value.length ? musicianSourceGroupIds.value : undefined,
-                createdGroupIds: createdGroupIds.value.length ? createdGroupIds.value : undefined,
-                createdGroupTypeId: createdGroupIds.value.length ? (createdTypeId.value ?? undefined) : undefined,
-                createdWikiCategoryId: createdWikiCategoryId.value ?? undefined,
-            },
-        ),
-    );
-    if (!changes) Object.assign(savedGroups, groupsNow);
+    const fields = assistantFields();
+    await repository!.saveSettings(settingsToSave(current, changes ?? changedFields(knownFields, fields, current)));
+    if (changes) {
+        Object.assign(knownFields, changes);
+        return;
+    }
+    knownFields = fields;
+    Object.assign(savedGroups, groupsNow);
 }
 
 /** The services an administrator may allow (Plan.md 58): null until loaded or where they cannot be. */
@@ -1665,6 +1673,7 @@ onMounted(async () => {
         createdTypeId.value = settings?.createdGroupTypeId ?? merkmal;
         chosenTypeId.value = merkmal;
         createdWikiCategoryId.value = settings?.createdWikiCategoryId ?? null;
+        knownFields = assistantFields();
         if (!demo.value) {
             // Without these the assistant only explains; the page itself still works.
             // An administrator's visit creates the category of the signs of life, if it is missing (Plan.md 59).
