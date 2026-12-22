@@ -31,6 +31,17 @@ export function looksLikePlayerPage(html: string, base: string): boolean {
     return false;
 }
 
+/** The scripts and styles of the own bundle a page names – without them its HTML is a blank screen. */
+export function ownAssets(html: string, base: string): string[] {
+    const found = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["']/gi)].map((match) => match[1]!);
+    return [...new Set(found.filter((address) => address.includes(`${base}assets/`)))];
+}
+
+/** Whether a response may be kept as a script, style or font: ChurchTools answers with its HTML and a `200` where there is no session (G10). */
+export function isAsset(status: number, contentType: string | null): boolean {
+    return status === 200 && !(contentType ?? '').includes('text/html');
+}
+
 export type Classification = 'player-page' | 'own-asset' | 'host-asset' | 'video' | 'pass';
 
 /** What the fetch handler sees of a request – kept minimal so tests need no real `Request`. */

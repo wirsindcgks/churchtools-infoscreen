@@ -940,6 +940,22 @@ describe('ScreenRepository', () => {
             expect(loaded.screen.slug).toBe('foyer-links');
         });
 
+        it('keeps the releases of the last reading over a hiccup of the network, but not without the right', async () => {
+            await repo.saveScreen(bundle(), { ...save, expectedRevision: null });
+            await repo.saveSettings({ schema: { major: 1, minor: 20 }, allowedServiceIds: [3] });
+            expect((await repo.loadScreen('foyer-links')).allowedServiceIds).toEqual([3]);
+            const settingsId = (await repo.ensureCategories()).settings;
+            const listValues = kv.listValues.bind(kv);
+            let failure: unknown = new Error('Network Error');
+            kv.listValues = async (categoryId) => {
+                if (categoryId === settingsId) throw failure;
+                return listValues(categoryId);
+            };
+            expect((await repo.loadScreen('foyer-links')).allowedServiceIds).toEqual([3]);
+            failure = Object.assign(new Error('403'), { response: { status: 403 } });
+            expect((await repo.loadScreen('foyer-links')).allowedServiceIds).toEqual([]);
+        });
+
         it('is none when the settings document is broken', async () => {
             await repo.saveScreen(bundle(), { ...save, expectedRevision: null });
             const ids = await repo.ensureCategories();

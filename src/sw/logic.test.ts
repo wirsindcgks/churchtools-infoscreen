@@ -4,7 +4,9 @@ import {
     classify,
     isPlayerNavigation,
     isVideoDownload,
+    isAsset,
     looksLikePlayerPage,
+    ownAssets,
     pageCacheKey,
     parseRange,
     partialHeaders,
@@ -56,6 +58,19 @@ describe('looksLikePlayerPage', () => {
     it('does not mistake the ChurchTools login page for it', () => {
         const html = `<html><head><script src="/system/churchcore/base.js?32882"></script></head></html>`;
         expect(looksLikePlayerPage(html, BASE)).toBe(false);
+    });
+});
+
+describe('ownAssets and isAsset', () => {
+    it('names the scripts and styles of the own bundle, each once, and nothing of ChurchTools', () => {
+        const html = `<link rel="stylesheet" href="/system/a.css"><link rel="stylesheet" crossorigin href="${BASE}assets/index-1.css"><script type="module" src="${BASE}assets/index-1.js"></script><script src="${BASE}assets/index-1.js"></script>`;
+        expect(ownAssets(html, BASE)).toEqual([`${BASE}assets/index-1.css`, `${BASE}assets/index-1.js`]);
+    });
+
+    it('takes no HTML for a script, even with 200', () => {
+        expect(isAsset(200, 'application/x-javascript')).toBe(true);
+        expect(isAsset(200, 'text/html; charset=utf-8')).toBe(false);
+        expect(isAsset(404, 'text/css')).toBe(false);
     });
 });
 

@@ -49,6 +49,11 @@ export interface MediaCache {
     sync(urls: string[]): Promise<Map<string, string>>;
 }
 
+/** A maintenance or login page answered with `200` instead of the picture: kept, it would stay broken for good. */
+function isPage(response: Response): boolean {
+    return (response.headers.get('content-type') ?? '').includes('text/html');
+}
+
 export function createMediaCache(deps: MediaCacheDeps = browserDeps): MediaCache {
     const local = new Map<string, string>();
     let store: Promise<Cache | null> | undefined;
@@ -62,9 +67,11 @@ export function createMediaCache(deps: MediaCacheDeps = browserDeps): MediaCache
     async function makeLocal(cache: Cache, url: string): Promise<void> {
         if (local.has(url)) return;
         let response = await cache.match(url);
+        // Kept by an earlier version: a page of ChurchTools under the address of a picture.
+        if (response && isPage(response)) response = undefined;
         if (!response) {
             const fresh = await deps.fetch(url);
-            if (!fresh.ok || fresh.type === 'opaque') return;
+            if (!fresh.ok || fresh.type === 'opaque' || isPage(fresh)) return;
             await cache.put(url, fresh.clone());
             response = fresh;
         }

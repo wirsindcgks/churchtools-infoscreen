@@ -17,8 +17,10 @@ import {
     cacheName,
     CACHE_PREFIX,
     classify,
+    isAsset,
     isPlayerNavigation,
     isVideoDownload,
+    ownAssets,
     pageCacheKey,
     parseRange,
     partialHeaders,
@@ -111,26 +113,60 @@ async function deleteOldCaches(): Promise<void> {
     await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CURRENT_CACHE).map((key) => caches.delete(key)));
 }
 
+/** Stores the scripts and styles a player page names, unless they are there. Throws when one does not come – the page is of no use then. */
+async function cacheOwnAssets(cache: Cache, html: string, pageUrl: string): Promise<void> {
+    await Promise.all(
+        ownAssets(html, BASE).map(async (address) => {
+            const url = new URL(address, pageUrl).toString();
+            if (await cache.match(url)) return;
+            const response = await fetch(url, { credentials: 'same-origin' });
+            if (!isAsset(response.status, response.headers.get('content-type'))) throw new Error(`Kein Skript oder Stil: ${url}`);
+            await cache.put(url, response);
+        }),
+    );
+}
+
+/** The cached page of an address, of this version or – right after an update without network – of the one before. */
+async function cachedPage(url: string): Promise<Response | undefined> {
+    return (await (await caches.open(CURRENT_CACHE)).match(pageCacheKey(url))) ?? matchOlder(pageCacheKey(url));
+}
+
+/** Looks a request up in the caches of older versions; they are deleted only once this version has all it needs. */
+async function matchOlder(request: Request | string): Promise<Response | undefined> {
+    for (const key of await caches.keys()) {
+        if (!key.startsWith(CACHE_PREFIX) || key === CURRENT_CACHE) continue;
+        const found = await (await caches.open(key)).match(request);
+        if (found) return found;
+    }
+    return undefined;
+}
+
 /**
  * Right after activating: a tab already showing the player would otherwise wait for the next navigation
  * (at the earliest the nightly reload) before this version's cache holds anything. A plain `fetch` here –
  * not the intercepted `event.request` of a navigation – follows the login redirect (G9) itself and lands
- * on the real page.
+ * on the real page. Its scripts and styles come along, or a restart without network shows a blank screen.
+ * Answers whether every open player page is complete now.
  */
-async function refreshOpenPlayerPages(cache: Cache): Promise<void> {
+async function refreshOpenPlayerPages(cache: Cache): Promise<boolean> {
     const clients = await scope.clients.matchAll({ type: 'window' });
-    await Promise.all(
+    const complete = await Promise.all(
         clients
             .filter((client) => isPlayerNavigation(client.url, BASE))
             .map(async (client) => {
                 try {
                     const response = await fetch(client.url, { credentials: 'same-origin', cache: 'no-store' });
-                    await cachePlayerPageIfMatching(cache, client.url, response);
+                    const html = await response.clone().text();
+                    if (!(await cachePlayerPageIfMatching(cache, client.url, response))) return false;
+                    await cacheOwnAssets(cache, html, client.url);
+                    return true;
                 } catch {
                     // Offline right after an update: the old cache stays until the next success.
+                    return false;
                 }
             }),
     );
+    return complete.every(Boolean);
 }
 
 scope.addEventListener('install', (event) => {
@@ -140,9 +176,8 @@ scope.addEventListener('install', (event) => {
 scope.addEventListener('activate', (event) => {
     event.waitUntil(
         (async () => {
-            await deleteOldCaches();
             await scope.clients.claim();
-            await refreshOpenPlayerPages(await caches.open(CURRENT_CACHE));
+            if (await refreshOpenPlayerPages(await caches.open(CURRENT_CACHE))) await deleteOldCaches();
         })(),
     );
 });
@@ -157,7 +192,7 @@ async function handlePlayerNavigation(request: Request): Promise<Response> {
     try {
         response = await withTimeout(fetch(request), NAVIGATION_TIMEOUT_MS);
     } catch {
-        return (await cache.match(pageCacheKey(request.url))) ?? Response.error();
+        return (await cachedPage(request.url)) ?? Response.error();
     }
     // A redirect (still carrying the login token, or the opaque one a navigation's own fetch gets for
     // it) is passed through unchanged – the browser follows it itself and asks again without the token.
@@ -165,7 +200,7 @@ async function handlePlayerNavigation(request: Request): Promise<Response> {
     if (await cachePlayerPageIfMatching(cache, request.url, response)) return response;
     // An error or maintenance page of a ChurchTools that is down (docs/Ausfall.md): on a page without our
     // script nothing would ever load the player again – the copy shows the last state and keeps trying.
-    return (await cache.match(pageCacheKey(request.url))) ?? response;
+    return (await cachedPage(request.url)) ?? response;
 }
 
 /**
@@ -191,18 +226,27 @@ async function handleSubresource(event: SwFetchEvent): Promise<Response> {
         const cache = await caches.open(CURRENT_CACHE);
         const cached = await cache.match(event.request);
         if (cached) return cached;
-        const response = await fetch(event.request);
-        if (response.status === 200) await cache.put(event.request, response.clone());
-        return response;
+        try {
+            const response = await fetch(event.request);
+            if (isAsset(response.status, response.headers.get('content-type'))) {
+                await cache.put(event.request, response.clone());
+                return response;
+            }
+            return (await matchOlder(event.request)) ?? response;
+        } catch (error) {
+            const older = await matchOlder(event.request);
+            if (older) return older;
+            throw error;
+        }
     }
     if (classification === 'host-asset') {
         const cache = await caches.open(CURRENT_CACHE);
         try {
             const response = await fetch(event.request);
-            if (response.status === 200) await cache.put(event.request, response.clone());
+            if (isAsset(response.status, response.headers.get('content-type'))) await cache.put(event.request, response.clone());
             return response;
         } catch (error) {
-            const cached = await cache.match(event.request);
+            const cached = (await cache.match(event.request)) ?? (await matchOlder(event.request));
             if (cached) return cached;
             throw error;
         }
@@ -272,7 +316,7 @@ scope.addEventListener('fetch', (event) => {
     event.respondWith(handleSubresource(event));
 });
 
-/** Answers `{ type: 'has-page', url }` with whether that address is cached – used by `canReload()` (`../player/controller.ts`). */
+/** Answers `{ type: 'has-page', url }` with whether that address is cached with its scripts and styles – used by `canReload()` (`../player/controller.ts`). */
 scope.addEventListener('message', (event) => {
     const data = event.data as { type?: string; url?: string } | null;
     const port = event.ports[0];
@@ -281,7 +325,10 @@ scope.addEventListener('message', (event) => {
     event.waitUntil(
         (async () => {
             const cache = await caches.open(CURRENT_CACHE);
-            port.postMessage(Boolean(await cache.match(pageCacheKey(url))));
+            const page = await cache.match(pageCacheKey(url));
+            const assets = page ? ownAssets(await page.text(), BASE) : [];
+            const stored = await Promise.all(assets.map((address) => cache.match(new URL(address, url).toString())));
+            port.postMessage(assets.length > 0 && stored.every(Boolean));
         })(),
     );
 });
