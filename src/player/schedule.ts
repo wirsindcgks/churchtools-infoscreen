@@ -84,9 +84,25 @@ type AppointmentRule = Extract<ScreenDoc['schedule'][number], { kind: 'appointme
 
 function matchesTimeRule(rule: TimeRule, { now, timeZone }: ScheduleContext): boolean {
     const p = zonedParts(now, timeZone);
-    if (!rule.weekdays.includes(p.weekday)) return false;
     const minute = p.hour * 60 + p.minute;
-    return minute >= toMinutes(rule.from) && minute < toMinutes(rule.to);
+    const { from, to } = timeRuleMinutes(rule);
+    if (rule.weekdays.includes(p.weekday) && minute >= from && minute < to) return true;
+    // The night after: a rule of Saturday until 02:00 still runs on Sunday at 01:00.
+    const yesterday = p.weekday === 1 ? 7 : p.weekday - 1;
+    return rule.weekdays.includes(yesterday) && minute + DAY_MINUTES < to;
+}
+
+const DAY_MINUTES = 24 * 60;
+
+/**
+ * The window of a time rule in minutes after the midnight its weekday begins with; `to` lies behind 24:00 where the rule runs into the
+ * next day. "Until 23:59" means midnight: before schema 1.73 there was no other way to say it, and the default showed for a minute.
+ */
+export function timeRuleMinutes(rule: { from: string; to: string }): { from: number; to: number } {
+    const from = toMinutes(rule.from);
+    const to = toMinutes(rule.to);
+    if (to === DAY_MINUTES - 1) return { from, to: DAY_MINUTES };
+    return { from, to: to < from || to === 0 ? to + DAY_MINUTES : to };
 }
 
 /**

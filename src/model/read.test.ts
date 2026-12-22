@@ -249,6 +249,12 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(readScreen(makeScreen()).presenterKeys).toBeUndefined();
     });
 
+    it('reads a time rule beyond midnight as it is written (schema 1.73, Plan.md 144)', () => {
+        const rule = { kind: 'time' as const, playlistId: 'p', weekdays: [6], from: '22:00', to: '02:00' };
+        expect(readScreen(makeScreen({ schedule: [rule] })).schedule).toEqual([rule]);
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(73);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;

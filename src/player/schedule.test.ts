@@ -178,3 +178,31 @@ describe('an override by the musicians (Plan.md 125 B)', () => {
         expect(activePlaylistId(screen(), ctx(0))).toBe('standard');
     });
 });
+
+describe('a rule by the time of day', () => {
+    // 2026-11-14 is a Saturday; Berlin is one hour ahead of UTC.
+    const runs = (from: string, to: string, iso: string, weekdays = [6]) =>
+        matchingRuleIndex(makeScreen({ defaultPlaylistId: 'standard', schedule: [{ kind: 'time', playlistId: 'gd', weekdays, from, to }] }), {
+            now: new Date(iso), timeZone: 'Europe/Berlin', clockConfirmed: true, appointments: [],
+        }) === 0;
+
+    it('runs beyond midnight into the next day, and only after its own weekday (schema 1.73, Plan.md 144)', () => {
+        expect(runs('22:00', '02:00', '2026-11-14T20:59:00Z')).toBe(false);
+        expect(runs('22:00', '02:00', '2026-11-14T21:00:00Z')).toBe(true);
+        expect(runs('22:00', '02:00', '2026-11-14T23:00:00Z')).toBe(true);
+        expect(runs('22:00', '02:00', '2026-11-15T00:59:00Z')).toBe(true);
+        expect(runs('22:00', '02:00', '2026-11-15T01:00:00Z')).toBe(false);
+        // Saturday at 01:00 belongs to Friday; from Sunday into Monday the week wraps.
+        expect(runs('22:00', '02:00', '2026-11-14T00:00:00Z')).toBe(false);
+        expect(runs('22:00', '02:00', '2026-11-16T00:00:00Z', [7])).toBe(true);
+    });
+
+    it('fills the last minute of the day with "bis 00:00" and "bis 23:59"', () => {
+        for (const to of ['00:00', '23:59']) {
+            expect(runs('22:00', to, '2026-11-14T22:59:30Z')).toBe(true);
+            expect(runs('22:00', to, '2026-11-14T23:00:00Z')).toBe(false);
+        }
+        expect(runs('00:00', '00:00', '2026-11-14T11:00:00Z')).toBe(true);
+        expect(runs('00:00', '00:00', '2026-11-14T23:00:00Z')).toBe(false);
+    });
+});

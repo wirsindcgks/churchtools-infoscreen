@@ -1222,6 +1222,8 @@ export const t = {
         agendaEndOffset: (minutes: number) => `Ende des Ablaufs (spätestens ${minutes} Min. nach Ende)`,
         agendaEndNoBuffer: 'Ende des Ablaufs (spätestens Ende)',
         pointOffset: (minutes: number, before: boolean, anchor: string) => `${minutes} Min. ${before ? 'vor' : 'nach'} ${anchor}`,
+        /** Behind the end of a time rule that runs beyond midnight. */
+        nextDay: '(Folgetag)',
         appointmentSummary: (from: string, to: string, calendars: string) => `${from} bis ${to} von Terminen in ${calendars}`,
         problems: {
             defaultMissing: 'Die Standard-Präsentation fehlt.',
@@ -1230,7 +1232,7 @@ export const t = {
             otherFormat: (label: string) => `${label}: Die Präsentation hat ein anderes Format als der Bildschirm.`,
             noWeekday: (label: string) => `${label}: mindestens einen Wochentag wählen.`,
             timeFormat: (label: string) => `${label}: Uhrzeiten als SS:MM angeben.`,
-            timeOrder: (label: string) => `${label}: „bis" muss nach „von" liegen – über Mitternacht zwei Regeln anlegen.`,
+            timeOrder: (label: string) => `${label}: „von" und „bis" sind gleich – die Regel würde nie laufen.`,
             noCalendar: (label: string) => `${label}: mindestens einen Kalender wählen.`,
             windowOrder: (label: string) => `${label}: „bis" muss nach „von" liegen.`,
         },

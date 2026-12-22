@@ -1002,8 +1002,13 @@ test('playlists stand on their own: create one, choose it in a screen\'s schedul
     const rule = dialog.getByTestId('schedule-rule');
     await expect(rule.getByTestId('rule-playlist')).toHaveText('Gottesdienst');
 
+    // An end before the beginning is one of the next day (Plan.md 144).
+    await rule.getByTestId('rule-to').fill('02:00');
+    await rule.getByTestId('rule-to').dispatchEvent('change');
+    await expect(rule.getByTestId('rule-next-day')).toHaveText('(Folgetag)');
+    await expect(dialog.getByTestId('schedule-problems')).toHaveCount(0);
     // An impossible time is named and keeps the schedule from being saved.
-    await rule.getByTestId('rule-to').fill('08:00');
+    await rule.getByTestId('rule-to').fill('09:00');
     await rule.getByTestId('rule-to').dispatchEvent('change');
     await expect(dialog.getByTestId('schedule-problems')).toContainText('Regel 1');
     await expect(dialog.getByTestId('schedule-save')).toBeDisabled();

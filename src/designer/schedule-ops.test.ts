@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Appointment } from '../appointments/normalize';
 import { zonedTimeToInstant } from '../appointments/zoned';
 import { makePlaylist, makeScreen } from '../model/testing';
-import type { AppointmentEndPoint, AppointmentPoint } from '../model/schema';
+import type { AppointmentEndPoint, AppointmentPoint, ScheduleRule } from '../model/schema';
 import {
     createAppointmentRule,
     createTimeRule,
@@ -53,19 +53,26 @@ describe('scheduleProblems', () => {
         expect(scheduleProblems(screen, playlists)).toEqual([]);
     });
 
+    it('takes a rule beyond midnight, until midnight and over the whole day (schema 1.73)', () => {
+        const rule = (from: string, to: string) => ({ ...createTimeRule('gd'), from, to }) as ScheduleRule;
+        const screen = makeScreen({ defaultPlaylistId: 'standard', schedule: [rule('22:00', '02:00'), rule('18:00', '00:00'), rule('00:00', '00:00')] });
+        expect(scheduleProblems(screen, playlists)).toEqual([]);
+        expect(screen.schedule.map((r) => ruleSummary(r, String))).toEqual(['So 22:00–02:00 (Folgetag)', 'So 18:00–00:00', 'So 00:00–00:00']);
+    });
+
     it('names each rule that could never switch', () => {
         const screen = makeScreen({
             defaultPlaylistId: 'standard',
             schedule: [
                 { kind: 'time', playlistId: 'gd', weekdays: [], from: '09:00', to: '12:00' },
-                { kind: 'time', playlistId: 'gd', weekdays: [7], from: '22:00', to: '02:00' },
+                { kind: 'time', playlistId: 'gd', weekdays: [7], from: '22:00', to: '22:00' },
                 { kind: 'appointment', playlistId: 'weg', calendarIds: [], minutesBefore: 0, minutesAfter: 0 },
             ],
         });
         const problems = scheduleProblems(screen, playlists);
         expect(problems).toEqual([
             'Regel 1: mindestens einen Wochentag wählen.',
-            'Regel 2: „bis" muss nach „von" liegen – über Mitternacht zwei Regeln anlegen.',
+            'Regel 2: „von" und „bis" sind gleich – die Regel würde nie laufen.',
             'Regel 3: Die Präsentation gibt es nicht mehr.',
             'Regel 3: mindestens einen Kalender wählen.',
         ]);
@@ -134,6 +141,14 @@ describe('weekTimeline', () => {
         const week = weekTimeline(screen, { ...SUNDAY, day: 24 }, 7, TZ, []); // Thursday to Wednesday
         const withRule = week.filter((d) => d.segments.some((s) => s.ruleIndex === 0));
         expect(withRule.map((d) => d.weekday)).toEqual([7]);
+    });
+
+    it('shows a rule beyond midnight on both days, without a gap at midnight', () => {
+        const rule = { ...createTimeRule('gd'), weekdays: [6], from: '22:00', to: '02:00' } as ScheduleRule;
+        const week = weekTimeline(makeScreen({ defaultPlaylistId: 'standard', schedule: [rule] }), { ...SUNDAY, day: 26 }, 3, TZ, []);
+        expect(week[0]!.segments.at(-1)).toEqual({ start: 1320, end: 1440, playlistId: 'gd', ruleIndex: 0 });
+        expect(week[1]!.segments[0]).toEqual({ start: 0, end: 120, playlistId: 'gd', ruleIndex: 0 });
+        expect(week[2]!.segments).toHaveLength(1);
     });
 
     it('shows an appointment rule on the day of the appointment only', () => {

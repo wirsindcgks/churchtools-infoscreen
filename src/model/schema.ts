@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 72 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 73 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -922,6 +922,7 @@ export const ScheduleRule = v.variant('kind', [
         playlistId: Id,
         /** ISO weekdays, 1 = Monday. */
         weekdays: v.array(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(7))),
+        /** Since 1.73 (Plan.md 144) `to` may lie before `from`: the rule then ends on the day after its weekday, 00:00 is midnight. Older players never run such a rule. */
         from: v.pipe(v.string(), v.regex(/^\d{2}:\d{2}$/)),
         to: v.pipe(v.string(), v.regex(/^\d{2}:\d{2}$/)),
     }),

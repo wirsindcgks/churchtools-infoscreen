@@ -346,7 +346,8 @@ wurde. Wer eine Schleife **dupliziert**, bekommt die Einbettung mit.
 ## Zeitpläne
 
 Welche Präsentation ein Bildschirm wann zeigt: nach Uhrzeit („sonntags 9–12 Uhr") oder rund um Termine („30 Minuten
-vor Beginn"). Eine **Zeitleiste über sieben Tage** zeigt, was wann läuft.
+vor Beginn"). Eine Regel nach Uhrzeit darf über Mitternacht laufen: „samstags 22:00–02:00“ endet am Sonntag um 2 Uhr,
+„bis 00:00“ um Mitternacht (auch „bis 23:59“ meint Mitternacht). Eine **Zeitleiste über sieben Tage** zeigt, was wann läuft.
 
 Eine Regel rund um Termine kann statt mit „Beginn“ oder „Ende“ mit dem **Ende des Ablaufs** enden (Vorlage „Bis
 Ablaufende“): Der Bildschirm wechselt nach dem Gottesdienst, sobald im Ablaufplan der letzte Punkt mit Dauer abgelaufen
