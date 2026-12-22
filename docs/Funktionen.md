@@ -142,7 +142,7 @@ Der Baustein **Liedblatt** liest denselben Ablauf wie „Ablauf“ und zeigt den
 mit den **Akkorden über der Silbe**, wenn die Datei sie enthält. Ist der laufende Punkt kein Lied (oder der Gottesdienst
 noch nicht begonnen), steht das nächste Lied da, überschrieben mit „Als Nächstes“. Den Text liest der Baustein aus einer
 Datei am Arrangement des Liedes in ChurchTools: eine **ChordPro-Datei** (`.chordpro`, `.cho`, `.chopro`, `.crd`) mit
-Akkorden, sonst den Liedtext aus einer `.sng`- oder `.txt`-Datei, dann ohne Akkorde. Weicht die Tonart des Arrangements von
+Akkorden (deutsche Schreibweise mit H und B ebenso wie die englische), sonst den Liedtext aus einer `.sng`- oder `.txt`-Datei, dann ohne Akkorde. Weicht die Tonart des Arrangements von
 der der Datei ab (beide Dur oder beide Moll), werden die Akkorde **transponiert**. Der Kopf nennt Titel, Tonart und Tempo; wo
 keine Datei liegt, steht „Kein Liedtext hinterlegt“. Der Baustein zeigt **Teil 1** des Liedes, bis Musiker auf dem Handy weiterschalten; ein Teil mit mehr als vier Zeilen
 wird in gleich große Stücke geteilt („Refrain (1/2)“, „Refrain (2/2)“), damit die Schrift groß bleibt. Die Schrift ist für das

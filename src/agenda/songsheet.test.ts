@@ -95,6 +95,12 @@ describe('readChordPro (Plan.md 121 B)', () => {
         expect(read.sections[2]!.lines[0]!.text).toBe('Drei');
     });
 
+    it('takes "[Chorus]" alone on a line and German names as headings, and leaves out directives it cannot read', () => {
+        const read = readChordPro('[Chorus]\n[G]Eins\n\n{comment: Vers 2}\n{textsize-x 12}\n[G]Zwei\n\n[Zwischenspiel:]\n[G] [D]');
+        expect(read.sections.map((s) => s.label)).toEqual(['Refrain', 'Strophe 2', 'Zwischenspiel']);
+        expect(read.sections.map((s) => s.lines.length)).toEqual([1, 1, 1]);
+    });
+
     it('splits a part over four lines into pieces of equal size (Plan.md 121 G)', () => {
         const lines = (n: number) => Array.from({ length: n }, (_, i) => `[C]Zeile ${i + 1}`).join('\n');
         const read = readChordPro(`{comment: Refrain}\n${lines(8)}\n\n{comment: Strophe 1}\n${lines(4)}\n\n${lines(10)}`);
@@ -111,6 +117,12 @@ describe('readSng', () => {
         expect(sheet.sections.map((s) => s.label)).toEqual(['Strophe 1', 'Refrain 1']);
         expect(sheet.sections[0]!.lines.map((l) => l.text)).toEqual(['Der Morgen bricht herein', 'Wir singen laut']);
         expect(sheet.sections[0]!.lines.every((l) => l.chords.length === 0)).toBe(true);
+    });
+
+    it('knows German headings', () => {
+        const read = readSng('#Title=x\n---\nVers 1\nEins\n---\nVorspiel\nZwei\n---\nSchluss:\nDrei\n---\nVersöhnt\nVier');
+        expect(read.sections.map((s) => s.label)).toEqual(['Strophe 1', 'Intro', 'Schluss', '']);
+        expect(read.sections[3]!.lines.map((l) => l.text)).toEqual(['Versöhnt', 'Vier']);
     });
 
     it('makes the footer from #(c) and #CCLI', () => {
@@ -186,6 +198,26 @@ describe('transposeSheet', () => {
 
     it('leaves bar lines and anything unreadable as it is', () => {
         expect(chords(transposeSheet(sheet('G', ['|', 'G', '‖:', 'N.C.']), 'A'))).toEqual(['|', 'A', '‖:', 'N.C.']);
+    });
+
+    it('moves chords with a slash in their name, and leaves words in brackets alone', () => {
+        const names = ['Cma7', 'CDim', 'C^7', 'Cm7♭5', 'Cm7–5', 'C!', 'D (2x)', 'G (hold)', 'Gx2', 'Cmadd9', 'Cmin7', 'C6/9', 'Am7/G', 'Bm7b5', 'Gmaj7', 'Asus4(add9)', 'D°', 'C6/9/E'];
+        expect(chords(transposeSheet(sheet('G', names), 'A'))).toEqual(['Dma7', 'DDim', 'D^7', 'Dm7♭5', 'Dm7–5', 'D!', 'E (2x)', 'A (hold)', 'Ax2', 'Dmadd9', 'Dmin7', 'D6/9', 'Bm7/A', 'C#m7b5', 'Amaj7', 'Bsus4(add9)', 'E°', 'D6/9/F#']);
+        // A broken file must not stall the screen.
+        const broken = `C${'mino'.repeat(2000)}Q`;
+        expect(chords(transposeSheet(sheet('G', [broken]), 'A'))).toEqual([broken]);
+        const words = ['Chorus', 'Coda', 'Fine', 'Bridge', 'Drums', 'D.S.', 'Break', 'Hier'];
+        expect(chords(transposeSheet(sheet('G', words), 'A'))).toEqual(words);
+    });
+
+    it('reads and writes the German names of the notes where the file uses them: H, and B for the note below', () => {
+        expect(chords(transposeSheet(sheet('G', ['G', 'Hm', 'D/H', 'B']), 'A'))).toEqual(['A', 'C#m', 'E/C#', 'C']);
+        expect(chords(transposeSheet(sheet('C', ['Am', 'H7', 'F']), 'D'))).toEqual(['Hm', 'C#7', 'G']);
+        expect(chords(transposeSheet(sheet('H', ['H', 'E', 'F#']), 'Bb'))).toEqual(['B', 'Eb', 'F']);
+        // The key at the top is written the same way.
+        expect(['B', 'Bb', 'Bm', 'A'].map((key) => transposeSheet(sheet(key === 'Bm' ? 'Em' : 'G', ['G', 'Hm']), key).key)).toEqual(['H', 'B', 'Hm', 'A']);
+        // Without an H in the file, B stays the English note.
+        expect(chords(transposeSheet(sheet('G', ['B', 'Bm']), 'A'))).toEqual(['C#', 'C#m']);
     });
 
     it('does not transpose between major and minor, equal or unreadable keys', () => {
@@ -348,6 +380,7 @@ describe('readFlow (Plan.md 121 H)', () => {
         expect(readFlow('V1, C, V2, C')).toEqual([v('1'), C, v('2'), C]);
         expect(readFlow('V1, C, V2, C, B, B, C')).toEqual([v('1'), C, v('2'), C, B, B, C]);
         expect(readFlow('V1, PRE, C, V2, C')).toEqual([v('1'), { heading: 'Pre-Chorus' }, C, v('2'), C]);
+        expect(readFlow('Vers 1, Refrain, Vers 2')).toEqual([v('1'), C, v('2')]);
         expect(readFlow('C,V1, C, V2, C')).toEqual([C, v('1'), C, v('2'), C]);
         expect(readFlow('Tag, C, B, Tag')).toEqual([{ heading: 'Tag' }, C, B, { heading: 'Tag' }]);
         expect(readFlow('V1, V2, C, V3, C, V4, C, Schluss')).toEqual([v('1'), v('2'), C, v('3'), C, v('4'), C, { heading: 'Schluss' }]);

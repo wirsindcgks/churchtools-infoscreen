@@ -76,19 +76,19 @@ function lines(text: string): string[] {
 // --- headings ---
 
 const HEADINGS: [RegExp, (number: string) => string][] = [
-    [/^verse|^strophe/i, (n) => `Strophe${n}`],
+    [/^vers|^strophe/i, (n) => `Strophe${n}`],
     [/^pre-?\s?chorus/i, (n) => `Pre-Chorus${n}`],
     [/^chorus|^refrain/i, (n) => `Refrain${n}`],
     [/^bridge/i, (n) => `Bridge${n}`],
-    [/^intro/i, (n) => `Intro${n}`],
-    [/^interlude/i, (n) => `Zwischenspiel${n}`],
-    [/^(ending|outro)/i, (n) => `Schluss${n}`],
+    [/^intro|^vorspiel/i, (n) => `Intro${n}`],
+    [/^interlude|^zwischenspiel/i, (n) => `Zwischenspiel${n}`],
+    [/^(ending|outro|schluss|nachspiel)/i, (n) => `Schluss${n}`],
     [/^tag/i, (n) => `Tag${n}`],
     [/^instrumental/i, (n) => `Instrumental${n}`],
 ];
-const HEADING = /^(verse|strophe|pre-?\s?chorus|chorus|refrain|bridge|intro|interlude|ending|outro|tag|instrumental|misc)\s*(\d+[a-z]?)?$/i;
+const HEADING = /^(verse?|strophe|pre-?\s?chorus|chorus|refrain|bridge|intro|vorspiel|interlude|zwischenspiel|ending|outro|schluss|nachspiel|tag|instrumental|misc)\s*(?:(\d+[a-z]?)\s*)?:?$/i;
 
-/** Whether the line is the heading of a section in the files of SongSelect ("Verse 1", "Chorus 2", "Misc 1"). */
+/** Whether the line is the heading of a section: as SongSelect writes it ("Verse 1", "Chorus 2", "Misc 1") or in German ("Vers 1:", "Schluss"). */
 function isHeading(line: string): boolean {
     return HEADING.test(line.trim());
 }
@@ -211,6 +211,14 @@ export function readChordPro(text: string): SongSheet {
             } else if (name.startsWith('end_of_') || ['eoc', 'eov', 'eob', 'eot', 'eog'].includes(name)) current = null;
             continue;
         }
+        // A directive written in a way not known is still none of the text.
+        if (/^\{.*\}$/.test(line.trim())) continue;
+        // "[Chorus]" alone on its line is a heading, not a chord.
+        const heading = /^\[([^\]]+)\]$/.exec(line.trim())?.[1];
+        if (heading && isHeading(heading)) {
+            open(translateHeading(heading));
+            continue;
+        }
         if (!current) open('');
         current!.lines.push(chordLine(line));
     }
@@ -307,7 +315,7 @@ export interface FlowStep {
 }
 
 const FLOW_KINDS: [RegExp, string][] = [
-    [/^(v|s|verse|strophe)$/i, 'Strophe'],
+    [/^(v|s|verse?|strophe)$/i, 'Strophe'],
     [/^(pre-?\s?chorus|pre|pc)$/i, 'Pre-Chorus'],
     [/^(chorus|refrain|ref|c)$/i, 'Refrain'],
     [/^(bridge|br|b)$/i, 'Bridge'],
@@ -318,7 +326,7 @@ const FLOW_KINDS: [RegExp, string][] = [
     [/^instrumental$/i, 'Instrumental'],
 ];
 // Longer names first: "Pre-Chorus" must not end at "Pre". A letter or digit on either side is no abbreviation ("bitte" is no "B").
-const FLOW_TOKEN = String.raw`(?<![\p{L}\d])(?:verse|strophe|pre-?\s?chorus|pre|pc|chorus|refrain|ref|bridge|br|intro|interlude|zwischenspiel|ending|outro|schluss|instrumental|tag|v|s|c|b)\s?(?:\d+[a-z]?)?(?![\p{L}\d])`;
+const FLOW_TOKEN = String.raw`(?<![\p{L}\d])(?:verse?|strophe|pre-?\s?chorus|pre|pc|chorus|refrain|ref|bridge|br|intro|interlude|zwischenspiel|ending|outro|schluss|instrumental|tag|v|s|c|b)\s?(?:\d+[a-z]?)?(?![\p{L}\d])`;
 const FLOW_SEPARATOR = String.raw`\s*[,\-/>|–→]\s*`;
 
 /**
@@ -430,14 +438,36 @@ export function parseKey(key: string | undefined | null): { tonic: number; minor
     return match ? { tonic: noteNumber(match[1]!), minor: match[2] === 'm' } : null;
 }
 
-const CHORD = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/;
+// What may follow the root: the words of a chord ("m7", "maj9", "sus4"), anything in round brackets ("(add9)", "(2x)"), "/" before a
+// number ("6/9") and every sign that is no letter. Other letters make it a word ("Fine", "Coda", "D.S."), which is not transposed.
+const QUALITY = String.raw`(?:[Mm]a(?!dd|ug|lt)|MAJ?|[Mm]in?|MIN|[Dd]im|DIM|dom|aug|sus|add|omit|no|alt|[mMjobx°ø△Δ]|\([^()/]*\)|\((?![^()/]*\))|\/(?=\d)|[^\p{L}(/°])*`;
+// The lookahead takes the name in one go, without trying it again in pieces: a broken file must not stall the screen.
+const CHORD = new RegExp(String.raw`^([A-H][#b]?)(?=(${QUALITY}))\2(?:\/([A-H][#b]?))?$`, 'u');
 
-/** A chord moved by `shift` half tones, with its bass; what is no chord (a bar line) stays. */
-function shiftChord(chord: string, shift: number, flats: boolean): string {
+/** Whether the file names the notes the German way: H is the note below C, and B the one below H. */
+function isGerman(sheet: SongSheet): boolean {
+    return /^H/.test(sheet.key ?? '') || sheet.sections.some((s) => s.lines.some((l) => l.chords.some((c) => /^H|\/H/.test(c.chord) && CHORD.test(c.chord))));
+}
+
+/** A note or key of a German file in the English way everything here counts in: "H" → "B", "B" → "Bb". */
+function english(note: string): string {
+    return note.replace(/^H/, 'B♮').replace(/^B(?![#b♮])/, 'Bb').replace('♮', '');
+}
+
+/** The other way round: "B" → "H", "Bbm" → "Bm". */
+function inGerman(note: string): string {
+    return note.startsWith('Bb') ? `B${note.slice(2)}` : note.replace(/^B/, 'H');
+}
+
+/** A chord moved by `shift` half tones, with its bass, in the naming of the file; what is no chord (a bar line, a word) stays. */
+function shiftChord(chord: string, shift: number, flats: boolean, german: boolean): string {
     const match = CHORD.exec(chord);
     if (!match) return chord;
     const names = flats ? FLATS : SHARPS;
-    const note = (n: string) => names[(noteNumber(n) + shift) % 12]!;
+    const note = (n: string) => {
+        const moved = names[(noteNumber(german ? english(n) : n) + shift) % 12]!;
+        return german ? inGerman(moved) : moved;
+    };
     return `${note(match[1]!)}${match[2]}${match[3] ? `/${note(match[3])}` : ''}`;
 }
 
@@ -446,17 +476,18 @@ function shiftChord(chord: string, shift: number, flats: boolean): string {
  * same mode (major or minor) and differ. Otherwise the sheet as it is.
  */
 export function transposeSheet(sheet: SongSheet, target: string | undefined | null): SongSheet {
-    const from = parseKey(sheet.key);
+    const german = isGerman(sheet);
+    const from = parseKey(german && sheet.key ? english(sheet.key) : sheet.key);
     const to = parseKey(target);
     if (!from || !to || from.minor !== to.minor || from.tonic === to.tonic) return sheet;
     const shift = (to.tonic - from.tonic + 12) % 12;
     const flats = FLAT_KEYS.has(target!.trim());
     return {
         ...sheet,
-        key: target!.trim(),
+        key: german ? inGerman(target!.trim()) : target!.trim(),
         sections: sheet.sections.map((section) => ({
             ...section,
-            lines: section.lines.map((line) => ({ ...line, chords: line.chords.map((c) => ({ ...c, chord: shiftChord(c.chord, shift, flats) })) })),
+            lines: section.lines.map((line) => ({ ...line, chords: line.chords.map((c) => ({ ...c, chord: shiftChord(c.chord, shift, flats, german) })) })),
         })),
     };
 }
