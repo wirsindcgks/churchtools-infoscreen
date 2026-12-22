@@ -5,7 +5,7 @@
  */
 import { onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
-import { MediaInUseError, MediaLibrary, wikiBackend, type MediaItem } from '../media/library';
+import { MediaInUseError, MediaLibrary, usageLines, wikiBackend, type MediaItem } from '../media/library';
 import { prepareImage } from '../media/scale';
 import { looksLikeVideo, videoProblem } from '../media/video';
 import { ensureOverviewPage } from '../media/wiki';
@@ -114,7 +114,7 @@ export function useMediaLibrary(
                 problem.value = message(e);
                 return;
             }
-            const where = e.usage.map((u) => `• ${u.playlist} › ${u.slide}`).join('\n');
+            const where = usageLines(e.usage).map((line) => `• ${line}`).join('\n');
             if (!(await confirm({ message: t.media.library.stillShown(t.media.kindName[item.kind], where), confirmLabel: t.common.delete, danger: true }))) return;
             await library.remove(item, true);
         }

@@ -1395,7 +1395,7 @@ export const t = {
             titleMany: (n: number) => `${n} ${n === 1 ? 'Datei' : 'Dateien'} löschen?`,
             lead: 'Die Dateien werden aus ChurchTools gelöscht. Das lässt sich nicht rückgängig machen.',
             stillShown: (n: number) =>
-                `${n === 1 ? 'Eine Datei wird' : `${n} Dateien werden`} noch gezeigt. Nach dem Löschen bleibt dort eine leere Fläche.`,
+                `${n === 1 ? 'Eine Datei wird' : `${n} Dateien werden`} noch verwendet. Nach dem Löschen bleibt dort eine leere Fläche.`,
             unused: (n: number) => `Unbenutzt (${n})`,
             onlyUnused: (n: number) => `Nur unbenutzte löschen (${n})`,
             all: (n: number) => `Alle ${n} löschen`,
@@ -1408,9 +1408,11 @@ export const t = {
             uploadFailed: (message: string) => `Hochladen fehlgeschlagen: ${message}`,
             deleteConfirm: (name: string) => `„${name}" aus ChurchTools löschen?`,
             stillShown: (kind: string, where: string) =>
-                `Das ${kind} wird noch gezeigt:\n\n${where}\n\nDort bleibt eine leere Fläche. Trotzdem löschen?`,
+                `Das ${kind} wird noch verwendet:\n\n${where}\n\nDort bleibt eine leere Fläche. Trotzdem löschen?`,
             deleting: (name: string, i: number, total: number) => `Lösche ${name} (${i}/${total}) …`,
-            nowShown: (name: string) => `„${name}" wird inzwischen gezeigt`,
+            nowShown: (name: string) => `„${name}" wird inzwischen verwendet`,
+            inDraft: (place: string) => `Entwurf: ${place}`,
+            inTemplate: (name: string) => `Vorlage: ${name}`,
             failed: (name: string, message: string) => `„${name}": ${message}`,
             notDeleted: (kept: string[]) => `Nicht gelöscht: ${kept.join('; ')}.`,
             noCategory: (name: string) =>

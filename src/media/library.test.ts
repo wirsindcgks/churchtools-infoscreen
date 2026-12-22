@@ -123,6 +123,28 @@ describe('MediaLibrary', () => {
         expect(await repository.listMedia()).toEqual([]);
     });
 
+    it('counts an image only a draft or a template needs as used, and refuses to delete it', async () => {
+        const [inDraft, inTemplate, spare] = await library.upload([image('entwurf.jpg'), image('vorlage.jpg'), image('reserve.jpg')], { slug: 'mediathek', name: 'Mediathek' });
+        const bundle = createScreenBundle({ name: 'Foyer', slug: 'foyer', orientation: 'landscape' });
+        await repository.saveScreen(bundle, { expectedRevision: null, updatedBy: 'Anna' });
+        const block = (mediaId: string) => ({ id: 'img', type: 'image' as const, x: 0, y: 0, width: 100, height: 100, mediaId, fit: 'contain' as const });
+        const slide = { ...bundle.slides[0]!, id: 'neu', name: 'Weihnachten', blocks: [block(inDraft!.id)] };
+        await repository.drafts.ensureCategory();
+        await repository.drafts.save({ playlistId: bundle.playlists[0]!.id, name: bundle.playlists[0]!.name, slideIds: [...bundle.playlists[0]!.slideIds, slide.id], slides: [slide] }, { expectedRevision: 0, updatedBy: 'Anna' });
+        await repository.saveTemplate({ id: 'kopf', name: 'Kopfzeile', stage: { width: 1920, height: 1080 }, width: 1920, height: 200, blocks: [block(inTemplate!.id)] }, { expectedRevision: null, updatedBy: 'Anna' });
+
+        const items = await library.list();
+        const byName = (name: string) => items.find((i) => i.name === name)!;
+        expect(usageLines(byName('entwurf.jpg').uses)).toEqual([`Entwurf: ${bundle.playlists[0]!.name} › Weihnachten`]);
+        expect(usageLines(byName('vorlage.jpg').uses)).toEqual(['Vorlage: Kopfzeile']);
+        expect(byName('reserve.jpg').uses).toEqual([]);
+        expect(byName('reserve.jpg').mediaId).toBe(spare!.id);
+        // Also when the list on the page is older than the draft: asked afresh right before deleting.
+        await expect(library.remove({ ...byName('entwurf.jpg'), uses: [] })).rejects.toThrow('Entwurf:');
+        await expect(library.remove(byName('vorlage.jpg'))).rejects.toBeInstanceOf(MediaInUseError);
+        expect(wiki.removed).toEqual([]);
+    });
+
     it('names where each image is shown – screen, playlist, slide – and finds the unused ones (Plan.md 18)', async () => {
         const [shown, spare] = await library.upload([image('plakat.jpg'), image('reserve.jpg')], { slug: 'mediathek', name: 'Mediathek' });
         const bundle = createScreenBundle({ name: 'Foyer', slug: 'foyer', orientation: 'landscape' });

@@ -34,7 +34,7 @@ describe('MediaDeleteDialog', () => {
     it('names every place a file is still shown and offers to spare it', async () => {
         const items = [item(1, true), item(2)];
         const wrapper = mount(MediaDeleteDialog, { props: { items } });
-        expect(find(wrapper, 'media-delete-warning').text()).toContain('Eine Datei wird noch gezeigt');
+        expect(find(wrapper, 'media-delete-warning').text()).toContain('Eine Datei wird noch verwendet');
         expect(find(wrapper, 'media-delete-used').text()).toContain('Foyer › Gottesdienst › Begrüßung');
         expect(find(wrapper, 'media-delete-confirm').text()).toBe('Alle 2 löschen');
         await find(wrapper, 'media-delete-unused-only').trigger('click');

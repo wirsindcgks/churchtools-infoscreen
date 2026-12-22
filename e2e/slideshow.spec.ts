@@ -175,7 +175,7 @@ test('build a slideshow with several pictures, keep it, and see it in the librar
     await used.getByTestId('media-select').check();
     await page.getByTestId('media-delete-selected').click();
     const ask = page.getByTestId('media-delete-dialog');
-    await expect(ask.getByTestId('media-delete-warning')).toContainText('wird noch gezeigt');
+    await expect(ask.getByTestId('media-delete-warning')).toContainText('wird noch verwendet');
     await expect(ask.getByTestId('media-delete-used')).toContainText('bild-02');
     await expect(ask.getByTestId('media-delete-confirm')).toHaveText('Trotzdem löschen');
     await ask.getByTestId('media-delete-cancel').click();
