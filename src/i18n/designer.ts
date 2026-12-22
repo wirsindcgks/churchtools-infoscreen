@@ -1784,7 +1784,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         groups: {
             title: 'Gruppen und Rechte',
             intro: 'Wer gestalten darf und was die Fernseher lesen dürfen.',
-            lead: 'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Du kannst unten auch eigene Gruppen wählen; die Prüfung sagt dann, was fehlt.',
+            lead: 'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Du kannst unten auch eigene Gruppen wählen; die Prüfung sagt dann, was fehlt, und ändert nichts.',
             assistant: 'Automatisch einrichten',
             done: (designer: string, device: string) =>
                 `Die Gruppen des Infoscreens sind eingerichtet. Wer gestalten soll, wird Mitglied in „${designer}", die Konten der Fernseher in „${device}" – mehr ist nicht zu tun.`,
@@ -2047,7 +2047,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             privacy:
                 'Hier gibst du frei, welche Angaben aus dem Personenprofil der Baustein „Personen“ zeigen darf. ChurchTools gibt sie dem Gerät aber nur als ganze Sicherheitsstufe: Technisch kann das Gerät alle Felder bis zu seiner Stufe lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in den freigegebenen Gruppen und in „Infoscreen-People“. Das kann auch jeder lesen, der die Adresse eines Fernsehers kennt. Der Baustein zeigt nur die Felder, die du hier ankreuzt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab – und mit den Personen, deren Angaben erscheinen.',
-            lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen.',
+            lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen; welches Recht dort weitere Felder öffnet, steht unter „Mehr dazu“.',
             detail: [
                 'Angeboten werden die Personenfelder, die in ChurchTools aktiv und sichtbar sind und in einer Sicherheitsstufe liegen, die die Geräte sehen.',
                 'Die Stufe gibt ein Administrator in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe. Der Infoscreen vergibt sie nicht selbst.',
