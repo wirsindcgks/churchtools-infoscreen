@@ -36,6 +36,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 20. **Einstellungen ordnen und Texte kürzen** (Punkt 142) – die kleine Fassung nach den Entwürfen vom 2026-12-22; gebaut, unveröffentlicht. Offen: Durchsicht des Nutzers, dann ins nächste Release.
 21. **Liedblatt: deutsche Akkorde und Überschriften** (Punkt 143) – gebaut, unveröffentlicht. Offen: an einem Lied mit deutscher ChordPro-Datei am Bühnenmonitor ansehen.
 22. **Zeitregeln über Mitternacht** (Punkt 144) – gebaut, unveröffentlicht. Offen: nach dem Release eine Regel über Mitternacht am Bildschirm sehen.
+23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – gebaut, unveröffentlicht. Offen: Durchsicht des Nutzers.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -660,6 +661,14 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Jetzt:** Liegt „bis“ vor „von“, endet die Regel am Folgetag; der Wochentag ist der des Beginns. „00:00“ ist Mitternacht, „00:00–00:00“ der ganze Tag. Dialog und Seite „Zeitpläne“ schreiben „(Folgetag)“ dazu.
     - **Bestehende Regeln „bis 23:59“** laufen ohne Zutun bis Mitternacht.
     - **Ältere Player** führen eine solche Regel nicht aus, sie zeigen bis zum Neuladen die nächste passende Regel oder die Standard-Präsentation.
+
+145. **Texte in Plugin und Anleitungen auf das Nötige kürzen** *(Nutzer, 2026-12-23: „reduziere sie auf ein nötiges Minimum ohne Inhalt zu verlieren“)*. **Gebaut, unveröffentlicht.**
+    - **Maßstab, auch für neue Texte:** Jede Tatsache steht einmal. Es bleiben Bedingungen, Grenzen, Zahlen, Rechtenamen, Warnungen und Datenschutzfolgen; weg fallen Wiederholungen, Anläufe und Begründungen, die niemand zum Bedienen braucht. Ganze Sätze, kein Telegrammstil.
+    - **Unverändert:** Namen von Knöpfen und Feldern, Überschriften der Anleitungen (Anker) und der Text der Wiki-Übersichtsseite (jede Änderung daran schreibt der Designer nach ChurchTools). Interne Dokumente und der Changelog blieben außen vor.
+    - **Verteilt:** Die Bedienung am Handy steht in `docs/Musiker.md`, Einrichtung und Rechte verweisen aufeinander, statt sich zu wiederholen.
+    - **Zweite Runde** *(Nutzer, 2026-12-23: „so gekürzt werden, dass ehrenamtliche sie auch lesen“, Hintergründe in ein Admin-Dokument)*: Neu ist `docs/Administration.md` mit allem zum Nachschlagen (Personen, Sicherheitslevel, Musiker, Handyseite, Liedblatt-Dateien, Bedienung am Gerät, gesperrte Rechte). `docs/Einrichtung.md` zeigt nur noch den Weg, `docs/Funktionen.md` nur noch, was ein Gestalter wissen will.
+    - **Sicherheitslevel geklärt** (Nachtrag zu G73, Sicherheitsstufen je Gemeinde): Der Fernseher sieht Felder bis zu dem Level, das der Administrator ihm gibt. „Bis Stufe 1“ stammte aus der Zeit, als der Assistent das Recht selbst vergab. Oberfläche und Anleitungen sagen jetzt „Sicherheitslevel“ wie ChurchTools.
+    - **Nebenbei gefunden, offen:** Am Handy kann ein gesperrter Baustein den Knopf „Bereich füllen“ verdecken (Klicktest vom 2026-12-23, Startwert 1, Baustein „Liedblatt“).
 
 ### Verzeichnis der erledigten Punkte
 
