@@ -8,7 +8,9 @@ import BusyNote from '../designer/BusyNote.vue';
 import Icon, { type IconName } from '../designer/Icon.vue';
 import ModulePage from '../designer/ModulePage.vue';
 import PageHeader from '../designer/PageHeader.vue';
+import ReleaseList from '../designer/ReleaseList.vue';
 import SelectMenu from '../designer/SelectMenu.vue';
+import SettingsCard from '../designer/SettingsCard.vue';
 import { fetchCalendars, fetchPersonFields, fetchPublicCalendars, fetchResourceMasterdata, fetchSecurityLevels, fetchServiceGroups, fetchServices, type Calendar, type PersonFieldInfo, type SecurityLevel } from '../ct/api';
 import { serviceChoices, type ServiceGroupResponse, type ServiceInfo } from '../appointments/services';
 import { currentPerson, displayName, httpStatus, instanceBaseUrl, personUrl, serverMessage } from '../ct/client';
@@ -612,6 +614,11 @@ const personFieldRows = computed(() => {
         return { key, name, checked, offered, note };
     });
 });
+/** What can be ticked (or taken back) stands on the page; the fields the devices do not see wait behind a line of their own. */
+const personFieldParts = computed(() => ({
+    open: personFieldRows.value.filter((row) => row.offered || row.checked),
+    closed: personFieldRows.value.filter((row) => !row.offered && !row.checked),
+}));
 /** The draft in the order of the list. */
 const orderedDraftFields = (): string[] => personFieldRows.value.filter((row) => row.checked).map((row) => row.key);
 function togglePersonField(key: string, on: boolean): void {
@@ -1016,38 +1023,12 @@ function rehearsalDirty(): boolean {
 /** The choice needs the musicians' group and the category `steuerung` (the list goes there), and the right to save the settings. */
 const rehearsalReady = computed(() => musicianGroupId.value !== null && hasControlCategory.value && settingsWritable.value !== false);
 
-const rehearsalScreenChoices = computed(() => screens.value.filter((sc) => !draftRehearsalScreens.value.includes(sc.id)).map((sc) => ({ value: sc.id, label: sc.name })));
-const clickScreenChoices = computed(() => screens.value.filter((sc) => !draftClickScreens.value.includes(sc.id)).map((sc) => ({ value: sc.id, label: sc.name })));
-const rehearsalPlaylistChoices = computed(() => (rehearsalPlaylists.value ?? []).filter((p) => !draftRehearsalPlaylists.value.includes(p.id)).map((p) => ({ value: p.id, label: p.name })));
-/** Presentations with a rehearsal sheet that the musicians cannot choose yet. */
-const unreleasedRehearsalPlaylists = computed(() => (rehearsalPlaylists.value ?? []).filter((p) => !draftRehearsalPlaylists.value.includes(p.id)).map((p) => p.name));
-const screenNameById = (id: string): string => screens.value.find((sc) => sc.id === id)?.name ?? id;
-const rehearsalPlaylistNameById = (id: string): string => rehearsalPlaylists.value?.find((p) => p.id === id)?.name ?? id;
-
-function releaseRehearsalScreen(value: string | number): void {
-    const id = String(value);
-    if (draftRehearsalScreens.value.includes(id) || draftRehearsalScreens.value.length >= RELEASED_GROUPS_MAX) return;
-    draftRehearsalScreens.value = [...draftRehearsalScreens.value, id];
+/** Ticks or unticks a screen or a presentation; a full list takes no more. */
+function toggled(ids: string[], id: string, on: boolean): string[] {
+    if (!on) return ids.filter((x) => x !== id);
+    return ids.includes(id) || ids.length >= RELEASED_GROUPS_MAX ? ids : [...ids, id];
 }
-function withdrawRehearsalScreen(id: string): void {
-    draftRehearsalScreens.value = draftRehearsalScreens.value.filter((x) => x !== id);
-}
-function releaseClickScreen(value: string | number): void {
-    const id = String(value);
-    if (draftClickScreens.value.includes(id) || draftClickScreens.value.length >= RELEASED_GROUPS_MAX) return;
-    draftClickScreens.value = [...draftClickScreens.value, id];
-}
-function withdrawClickScreen(id: string): void {
-    draftClickScreens.value = draftClickScreens.value.filter((x) => x !== id);
-}
-function releaseRehearsalPlaylist(value: string | number): void {
-    const id = String(value);
-    if (draftRehearsalPlaylists.value.includes(id) || draftRehearsalPlaylists.value.length >= RELEASED_GROUPS_MAX) return;
-    draftRehearsalPlaylists.value = [...draftRehearsalPlaylists.value, id];
-}
-function withdrawRehearsalPlaylist(id: string): void {
-    draftRehearsalPlaylists.value = draftRehearsalPlaylists.value.filter((x) => x !== id);
-}
+const mayTick = (ids: string[], id: string): boolean => rehearsalReady.value && (ids.includes(id) || ids.length < RELEASED_GROUPS_MAX);
 
 async function loadRehearsalPlaylists(): Promise<void> {
     if (!repository || demo.value || page.value !== 'musicians' || rehearsalPlaylists.value) return;
@@ -1970,18 +1951,9 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                 </template>
 
                 <template v-if="page === 'groups'">
-                    <p class="lead">{{ t.setup.groups.lead }}</p>
-
-                    <section class="d-card card assistant" data-testid="assistant">
-                        <h2>{{ t.setup.groups.assistant }}</h2>
+                    <SettingsCard class="assistant" data-testid="assistant" :title="t.setup.groups.assistant" :text="createdGroupIds.length ? t.setup.groups.done(groupName('designer'), groupName('device')) : t.setup.groups.fresh" :more="createdGroupIds.length ? t.setup.groups.doneDetail : t.setup.groups.freshDetail">
                         <template v-if="createdGroupIds.length">
-                            <p>{{ t.setup.groups.done(groupName('designer'), groupName('device')) }}</p>
                             <p v-if="peopleGroupId !== null" data-testid="people-group-hint">{{ t.setup.groups.donePeople(groups.find((g) => g.id === peopleGroupId)?.name ?? GROUP_NAMES.people) }}</p>
-                            <p>{{ t.setup.groups.doneHint }}</p>
-                            <details class="more-info">
-                                <summary>{{ t.setup.more }}</summary>
-                                <p>{{ t.setup.groups.doneDetail }}</p>
-                            </details>
                             <div class="actions">
                                 <button
                                     class="d-btn d-btn--primary"
@@ -2003,9 +1975,8 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                             <p v-if="settingsWritable === false" class="muted small" data-testid="no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
                         </template>
                         <template v-else>
-                            <p>{{ t.setup.groups.fresh }}</p>
                             <p v-if="planProblem" class="muted">{{ planProblem }}</p>
-                            <p v-else-if="foreignGroups.length" class="warn">
+                            <p v-else-if="foreignGroups.length" class="d-banner d-banner--warning">
                                 {{ t.setup.groups.foreign(foreignGroups.map((g) => `„${g.name}"`).join(' und ')) }}
                             </p>
                             <details v-if="plan" class="plan">
@@ -2049,12 +2020,10 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                             <li v-for="(line, i) in assistant.log" :key="i">{{ line }}</li>
                         </ul>
                         <p v-if="assistant.error" class="error" role="alert">{{ assistant.error }}</p>
-                    </section>
+                    </SettingsCard>
 
                     <div class="sides">
-                        <section v-for="{ side, title, purpose } in SIDES" :key="side" class="d-card card" :data-testid="`setup-${side}`">
-                            <h2>{{ title }}</h2>
-                            <p class="muted">{{ purpose }}</p>
+                        <SettingsCard v-for="{ side, title, purpose } in SIDES" :key="side" :title="title" :text="purpose" :more="[t.setup.groups[side].detail, t.setup.groups.noSuitable, t.setup.groups.checkNote]" :data-testid="`setup-${side}`">
                             <label class="d-field">
                                 {{ t.setup.groups.group }}
                                 <SelectMenu
@@ -2065,8 +2034,6 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                 />
                             </label>
                             <p v-if="!groups.length && !error" class="muted">{{ t.setup.groups.loadingGroups }}</p>
-                            <p class="muted small">{{ t.setup.groups.noSuitable }}</p>
-
                             <p v-if="busy[side]" class="muted">{{ t.setup.groups.checking }}</p>
                             <div v-else-if="checks[side]" class="checks" :data-testid="`checks-${side}`">
                                 <details
@@ -2097,21 +2064,12 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                     </ul>
                                 </details>
                             </div>
-                        </section>
+                        </SettingsCard>
                     </div>
-
-                    <p class="muted small">{{ t.setup.groups.checkNote }}</p>
                 </template>
 
                 <template v-if="page === 'services'">
-                    <section class="d-card card" data-testid="allowed-services">
-                        <!-- Before the list, not beside it: releasing a service publishes names (Plan.md 58). -->
-                        <div class="privacy-alert" role="note" data-testid="allowed-services-warning">
-                            <h2>{{ t.setup.services.privacyTitle }}</h2>
-                            <p>{{ t.setup.services.privacy }}</p>
-                            <p><strong>{{ t.setup.services.privacyAsk }}</strong></p>
-                        </div>
-                        <p class="lead">{{ t.setup.services.lead }}</p>
+                    <SettingsCard data-testid="allowed-services" :title="t.setup.services.heading" :text="t.setup.services.lead" :more="t.setup.services.detail" :privacy="{ title: t.setup.services.privacyTitle, text: t.setup.services.privacy, ask: t.setup.services.privacyAsk }">
                         <p v-if="servicesFailed" class="error" role="alert" data-testid="allowed-services-failed">
                             {{ t.setup.services.failed }}
                         </p>
@@ -2119,7 +2077,7 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                         <p v-else-if="!serviceList.length" class="muted" data-testid="allowed-services-none">
                             {{ t.setup.services.none }}
                         </p>
-                        <div v-else class="d-choices">
+                        <div v-else class="d-choices tiles">
                             <label v-for="s in serviceList" :key="s.id" class="d-choice">
                                 <input
                                     type="checkbox"
@@ -2131,19 +2089,18 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                 {{ s.name }}
                             </label>
                         </div>
-                    </section>
+                    </SettingsCard>
                 </template>
 
                 <template v-if="page === 'rooms'">
                     <!-- Plan.md 86: not every church has the resource type "Raum"; an administrator chooses which types are rooms. -->
-                    <section class="d-card card" data-testid="room-types">
-                        <p class="lead">{{ t.setup.rooms.lead }}</p>
+                    <SettingsCard data-testid="room-types" :title="t.setup.rooms.heading" :text="t.setup.rooms.lead" :more="t.setup.rooms.detail">
                         <p v-if="roomTypesFailed && !resourceTypes" class="error" role="alert" data-testid="room-types-failed">{{ t.setup.rooms.failed }}</p>
                         <p v-else-if="!resourceTypes" class="empty">{{ t.common.loading }}</p>
                         <p v-else-if="!resourceTypes.length" class="muted" data-testid="room-types-none">{{ t.setup.rooms.none }}</p>
                         <template v-else>
                             <p v-if="roomTypeMissing" class="d-banner d-banner--warning" role="note" data-testid="room-types-missing">{{ t.setup.rooms.missing }}</p>
-                            <div class="d-choices">
+                            <div class="d-choices tiles">
                                 <label v-for="type in resourceTypes" :key="type.id" class="d-choice">
                                     <input
                                         type="checkbox"
@@ -2158,17 +2115,15 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                 </label>
                             </div>
                         </template>
-                    </section>
+                    </SettingsCard>
                 </template>
 
                 <template v-if="page === 'calendars'">
                     <!-- Plan.md 85 b: an administrator releases single non-public calendars for screens. -->
-                    <section class="d-card card" data-testid="screen-calendars">
-                        <p class="lead">{{ t.setup.calendars.lead }}</p>
-                        <p class="muted">{{ t.setup.calendars.detail }}</p>
+                    <SettingsCard data-testid="screen-calendars" :title="t.setup.calendars.heading" :text="t.setup.calendars.lead" :more="t.setup.calendars.detail" :privacy="internalCalendars?.length ? { title: t.setup.services.privacyTitle, text: t.setup.calendars.privacy, ask: t.setup.calendars.privacyAsk } : undefined">
                         <p v-if="!internalCalendars" class="empty">{{ t.common.loading }}</p>
                         <p v-else-if="!internalCalendars.length" class="muted" data-testid="screen-calendars-none">{{ t.setup.calendars.none }}</p>
-                        <div v-else class="d-choices">
+                        <div v-else class="d-choices tiles">
                             <label v-for="c in internalCalendars" :key="c.id" class="d-choice">
                                 <input
                                     type="checkbox"
@@ -2183,91 +2138,31 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                 </span>
                             </label>
                         </div>
-                    </section>
+                    </SettingsCard>
                 </template>
 
                 <template v-if="page === 'people'">
                     <!-- Plan.md 112, Stück 2a: an administrator releases existing groups for the block "Personen". -->
-                    <section class="d-card card" data-testid="people-groups">
-                        <h2>{{ t.setup.peopleGroups.heading }}</h2>
-                        <p class="lead">{{ t.setup.peopleGroups.lead }}</p>
-                        <details class="more-info">
-                            <summary>{{ t.setup.more }}</summary>
-                            <p v-for="text in t.setup.peopleGroups.detail" :key="text">{{ text }}</p>
-                        </details>
+                    <SettingsCard data-testid="people-groups" :title="t.setup.peopleGroups.heading" :text="t.setup.peopleGroups.lead" :more="t.setup.peopleGroups.detail" :privacy="{ title: t.setup.services.privacyTitle, text: t.setup.peopleGroups.privacy, ask: t.setup.peopleGroups.privacyAsk }">
                         <p v-if="!settingsLoaded" class="empty">{{ t.common.loading }}</p>
                         <template v-else>
-                            <label class="d-field">
-                                {{ t.setup.peopleGroups.add }}
-                                <SelectMenu
-                                    :model-value="undefined"
-                                    :options="releasableGroups.map((g) => ({ value: g.id, label: g.name }))"
-                                    :placeholder="t.setup.peopleGroups.choose"
-                                    :disabled="!releasableGroups.length || draftPeopleGroups.length >= RELEASED_GROUPS_MAX"
-                                    testid="people-group-add"
-                                    @update:model-value="releasePeopleGroup"
-                                />
-                            </label>
-                            <p v-if="!draftPeopleGroups.length" class="muted" data-testid="people-groups-none">{{ t.setup.peopleGroups.none }}</p>
-                            <ul v-else class="released-groups">
-                                <li v-for="id in draftPeopleGroups" :key="id" data-testid="people-group-released">
-                                    <span>{{ groupNameById(id) }}</span>
-                                    <button class="d-btn" type="button" :aria-label="t.setup.peopleGroups.withdraw(groupNameById(id))" data-testid="people-group-withdraw" @click="withdrawPeopleGroup(id)">
-                                        {{ t.common.remove }}
-                                    </button>
-                                </li>
-                            </ul>
-                            <template v-if="peopleGroupId === null && !demo">
-                                <h3>{{ t.setup.addPeople.heading }}</h3>
-                                <p v-if="!createdGroupIds.length" class="muted" data-testid="people-own-needs-assistant">{{ t.setup.addPeople.needsAssistant }}</p>
-                                <template v-else-if="orphanPeopleId !== null">
-                                    <p class="muted" data-testid="people-orphan">{{ t.setup.addPeople.finishHint }}</p>
-                                    <div class="actions">
-                                        <button class="d-btn" type="button" :disabled="assistant.running || settingsWritable === false" data-testid="finish-people-group" @click="finishPeopleSetup">
-                                            {{ t.setup.addPeople.finishButton }}
-                                        </button>
-                                    </div>
-                                    <BusyNote v-if="assistant.running" :text="t.setup.groups.working" />
-                                    <p v-if="settingsWritable === false" class="muted small" data-testid="people-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
-                                </template>
-                                <template v-else>
-                                    <p class="muted" data-testid="people-missing">{{ t.setup.addPeople.optional }}</p>
-                                    <div class="actions">
-                                        <button
-                                            class="d-btn"
-                                            type="button"
-                                            :disabled="!assistant.allowed || settingsWritable === false || !catalog || assistant.running || selected.device === null || !createdGroupIds.includes(selected.device) || foreignGroups.length > 0 || (createdTypeId ?? chosenTypeId) === null || !abilities.create.allowed"
-                                            data-testid="add-people-group"
-                                            @click="addPeopleGroup"
-                                        >
-                                            {{ t.setup.addPeople.button }}
-                                        </button>
-                                    </div>
-                                    <BusyNote v-if="assistant.running" :text="t.setup.groups.working" />
-                                    <p v-if="settingsWritable === false" class="muted small" data-testid="people-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
-                                </template>
-                            </template>
-                            <ul v-if="peopleOwn.log.length" class="log" data-testid="people-own-log">
-                                <li v-for="(line, i) in peopleOwn.log" :key="i">{{ line }}</li>
-                            </ul>
-                            <p v-if="peopleOwn.error" class="error" role="alert" data-testid="people-own-error">{{ peopleOwn.error }}</p>
-                            <p v-if="peopleOwn.ran && !peopleOwn.error && peopleGroupId !== null" data-testid="people-own-done">{{ t.setup.groups.donePeople(groups.find((g) => g.id === peopleGroupId)?.name ?? GROUP_NAMES.people) }}</p>
+                            <ReleaseList
+                                :label="t.setup.peopleGroups.add"
+                                :placeholder="t.setup.peopleGroups.choose"
+                                :options="releasableGroups.map((g) => ({ value: g.id, label: g.name }))"
+                                :chosen="draftPeopleGroups.map((id) => ({ id, name: groupNameById(id) }))"
+                                :none="t.setup.peopleGroups.none"
+                                :full="draftPeopleGroups.length >= RELEASED_GROUPS_MAX"
+                                :remove-label="t.setup.peopleGroups.withdraw"
+                                testid="people-group"
+                                @add="releasePeopleGroup"
+                                @remove="withdrawPeopleGroup"
+                            />
                         </template>
-                    </section>
+                    </SettingsCard>
 
                     <!-- Plan.md 112, Stück 3: person fields – the device reads up to its security level as a whole, the block shows only the ticked ones. -->
-                    <section class="d-card card" data-testid="person-fields">
-                        <div class="privacy-alert" role="note" data-testid="person-fields-warning">
-                            <h2>{{ t.setup.personFields.privacyTitle }}</h2>
-                            <p>{{ t.setup.personFields.privacy }}</p>
-                            <p><strong>{{ t.setup.personFields.privacyAsk }}</strong></p>
-                        </div>
-                        <h2>{{ t.setup.personFields.title }}</h2>
-                        <p class="lead">{{ t.setup.personFields.lead }}</p>
-                        <details class="more-info">
-                            <summary>{{ t.setup.more }}</summary>
-                            <p v-for="text in t.setup.personFields.detail" :key="text">{{ text }}</p>
-                        </details>
+                    <SettingsCard data-testid="person-fields" :title="t.setup.personFields.title" :text="t.setup.personFields.lead" :more="t.setup.personFields.detail" :privacy="{ title: t.setup.personFields.privacyTitle, text: t.setup.personFields.privacy, ask: t.setup.personFields.privacyAsk }">
                         <p v-if="!settingsLoaded" class="empty">{{ t.common.loading }}</p>
                         <template v-else>
                             <p v-if="!personFieldsFailed && personFieldInfo" class="muted" data-testid="person-fields-reach">
@@ -2276,12 +2171,12 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                             <p v-if="personFieldsFailed" class="error" role="alert" data-testid="person-fields-failed">{{ t.setup.personFields.failed }}</p>
                             <p v-else-if="!personFieldInfo" class="empty">{{ t.common.loading }}</p>
                             <p v-else-if="!personFieldRows.length" class="muted" data-testid="person-fields-none">{{ t.setup.personFields.none }}</p>
-                            <div v-if="personFieldRows.length" class="d-choices">
-                                <label v-for="row in personFieldRows" :key="row.key" class="d-choice">
+                            <div v-if="personFieldParts.open.length" class="d-choices tiles">
+                                <label v-for="row in personFieldParts.open" :key="row.key" class="d-choice">
                                     <input
                                         type="checkbox"
                                         :checked="row.checked"
-                                        :disabled="!row.checked && (!row.offered || draftPersonFields.length >= PERSON_FIELDS_MAX)"
+                                        :disabled="!row.checked && draftPersonFields.length >= PERSON_FIELDS_MAX"
                                         :data-testid="`person-field-${row.key}`"
                                         @change="togglePersonField(row.key, ($event.target as HTMLInputElement).checked)"
                                     >
@@ -2291,47 +2186,75 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                     </span>
                                 </label>
                             </div>
+                            <details v-if="personFieldParts.closed.length" class="closed-fields" data-testid="person-fields-closed">
+                                <summary>{{ t.setup.personFields.closed(personFieldParts.closed.length) }}</summary>
+                                <ul>
+                                    <li v-for="row in personFieldParts.closed" :key="row.key">{{ row.name }} <span class="muted">– {{ row.note }}</span></li>
+                                </ul>
+                            </details>
                         </template>
-                    </section>
+                    </SettingsCard>
+
+                    <!-- Freiwillig, darum zuletzt: a group of the infoscreen's own, for member fields (Plan.md 112, #259). -->
+                    <SettingsCard v-if="settingsLoaded && !demo && (peopleGroupId === null || peopleOwn.ran)" data-testid="people-own" :title="t.setup.addPeople.heading" :text="t.setup.addPeople.optional" :more="t.setup.addPeople.detail">
+                        <template v-if="peopleGroupId === null && !demo">
+                            <p v-if="!createdGroupIds.length" class="muted" data-testid="people-own-needs-assistant">{{ t.setup.addPeople.needsAssistant }}</p>
+                            <template v-else-if="orphanPeopleId !== null">
+                                <p class="muted" data-testid="people-orphan">{{ t.setup.addPeople.finishHint }}</p>
+                                <div class="actions">
+                                    <button class="d-btn" type="button" :disabled="assistant.running || settingsWritable === false" data-testid="finish-people-group" @click="finishPeopleSetup">
+                                        {{ t.setup.addPeople.finishButton }}
+                                    </button>
+                                </div>
+                                <BusyNote v-if="assistant.running" :text="t.setup.groups.working" />
+                                <p v-if="settingsWritable === false" class="muted small" data-testid="people-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
+                            </template>
+                            <template v-else>
+                                <div class="actions">
+                                    <button
+                                        class="d-btn"
+                                        type="button"
+                                        :disabled="!assistant.allowed || settingsWritable === false || !catalog || assistant.running || selected.device === null || !createdGroupIds.includes(selected.device) || foreignGroups.length > 0 || (createdTypeId ?? chosenTypeId) === null || !abilities.create.allowed"
+                                        data-testid="add-people-group"
+                                        @click="addPeopleGroup"
+                                    >
+                                        {{ t.setup.addPeople.button }}
+                                    </button>
+                                </div>
+                                <BusyNote v-if="assistant.running" :text="t.setup.groups.working" />
+                                <p v-if="settingsWritable === false" class="muted small" data-testid="people-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
+                            </template>
+                        </template>
+                        <ul v-if="peopleOwn.log.length" class="log" data-testid="people-own-log">
+                            <li v-for="(line, i) in peopleOwn.log" :key="i">{{ line }}</li>
+                        </ul>
+                        <p v-if="peopleOwn.error" class="error" role="alert" data-testid="people-own-error">{{ peopleOwn.error }}</p>
+                        <p v-if="peopleOwn.ran && !peopleOwn.error && peopleGroupId !== null" data-testid="people-own-done">{{ t.setup.groups.donePeople(groups.find((g) => g.id === peopleGroupId)?.name ?? GROUP_NAMES.people) }}</p>
+                    </SettingsCard>
                 </template>
 
                 <template v-if="page === 'musicians'">
-                    <section class="d-card card" data-testid="musicians">
-                        <p class="lead">{{ t.setup.musicians.lead }}</p>
-                        <p v-if="!settingsLoaded" class="empty">{{ t.common.loading }}</p>
-                        <p v-else-if="demo" class="muted">{{ t.setup.plan.demo }}</p>
-                        <template v-else>
-                            <p v-if="musicianGroupId !== null" data-testid="musician-group">
-                                <strong>{{ t.setup.musicians.groupName }}:</strong> {{ groupNameById(musicianGroupId) }}
-                                <span class="muted"> – {{ t.setup.musicians.holdsRights }}</span>
-                            </p>
+                    <p v-if="!settingsLoaded" class="empty">{{ t.common.loading }}</p>
+                    <p v-else-if="demo" class="muted">{{ t.setup.plan.demo }}</p>
+                    <template v-else>
+                        <SettingsCard data-testid="musicians" :title="t.setup.musicians.who" :text="t.setup.musicians.lead" :more="t.setup.musicians.detail(musicianGroupId === null ? GROUP_NAMES.musician : groupNameById(musicianGroupId))">
+                            <p v-if="personsAllowed === false" class="muted" data-testid="musician-by-hand">{{ t.setup.musicians.byHand }}</p>
+                            <ReleaseList
+                                v-else
+                                :label="t.setup.musicians.add"
+                                :placeholder="t.setup.musicians.choose"
+                                :options="bandChoices.map((g) => ({ value: g.id, label: g.name }))"
+                                :chosen="draftMusicianSources.map((id) => ({ id, name: groupNameById(id) }))"
+                                :none="t.setup.musicians.none"
+                                :full="draftMusicianSources.length >= RELEASED_GROUPS_MAX"
+                                :remove-label="t.setup.musicians.withdraw"
+                                testid="musician-source"
+                                @add="addBandGroup"
+                                @remove="removeBandGroup"
+                            />
                             <p v-if="musicianGroupId !== null && musicianMembers" class="muted small" data-testid="musician-members">
                                 {{ musicianMembers.length ? t.setup.musicians.members(musicianMembers) : t.setup.musicians.noMembers }}
                             </p>
-                            <p v-if="personsAllowed === false" class="muted" data-testid="musician-by-hand">{{ t.setup.musicians.byHand }}</p>
-                            <template v-else>
-                                <label class="d-field">
-                                    {{ t.setup.musicians.add }}
-                                    <SelectMenu
-                                        :model-value="undefined"
-                                        :options="bandChoices.map((g) => ({ value: g.id, label: g.name }))"
-                                        :placeholder="t.setup.musicians.choose"
-                                        :disabled="!bandChoices.length || draftMusicianSources.length >= RELEASED_GROUPS_MAX"
-                                        testid="musician-source-add"
-                                        @update:model-value="addBandGroup"
-                                    />
-                                </label>
-                                <p v-if="!draftMusicianSources.length" class="muted" data-testid="musician-sources-none">{{ t.setup.musicians.none }}</p>
-                                <ul v-else class="released-groups">
-                                    <li v-for="id in draftMusicianSources" :key="id" data-testid="musician-source">
-                                        <span>{{ groupNameById(id) }}</span>
-                                        <button class="d-btn" type="button" :aria-label="t.setup.musicians.withdraw(groupNameById(id))" data-testid="musician-source-remove" @click="removeBandGroup(id)">
-                                            {{ t.common.remove }}
-                                        </button>
-                                    </li>
-                                </ul>
-                                <p v-if="musicianGroupId !== null" class="muted small" data-testid="musician-replace-hint">{{ t.setup.musicians.replaceHint }}</p>
-                            </template>
                             <template v-if="musicianGroupId === null">
                                 <p v-if="!createdGroupIds.length" class="muted" data-testid="musician-needs-assistant">{{ t.setup.musicians.needsAssistant }}</p>
                                 <div v-else class="actions">
@@ -2348,114 +2271,89 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                                 <BusyNote v-if="assistant.running" :text="t.setup.groups.working" />
                                 <p v-if="settingsWritable === false" class="muted small" data-testid="musician-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
                             </template>
-                            <div v-else class="control-address" data-testid="musician-address">
-                                <strong>{{ t.setup.musicians.address }}</strong>
-                                <div class="control-address-row">
-                                    <code class="url">{{ controlUrl() }}</code>
-                                    <button class="d-btn" type="button" data-testid="musician-copy" @click="copyControlAddress">
-                                        {{ musicianCopied ? t.setup.musicians.copied : t.setup.musicians.copy }}
-                                    </button>
-                                </div>
-                                <QrCode :value="controlUrl()" :size="140" :label="t.controlQr.codeLabel" class="control-qr" />
-                                <p class="muted small">{{ t.setup.musicians.addressNote }}</p>
-                            </div>
-                            <div class="rehearsal-release" data-testid="rehearsal-release">
-                                <h3>{{ t.setup.musicians.rehearsal.title }}</h3>
-                                <p class="muted">{{ t.setup.musicians.rehearsal.lead }}</p>
-                                <p v-if="musicianGroupId === null" class="muted small" data-testid="rehearsal-needs-group">{{ t.setup.musicians.rehearsal.needsGroup }}</p>
-                                <p v-else-if="!hasControlCategory" class="muted small" data-testid="rehearsal-needs-control">{{ t.setup.musicians.rehearsal.needsControl }}</p>
-                                <p v-else-if="settingsWritable === false" class="muted small" data-testid="rehearsal-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
-                                <label class="d-field">
-                                    {{ t.setup.musicians.rehearsal.screens }}
-                                    <SelectMenu
-                                        :model-value="undefined"
-                                        :options="rehearsalScreenChoices"
-                                        :placeholder="t.setup.musicians.rehearsal.screensChoose"
-                                        :disabled="!rehearsalReady || !rehearsalScreenChoices.length || draftRehearsalScreens.length >= RELEASED_GROUPS_MAX"
-                                        testid="rehearsal-screen-add"
-                                        @update:model-value="releaseRehearsalScreen"
-                                    />
-                                </label>
-                                <p v-if="!draftRehearsalScreens.length" class="muted" data-testid="rehearsal-screens-none">{{ t.setup.musicians.rehearsal.screensNone }}</p>
-                                <ul v-else class="released-groups">
-                                    <li v-for="id in draftRehearsalScreens" :key="id" data-testid="rehearsal-screen">
-                                        <span>{{ screenNameById(id) }}</span>
-                                        <button class="d-btn" type="button" :disabled="!rehearsalReady" :aria-label="t.setup.musicians.rehearsal.screenWithdraw(screenNameById(id))" data-testid="rehearsal-screen-remove" @click="withdrawRehearsalScreen(id)">
-                                            {{ t.common.remove }}
-                                        </button>
-                                    </li>
-                                </ul>
-                                <label class="d-field">
-                                    {{ t.setup.musicians.rehearsal.playlists }}
-                                    <SelectMenu
-                                        :model-value="undefined"
-                                        :options="rehearsalPlaylistChoices"
-                                        :placeholder="t.setup.musicians.rehearsal.playlistsChoose"
-                                        :disabled="!rehearsalReady || !rehearsalPlaylistChoices.length || draftRehearsalPlaylists.length >= RELEASED_GROUPS_MAX"
-                                        testid="rehearsal-playlist-add"
-                                        @update:model-value="releaseRehearsalPlaylist"
-                                    />
-                                </label>
-                                <p v-if="!rehearsalPlaylists" class="muted" data-testid="rehearsal-playlists-loading">{{ t.setup.musicians.rehearsal.playlistsLoading }}</p>
-                                <p v-else-if="!rehearsalPlaylists.length" class="muted" data-testid="rehearsal-playlists-none-available">{{ t.setup.musicians.rehearsal.playlistsNoneAvailable }}</p>
-                                <p v-else-if="!draftRehearsalPlaylists.length" class="muted" data-testid="rehearsal-playlists-none">{{ t.setup.musicians.rehearsal.playlistsNone }}</p>
-                                <ul v-if="draftRehearsalPlaylists.length" class="released-groups">
-                                    <li v-for="id in draftRehearsalPlaylists" :key="id" data-testid="rehearsal-playlist">
-                                        <span>{{ rehearsalPlaylistNameById(id) }}</span>
-                                        <button class="d-btn" type="button" :disabled="!rehearsalReady" :aria-label="t.setup.musicians.rehearsal.playlistWithdraw(rehearsalPlaylistNameById(id))" data-testid="rehearsal-playlist-remove" @click="withdrawRehearsalPlaylist(id)">
-                                            {{ t.common.remove }}
-                                        </button>
-                                    </li>
-                                </ul>
-                                <p v-for="name in releasedNoSheet" :key="name" class="warn" role="status" data-testid="rehearsal-no-sheet">{{ t.setup.musicians.rehearsal.noSheet(name) }}</p>
-                                <p v-if="unreleasedRehearsalPlaylists.length" class="muted small" data-testid="rehearsal-unreleased">{{ t.setup.musicians.rehearsal.unreleased(unreleasedRehearsalPlaylists) }}</p>
-                                <p class="muted small">{{ t.setup.musicians.rehearsal.note }}</p>
-                                <p class="muted small">{{ t.setup.musicians.rehearsal.gone }}</p>
-                            </div>
-                            <div class="rehearsal-release" data-testid="click-release">
-                                <h3>{{ t.setup.musicians.click.title }}</h3>
-                                <p class="muted">{{ t.setup.musicians.click.lead }}</p>
-                                <label class="d-field">
-                                    {{ t.setup.musicians.click.screens }}
-                                    <SelectMenu
-                                        :model-value="undefined"
-                                        :options="clickScreenChoices"
-                                        :placeholder="t.setup.musicians.click.screensChoose"
-                                        :disabled="!rehearsalReady || !clickScreenChoices.length || draftClickScreens.length >= RELEASED_GROUPS_MAX"
-                                        testid="click-screen-add"
-                                        @update:model-value="releaseClickScreen"
-                                    />
-                                </label>
-                                <p v-if="!draftClickScreens.length" class="muted" data-testid="click-screens-none">{{ t.setup.musicians.click.screensNone }}</p>
-                                <ul v-else class="released-groups">
-                                    <li v-for="id in draftClickScreens" :key="id" data-testid="click-screen">
-                                        <span>{{ screenNameById(id) }}</span>
-                                        <button class="d-btn" type="button" :disabled="!rehearsalReady" :aria-label="t.setup.musicians.click.screenWithdraw(screenNameById(id))" data-testid="click-screen-remove" @click="withdrawClickScreen(id)">
-                                            {{ t.common.remove }}
-                                        </button>
-                                    </li>
-                                </ul>
-                                <p class="muted small">{{ t.setup.musicians.click.note }}</p>
-                            </div>
                             <ul v-if="musicianRun.log.length" class="log" data-testid="musician-log">
                                 <li v-for="(line, i) in musicianRun.log" :key="i">{{ line }}</li>
                             </ul>
                             <p v-if="musicianRun.error" class="error" role="alert" data-testid="musician-error">{{ musicianRun.error }}</p>
+                        </SettingsCard>
+
+                        <!-- Without the group nobody steers: the rest of the page waits for it. -->
+                        <p v-if="musicianGroupId === null" class="muted" data-testid="musician-rest-waits">{{ t.setup.musicians.restWaits }}</p>
+                        <template v-else>
+                            <SettingsCard data-testid="musician-screens" :title="t.setup.musicians.what" :more="t.setup.musicians.whatDetail">
+                                <template #text>
+                                    <ul class="meanings">
+                                        <li><strong>{{ t.setup.musicians.rehearsal.title }}:</strong> {{ t.setup.musicians.rehearsal.lead }}</li>
+                                        <li><strong>{{ t.setup.musicians.click.title }}:</strong> {{ t.setup.musicians.click.lead }}</li>
+                                    </ul>
+                                </template>
+                                <p v-if="!hasControlCategory" class="muted small" data-testid="rehearsal-needs-control">{{ t.setup.musicians.needsControl }}</p>
+                                <p v-else-if="settingsWritable === false" class="muted small" data-testid="rehearsal-no-settings-right">{{ t.setup.groups.noSettingsRight }}</p>
+                                <h3>{{ t.setup.musicians.screens }}</h3>
+                                <p v-if="!screens.length" class="muted">{{ t.setup.tv.noScreens }}</p>
+                                <ul v-else class="screen-rows">
+                                    <li v-for="screen in screens" :key="screen.id" role="group" :aria-label="screen.name" data-testid="musician-screen">
+                                        <span class="screen-name">{{ screen.name }}</span>
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                :checked="draftRehearsalScreens.includes(screen.id)"
+                                                :disabled="!mayTick(draftRehearsalScreens, screen.id)"
+                                                data-testid="rehearsal-screen"
+                                                @change="draftRehearsalScreens = toggled(draftRehearsalScreens, screen.id, ($event.target as HTMLInputElement).checked)"
+                                            >
+                                            {{ t.setup.musicians.rehearsal.title }}
+                                        </label>
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                :checked="draftClickScreens.includes(screen.id)"
+                                                :disabled="!mayTick(draftClickScreens, screen.id)"
+                                                data-testid="click-screen"
+                                                @change="draftClickScreens = toggled(draftClickScreens, screen.id, ($event.target as HTMLInputElement).checked)"
+                                            >
+                                            {{ t.setup.musicians.click.title }}
+                                        </label>
+                                    </li>
+                                </ul>
+                                <h3>{{ t.setup.musicians.rehearsal.playlists }}</h3>
+                                <p v-if="!rehearsalPlaylists" class="muted" data-testid="rehearsal-playlists-loading">{{ t.setup.musicians.rehearsal.playlistsLoading }}</p>
+                                <p v-else-if="!rehearsalPlaylists.length" class="muted" data-testid="rehearsal-playlists-none-available">{{ t.setup.musicians.rehearsal.playlistsNoneAvailable }}</p>
+                                <div v-else class="d-choices tiles">
+                                    <label v-for="playlist in rehearsalPlaylists" :key="playlist.id" class="d-choice">
+                                        <input
+                                            type="checkbox"
+                                            :checked="draftRehearsalPlaylists.includes(playlist.id)"
+                                            :disabled="!mayTick(draftRehearsalPlaylists, playlist.id)"
+                                            data-testid="rehearsal-playlist"
+                                            @change="draftRehearsalPlaylists = toggled(draftRehearsalPlaylists, playlist.id, ($event.target as HTMLInputElement).checked)"
+                                        >
+                                        {{ playlist.name }}
+                                    </label>
+                                </div>
+                                <p v-for="name in releasedNoSheet" :key="name" class="d-banner d-banner--warning" role="status" data-testid="rehearsal-no-sheet">{{ t.setup.musicians.rehearsal.noSheet(name) }}</p>
+                            </SettingsCard>
+
+                            <SettingsCard :title="t.setup.musicians.address" :text="t.setup.musicians.addressNote" data-testid="musician-address">
+                                <div class="control-address">
+                                    <div class="control-address-text">
+                                        <code class="url">{{ controlUrl() }}</code>
+                                        <button class="d-btn" type="button" data-testid="musician-copy" @click="copyControlAddress">
+                                            {{ musicianCopied ? t.setup.musicians.copied : t.setup.musicians.copy }}
+                                        </button>
+                                    </div>
+                                    <QrCode :value="controlUrl()" :size="140" :label="t.controlQr.codeLabel" class="control-qr" />
+                                </div>
+                            </SettingsCard>
                         </template>
-                    </section>
+                    </template>
                 </template>
 
                 <template v-if="page === 'wiki'">
-                    <section v-if="wikiCategory && !demo" class="d-card card" data-testid="wiki-menu">
-                        <h2>{{ t.setup.wiki.title }}</h2>
-                        <p class="muted">{{ t.setup.wiki.text(wikiCategory.name) }}</p>
+                    <SettingsCard v-if="wikiCategory && !demo" data-testid="wiki-menu" :title="t.setup.wiki.heading" :text="t.setup.wiki.text(wikiCategory.name)" :more="[wikiCategory.id === createdWikiCategoryId ? t.setup.wiki.ownerCreated : t.setup.wiki.ownerForeign]">
                         <p data-testid="wiki-menu-state">
                             {{ t.setup.wiki.stateBefore }}
                             <strong>{{ wikiCategory.inMenu === false ? t.setup.wiki.stateHidden : t.setup.wiki.stateShown }}</strong>.
-                        </p>
-                        <p data-testid="wiki-owner" class="muted small">
-                            <template v-if="wikiCategory.id === createdWikiCategoryId">{{ t.setup.wiki.ownerCreated }}</template>
-                            <template v-else>{{ t.setup.wiki.ownerForeign }}</template>
                         </p>
                         <div class="actions">
                             <button class="d-btn" type="button" :disabled="wikiBusy" data-testid="wiki-menu-toggle" @click="toggleWikiMenu">
@@ -2463,16 +2361,14 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                             </button>
                         </div>
                         <p v-if="wikiError" class="error" role="alert">{{ wikiError }}</p>
-                    </section>
+                    </SettingsCard>
                     <p v-else class="empty" data-testid="wiki-empty">
                         <template v-if="demo">{{ t.setup.wiki.demo }}</template>
                         <template v-else>{{ t.setup.wiki.missing(WIKI_CATEGORY_NAME) }}</template>
                     </p>
                 </template>
 
-                <section v-if="page === 'tv'" class="d-card card tv" data-testid="tv-address">
-                    <h2>{{ t.setup.tv.formTitle }}</h2>
-                    <p class="muted">{{ t.setup.tv.text }}</p>
+                <SettingsCard v-if="page === 'tv'" class="tv" data-testid="tv-address" :title="t.setup.tv.formTitle" :text="t.setup.tv.text" :more="t.setup.tv.detail">
                     <p v-if="!screens.length" class="muted small">{{ t.setup.tv.noScreens }}</p>
                     <form v-else class="tv-form" autocomplete="off" @submit.prevent="createTvAddress">
                         <label class="d-field">
@@ -2514,7 +2410,6 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                             <span v-if="device.busy" class="muted">{{ t.setup.tv.signingIn }}</span>
                         </div>
                     </form>
-                    <p class="muted small">{{ t.setup.tv.note }}</p>
                     <p v-if="device.error" class="error" role="alert" data-testid="tv-error">{{ device.error }}</p>
                     <div v-if="device.url" class="tv-result" data-testid="tv-result">
                         <code class="url">{{ device.url }}</code>
@@ -2525,7 +2420,7 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
                             <strong>{{ t.setup.tv.keyTitle }}</strong> {{ t.setup.tv.keyText(device.personId) }}
                         </p>
                     </div>
-                </section>
+                </SettingsCard>
                 <ScreenSettingsDialog
                     v-if="page === 'tv' && configuringScreen && repository"
                     :screen="configuringScreen"
@@ -2584,21 +2479,6 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
     color: var(--d-text-muted);
     font-size: 1em;
     font-weight: var(--d-weight-heading);
-}
-/* The finer points under a short text, for whoever wants them. */
-.more-info summary {
-    width: fit-content;
-    color: var(--d-accent);
-    cursor: pointer;
-}
-.setup .more-info p {
-    margin: var(--d-space-2) 0 0;
-    color: var(--d-text-muted);
-}
-@media (pointer: coarse) {
-    .more-info summary {
-        padding: 10px 0;
-    }
 }
 .settings-card {
     display: grid;
@@ -2693,18 +2573,7 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
     justify-self: start;
     padding: 0 var(--d-space-3) 0 var(--d-space-2);
 }
-.card {
-    display: grid;
-    align-content: start;
-    gap: var(--d-space-3);
-    padding: var(--d-space-5);
-    scroll-margin-top: var(--d-space-4);
-}
-.card h2 {
-    margin: 0;
-    font-size: 1.15em;
-    font-weight: var(--d-weight-heading);
-}
+/* What stands in a card (`SettingsCard`): its gap alone spaces it. */
 .card p {
     margin: 0;
 }
@@ -2796,9 +2665,6 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
 .check--info .symbol {
     background: var(--d-text-muted);
 }
-.assistant .actions {
-    margin: 0;
-}
 .plan ul,
 .log {
     margin: 4px 0 8px;
@@ -2811,7 +2677,7 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 20px 0 8px;
+    margin: 0;
 }
 /* In the grid, margins add to the gap instead of collapsing: its gap alone spaces the page. */
 .setup > .actions,
@@ -2832,36 +2698,74 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
 .error {
     color: var(--d-danger);
 }
-.released-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+/* Choices with short names stand side by side, as many as fit. */
+.tiles {
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+.card h3 {
+    margin: var(--d-space-2) 0 0;
+    font-size: 1em;
+    font-weight: var(--d-weight-heading);
+}
+.meanings,
+.closed-fields ul {
+    display: grid;
+    gap: var(--d-space-1);
+    margin: 0;
+    padding-left: 20px;
+}
+.closed-fields summary {
+    width: fit-content;
+    color: var(--d-text-muted);
+    cursor: pointer;
+}
+.closed-fields ul {
+    margin-top: var(--d-space-2);
+}
+/* A screen a row: its name, then what the musicians may do there. */
+.screen-rows {
     margin: 0;
     padding: 0;
+    border: 1px solid var(--d-divider);
+    border-radius: var(--d-radius);
     list-style: none;
 }
-.released-groups li {
+.screen-rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0 var(--d-space-5);
+    padding: var(--d-space-1) var(--d-space-3);
+}
+.screen-rows li + li {
+    border-top: 1px solid var(--d-divider);
+}
+.screen-name {
+    overflow-wrap: anywhere;
+}
+.screen-rows label {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: var(--d-space-2);
+    min-height: 40px;
+    cursor: pointer;
 }
-.privacy-alert {
-    padding: 14px 16px;
-    border: 1px solid var(--d-danger);
-    border-left-width: 4px;
-    border-radius: var(--d-radius);
-    background: var(--d-danger-pale);
+.screen-rows label:has(> input:disabled) {
+    cursor: default;
+    opacity: 0.55;
 }
-.privacy-alert h2 {
-    margin: 0 0 6px;
-    color: var(--d-danger);
-}
-.privacy-alert p {
+.screen-rows input {
     margin: 0;
 }
-.privacy-alert p + p {
-    margin-top: 6px;
+@media (max-width: 40rem) {
+    .screen-rows li {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: var(--d-space-3) var(--d-space-3) var(--d-space-1);
+    }
+    .screen-name {
+        grid-column: 1 / -1;
+        font-weight: var(--d-weight-heading);
+    }
 }
 .actions {
     flex-wrap: wrap;
@@ -2892,20 +2796,24 @@ const SIDES: { side: Side; title: string; purpose: string }[] = [
 .tv-result .d-banner {
     grid-column: 1 / -1;
 }
-/* The address of the phone page (Plan.md 121 E3): heading, then address and copy in one row, the note below. */
+/* The address of the phone page (Plan.md 121 E3): text and button, the code beside them, on a phone below. */
 .control-address {
-    display: flex;
-    flex-direction: column;
-    gap: var(--d-space-1);
-    margin-top: var(--d-space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--d-space-3) var(--d-space-5);
+    align-items: start;
 }
-.control-address-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--d-space-2);
+.control-address-text {
+    display: grid;
+    justify-items: start;
+    gap: var(--d-space-3);
 }
-.control-address-row .url {
+.control-address .url {
     overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+    .control-address {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 </style>

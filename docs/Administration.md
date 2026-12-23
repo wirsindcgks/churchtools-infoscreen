@@ -77,8 +77,8 @@ noch nicht. Vom Geburtstag erscheinen nur Tag und Monat.
    - **eng:** der Rolle des Gerätekontos in der gezeigten Gruppe „Gruppenmitglieder sehen“. Gilt nur für deren Mitglieder.
      Das Gerät muss dort Mitglied sein oder das Recht über eine Obergruppe erben.
    - **weit:** der Gerätegruppe „Personendaten sehen“. Gilt für alle Personen, die das Gerät sieht.
-2. **Einstellungen → Personen auf Bildschirmen → „Personenfelder“:** die Felder ankreuzen und speichern. Ausgegraute Felder
-   liegen auf einem höheren Level, als die Geräte sehen.
+2. **Einstellungen → Personen auf Bildschirmen → „Personenfelder“:** die Felder ankreuzen und speichern. Was auf einem
+   höheren Level liegt, als die Geräte sehen, steht unter „… weitere Felder sehen die Geräte nicht“.
 3. **Im Baustein** die Felder unter „Angaben“ wählen.
 
 Ein Feld wird nur angeboten, wenn **jedes** Gerät es in **jeder** gezeigten Gruppe sieht. Nimmst du ein Feld zurück,

@@ -81,6 +81,19 @@ und Iststand in `docs/Plan-Archiv.md`, Punkt 88; was offen ist, in `Plan.md`, Pu
 - **Das (i) am Ende der Zeile, die es erklärt,** oder im Titel des Klappmenüs – nie eine Zeile nur fürs (i).
 - **Ein Bedienelement je Art,** Felder untereinander, kein Klappmenü im Klappmenü.
 
+## Ordnung in den Einstellungen
+
+*Seit 2026-12-23 (Nutzer: „Neue Untermenüs folgen demselben Konzept“).* Jede Unterseite der Einstellungen ist gleich gebaut:
+
+- **Jede Karte ist eine `SettingsCard`:** Überschrift → ein Satz → „Mehr dazu“ → Datenschutz-Hinweis (falls nötig) → die
+  Auswahl. Nichts steht lose neben den Karten außer Laden, Fehler und einem Satz, worauf die Seite noch wartet.
+- **Sichtbar ist, was man zum Bedienen braucht,** Hintergründe stehen in „Mehr dazu“ oder in `docs/Administration.md`. Nie
+  weggeklappt werden Datenschutz-Hinweise, Fehler und was noch zu tun ist.
+- **Ein Bedienelement je Art:** wenige bekannte Einträge zum Ankreuzen (`d-choices tiles`), Gruppen über `ReleaseList`,
+  mehrere Freigaben je Bildschirm als eine Zeile mit Häkchen – nicht als mehrere Listen derselben Bildschirme.
+- **Was niemand wählen kann,** steht in einem Aufklapper mit Anzahl, nicht als lange Reihe gesperrter Kästchen.
+- **Gespeichert wird im Kopf** („Verwerfen“, „Speichern“).
+
 ## Planen und Umsetzen
 
 *Versuch seit 2026-09-25: Spart die Aufteilung Token, ohne dass die Qualität leidet?*

@@ -139,7 +139,7 @@ zusätzliches Recht, am einfachsten über die eigene Gruppe „Infoscreen-People
 Zeigt ein Bildschirm den Baustein „Liedblatt“, können die Musiker vom Handy aus wählen, welcher Liedteil zu sehen ist.
 
 1. **Einstellungen → Musiker** öffnen. Das geht, sobald eine Folie ein Liedblatt enthält.
-2. Unter **„Mitglieder übernehmen aus“** eure Bandgruppen wählen, etwa „Lobpreisteam“.
+2. Unter **„Bandgruppe hinzufügen“** eure Bandgruppen wählen, etwa „Lobpreisteam“.
 3. **„Musikergruppe anlegen“** und die Vorschau bestätigen.
 4. **Einstellungen → Gruppen und Rechte → „Rechte aktualisieren“.**
 5. Die **Adresse der Handyseite** kopieren und zusammen mit der Anleitung [Für Musiker](Musiker.md) an die Band geben.
@@ -147,9 +147,8 @@ Zeigt ein Bildschirm den Baustein „Liedblatt“, können die Musiker vom Handy
 Solange niemand tippt, steht der erste Teil da. **Ohne Handysteuerung** im Baustein „Nach Zeit blättern“ einschalten, dann
 blättert das Liedblatt nach der Dauer des Liedes.
 
-**Klicksteuerung:** Sollen die Musiker auch Präsentationen vom Handy weiterschalten, gib auf derselben Seite unter
-**„Bildschirme für die Klicksteuerung“** die Bildschirme frei, **„Speichern“**, danach „Rechte aktualisieren“. In der Präsentation
-muss unter „Weiterschalten“ „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ stehen.
+**Klicksteuerung:** Sollen die Musiker auch Präsentationen vom Handy weiterschalten, kreuze auf derselben Seite beim
+Bildschirm **„Klicksteuerung“** an, **„Speichern“**, danach „Rechte aktualisieren“. In der Präsentation muss unter „Weiterschalten“ „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ stehen.
 
 #### Proben
 
@@ -159,8 +158,8 @@ In der Probe suchen die Musiker ihr Lied selbst aus, ohne Termin im Ablaufplan.
 2. Festlegen, wann sie läuft:
    - **nach Plan:** im Zeitplan des Bildschirms eine Regel anlegen, etwa „donnerstags 19 bis 22 Uhr“ oder nach einem Kalender
      „Bandproben“, oder
-   - **auf Wunsch der Band:** auf der Seite „Musiker“ unter **„Bildschirme für Proben“** und **„Präsentationen für Proben“**
-     freigeben, **„Speichern“**, danach „Rechte aktualisieren“. Dann startet die Band die Probe am Handy.
+   - **auf Wunsch der Band:** auf der Seite „Musiker“ beim Bildschirm **„Proben“** ankreuzen und unter **„Präsentationen für
+     Proben“** die Präsentation, **„Speichern“**, danach „Rechte aktualisieren“. Dann startet die Band die Probe am Handy.
 
 Solange kein Lied gewählt ist, zeigt der Bildschirm einen **QR-Code** zur Handyseite.
 

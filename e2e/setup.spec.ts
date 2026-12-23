@@ -84,7 +84,35 @@ test('the overview groups its cards under headings, and the finer points wait be
     await more.getByText('Mehr dazu').click();
     await expect(more.locator('p').first()).toBeVisible();
     // What concerns privacy is never folded away.
-    await expect(page.getByText('Datenschutz beachten')).toBeVisible();
+    await expect(page.getByTestId('people-groups').getByTestId('privacy-note')).toBeVisible();
+    await expect(page.getByTestId('person-fields').getByTestId('privacy-note')).toBeVisible();
+});
+
+// AGENTS.md, "Ordnung in den Einstellungen": a new page that is built differently fails here.
+test('every settings page is built of the same cards: heading, a sentence, "Mehr dazu"', async ({ page }) => {
+    for (const path of ['gruppen', 'fernseher', 'dienste', 'raeume', 'kalender', 'personen']) {
+        await page.goto(`./einstellungen/${path}`);
+        const cards = page.locator('.setup .d-card');
+        await expect(cards.first(), path).toBeVisible({ timeout: 15_000 });
+        for (const card of await cards.all()) {
+            await expect(card.locator('> h2'), path).toHaveCount(1);
+            await expect(card.locator('> p.text'), path).toHaveCount(1);
+            await expect(card.locator('> details.more-info'), path).toHaveCount(1);
+        }
+    }
+});
+
+test('a red notice stays readable in the dark mode', async ({ page }) => {
+    await page.goto('./einstellungen/dienste');
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    const lightness = await page.getByTestId('privacy-note').evaluate((el) => {
+        const canvas = document.createElement('canvas').getContext('2d')!;
+        canvas.fillStyle = getComputedStyle(el).backgroundColor;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+        return (r! + g! + b!) / 3;
+    });
+    expect(lightness).toBeLessThan(80);
 });
 
 // Reads groups and rights of the test instance, writes nothing.
