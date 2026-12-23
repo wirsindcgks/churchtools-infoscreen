@@ -718,8 +718,7 @@ export const t = {
             (visitor
                 ? 'Zeigt die ausgewählten gebuchten Räume rechtsbündig; hat ein Termin keinen, steht dort der eingetragene Ort. Termine ohne Raum bleiben sichtbar. '
                 : 'Zeigt die gebuchten Räume des Termins: in Zeilen am Zeilenende, bei Karten und beim nächsten Termin mit Pin-Nadel. Ein eingetragener Ort geht vor. ') +
-            'Nur bestätigte Buchungen. Damit der Fernseher sie zeigt, einmal „Rechte aktualisieren“: Das Gerät bekommt das Recht, alle ' +
-            'Räume zu sehen, und verliert es wieder, wenn kein Bildschirm mehr Räume an Terminen zeigt.',
+            'Nur bestätigte Buchungen. Zeigt der Fernseher keine Räume, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
         roomsFor: 'Räume zeigen für',
         roomsForCalendars: 'Kalender',
         roomsForRooms: 'Räume',
@@ -735,9 +734,8 @@ export const t = {
         hideTagGone: 'Tag gelöscht',
         servicesTitle: 'Dienste zeigen',
         servicesInfo:
-            'Zeigt, wer den Dienst übernimmt – nur zugesagte Einteilungen aus Dienstgruppen, die in ChurchTools ‚Ohne Berechtigung ' +
-            'einsehbar‘ sind. Die Vorschau zeigt, was dein Konto sehen darf. Damit der Fernseher die Dienste zeigt, einmal „Rechte ' +
-            'aktualisieren“: Das Gerät darf dann die Events dieser Kalender sehen, bis kein Baustein sie mehr braucht.',
+            'Zeigt, wer den Dienst übernimmt, sobald die Person zugesagt hat. Zur Wahl stehen nur Dienste, deren Dienstgruppe in ChurchTools ' +
+            '‚Ohne Berechtigung einsehbar‘ ist. Zeigt der Fernseher keine, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
         servicesFailed: 'Dienste konnten nicht geladen werden.',
         servicesNone: 'Keine Dienste verfügbar – in ChurchTools ist keine Dienstgruppe ‚Ohne Berechtigung einsehbar‘.',
         servicesNotAllowed:
@@ -1120,7 +1118,7 @@ export const t = {
             presenterKeys: 'Presenter am Gerät',
             presenterKeysInfo:
                 'Ein Presenter (USB oder Bluetooth) am Gerät schaltet Folien und Seiten weiter, bei Präsentationen mit „Per Klick“ oder ' +
-                '„Klicks greifen ein“. Liedteile im Ablauf schaltet man nur vom Handy. Der Browser des Geräts braucht den Fokus.',
+                '„Klicks greifen ein“. Liedteile schaltet man vom Handy. Der Browser des Geräts muss im Vordergrund sein.',
             wait: 'Wartezeit (Sekunden)',
             waitInfo: 'Mindestdauer einer Folie nach dem letzten Tippen; danach läuft die Präsentation von selbst weiter.',
             arrows: 'Pfeile',
@@ -1276,9 +1274,8 @@ export const t = {
             appointmentRulesHint: (days: number) =>
                 `Termin-Regeln rechnen mit den Terminen der nächsten ${days} Tage. Der Fernseher wechselt erst, wenn seine Uhr bestätigt ist.`,
             agendaEndHint:
-                '„Ende des Ablaufs“: Der Bildschirm wechselt, wenn der letzte Punkt mit Dauer abgelaufen ist, spätestens zur angegebenen ' +
-                'Zeit nach Ende des Termins. Die Vorschau rechnet mit dem Ende des Termins. Das Gerät braucht die Rechte für Ablaufpläne: ' +
-                'in der Einrichtung „Rechte aktualisieren“.',
+                '„Ende des Ablaufs“: Der Bildschirm wechselt, wenn der letzte Punkt mit Dauer vorbei ist, spätestens zur angegebenen Zeit nach ' +
+                'Ende des Termins. Die Vorschau rechnet mit dem Ende des Termins. Ein Administrator muss dafür einmal „Rechte aktualisieren“ wählen.',
             conflict: (by: string | null | undefined, name: string) => `${by ?? 'Jemand'} hat den Zeitplan von „${name}" inzwischen gespeichert.`,
             reload: 'Neu laden',
             keepMine: 'Meine Fassung speichern',
@@ -1853,10 +1850,10 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         abilityHint: (missing: string[], typeName: string | undefined) =>
             `Dafür fehlt dir in ChurchTools unter „Gruppen": ${missing.join(' und ')}${typeName ? ` (für „${typeName}")` : ''}. Oder alles zusammen: „Gruppen verwalten".`,
         assistantRun: {
-            question: (typeName: string | undefined, designer: string, device: string, people: string) =>
-                `Drei Gruppen vom Typ „${typeName}" anlegen – „${designer}", „${device}" und „${people}" – und ihren Rollen die Rechte geben?\n\n` +
-                'In „Infoscreen-Devices“ und „Infoscreen-People“ werden die Beiträge abgeschaltet – dort liest sie niemand. ' +
-                'Bestehende Gruppen und Rollen bleiben unberührt. „Automatische Einrichtung rückgängig machen" nimmt es zurück.',
+            question: (typeName: string | undefined, designer: string, device: string) =>
+                `Zwei Gruppen vom Typ „${typeName}" anlegen – „${designer}" und „${device}" – und ihren Rollen die Rechte geben?\n\n` +
+                'In „Infoscreen-Devices“ werden die Beiträge abgeschaltet – dort liest sie niemand. Bestehende Gruppen und Rollen ' +
+                'bleiben unberührt. „Automatische Einrichtung rückgängig machen" nimmt es zurück.',
             wikiCreated: (name: string) => `Wiki-Bereich „${name}" angelegt.`,
             aborted: (reason: string) => `Abgebrochen: ${reason}`,
         },
@@ -1864,9 +1861,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         addPeople: {
             heading: 'Eigene Gruppe „Infoscreen-People“',
             optional:
-                'Freiwillig: Der Baustein „Personen“ zeigt auch die oben freigegebenen Gruppen. In der eigenen Gruppe werden die Geräte ' +
-                'automatisch Mitglied. Gibt ein Administrator der Standardrolle dieser Gruppe in ChurchTools das Recht ' +
-                '„Gruppenmitgliedsfelder sehen“, gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
+                'Freiwillig – nützlich, wenn die Karten Mitgliedsfelder zeigen sollen: Die Geräte werden hier automatisch Mitglied. Gibst du der Standardrolle dieser Gruppe in ChurchTools „Gruppenmitgliedsfelder sehen“, gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
             needsAssistant: 'Die eigene Gruppe legt der Assistent an, sobald die Gruppen des Infoscreens unter „Gruppen und Rechte“ eingerichtet sind.',
             button: 'Eigene Gruppe „Infoscreen-People“ anlegen lassen',
             title: 'Eigene Gruppe anlegen',
@@ -1932,7 +1927,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             privacy:
                 'Ein freigegebener Dienst macht Namen öffentlich: Vor- und Nachname der Eingeteilten sieht, wer im Foyer vorbeigeht – und jeder, der die Adresse eines Fernsehers kennt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab.',
-            lead: 'Dienste zeigen, wer eingeteilt ist. Gestalter können nur die hier freigegebenen Dienste wählen. Ohne Auswahl erscheint kein Dienst. Zur Wahl stehen nur Dienste, deren Dienstgruppe in ChurchTools „Ohne Berechtigung einsehbar" ist und die Namen nicht verbergen.',
+            lead: 'Gestalter können nur die Dienste zeigen, die du hier freigibst. Ein Dienst fehlt? Seine Dienstgruppe muss in ChurchTools „Ohne Berechtigung einsehbar" sein und die Namen zeigen.',
             failed: 'Dienste konnten nicht geladen werden.',
             none: 'In ChurchTools gibt es keinen Dienst, der gezeigt werden könnte.',
             fallbackName: (id: number) => `Dienst ${id}`,
@@ -1944,8 +1939,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             title: 'Räume',
             intro: 'Welche Ressourcentypen als Räume gelten.',
             lead:
-                'Räume sind die ChurchTools-Ressourcen der hier gewählten Typen, ohne Auswahl die des Typs „Raum“. Nur sie stehen in der ' +
-                'Raumbelegung und an Terminen zur Wahl, und nur für sie vergibt „Rechte aktualisieren“ das Recht „Ressource sehen“.',
+                'Wähle die Ressourcentypen, die bei euch Räume sind. Ohne Auswahl gilt der Typ „Raum“. Nur diese Räume lassen sich auf Bildschirmen zeigen.',
             missing:
                 'Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“, und es ist kein anderer gewählt: Kein Bildschirm zeigt Räume. ' +
                 'Wähle die Typen, deren Ressourcen Räume sind.',
@@ -1958,7 +1952,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             intro: 'Welche nicht öffentlichen Kalender Fernseher zeigen dürfen.',
             lead: 'Wer die Adresse eines Fernsehers kennt, kann einen freigegebenen Kalender ganz lesen, auch intern markierte Termine. Der Fernseher selbst zeigt intern markierte Termine nie.',
             detail:
-                'Ohne Freigabe zeigt ein Fernseher nur öffentliche Kalender. Freigegebene Kalender sehen Gestalter und Fernseher nach „Rechte aktualisieren“. Nimmst du eine Freigabe zurück, verschwindet der Kalender sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer halben Stunde nach.',
+                'Ohne Freigabe zeigt ein Fernseher nur öffentliche Kalender. Freigegebene Kalender sehen Gestalter und Fernseher nach „Rechte aktualisieren“. Nimmst du eine Freigabe zurück, verschwindet der Kalender sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
             none: 'Alle Kalender sind öffentlich.',
             failed: 'Die Kalender konnten nicht geladen werden.',
             notPublic: 'nicht öffentlich',
@@ -1971,7 +1965,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             /** Behind "Mehr dazu", a paragraph each. */
             detail: [
                 'Die Gruppe selbst bleibt unberührt. Der Assistent gibt nur der Gerätegruppe das Recht, sie zu sehen („Rechte aktualisieren“).',
-                'Mitgliedsfelder sieht der Fernseher nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen“ (Stufe 1), als Mitglied der Gruppe oder über eine Obergruppe. Nimmst du das Gerätekonto von Hand auf, gibst du der Rolle das Recht.',
+                'Mitgliedsfelder, etwa „Büro“, sieht der Fernseher erst, wenn du ihm in ChurchTools das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ gibst, bis zum Sicherheitslevel der Felder: als Mitglied der Gruppe oder über eine Obergruppe.',
                 'Nimmst du eine Freigabe zurück, verschwindet die Gruppe sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
             ],
             add: 'Gruppe freigeben',
@@ -2027,16 +2021,16 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             byHandLog: 'Ohne „Personen verwalten“ keine automatische Mitgliedschaft – bitte in ChurchTools einrichten.',
             click: {
                 title: 'Klicksteuerung',
-                lead: 'Auf diesen Bildschirmen schalten die Musiker Präsentationen mit „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ vom Handy aus weiter. Die Musiker sehen die Bildschirme nicht: Gib hier frei, welche sie steuern dürfen.',
+                lead: 'Auf diesen Bildschirmen schalten die Musiker Präsentationen vom Handy weiter. Die Präsentation muss auf „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ stehen.',
                 screens: 'Bildschirme für die Klicksteuerung',
                 screensChoose: 'Bildschirm wählen',
                 screensNone: 'Noch kein Bildschirm freigegeben.',
                 screenWithdraw: (name: string) => `Bildschirm „${name}“ nicht mehr für die Klicksteuerung freigeben`,
-                note: 'Beim Speichern landet die Liste mit den Namen in der Kategorie „Steuerung“. Tippe danach auf „Rechte aktualisieren“, damit Fernseher und Musiker lesen dürfen, was sie brauchen. Der Bildschirm prüft die Freigabe selbst.',
+                note: 'Danach „Rechte aktualisieren“, damit Fernseher und Musiker lesen dürfen, was sie brauchen. Die Namen der freigegebenen Bildschirme sehen dann alle Musiker.',
             },
             rehearsal: {
                 title: 'Proben vom Handy',
-                lead: 'Für eine Probe überschreiben die Musiker vom Handy aus die Präsentation eines Bildschirms. Sie sehen weder Bildschirme noch Präsentationen: Gib hier frei, was sie wählen dürfen.',
+                lead: 'Für eine Probe holen die Musiker vom Handy eine Präsentation auf einen Bildschirm. Gib hier frei, welche Bildschirme und Präsentationen sie wählen dürfen.',
                 screens: 'Bildschirme für Proben',
                 screensAdd: 'Bildschirm freigeben',
                 screensChoose: 'Bildschirm wählen',
@@ -2053,7 +2047,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                 unreleased: (names: string[]) => `Noch nicht freigegeben: ${names.join(', ')}. Auf dem Handy erscheinen nur hier freigegebene Präsentationen.`,
                 needsGroup: 'Die Auswahl ist möglich, sobald die Musikergruppe angelegt ist.',
                 needsControl: 'Die Auswahl ist nicht möglich: Die Kategorie „Steuerung“ fehlt oder ist für dich nicht sichtbar.',
-                note: 'Beim Speichern landet die Liste mit den Namen in der Kategorie „Steuerung“, die die Musiker lesen. Der Bildschirm prüft die Freigabe selbst.',
+                note: 'Die Namen der freigegebenen Bildschirme und Präsentationen sehen dann alle Musiker.',
                 tooLarge: 'Die Auswahl ist zu groß für die Liste der Musiker. Gib weniger Bildschirme oder Präsentationen frei oder kürze ihre Namen.',
                 gone: 'Bildschirme und Präsentationen, die es nicht mehr gibt, fallen beim Speichern aus der Freigabe.',
             },
@@ -2062,26 +2056,26 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             title: 'Personenfelder',
             privacyTitle: 'Datenschutz beachten',
             privacy:
-                'Hier gibst du frei, welche Profilangaben der Baustein „Personen“ zeigen darf. ChurchTools gibt sie dem Gerät aber nur als ganze Sicherheitsstufe: Technisch kann es alle Felder bis zu seiner Stufe lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in den freigegebenen Gruppen und in „Infoscreen-People“. Das kann auch jeder lesen, der die Adresse eines Fernsehers kennt. Der Baustein zeigt nur die Felder, die du hier ankreuzt.',
+                'Der Baustein zeigt nur die Felder, die du hier ankreuzt. ChurchTools gibt dem Gerät aber immer ein ganzes Sicherheitslevel frei: Es kann alle Felder bis zu diesem Level lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in den gezeigten Gruppen. Das kann auch jeder, der die Adresse eines Fernsehers kennt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab – und mit den Personen, deren Angaben erscheinen.',
             lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen. Das Recht für weitere Felder steht unter „Mehr dazu“.',
             detail: [
-                'Angeboten werden die Personenfelder, die in ChurchTools aktiv und sichtbar sind und in einer Sicherheitsstufe liegen, die die Geräte sehen.',
-                'Die Stufe gibt ein Administrator in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe. Der Infoscreen vergibt sie nicht selbst.',
-                'Wer eine Stufe sieht, sieht auch die darunter. Ändert eine Gemeinde in ChurchTools die Sicherheitsstufe eines Feldes, ändert sich, was das Gerät lesen kann.',
+                'Angeboten werden Felder, die in ChurchTools aktiv und sichtbar sind und deren Sicherheitslevel die Geräte sehen.',
+                'Das Level gibst du den Geräten in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder, enger, „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe. Der Infoscreen vergibt diese Rechte nicht.',
+                'Wer ein Level sieht, sieht auch die niedrigeren. Ändert jemand in ChurchTools das Level eines Feldes, ändert sich, was die Geräte lesen können.',
                 'Das Geburtsdatum zeigt der Baustein nur als Tag und Monat, nie mit dem Jahr.',
             ],
             failed: 'Die Personenfelder konnten nicht geladen werden. Eine bestehende Freischaltung lässt sich trotzdem zurücknehmen.',
             none: 'ChurchTools nennt keine Personenfelder, die der Baustein zeigen kann.',
-            level: (name: string) => `Sicherheitsstufe „${name}“`,
-            outOfReach: (name: string) => `Sicherheitsstufe „${name}“ – sehen die Geräte nicht`,
-            levelUnknown: 'Sicherheitsstufe unbekannt',
+            level: (name: string) => `Sicherheitslevel „${name}“`,
+            outOfReach: (name: string) => `Sicherheitslevel „${name}“ – sehen die Geräte nicht`,
+            levelUnknown: 'Sicherheitslevel unbekannt',
             reach: (name: string) => `Die Geräte sehen Personendaten in allen gezeigten Gruppen bis „${name}“.`,
             reachNone:
-                'Die Geräte sehen nicht in jeder gezeigten Gruppe Personendaten. Damit Felder angeboten werden, gib in ChurchTools auf der niedrigsten Sicherheitsstufe, in der die gewünschten Felder liegen, der Gerätegruppe „Personendaten sehen“ – oder der Rolle des Gerätekontos in jeder gezeigten Gruppe „Gruppenmitglieder sehen“ (gilt nur für deren Mitglieder).',
-            reachUnknown: 'Welche Sicherheitsstufe die Geräte sehen, ist noch nicht bekannt.',
+                'Die Geräte sehen noch nicht in jeder gezeigten Gruppe Personendaten. Gib ihnen in ChurchTools das niedrigste Sicherheitslevel, in dem die gewünschten Felder liegen: der Gerätegruppe „Personendaten sehen“ oder, nur für die Mitglieder, der Rolle des Gerätekontos in jeder gezeigten Gruppe „Gruppenmitglieder sehen“.',
+            reachUnknown: 'Welches Sicherheitslevel die Geräte sehen, ist noch nicht bekannt.',
             confirm: (names: string, level: string) =>
-                `Wirklich freischalten: ${names}?\n\nMit „Personendaten sehen“ bis „${level}“ kann das Gerät alle Felder bis zu dieser Stufe lesen – auch E-Mail, Telefon und Geburtsdatum. Wer die Adresse eines Fernsehers kennt, kann das ebenfalls. Der Baustein zeigt nur die angekreuzten Felder.`,
+                `Wirklich freischalten: ${names}?\n\nMit „Personendaten sehen“ bis „${level}“ kann das Gerät alle Felder bis zu diesem Level lesen – auch E-Mail, Telefon und Geburtsdatum. Wer die Adresse eines Fernsehers kennt, kann das ebenfalls. Der Baustein zeigt nur die angekreuzten Felder.`,
             release: 'Freischalten',
             rightsFailed: (reason: string) =>
                 `Die Freischaltung ist gespeichert. Das Recht für die Gerätegruppe konnte dabei nicht angepasst werden (${reason}). „Rechte aktualisieren“ unter „Gruppen und Rechte“ holt das nach. Ohne das Recht bleiben die Felder auf dem Fernseher leer.`,
@@ -2357,47 +2351,47 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             peopleBlindDetail: 'Es fehlt „Gruppe inkl. ihrer Gruppenmitglieder sehen" für diese Gruppe. „Rechte aktualisieren" vergibt es.',
             releasedNotMember: (labels: string, name: string) => `${labels} sieht in „${name}" keine Mitgliedsfelder – Name, Bild und Rolle erscheinen.`,
             releasedNotMemberDetail:
-                'Reicht das, ist nichts zu tun. Mitgliedsfelder sieht ein Gerät nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen" auf der Sicherheitsstufe der gewünschten Felder – als Mitglied der Gruppe oder über eine Obergruppe. Dafür das Gerätekonto in eine Obergruppe aufnehmen und dessen Rolle dort das Recht unter „Berechtigung für die Untergruppen“ geben (mindestens eine Ebene), oder es in die Gruppe selbst aufnehmen; das Recht gilt dann für alle mit dieser Rolle.',
+                'Reicht das, ist nichts zu tun. Mitgliedsfelder sieht ein Gerät nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen" bis zum Sicherheitslevel der gewünschten Felder – als Mitglied der Gruppe oder über eine Obergruppe. Dafür das Gerätekonto in eine Obergruppe aufnehmen und dessen Rolle dort das Recht unter „Berechtigung für die Untergruppen“ geben (mindestens eine Ebene), oder es in die Gruppe selbst aufnehmen; das Recht gilt dann für alle mit dieser Rolle.',
             peopleNoMemberFields: (labels: string, name: string) => `${labels} sieht in „${name}" keine Mitgliedsfelder – Name, Bild und Rolle erscheinen.`,
             peopleNoMemberFieldsDetail:
-                'Reichen Name, Bild und Rolle, ist nichts zu tun. Der Infoscreen vergibt „Gruppenmitgliedsfelder sehen" nicht selbst. Sonst in ChurchTools der Standardrolle von „Infoscreen-People" das gruppeninterne Recht „Gruppenmitgliedsfelder sehen" auf der Sicherheitsstufe der gewünschten Mitgliedsfelder geben.',
+                'Reichen Name, Bild und Rolle, ist nichts zu tun. Der Infoscreen vergibt „Gruppenmitgliedsfelder sehen" nicht selbst. Sonst in ChurchTools der Standardrolle von „Infoscreen-People" das gruppeninterne Recht „Gruppenmitgliedsfelder sehen" bis zum Sicherheitslevel der gewünschten Mitgliedsfelder geben.',
             memberFieldsMissingLevel: (label: string, group: string, id: number) =>
-                `${label} hat „Gruppenmitgliedsfelder sehen“ in „${group}“ für eine Sicherheitsstufe, die es nicht gibt (ID ${id}).`,
+                `${label} hat „Gruppenmitgliedsfelder sehen“ in „${group}“ für ein Sicherheitslevel, das es nicht gibt (ID ${id}).`,
             memberFieldsMissingLevelDetail:
-                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Infoscreen-Versionen haben es auf ID 1 vergeben. Es zeigt auf keine Stufe: in der Rechteverwaltung an der Rolle entfernen und für Mitgliedsfelder die passende Stufe geben.',
+                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Infoscreen-Versionen haben es auf ID 1 vergeben. Es zeigt auf kein Level: in der Rechteverwaltung an der Rolle entfernen und für Mitgliedsfelder das passende Level geben.',
             peopleNotMember: (labels: string, name: string) => `${labels} ist nicht Mitglied in „${name}" – die Mitgliedsfelder bleiben leer.`,
             peopleNotMemberDetail: 'Mitgliedsfelder sieht ein Gerät nur als Mitglied der Gruppe. Das Gerätekonto dort aufnehmen, oder „Rechte aktualisieren" nimmt alle Geräte der Gerätegruppe auf.',
             personData: (labels: string) => `${labels} darf Personendaten sehen – damit auch E-Mail-Adressen.`,
             personDataDetail:
-                '„Personendaten sehen“ gibt schon in der ersten Sicherheitsstufe die E-Mail-Adresse frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Ebenso „Gruppenmitglieder sehen“ in einer gezeigten Gruppe, für deren Mitglieder. Der Baustein „Personen“ braucht sie nur bei freigeschalteten Personenfeldern – sonst wegnehmen.',
+                '„Personendaten sehen“ gibt schon auf dem ersten Sicherheitslevel die E-Mail-Adresse frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Ebenso „Gruppenmitglieder sehen“ in einer gezeigten Gruppe, für deren Mitglieder. Der Baustein „Personen“ braucht sie nur bei freigeschalteten Personenfeldern – sonst wegnehmen.',
             personDataGroups: (labels: string, groups: string[]) =>
                 `${labels} darf in ${groups.map((g) => `„${g}“`).join(', ')} die Gruppenmitglieder sehen – damit auch E-Mail-Adressen, obwohl kein Bildschirm diese Gruppe zeigt.`,
             personDataGroupsDetail:
-                'Das gruppeninterne Recht „Gruppenmitglieder sehen“ gibt schon in der ersten Sicherheitsstufe die E-Mail-Adresse der Mitglieder frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Zu Personenfeldern führt es nur in einer gezeigten Gruppe. Hier in der Rechteverwaltung wegnehmen oder die Gruppe unter „Personen auf Bildschirmen“ freigeben.',
+                'Das gruppeninterne Recht „Gruppenmitglieder sehen“ gibt schon auf dem ersten Sicherheitslevel die E-Mail-Adresse der Mitglieder frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Zu Personenfeldern führt es nur in einer gezeigten Gruppe. Hier in der Rechteverwaltung wegnehmen oder die Gruppe unter „Personen auf Bildschirmen“ freigeben.',
             groupMembersMissingLevel: (label: string, group: string, id: number) =>
-                `${label} hat „Gruppenmitglieder sehen“ in „${group}“ für eine Sicherheitsstufe, die es nicht gibt (ID ${id}).`,
+                `${label} hat „Gruppenmitglieder sehen“ in „${group}“ für ein Sicherheitslevel, das es nicht gibt (ID ${id}).`,
             groupMembersMissingLevelDetail:
-                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an. Es zeigt auf keine Stufe und öffnet keine Personenfelder: in der Rechteverwaltung an der Rolle entfernen und für Personenfelder die passende Stufe geben.',
+                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an. Es zeigt auf kein Level und öffnet keine Personenfelder: in der Rechteverwaltung an der Rolle entfernen und für Personenfelder das passende Level geben.',
             // Released person fields (Plan.md 112, Stück 3): 125 is set by the administrator; the check reads how far a device sees (G73).
             personFieldsReleased: (names: string) => `Personenfelder freigeschaltet: ${names}.`,
             personFieldsReleasedDetail:
-                'Das Gerät darf Personendaten bis zu der Stufe sehen, die ihm in ChurchTools gegeben ist – mit „Personendaten sehen“ oder, in der gezeigten Gruppe, mit „Gruppenmitglieder sehen“ (dann nur für deren Mitglieder). Technisch kann es damit alle Felder bis zu dieser Stufe lesen (auch E-Mail, Telefon und Geburtsdatum), ebenso jeder mit der Adresse eines Fernsehers. Der Baustein „Personen“ zeigt nur die freigeschalteten.',
+                'Das Gerät darf Personendaten bis zu dem Sicherheitslevel sehen, das du ihm in ChurchTools gegeben hast – mit „Personendaten sehen“ oder, in der gezeigten Gruppe, mit „Gruppenmitglieder sehen“ (dann nur für deren Mitglieder). Technisch kann es damit alle Felder bis zu diesem Level lesen (auch E-Mail, Telefon und Geburtsdatum), ebenso jeder mit der Adresse eines Fernsehers. Der Baustein „Personen“ zeigt nur die freigeschalteten.',
             personFieldsBlind: (labels: string) => `${labels} darf keine Personendaten sehen – die freigeschalteten Personenfelder bleiben leer.`,
             personFieldsBlindDetail:
-                'Es fehlt „Personendaten sehen“ oder, für die gezeigten Gruppen, „Gruppenmitglieder sehen“ (gilt nur für deren Mitglieder, nötig in jeder gezeigten Gruppe). Der Infoscreen vergibt beides nicht selbst: in ChurchTools der Gerätegruppe das Recht auf der Sicherheitsstufe der Felder geben.',
+                'Es fehlt „Personendaten sehen“ oder, für die gezeigten Gruppen, „Gruppenmitglieder sehen“ (gilt nur für deren Mitglieder, nötig in jeder gezeigten Gruppe). Der Infoscreen vergibt beides nicht selbst: in ChurchTools der Gerätegruppe das Recht bis zum Sicherheitslevel der Felder geben.',
             personDataMissingLevel: (labels: string, ids: number[]) =>
-                `${labels} hat „Personendaten sehen“ für eine Sicherheitsstufe, die es nicht gibt (ID ${ids.join(', ')}).`,
+                `${labels} hat „Personendaten sehen“ für ein Sicherheitslevel, das es nicht gibt (ID ${ids.join(', ')}).`,
             personDataMissingLevelDetail:
-                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Infoscreen-Versionen haben es so vergeben. Es zeigt auf keine Stufe: in der Rechteverwaltung entfernen und für Personenfelder die passende Stufe geben.',
+                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Infoscreen-Versionen haben es so vergeben. Es zeigt auf kein Level: in der Rechteverwaltung entfernen und für Personenfelder das passende Level geben.',
             personFieldsOutOfReach: (labels: string, names: string, level: string) => `${labels} sieht Personendaten nur bis „${level}“ – ${names} bleiben leer.`,
             personFieldsOutOfReachDetail:
-                'Die Felder liegen in einer höheren Sicherheitsstufe. In ChurchTools der Gerätegruppe „Personendaten sehen“ auf deren Stufe geben – oder die Felder hier nicht freischalten.',
+                'Die Felder liegen auf einem höheren Sicherheitslevel. In ChurchTools der Gerätegruppe „Personendaten sehen“ bis zu diesem Level geben – oder die Felder hier nicht freischalten.',
             personDataBeyond: (labels: string, reach: string, need: string) =>
                 `${labels} sieht Personendaten bis „${reach}“, die freigeschalteten Felder brauchen nur „${need}“.`,
             personDataBeyondDetail:
-                'Höhere Stufen geben weitere Felder frei, etwa die Straße; wer die Adresse eines Fernsehers kennt, liest sie mit. In der Rechteverwaltung auf die Stufe der Felder zurücknehmen.',
-            levelAll: 'alle Stufen',
-            levelFallback: (id: number) => `Stufe ${id}`,
+                'Höhere Sicherheitslevel geben weitere Felder frei, etwa die Straße; wer die Adresse eines Fernsehers kennt, liest sie mit. In der Rechteverwaltung auf das Level der Felder zurücknehmen.',
+            levelAll: 'alle Level',
+            levelFallback: (id: number) => `Level ${id}`,
             scope: (label: string, parts: string, more: number) =>
                 `${label} darf mehr als nötig: ${parts}${more > 0 ? ` und ${more} weitere` : ''}.`,
             scopePart: (right: string, data: string) => `${right} auch für ${data}`,

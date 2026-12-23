@@ -814,7 +814,7 @@ onBeforeUnmount(() => {
 async function runAssistant(): Promise<void> {
     const groupTypeId = chosenTypeId.value;
     if (groupTypeId === null) return;
-    const question = t.setup.assistantRun.question(chosenTypeName.value, GROUP_NAMES.designer, GROUP_NAMES.device, GROUP_NAMES.people);
+    const question = t.setup.assistantRun.question(chosenTypeName.value, GROUP_NAMES.designer, GROUP_NAMES.device);
     if (!repository || !(await confirm({ message: question, confirmLabel: t.setup.groups.create }))) return;
     assistant.running = true;
     assistant.error = null;

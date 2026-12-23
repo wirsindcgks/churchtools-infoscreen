@@ -781,7 +781,7 @@ describe('the people group on the device check (Plan.md 112, G70, G71)', () => {
         expect(people(fine).some((c) => c.level === 'info')).toBe(false);
         expect(fine.some((c) => c.text.includes('Gruppenmitgliedsfelder sehen'))).toBe(false);
         const missing = run(member([{ groupId: 40, level: 5 }]), levels).find((c) => c.text.includes('Gruppenmitgliedsfelder sehen'));
-        expect(missing).toMatchObject({ level: 'warn', category: 'rights', text: expect.stringContaining('„Infoscreen-People“ für eine Sicherheitsstufe, die es nicht gibt (ID 5)') });
+        expect(missing).toMatchObject({ level: 'warn', category: 'rights', text: expect.stringContaining('„Infoscreen-People“ für ein Sicherheitslevel, das es nicht gibt (ID 5)') });
         // The levels are not read: the warning stays out.
         expect(run(member([{ groupId: 40, level: 5 }]), null).some((c) => c.text.includes('Gruppenmitgliedsfelder sehen'))).toBe(false);
     });
@@ -861,14 +861,14 @@ describe('the people group on the device check (Plan.md 112, G70, G71)', () => {
         it('knows an instance without id 1: a right on level 1 points to no level and reaches nothing', () => {
             const checks = run([grant(AUTH.personDataView, 1)], [{ ...email, level: 500 }, { ...city, level: 10325 }], levels(500, 10325, 20325));
             expect(warnings(checks).map((c) => c.text)).toEqual([
-                expect.stringContaining('für eine Sicherheitsstufe, die es nicht gibt (ID 1)'),
+                expect.stringContaining('für ein Sicherheitslevel, das es nicht gibt (ID 1)'),
                 expect.stringContaining('darf keine Personendaten sehen'),
             ]);
             const fine = run([grant(AUTH.personDataView, 10325)], [{ ...email, level: 500 }, { ...city, level: 10325 }], levels(500, 10325, 20325));
             expect(warnings(fine)).toEqual([]);
             // Without released fields the right on a missing level gets its own line, not "darf Personendaten sehen".
             const unreleased = run([grant(AUTH.personDataView, 1)], [], levels(500, 10325, 20325));
-            expect(warnings(unreleased).map((c) => c.text)).toEqual([expect.stringContaining('die es nicht gibt (ID 1)')]);
+            expect(warnings(unreleased).map((c) => c.text)).toEqual([expect.stringContaining('das es nicht gibt (ID 1)')]);
         });
 
         it('reads the reach from the ids where the levels were not read, without a warning of a missing level', () => {
@@ -876,7 +876,7 @@ describe('the people group on the device check (Plan.md 112, G70, G71)', () => {
             expect(warnings(checks)).toEqual([]);
             expect(info(checks)).toHaveLength(1);
             expect(warnings(run([grant(AUTH.personDataView, 1)], [email, city], null))).toHaveLength(1);
-            expect(run([grant(AUTH.personDataView, 4)], [email], null).some((c) => c.text.includes('brauchen nur „Stufe 1“'))).toBe(true);
+            expect(run([grant(AUTH.personDataView, 4)], [email], null).some((c) => c.text.includes('brauchen nur „Level 1“'))).toBe(true);
         });
 
         it('warns of 125 without a release, and of 10101 where the levels per group were not read', () => {
@@ -954,7 +954,7 @@ describe('the people group on the device check (Plan.md 112, G70, G71)', () => {
 
         it('gives a 10101 on a missing level its own line', () => {
             const checks = run([{ groupId: 40, level: 1 }, { groupId: 51, level: 99 }]);
-            expect(checks.filter((c) => c.level === 'warn').map((c) => c.text)).toContain('Foyer-TV hat „Gruppenmitglieder sehen“ in „Mitarbeiter“ für eine Sicherheitsstufe, die es nicht gibt (ID 99).');
+            expect(checks.filter((c) => c.level === 'warn').map((c) => c.text)).toContain('Foyer-TV hat „Gruppenmitglieder sehen“ in „Mitarbeiter“ für ein Sicherheitslevel, das es nicht gibt (ID 99).');
         });
 
         it('warns as before where the levels per group were not read', () => {

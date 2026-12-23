@@ -320,9 +320,9 @@ export const th = {
             text: 'Schwarze Kacheln mit weißer Schrift für den Bühnenmonitor, unabhängig vom Design und der Farbe unter „Schrift“.',
         },
         groupNotes:
-            'Zeigt Notizen für eine Dienstgruppe (etwa Band oder Technik) unter dem laufenden Punkt, nur in der Darstellung „Kacheln“. Sie ' +
-            'stehen für alle sichtbar auf dem Bildschirm, auch Notizen von Dienstgruppen, die in ChurchTools nicht jeder sehen darf. Für ' +
-            'diese in den Einstellungen „Rechte aktualisieren“ wählen; offene Dienstgruppen brauchen das nicht.',
+            'Zeigt Notizen für eine Dienstgruppe, etwa Band oder Technik, unter dem laufenden Punkt; nur in der Darstellung „Kacheln“. Sie ' +
+            'stehen für alle sichtbar auf dem Bildschirm, auch wenn sie in ChurchTools nicht jeder sehen darf. Fehlen sie auf dem ' +
+            'Fernseher, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
         next: { term: i.showNext, text: 'Zeigt unter dem laufenden Punkt, was danach kommt.' },
         note: { term: i.showNote, text: 'Die Notiz des Punktes aus dem Ablaufplan. Sie steht für alle sichtbar auf dem Bildschirm.' },
         responsible: { term: i.showResponsible, text: 'Zeigt Dienst und Namen der Eingeteilten, unbesetzte Dienste fallen weg.' },
@@ -352,11 +352,11 @@ export const th = {
     songsheet: {
         intro:
             'Zeigt den Text des laufenden Liedes aus dem Ablaufplan, mit Akkorden über der Silbe. Ist erst der nächste Punkt ein Lied, ' +
-            'steht es unter „Als Nächstes“; vor dem Beginn zählt der erste Punkt.\n\nDer Text kommt aus einer Datei am Arrangement in ' +
-            'ChurchTools: mit Akkorden aus ChordPro (.chordpro, .cho, .chopro, .crd), sonst ohne Akkorde aus .sng oder .txt. Das Gerät braucht das ' +
-            'Recht „Einzelne Song-Kategorien sehen“, sonst stehen nur die Liedangaben da.\n\nMusiker wählen den Liedteil auf dem Handy auf ' +
-            'der Seite „Steuerung“ (Adresse …/steuerung); ohne Tipp steht Teil 1 da.\n\nLiedtexte zu zeigen fällt unter die CCLI-Lizenz ' +
-            'eurer Gemeinde. Copyright und Lizenznummer unten bitte nicht verdecken.',
+            'steht es unter „Als Nächstes“.\n\nText und Akkorde kommen aus einer Datei am Arrangement in ChurchTools: mit Akkorden aus ' +
+            'ChordPro (.chordpro, .cho, .chopro, .crd), ohne aus .sng oder .txt. Unter „Lieder“ siehst du, wo eine fehlt. Zeigt nur der ' +
+            'Fernseher keinen Text, muss ein Administrator einmal „Rechte aktualisieren“ wählen.\n\nMusiker wählen den Liedteil auf dem Handy; ' +
+            'ohne Tipp steht Teil 1 da.\n\nLiedtexte zu zeigen fällt unter die CCLI-Lizenz eurer Gemeinde. Copyright und Lizenznummer ' +
+            'unten bitte nicht verdecken.',
         source: {
             term: i.songsheetSource,
             text:
@@ -512,10 +512,8 @@ export const th = {
     people: {
         group: {
             intro:
-                'Eine Gruppe, die ein Administrator unter Einstellungen → „Personen auf Bildschirmen“ freigegeben hat, oder die dort auf ' +
-                'Wunsch angelegte „Infoscreen-People“. Ein Wechsel setzt Rollen und Angaben zurück. Mitgliedsfelder sieht der Fernseher ' +
-                'nur, wenn ein Administrator ihm das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ gibt; sonst stehen Name, Bild und ' +
-                'Rolle da.',
+                'Die Gruppe, deren Mitglieder erscheinen. Zur Wahl steht, was ein Administrator unter Einstellungen → „Personen auf ' +
+                'Bildschirmen“ freigegeben hat. Ein Wechsel setzt Rollen und Angaben zurück.',
         } satisfies HelpTopic,
         roles: {
             intro: 'Die Rollen der gewählten Gruppe, deren Personen erscheinen. Ohne Auswahl erscheinen alle.',
@@ -523,19 +521,17 @@ export const th = {
         fields: {
             intro:
                 'Was unter dem Namen steht, in der Reihenfolge der Liste (zum Umsortieren ziehen). Die Stecknadel heftet eine Angabe ' +
-                'rechts an, etwa eine Zimmernummer.\n\nZur Wahl stehen die Rolle, bis zu acht Mitgliedsfelder der Gruppe (in ChurchTools ' +
-                'an der Gruppe angelegt) und Personenfelder aus dem Profil, etwa Telefon oder E-Mail, wenn ein Administrator sie unter ' +
-                'Einstellungen → „Personen auf Bildschirmen“ freigeschaltet hat. Nimmt er eines zurück, verschwindet es sofort vom ' +
-                'Fernseher. Der Fernseher sieht nur Felder bis zu der Sicherheitsstufe, die ihm ein Administrator gegeben hat.\n\nEin ' +
-                'Kontrollkästchen erscheint mit dem Namen des Feldes, nur wenn es angehakt ist; vom Geburtstag nur Tag und Monat, nie das ' +
-                'Jahr.\n\nDie Angaben stehen für alle sichtbar auf dem Fernseher – wähle nur, was die Personen dort sehen lassen wollen.',
+                'rechts an, etwa eine Zimmernummer.\n\nZur Wahl stehen die Rolle, bis zu acht Mitgliedsfelder der Gruppe und Felder aus dem ' +
+                'Profil, etwa Telefon. Fehlt ein Feld oder bleibt es auf dem Fernseher leer, muss ein Administrator es unter ' +
+                'Einstellungen → „Personen auf Bildschirmen“ oder in ChurchTools freigeben.\n\nEin Kontrollkästchen erscheint nur, wenn ' +
+                'es angehakt ist; vom Geburtstag nur Tag und Monat.\n\nDie Angaben stehen für alle sichtbar auf dem Fernseher – wähle ' +
+                'nur, was die Personen dort sehen lassen wollen.',
         } satisfies HelpTopic,
         name: {
             intro:
-                'Wie der Name zusammengesetzt wird. Platzhalter: {firstName} (Vorname), {lastName} (Nachname) und freigeschaltete ' +
-                'Personenfelder, etwa {nickname}. Die Schnellwahl setzt ein gängiges Muster, „Feld einfügen“ einen Platzhalter an den ' +
-                'Cursor. Leere Felder fallen samt ihren Klammern weg: „{nickname} ({firstName}) {lastName}“ wird ohne Spitzname zu ' +
-                '„Valentin Mustermann“. Die Personen bleiben nach Vor- und Nachname sortiert.',
+                'Wie der Name zusammengesetzt wird. Am einfachsten wählst du ein Muster aus der Schnellwahl. Eigene Muster bestehen aus ' +
+                'Platzhaltern: {firstName} (Vorname), {lastName} (Nachname) und freigeschalteten Personenfeldern, etwa {nickname}. ' +
+                'Leere Felder fallen samt ihren Klammern weg. Sortiert wird weiter nach Vor- und Nachname.',
         } satisfies HelpTopic,
         intro: 'Wie die Personen erscheinen und wie lange jede Seite bleibt.',
         layout: { term: i.view, text:
@@ -610,10 +606,9 @@ export const th = {
         address: {
             term: i.webAddress,
             text:
-                'Die Adresse der Seite oder ihr Einbettungscode („iframe“); davon wird nur die Adresse übernommen. Sie gilt nach Enter ' +
-                'oder beim Verlassen des Feldes. Viele Seiten verbieten das Einbetten, auch manche Gemeinde-Website: Dann bleibt der ' +
-                'Rahmen leer oder zeigt einen Fehler, schon hier auf der Folie. Die Seite lässt sich nicht bedienen und bleibt ohne Netz ' +
-                'leer.',
+                'Die Adresse der Seite oder ihr Einbettungscode („iframe“). Viele Seiten verbieten das Einbetten: Dann bleibt der Rahmen leer ' +
+                'oder zeigt einen Fehler, schon hier auf der Folie. Die Seite lässt sich auf dem Bildschirm nicht bedienen und bleibt ohne ' +
+                'Netz leer.',
         },
         look: {
             intro: 'Wie groß die Seite im Rahmen erscheint.',

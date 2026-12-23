@@ -110,7 +110,11 @@ test.describe('start page on a desktop', () => {
         );
         // Down to the window's lower edge (16 px of air), the two entries at the foot and the rest at the top.
         expect(Math.abs(nav!.y + nav!.height - (viewport.height - 16))).toBeLessThanOrEqual(2);
-        expect(setup!.y + setup!.height).toBeGreaterThan(nav!.y + nav!.height - 20);
+        // Whoever may steer the song sheet has the entry to the stage below the two (Plan.md 121).
+        const stage = page.getByTestId('mode-stage');
+        const last = (await stage.count()) ? (await stage.boundingBox())! : setup!;
+        expect(last.y + last.height).toBeGreaterThan(nav!.y + nav!.height - 20);
+        expect(last.y).toBeGreaterThanOrEqual(setup!.y);
         expect(about!.y).toBeLessThan(setup!.y);
         expect(about!.y - (screens!.y + screens!.height)).toBeGreaterThan(100);
         await expect(page.getByTestId('sidebar-last')).toBeVisible();
