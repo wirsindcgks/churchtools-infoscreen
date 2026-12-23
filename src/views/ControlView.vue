@@ -183,7 +183,17 @@ async function goNextSlide(): Promise<void> {
 
 /** The sheet closes once the write went through; where it did not, it stays and says so. */
 async function startRehearsal(playlistId: string, hours: number): Promise<void> {
+    clicked();
     if (await rehearsal.start(playlistId, hours)) sheetOpen.value = false;
+}
+
+function extendRehearsal(hours: number): void {
+    clicked();
+    void rehearsal.extend(hours);
+}
+function endRehearsal(): void {
+    clicked();
+    void rehearsal.end();
 }
 
 function chooseMonitor(id: string): void {
@@ -292,8 +302,8 @@ onBeforeUnmount(() => {
                     :transfer="rehearsal.transfer.value"
                     :readonly="readingOn"
                     @start-rehearsal="sheetOpen = true"
-                    @extend="(hours) => rehearsal.extend(hours)"
-                    @end-rehearsal="rehearsal.end()"
+                    @extend="extendRehearsal"
+                    @end-rehearsal="endRehearsal"
                 />
                 <ControlRehearsalSheet
                     v-if="sheetOpen && monitor && !readingOn"

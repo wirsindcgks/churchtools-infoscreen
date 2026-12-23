@@ -9,6 +9,7 @@ import { type ControlDoc, type PartRef } from '../agenda/control';
 import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, pollableEvents, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
 import { sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
 import { fetchCalendars } from '../ct/api';
+import { httpStatus } from '../ct/client';
 import { t } from '../i18n/designer';
 import { LOCALE } from '../i18n/player';
 import { appointmentWindow, churchToolsPlayerData } from '../player/data';
@@ -21,7 +22,7 @@ import ControlReader from './ControlReader.vue';
 import ControlSong from './ControlSong.vue';
 import ControlSongCard from './ControlSongCard.vue';
 import { controlMemory } from './control-memory';
-import { directDelay, noteLimit, usePoll } from './control-pace';
+import { CHECK_MS, directDelay, noteLimit, usePoll } from './control-pace';
 import { firstSection, partName, songAfter, stayInSong, type SongEntry } from './song-steps';
 
 const props = defineProps<{
@@ -185,8 +186,9 @@ function isBehind(pos: LivePosition | null, control: ControlDoc | undefined): bo
     return !r.live?.set || r.live.index !== pos.index || r.live.switchMs !== pos.switchMs || r.live.addSeconds !== pos.addSeconds;
 }
 
-/** The events of today with their songs, once; where that failed, the next reading tries again. */
+/** The events of today with their songs, once; where that failed, again after a while – it takes many requests. */
 let eventsReading: Promise<void> | null = null;
+let eventsFailed: { error: unknown; at: number } | null = null;
 async function readEvents(): Promise<void> {
     const calendarIds = (await fetchCalendars()).map((c) => c.id);
     const { from, to } = appointmentWindow(new Date(), props.timeZone, 1);
@@ -199,7 +201,21 @@ async function readEvents(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
-    if (!eventsRead.value) await (eventsReading ??= readEvents().finally(() => (eventsReading = null)));
+    if (!eventsRead.value) {
+        if (!eventsFailed || Date.now() - eventsFailed.at >= CHECK_MS) {
+            eventsFailed = null;
+            await (eventsReading ??= readEvents()
+                .catch((error: unknown) => void (eventsFailed = { error, at: Date.now() }))
+                .finally(() => (eventsReading = null)));
+        }
+        // What the last visit knew still serves; a `429` holds back all the same.
+        if (eventsFailed && (!event.value || httpStatus((eventsFailed as { error: unknown }).error) === 429)) {
+            const { error } = eventsFailed as { error: unknown };
+            // The limit is waited for once, by the pace of the page; after it the events are read again at once.
+            if (httpStatus(error) === 429) eventsFailed = null;
+            throw error;
+        }
+    }
     const id = eventId.value;
     const repository = props.repository;
     // Long before and after the service nobody switches, and the screens do not ask either.

@@ -566,12 +566,15 @@ describe('ControlView (Plan.md 135 C)', () => {
             wrapper.unmount();
         });
 
-        it('tries again where the events could not be read', async () => {
+        it('tries again after half a minute where the events could not be read, not with every reading', async () => {
             vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValueOnce(new Error('weg'));
             const { wrapper } = setup({ catalog: null });
             await flushPromises();
             expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
-            await vi.advanceTimersByTimeAsync(4100);
+            await vi.advanceTimersByTimeAsync(20_000);
+            expect(churchToolsPlayerData.agendaEvents).toHaveBeenCalledTimes(1);
+            expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
+            await vi.advanceTimersByTimeAsync(16_000);
             expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Segenslied');
             wrapper.unmount();
         });
@@ -594,6 +597,24 @@ describe('ControlView (Plan.md 135 C)', () => {
             await wrapper.get('[data-testid="control-read"]').trigger('click');
             expect(wrapper.findAll('[data-testid="control-reader"]')).toHaveLength(1);
             expect(wrapper.find('[data-testid="rehearsal-song"]').exists()).toBe(false);
+        });
+
+        it('keeps the text in place when a colleague taps another part', async () => {
+            wideWindow(true);
+            const report = (section: number) => position({ songsheet: { source: 'rehearsal' }, song: { kind: 'rehearsal', songId: 9, arrangementId: 4, section, at: new Date().toISOString() } });
+            const positions = { s1: report(0) };
+            const { wrapper } = setup({ catalog: catalog(), positions });
+            await vi.advanceTimersByTimeAsync(100);
+            const text = wrapper.get('[data-testid="reader-scroller"]').element;
+            const { loadArrangementSheet } = await import('../player/data');
+            const loads = vi.mocked(loadArrangementSheet).mock.calls.length;
+            await vi.advanceTimersByTimeAsync(1000);
+            positions.s1 = report(1);
+            await vi.advanceTimersByTimeAsync(3100);
+            expect(wrapper.findAll('[data-testid="reader-part"]')[1]!.attributes('aria-current')).toBe('true');
+            expect(wrapper.get('[data-testid="reader-scroller"]').element).toBe(text);
+            expect(vi.mocked(loadArrangementSheet).mock.calls.length).toBe(loads);
+            wrapper.unmount();
         });
 
         it('shows it in the service too, and not on a phone', async () => {

@@ -208,6 +208,11 @@ async function adopt(doc: RehearsalDoc): Promise<void> {
         else song.value = null;
         return;
     }
+    // Another part of the same sheet: nothing to load, and the text beside the tiles stays where it is.
+    if (song.value?.id === doc.songId && arrangementId.value === doc.arrangementId && (sheet.value || sheetLoading.value)) {
+        section.value = doc.section;
+        return;
+    }
     if (song.value?.id !== doc.songId) {
         // Whoever is typing a search keeps it open; the song of the other musician shows once it is closed.
         try {
@@ -226,7 +231,10 @@ async function adopt(doc: RehearsalDoc): Promise<void> {
 
 /** Takes over what another musician chose later. A choice older than the screens keep it is none here either: the page shows what the screens show (user, 2026-11-13). */
 async function take(doc: RehearsalDoc | null): Promise<void> {
-    if (doc && Date.parse(doc.at) > appliedAt && Date.now() - Date.parse(doc.at) <= REHEARSAL_MAX_AGE_MS) await adopt(doc);
+    if (doc && Date.parse(doc.at) > appliedAt && Date.now() - Date.parse(doc.at) <= REHEARSAL_MAX_AGE_MS) {
+        await adopt(doc);
+        failure.value = null;
+    }
 }
 
 /** The own reading knew a younger choice than the screen reported – it is off or slow. Until it has caught up this page reads itself. */
@@ -249,6 +257,7 @@ const poll = usePoll({
 watch(
     () => props.report,
     (doc) => void take(doc ?? null).catch((e: unknown) => !noteLimit(e) && failed(e)),
+    { immediate: true },
 );
 // The screen begins or stops to report, or this phone begins to steer: the pace changes.
 watch([() => props.report !== undefined, () => props.steering], () => poll.schedule());
