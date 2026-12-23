@@ -63,6 +63,10 @@ const top = useOffsetTop(root);
     background: var(--d-surface);
     box-shadow: var(--d-shadow-card);
 }
+/* Room to scroll the last rows out from under the floating card (Plan.md 146): its height and the gap below it. */
+.module-page:has(.rights-card) .content {
+    padding-bottom: 220px;
+}
 .content :deep(.d-card) {
     border-color: var(--d-edge);
 }

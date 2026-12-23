@@ -252,7 +252,7 @@ Beides stellst du an der Kachel des Bildschirms ein: **„…“ → „Einstell
 - **„Rechte aktualisieren“ nimmt auch Rechte zurück**, die kein Bildschirm mehr braucht. Eine Vorschau zeigt vorher, was
   dazukommt und was wegfällt ([Einzelheiten](Rechte.md#was-rechte-aktualisieren-zurücknimmt)).
 - **Ein Hinweis unten rechts sagt Administratoren Bescheid**, wenn „Rechte aktualisieren“ etwas zu tun hat, auf jeder Seite
-  außer im Editor und in den Einstellungen. „Später“ blendet ihn in diesem Browser für den Tag aus; der Punkt am Menüpunkt
+  außer im Editor, in den Einstellungen und auf der Handyseite „Steuerung“. „Später“ blendet ihn in diesem Browser für den Tag aus; der Punkt am Menüpunkt
   „Einstellungen“ bleibt.
 - **Entzogene Rechte wirken in ChurchTools noch bis zu einer Dreiviertelstunde nach.** Vom Fernseher verschwinden
   zurückgenommene Kalender, Gruppen und Felder sofort.

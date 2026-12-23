@@ -195,4 +195,16 @@ describe('checkRightsPending (Plan.md 122)', () => {
             vi.useRealTimers();
         }
     });
+
+    it('forgets „Später" only when the reckoning found nothing left to do (Plan.md 146)', async () => {
+        snoozeRights();
+        mocks.catalog.mockRejectedValue(new Error('none'));
+        await checkRightsPending();
+        expect(rightsSnoozed.value).toBe(true);
+        window.sessionStorage.clear();
+        mocks.catalog.mockResolvedValue({});
+        mocks.refresh.mockResolvedValue({ groups: [], blocked: [] });
+        await checkRightsPending();
+        expect(rightsSnoozed.value).toBe(false);
+    });
 });

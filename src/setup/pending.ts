@@ -75,10 +75,13 @@ function clearSnooze(): void {
     }
 }
 
-/** Sets the answer and keeps it for the session; the settings page calls it with what its own reckoning found. */
-export function setRightsPending(value: boolean): void {
+/**
+ * Sets the answer and keeps it for the session; the settings page calls it with what its own reckoning found.
+ * `known` false: nothing could be worked out – no dot, but „Später" stands, for nothing was settled.
+ */
+export function setRightsPending(value: boolean, known = true): void {
     rightsPending.value = value;
-    if (!value) clearSnooze();
+    if (!value && known) clearSnooze();
     try {
         window.sessionStorage.setItem(KEY, JSON.stringify({ value, at: Date.now() }));
     } catch {
@@ -86,11 +89,11 @@ export function setRightsPending(value: boolean): void {
     }
 }
 
-/** Reads what the button reads; any failure means no dot. */
-async function compute(): Promise<boolean> {
-    if (!(await isAdministrator())) return false;
+/** Reads what the button reads; null where that gives no answer (no administrator, demo, no catalogue, locked rights). */
+async function compute(): Promise<boolean | null> {
+    if (!(await isAdministrator())) return null;
     const handle = await getRepository();
-    if (handle.demo) return false;
+    if (handle.demo) return null;
     const repository = handle.repository;
     // Like SetupView.vue (arrival): the same reads, the categories only looked up.
     const [groups, settings, wikiCategories, calendars, publicCalendars, resources, usedRooms, roomsAtAppointments, serviceCalendarIds, agendaCalendarIds, agendaServiceGroupIds, serviceGroups, songsheet, visible, statusId, controlId, draftsId, changelogId, catalog, screenList] =
@@ -116,14 +119,14 @@ async function compute(): Promise<boolean> {
             loadAuthCatalog().catch(() => null),
             repository.listScreens(),
         ]);
-    if (!catalog) return false;
+    if (!catalog) return null;
     const categories = {
         ...visible,
         ...(statusId === null ? {} : { status: statusId }),
         ...(draftsId === null ? {} : { drafts: draftsId }),
         ...(changelogId === null ? {} : { changelog: changelogId }),
     };
-    if ((Object.keys(CATEGORIES) as CategoryKey[]).some((k) => categories[k] === undefined)) return false;
+    if ((Object.keys(CATEGORIES) as CategoryKey[]).some((k) => categories[k] === undefined)) return null;
 
     const publicIds = publicCalendars.map((c) => c.id);
     const publicSet = new Set(publicIds);
@@ -177,7 +180,7 @@ async function compute(): Promise<boolean> {
         settings?.peopleDeviceIds ?? [],
         await readLocks(),
     );
-    return !refreshIsEmpty(state.groups) && state.blocked.length === 0;
+    return state.blocked.length ? null : !refreshIsEmpty(state.groups);
 }
 
 let running: Promise<void> | null = null;
@@ -197,7 +200,8 @@ async function run(): Promise<void> {
             rightsPending.value = known;
             return;
         }
-        setRightsPending(await compute());
+        const found = await compute();
+        setRightsPending(found ?? false, found !== null);
     } catch (e) {
         console.warn('Hinweis „Rechte aktualisieren" nicht ermittelt:', e);
         rightsPending.value = false;
