@@ -62,7 +62,7 @@ export const t = {
         alive: {
             online: 'online',
             neverText: 'noch nie abgerufen',
-            neverTitle: 'Dieser Bildschirm hat sich noch nie gemeldet – ein Fernseher meldet sich alle fünf Minuten, sobald er läuft und das Recht dazu hat.',
+            neverTitle: 'Noch nie gemeldet – ein laufender Fernseher mit dem Recht dazu meldet sich alle fünf Minuten.',
             playerVersion: (version: string) => ` · Player ${version}`,
             offlineSince: (when: string) => `nicht online seit ${when}`,
             playerDiffers: (version: string, installed: string) => `Player ${version}, installiert ${installed}`,
@@ -70,7 +70,7 @@ export const t = {
             standOf: (when: string) => `Stand ${when}`,
             standStale: (when: string) => `Stand ${when} · veraltet`,
             standUnknown: 'Stand der Präsentation unbekannt',
-            standTitle: 'Stand der Präsentation, wie der Fernseher sie geladen hat: die letzte Änderung an ihr oder einer ihrer Folien',
+            standTitle: 'Letzte Änderung an der Präsentation oder einer Folie, wie der Fernseher sie geladen hat',
             lastReported: 'Zuletzt gemeldet – so war es beim letzten Lebenszeichen',
         },
         /** The mark on a presentation that runs on a screen right now (Plan.md 77). */
@@ -113,8 +113,8 @@ export const t = {
         calendars: {
             title: 'Kalender',
             info: (path: string) =>
-                'Zur Wahl stehen öffentliche Kalender und die, die ein Administrator für Bildschirme freigegeben hat. Öffentlich ist ein Kalender, den man in ChurchTools auch ohne ' +
-                `Anmeldung sieht. Fehlt einer, gibt ihn frei, wer in ChurchTools Berechtigungen verwalten darf: ${path}.`,
+                'Zur Wahl stehen öffentliche Kalender (in ChurchTools ohne Anmeldung sichtbar) und von einem Administrator für Bildschirme freigegebene. ' +
+                `Einen fehlenden gibt frei, wer in ChurchTools Berechtigungen verwalten darf: ${path}.`,
             releasedBadge: 'nicht öffentlich',
             nonePublic: 'Kein Kalender ist öffentlich.',
             release: (path: string) => `Freigeben kann, wer in ChurchTools Berechtigungen verwalten darf: ${path}.`,
@@ -162,11 +162,11 @@ export const t = {
         done: 'Fertig',
         close: 'Einführung beenden',
         steps: {
-            slides: { title: 'Folien', text: 'Hier liegen die Folien dieser Präsentation. Wähle eine aus, um sie zu bearbeiten, und ziehe sie, um die Reihenfolge zu ändern.' },
+            slides: { title: 'Folien', text: 'Die Folien dieser Präsentation. Wähle eine zum Bearbeiten, ziehe sie, um die Reihenfolge zu ändern.' },
             add: { title: 'Baustein hinzufügen', text: 'Mit „+ Baustein“ legst du Texte, Bilder, Termine und mehr auf die Folie.' },
-            stage: { title: 'Die Bildfläche', text: 'Klicke einen Baustein an: Du kannst ihn an seinen Platz ziehen, und über ihm erscheint sein Kurzmenü mit den häufigsten Einstellungen.' },
+            stage: { title: 'Die Bildfläche', text: 'Klicke einen Baustein an: Du kannst ihn ziehen, und über ihm erscheint sein Kurzmenü mit den häufigsten Einstellungen.' },
             inspector: { title: 'Einstellungen', text: 'Rechts stellst du die Folie oder den gewählten Baustein ein. Das „?“ an einem Bereich öffnet die Hilfe dazu.' },
-            preview: { title: 'Vorschau', text: 'Hier siehst du die Präsentation so, wie sie auf dem Fernseher läuft – ohne dass etwas verändert wird.' },
+            preview: { title: 'Vorschau', text: 'So läuft die Präsentation auf dem Fernseher – ohne etwas zu verändern.' },
             publish: {
                 title: 'Veröffentlichen',
                 text: 'Mit „Veröffentlichen“ geht deine Arbeit auf die Fernseher.',
@@ -240,7 +240,7 @@ export const t = {
             'Bis dahin geht jede Änderung mit „Veröffentlichen“ direkt auf die Fernseher.',
         reloadData: 'Daten neu laden',
         discardDraft: 'Entwurf verwerfen',
-        discardDraftQuestion: 'Entwurf verwerfen? Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.',
+        discardDraftQuestion: 'Entwurf verwerfen? Alles seit dem letzten Veröffentlichen geht verloren.',
         discardDraftConfirm: 'Verwerfen',
         linkedPublishTitle: 'Verknüpfte Folien veröffentlichen?',
         linkedPublishOne: (name: string, where: string) =>
@@ -386,7 +386,7 @@ export const t = {
             embedTitle: 'Eine ganze Präsentation einbetten',
             embedLabel: 'Präsentation einbetten\u00a0…',
             embedBlockedEmbeds: 'Diese Präsentation bettet schon eine andere ein – je Präsentation geht eine Einbettung.',
-            embedBlockedEmbedded: (names: string) => `Diese Präsentation ist selbst in ${names} eingebettet und kann deshalb nichts einbetten – es geht nur eine Ebene.`,
+            embedBlockedEmbedded: (names: string) => `Diese Präsentation ist in ${names} eingebettet und kann selbst nichts einbetten – es geht nur eine Ebene.`,
             embedded: (n: number) => `${n} ${n === 1 ? 'Folie' : 'Folien'} · eingebettet`,
             embedMissing: 'Präsentation nicht gefunden',
             editEmbed: 'Bearbeiten',
@@ -400,9 +400,9 @@ export const t = {
             takeAs: 'Übernehmen als',
             asCopy: 'Als Kopie',
             asLinked: 'Verknüpft',
-            copyHint: 'Übernommen werden Kopien – was du hier änderst, bleibt in der anderen Präsentation, wie es ist.',
+            copyHint: 'Übernommen werden Kopien – Änderungen hier ändern die andere Präsentation nicht.',
             linkedHint: (source: string) =>
-                `Verknüpfte Folien bleiben gleich: Was du hier änderst, ändert sich auch in „${source}" – und umgekehrt. ` +
+                `Verknüpfte Folien bleiben gleich: Änderungen hier gelten auch in „${source}" und umgekehrt. ` +
                 `Die Verknüpfung entsteht beim Veröffentlichen; erst dann zeigt auch „${source}" sie an.`,
             loading: 'Lade Präsentationen …',
             none: 'Es gibt keine andere Präsentation in diesem Format.',
@@ -415,7 +415,7 @@ export const t = {
         /** The dialog "Präsentation einbetten" (Plan.md 120). */
         embed: {
             title: 'Präsentation einbetten',
-            hint: 'Die Folien des Hauptteils laufen hier an dieser Stelle mit. Bearbeitet werden sie im Hauptteil – jede Änderung dort erscheint auch hier, sobald sie veröffentlicht ist.',
+            hint: 'Die Folien des Hauptteils laufen an dieser Stelle mit. Bearbeitet werden sie dort; Änderungen erscheinen hier, sobald sie veröffentlicht sind.',
             loading: 'Lade Präsentationen …',
             none: 'Es gibt keine Präsentation in diesem Format, die sich einbetten lässt.',
             slideCount: (n: number) => `${n} ${n === 1 ? 'Folie' : 'Folien'}`,
@@ -574,7 +574,7 @@ export const t = {
         lockedTitle: 'Entsperren, um den Baustein wieder zu bearbeiten',
         lockTitle: 'Sperren: nicht mehr verschieben, ändern oder löschen',
         deleteBlock: 'Baustein löschen',
-        lockedHint: 'Gesperrt: Der Baustein lässt sich nicht verschieben, ändern oder löschen, bis du ihn entsperrst.',
+        lockedHint: 'Gesperrt: Verschieben, Ändern und Löschen gehen erst nach dem Entsperren.',
         text: 'Text',
         cornerRadius: 'Ecken',
         shapeForm: 'Form',
@@ -664,7 +664,7 @@ export const t = {
         songsheetLeadSummary: (n: number) => `Nächstes ${n} Min. vor Ende`,
         /** The block "Liedblatt" (Plan.md 121 B): the paragraph under the calendars. */
         songsheetInfo:
-            'Der Baustein folgt dem Ablaufplan wie „Ablauf“: Er zeigt den Text des Liedes, das gerade dran ist, sonst des nächsten Liedes. ' +
+            'Der Baustein folgt dem Ablaufplan wie „Ablauf“ und zeigt den Text des laufenden, sonst des nächsten Liedes. ' +
             'Weitergeschaltet wird in ChurchTools.',
         songsheetSource: 'Quelle',
         songsheetSourceAgenda: 'Ablauf',
@@ -718,27 +718,27 @@ export const t = {
         showRoomInfo: (visitor = false) =>
             (visitor
                 ? 'Zeigt die ausgewählten gebuchten Räume rechtsbündig; hat ein Termin keinen, steht dort der eingetragene Ort. Termine ohne Raum bleiben sichtbar. '
-                : 'Zeigt die gebuchten Räume des Termins: in Zeilen am Ende der Zeile, bei Karten und beim nächsten Termin mit der Pin-Nadel. Ein eingetragener Ort geht vor, damit nichts doppelt steht. ') +
-            'Nur bestätigte Buchungen, keine, die noch warten. Damit der Fernseher sie sieht, bekommt das Gerät mit „Rechte aktualisieren“ ' +
-            'das Recht, alle Räume zu sehen; zeigt kein Bildschirm mehr Räume an Terminen, nimmt „Rechte aktualisieren“ es zurück.',
+                : 'Zeigt die gebuchten Räume des Termins: in Zeilen am Zeilenende, bei Karten und beim nächsten Termin mit Pin-Nadel. Ein eingetragener Ort geht vor. ') +
+            'Nur bestätigte Buchungen. „Rechte aktualisieren“ gibt dem Gerät das Recht, alle Räume zu sehen, damit der Fernseher sie zeigt, ' +
+            'und nimmt es zurück, wenn kein Bildschirm mehr Räume an Terminen zeigt.',
         roomsFor: 'Räume zeigen für',
         roomsForCalendars: 'Kalender',
         roomsForRooms: 'Räume',
         roomsOffInfo: 'Ein abgeschalteter Raum wird nur nicht genannt. Der Termin bleibt in der Liste.',
         roomsNone: 'Räume sind noch nicht geladen oder es gibt keine. Dann werden alle gebuchten Räume genannt.',
         roomTypeMissing:
-            'Keine Ressource gilt als Raum: Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“. Ein Administrator wählt unter Einstellungen → Räume, welche Ressourcentypen Räume sind.',
+            'Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“. Ein Administrator wählt unter Einstellungen → Räume, welche Ressourcentypen Räume sind.',
         roomsRestricted: 'eingeschränkt',
         hideTagsTitle: 'Tags ausblenden',
         hideTagsNone: 'keine',
-        hideTagsInfo: 'Termine, die einen der gewählten Tags tragen, erscheinen nicht auf dem Bildschirm. Tags vergibt man in ChurchTools am Termin.',
+        hideTagsInfo: 'Termine mit einem der gewählten Tags erscheinen nicht auf dem Bildschirm. Tags vergibt man in ChurchTools am Termin.',
         hideTagsEmpty: 'In ChurchTools gibt es noch keine Termin-Tags. Man vergibt sie am Termin und verwaltet sie im Kalender über das Tag-Symbol.',
         hideTagGone: 'Tag gelöscht',
         servicesTitle: 'Dienste zeigen',
         servicesInfo:
             'Zeigt, wer den Dienst übernimmt – nur zugesagte Einteilungen und nur Dienste aus Dienstgruppen, die in ChurchTools ‚Ohne Berechtigung einsehbar‘ sind. ' +
-            'Die Vorschau zeigt, was dein Konto sehen darf. Damit der Fernseher die Dienste sieht, bekommt das Gerät mit „Rechte aktualisieren“ ' +
-            'das Recht, die Events dieser Kalender zu sehen – und nimmt es zurück, wenn kein Baustein sie mehr braucht.',
+            'Die Vorschau zeigt, was dein Konto sehen darf. „Rechte aktualisieren“ gibt dem Gerät das Recht, die Events dieser Kalender zu sehen, ' +
+            'damit der Fernseher die Dienste zeigt, und nimmt es zurück, wenn kein Baustein sie mehr braucht.',
         servicesFailed: 'Dienste konnten nicht geladen werden.',
         servicesNone: 'Keine Dienste verfügbar – in ChurchTools ist keine Dienstgruppe ‚Ohne Berechtigung einsehbar‘.',
         servicesNotAllowed:
@@ -827,8 +827,8 @@ export const t = {
         peopleGroupGone: (id: number) => `Gruppe ${id} – nicht (mehr) freigegeben`,
         peopleGroupHint: 'Weitere Gruppen gibt ein Administrator unter Einstellungen → „Personen auf Bildschirmen“ frei.',
         peopleChooseGroup: 'Gruppe wählen',
-        peopleNoGroupsAtAll: 'Es ist noch keine Gruppe freigegeben. Ein Administrator gibt Gruppen unter Einstellungen → „Personen auf Bildschirmen“ frei oder legt dort eine eigene Gruppe „Infoscreen-People“ an.',
-        peopleUnreleased: 'Diese Gruppe ist nicht für Bildschirme freigegeben. Ein Administrator gibt sie unter Einstellungen → „Personen auf Bildschirmen“ frei; bis dahin zeigt der Fernseher den Baustein ohne Personen.',
+        peopleNoGroupsAtAll: 'Noch keine Gruppe freigegeben. Ein Administrator gibt unter Einstellungen → „Personen auf Bildschirmen“ Gruppen frei oder legt dort eine eigene Gruppe „Infoscreen-People“ an.',
+        peopleUnreleased: 'Nicht für Bildschirme freigegeben: Bis ein Administrator die Gruppe unter Einstellungen → „Personen auf Bildschirmen“ freigibt, zeigt der Fernseher den Baustein ohne Personen.',
         peopleNoGroup: 'Für diesen Baustein ist noch keine Gruppe gewählt.',
         peopleDenied: 'Das Gerät darf die Gruppe „Infoscreen-People“ nicht lesen. Ein Administrator gibt ihr mit „Rechte aktualisieren“ die nötigen Rechte.',
         details: 'Angaben',
@@ -913,7 +913,7 @@ export const t = {
         layerOf: (n: number, total: number) => `Ebene ${n} von ${total}`,
         regionFixed: 'Im Bereich fest',
         regionFixedSummary: 'im Bereich fest',
-        regionFixedInfo: 'Der Baustein hat die Größe des Bereichs der Aufteilung und bleibt dort; wechselt die Aufteilung, wandert er mit.',
+        regionFixedInfo: 'Der Baustein füllt seinen Bereich der Aufteilung und wandert mit, wenn sie wechselt.',
         /** The list of the slide's blocks above the slide's settings (Plan.md 79, D6). */
         slideBlocks: 'Bausteine dieser Folie',
         /** The list under "Auf der Folie" (Plan.md 133); the divider above already names the level. */
@@ -930,7 +930,7 @@ export const t = {
         unlink: 'Verknüpfung lösen',
         slideSection: 'Folie',
         displaySeconds: 'Anzeigedauer',
-        displaySecondsInfo: 'Wie lange die Folie steht, bevor die nächste kommt. Bausteine mit mehreren Seiten können sie verlängern.',
+        displaySecondsInfo: 'Wie lange die Folie steht. Bausteine mit mehreren Seiten können das verlängern.',
         enabled: 'Anzeigen',
         enabledInfo: 'Aus: Die Folie bleibt in der Präsentation, wird auf den Bildschirmen aber übersprungen.',
         hiddenShort: 'ausgeblendet',
@@ -984,12 +984,11 @@ export const t = {
         interactionAfter: 'an der Kachel unter „…“ → „Einstellungen“ → „Bedienung“.',
         interaction: 'Blättern am Bildschirm',
         interactionInfo:
-            'Ob man an einem Bildschirm mit Touch oder Maus selbst blättern kann, gehört zum Bildschirm, nicht zur Präsentation: Ein ' +
-            'Administrator schaltet es auf der Startseite an der Kachel unter „…“ → „Einstellungen“ → „Bedienung“ ein. Die Folien ' +
-            'brauchen dafür nichts.',
+            'Blättern per Touch oder Maus gehört zum Bildschirm, nicht zur Präsentation: Ein Administrator schaltet es auf der ' +
+            'Startseite an der Kachel unter „…“ → „Einstellungen“ → „Bedienung“ ein. Die Folien brauchen dafür nichts.',
         scheduleInfo:
-            'Auf welchem Bildschirm sie wann läuft, legt der Zeitplan des Bildschirms fest – unter „Zeitpläne" oder an ' +
-            'der Kachel des Bildschirms. Veröffentlichen ändert alle Bildschirme, die sie zeigen.',
+            'Wann sie wo läuft, legt der Zeitplan des Bildschirms fest – unter „Zeitpläne" oder an seiner Kachel. ' +
+            'Veröffentlichen ändert alle Bildschirme, die sie zeigen.',
         progress: 'Fortschrittsbalken',
         progressShort: 'Fortschritt',
         progressEdgeShort: 'am Rand',
@@ -1006,9 +1005,8 @@ export const t = {
         pageProgressHintOff: 'Ein Balken für die ganze Präsentation: ',
         pageProgressHintLink: 'Abschnitt „Präsentation“.',
         progressInfo:
-            'Gilt für alle Folien dieser Präsentation: Ein dünner Balken am unteren Rand zeigt, wie lange die Folie noch steht, ' +
-            'daneben die wievielte Folie es ist. ' +
-            'Als Segmente gibt es je Folie einen Abschnitt, ohne Zahl.',
+            'Für alle Folien dieser Präsentation: Ein dünner Balken unten zeigt, wie lange die Folie noch steht, daneben ihre Nummer. ' +
+            'Segmente zeigen je Folie einen Abschnitt, ohne Zahl.',
         bannerRunningBefore: (text: string) => `Hinweisband: „${text}" – bearbeiten unter`,
         bannerNoneBefore: 'Kein Hinweisband – anlegen unter',
         bannerLink: 'Hinweise',
@@ -1056,16 +1054,15 @@ export const t = {
         deleteConfirm: (name: string, slug: string) =>
             `Bildschirm „${name}" löschen?\n\nEin Gerät, das die Adresse „${slug}" aufruft, zeigt danach eine Fehlermeldung.`,
         demoNotice:
-            'Demo-Modus: Die Bildschirme liegen in diesem Browser, nicht in ChurchTools; Termine, Name und Logo kommen live. ' +
-            'Designer und Player in anderen Tabs dieses Browsers sehen dieselben Bildschirme.',
+            'Demo-Modus: Die Bildschirme liegen in diesem Browser, nicht in ChurchTools; auch Designer und Player in anderen Tabs dieses Browsers sehen sie. ' +
+            'Termine, Name und Logo kommen live.',
         resetDemo: 'Demo zurücksetzen',
         rightsMissing: 'Dir fehlen Rechte, um hier alles zu nutzen:',
         rightsAdminBefore: 'Was eine Gruppe noch braucht, zeigen die',
         rightsAdminAfter: '; dort legt der Assistent die Gruppen samt Rechten an. Rechte einer Gruppe wirken erst, wenn sie den Status „aktiv" hat.',
         rightsOther: 'Rechte vergibt ein Administrator deiner Gemeinde: Er nimmt dich in die Gruppe „Infoscreen-Designer" auf.',
         intro:
-            'Die Fernseher und was sie gerade zeigen. Ein Klick auf eine Kachel öffnet die Präsentation, die dort gerade läuft; ' +
-            'Adresse, Zeitplan und Einstellungen stecken im Menü „…".',
+            'Ein Klick auf eine Kachel öffnet die dort laufende Präsentation; Adresse, Zeitplan und Einstellungen stecken im Menü „…".',
         searchPlaceholder: 'Suchen nach Name oder Adresse …',
         searchLabel: 'Bildschirme durchsuchen',
         empty: 'Noch keine Bildschirme angelegt.',
@@ -1123,10 +1120,10 @@ export const t = {
             presenterOn: 'Presenter am Gerät',
             presenterKeys: 'Presenter am Gerät',
             presenterKeysInfo:
-                'Ein Presenter (USB oder Bluetooth) am Gerät dieses Bildschirms schaltet weiter – wirkt bei Präsentationen mit „Per Klick“ oder „Klicks greifen ein“. ' +
-                'Am Gerät schaltet er Folien und Seiten blätternder Bausteine, nicht die Liedteile im Ablauf; die schaltet man vom Handy. Der Browser des Geräts braucht den Fokus.',
+                'Ein Presenter (USB oder Bluetooth) am Gerät dieses Bildschirms schaltet Folien und Seiten blätternder Bausteine weiter, bei Präsentationen mit „Per Klick“ oder „Klicks greifen ein“. ' +
+                'Die Liedteile im Ablauf schaltet er nicht, die schaltet man vom Handy. Der Browser des Geräts braucht den Fokus.',
             wait: 'Wartezeit (Sekunden)',
-            waitInfo: 'So lange bleibt eine Folie nach dem letzten Tippen mindestens stehen; danach läuft die Präsentation von selbst weiter.',
+            waitInfo: 'Mindestdauer einer Folie nach dem letzten Tippen; danach läuft die Präsentation von selbst weiter.',
             arrows: 'Pfeile',
             arrowsAlways: 'Immer sichtbar',
             arrowsAfterTap: 'Erst nach dem ersten Tippen',
@@ -1140,8 +1137,8 @@ export const t = {
     playlists: {
         deleteConfirm: (name: string) => `Präsentation „${name}" löschen?`,
         intro:
-            'Was die Bildschirme zeigen. Eine Präsentation kann auf mehreren Bildschirmen laufen; welche wann läuft, legt der Zeitplan ' +
-            'eines Bildschirms fest – unter „Zeitpläne" oder an der Kachel des Bildschirms.',
+            'Eine Präsentation kann auf mehreren Bildschirmen laufen; welche wann läuft, legt der Zeitplan eines Bildschirms fest – ' +
+            'unter „Zeitpläne" oder an seiner Kachel.',
         searchPlaceholder: 'Suchen nach Präsentation oder Bildschirm …',
         searchLabel: 'Präsentationen durchsuchen',
         all: 'Alle Präsentationen',
@@ -1173,7 +1170,7 @@ export const t = {
             title: 'Präsentation erstellen',
             namePlaceholder: 'z. B. Gottesdienst',
             nameHint: 'Lässt sich im Editor ändern.',
-            formatHint: 'Sie läuft auf Bildschirmen desselben Formats. Welche das sind, wählt der Zeitplan eines Bildschirms.',
+            formatHint: 'Sie läuft auf Bildschirmen desselben Formats; auf welchen, legt deren Zeitplan fest.',
         },
         picker: {
             newOption: '＋ Neue Präsentation anlegen …',
@@ -1190,7 +1187,7 @@ export const t = {
         all: 'Alle Zeitpläne',
         count: (n: number) => `${n} ${n === 1 ? 'Zeitplan' : 'Zeitpläne'}`,
         intro:
-            'Welche Präsentation auf welchem Bildschirm wann läuft. Jeder Bildschirm hat genau einen Zeitplan; er entsteht von selbst, sobald der Bildschirm angelegt wird. Passt keine Regel, läuft die Standard-Präsentation; passen mehrere, ' +
+            'Jeder Bildschirm hat genau einen Zeitplan, der beim Anlegen von selbst entsteht. Passt keine Regel, läuft die Standard-Präsentation; passen mehrere, ' +
             'gilt die obere. Ein Klick auf eine Zeile zeigt ihre Präsentation, ein Klick auf das Bild öffnet den Zeitplan.',
         searchPlaceholder: 'Suchen nach Bildschirm oder Präsentation …',
         searchLabel: 'Zeitpläne durchsuchen',
@@ -1244,14 +1241,13 @@ export const t = {
             introBefore: 'Ein Bildschirm zeigt seine',
             introDefault: 'Standard-Präsentation',
             introAfter:
-                '– außer eine Regel sagt, dass zu bestimmten Zeiten etwas anderes laufen soll. Zur Wahl stehen alle Präsentationen im Format ' +
-                'des Bildschirms; dieselbe Präsentation darf auf mehreren Bildschirmen laufen.',
+                '– außer eine Regel zeigt zu bestimmten Zeiten etwas anderes. Zur Wahl stehen alle Präsentationen im Format ' +
+                'des Bildschirms; sie dürfen auf mehreren Bildschirmen laufen.',
             normally: 'Normalerweise zeigt dieser Bildschirm',
             defaultPlaylist: 'Standard-Präsentation',
             otherTimes: 'Zu bestimmten Zeiten etwas anderes zeigen',
             noRules: (name: string) =>
-                `Noch keine Regel – es läuft immer „${name}". Soll zum Beispiel sonntags vormittags oder rund um den Gottesdienst ` +
-                'eine andere Präsentation laufen, lege eine Regel an.',
+                `Noch keine Regel – es läuft immer „${name}". Soll etwa rund um den Gottesdienst etwas anderes laufen, lege eine Regel an.`,
             severalRules: 'Passen mehrere Regeln, gilt die obere.',
             atTimes: 'Zu bestimmten Uhrzeiten',
             aroundAppointments: 'Rund um Termine',
@@ -1294,8 +1290,8 @@ export const t = {
         title: 'Hinweise',
         new: 'Neuer Hinweis',
         intro:
-            'Ein Band über allen Folien – etwa „Heute Parkplatz gesperrt". Es läuft auf allen gewählten Präsentationen und ' +
-            'verschwindet zur eingestellten Zeit von selbst.',
+            'Ein Band über allen Folien der gewählten Präsentationen, etwa „Heute Parkplatz gesperrt". ' +
+            'Es verschwindet zur eingestellten Zeit von selbst.',
         endConfirm: (text: string) => `Hinweis „${text}“ auf allen Präsentationen beenden?`,
         modeStatic: 'Stehend',
         modeTicker: 'Laufschrift',
@@ -1347,7 +1343,7 @@ export const t = {
         uploadAria: 'Bilder und Videos hochladen',
         upload: 'Hochladen',
         intro:
-            'Bilder und Videos für alle Bildschirme. Sie liegen im Wiki-Bereich „Infoscreen" von ChurchTools – dort bitte nichts löschen, ' +
+            'Bilder und Videos für alle Bildschirme, gespeichert im Wiki-Bereich „Infoscreen" von ChurchTools – dort nichts löschen, ' +
             'sonst fehlt die Datei auf den Fernsehern. Wer ein Bild kennt, kann es ohne Anmeldung abrufen; nichts ' +
             'Vertrauliches hochladen. Videos: MP4 (H.264) bis 128 MB.',
         searchPlaceholder: 'Suchen nach Datei, Bildschirm, Präsentation oder Folie …',
@@ -1418,7 +1414,7 @@ export const t = {
             failed: (name: string, message: string) => `„${name}": ${message}`,
             notDeleted: (kept: string[]) => `Nicht gelöscht: ${kept.join('; ')}.`,
             noCategory: (name: string) =>
-                `Der Wiki-Bereich „${name}" ist nicht zu finden – entweder gibt es ihn noch nicht, oder dir fehlt das Recht, ihn zu sehen. Ein Administrator prüft das in den Einstellungen unter „Gruppen und Rechte".`,
+                `Der Wiki-Bereich „${name}" ist nicht zu finden: Es gibt ihn noch nicht, oder dir fehlt das Recht, ihn zu sehen. Ein Administrator prüft das in den Einstellungen unter „Gruppen und Rechte".`,
             inUse: (what: string, usage: string) => `Das ${what} wird noch verwendet: ${usage}.`,
             notAnImage: (name: string) => `„${name}" ist kein Bild, das ChurchTools anzeigen kann.`,
             notAVideo: (name: string) => `„${name}" ist kein Video, das ChurchTools abspielen kann.`,
@@ -1443,9 +1439,9 @@ Diese Kategorie gehört zum **Infoscreen Designer**, mit dem die Gemeinde ihre F
 
 ## Warum es diesen Bereich gibt
 
-Die Fernseher zeigen Bilder – Plakate, Logos, Hintergründe. ChurchTools bietet einer Erweiterung keinen eigenen Dateispeicher; Bilder kann sie nur an eine Seite im Wiki hängen. Deshalb legt der Designer diesen Bereich an und speichert hier, was in seiner **Mediathek** hochgeladen wird. Das Wiki ist nur der Ablageort: Hochgeladen, ausgewählt und gelöscht wird im Designer.
+ChurchTools bietet einer Erweiterung keinen eigenen Dateispeicher, Dateien kann sie nur an eine Wiki-Seite hängen. Deshalb speichert der Designer hier, was in seiner **Mediathek** hochgeladen wird. Hochgeladen, ausgewählt und gelöscht wird im Designer.
 
-Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers unter „Ausgeblendet" verschieben – neu angelegt steht er schon dort.
+Damit der Bereich nicht stört, lässt er sich in den Einstellungen des Designers unter „Ausgeblendet" verschieben – neu angelegt steht er schon dort.
 
 ## Was hier liegt
 
@@ -1454,7 +1450,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
 
 ## Gut zu wissen
 
-- Bilder hier zu löschen entfernt sie auch von den Fernsehern, die sie zeigen. Im Designer wird vorher angezeigt, wo ein Bild verwendet wird – dort löschen ist sicherer.
+- Hier gelöschte Bilder fehlen auch auf den Fernsehern. Lösche besser im Designer: Er zeigt vorher, wo ein Bild verwendet wird.
 - Bildadressen sind ohne Anmeldung abrufbar, geschützt nur durch eine lange Zufallskennung. Bitte keine vertraulichen Bilder hochladen.
 - Diese Seite schreibt der Designer selbst, solange sie niemand ändert. Wer sie bearbeitet, übernimmt sie.
 `,
@@ -1491,7 +1487,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         failed: 'Der Verlauf konnte nicht gelesen werden.',
         listLabel: 'Änderungen',
         count: (n: number) => (n === 1 ? '1 Eintrag' : `${n} Einträge`),
-        note: 'Der Designer schreibt die Einträge mit. Sie zeigen, wer eine Änderung gespeichert hat, sind aber nicht fälschungssicher.',
+        note: 'Die Einträge zeigen, wer eine Änderung gespeichert hat, sind aber nicht fälschungssicher.',
         personLabel: 'Person',
         allPersons: 'Alle Personen',
         areaLabel: 'Bereich',
@@ -1545,9 +1541,8 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         discard: 'Verwerfen',
         saving: 'Speichere …',
         intro:
-            'Das Erscheinungsbild aller Bildschirme. Ecken, Akzentfarbe, Darstellung der Termine und Bildformat gelten ' +
-            'sofort überall; ein Baustein mit eigener Darstellung behält sie. Text- und Hintergrundfarbe und die ' +
-            'Schrift bekommen neue Folien und Bausteine.',
+            'Ecken, Akzentfarbe, Darstellung der Termine und Bildformat gelten sofort auf allen Bildschirmen; ein Baustein mit eigener ' +
+            'Darstellung behält sie. Text- und Hintergrundfarbe und Schrift gelten für neue Folien und Bausteine.',
         ratios: { wide: '16:9 – breit', square: '1:1 – quadratisch', free: 'Frei – wie das Bild' },
         corners: {
             round: 'Rund',
@@ -1589,7 +1584,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             custom: {
                 title: 'Eigene Schriften',
                 hint: 'Lade die Hausschrift der Gemeinde hoch (WOFF2, WOFF, TTF oder OTF, je Datei bis 5 MB). Sie steht danach in jeder Schriftauswahl. Die Dateien liegen auf dem Gerät und laufen auch ohne Netz.',
-                license: 'Lade nur Schriften hoch, die die Gemeinde auf Bildschirmen zeigen darf. Die Lizenz der Schrift entscheidet.',
+                license: 'Lade nur Schriften hoch, deren Lizenz das Zeigen auf Bildschirmen erlaubt.',
                 add: 'Schrift hochladen',
                 empty: 'Noch keine eigene Schrift.',
                 max: (n: number) => `Höchstens ${n} Schriften.`,

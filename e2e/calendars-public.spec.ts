@@ -27,7 +27,7 @@ test('the inspector offers no calendar that is not public, and names one the blo
     await openSection(page, 'calendars');
     const calendars = page.getByTestId('section-calendars');
     await calendars.getByTestId('section-calendars-help').click();
-    await expect(page.getByTestId('help-bar').getByText('Zur Wahl stehen öffentliche Kalender und die, die ein Administrator für Bildschirme freigegeben hat.')).toBeVisible();
+    await expect(page.getByTestId('help-bar').getByText('Zur Wahl stehen öffentliche Kalender (in ChurchTools ohne Anmeldung sichtbar) und von einem Administrator für Bildschirme freigegebene.')).toBeVisible();
     await expect(inspector.getByRole('switch', { name: 'Gottesdienst' })).toBeChecked();
     await expect(inspector.getByRole('switch', { name: 'Gemeindeleitung' })).toHaveCount(0);
 

@@ -43,7 +43,7 @@ describe('aliveState (Plan.md 59)', () => {
             const state = aliveState(heartbeat, after(0), 'Europe/Berlin');
             expect(state.kind).toBe('never');
             expect(state.text).toBe('noch nie abgerufen');
-            expect(state.title).toContain('noch nie gemeldet');
+            expect(state.title).toContain('Noch nie gemeldet');
         }
     });
 
@@ -102,7 +102,7 @@ describe('aliveState – software and presentation (Plan.md 111)', () => {
         expect(offline.kind).toBe('offline');
         expect(offline.software?.title).toContain('Zuletzt gemeldet');
         expect(offline.content?.title).toContain('Zuletzt gemeldet');
-        expect(state(beat({ contentAt: CONTENT })).content?.title).toMatch(/^Stand der Präsentation, wie der Fernseher sie geladen hat/);
+        expect(state(beat({ contentAt: CONTENT })).content?.title).toMatch(/^Letzte Änderung an der Präsentation oder einer Folie, wie der Fernseher sie geladen hat/);
         expect(state(beat({ contentAt: CONTENT })).content?.title).not.toContain('Zuletzt gemeldet');
     });
 

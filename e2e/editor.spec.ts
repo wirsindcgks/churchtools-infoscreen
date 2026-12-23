@@ -2567,7 +2567,7 @@ test.describe('drafts (Plan.md 79, Paket E)', () => {
         await expect(page.getByTestId('save-status')).toHaveText(/^Entwurf gesichert/, { timeout: 10_000 });
         await page.getByTestId('editor-more').click();
         await page.getByTestId('more-discard-draft').click();
-        await expect(page.getByTestId('confirm-dialog')).toContainText('Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.');
+        await expect(page.getByTestId('confirm-dialog')).toContainText('Alles seit dem letzten Veröffentlichen geht verloren.');
         await page.getByTestId('confirm-ok').click();
         await expect(page.getByTestId('save-status')).toHaveText('Alles veröffentlicht');
         await expect(page.getByTestId('frame-clock')).toHaveCount(before);
