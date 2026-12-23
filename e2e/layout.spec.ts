@@ -62,6 +62,51 @@ test('the "+" of an empty area fills it with the chosen block', async ({ page })
     await expect(add(page, 'b')).toBeVisible();
 });
 
+for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    test(`the "+" of an empty area stays in reach above a locked block over the whole slide, ${size.width} px (Plan.md 145)`, async ({ page }) => {
+        await emptySlide(page);
+        await tile(page, 'halves').check({ force: true });
+        await page.getByTestId('grid').click({ position: { x: 5, y: 5 } });
+        await addBlock(page, 'shape');
+        await openSection(page, 'measures');
+        for (const [field, value] of [['width', '1920'], ['height', '1080'], ['x', '0'], ['y', '0']] as const) {
+            const input = page.getByTestId(`inspector-${field}`);
+            await input.fill(value);
+            await input.press('Tab');
+        }
+        expect(await frameStyle(page)).toBe('0px 0px 1920px 1080px');
+        await page.getByTestId('lock-toggle').click();
+        await page.setViewportSize(size);
+        // A real click: Playwright fails when another element takes it.
+        await add(page, 'a').click();
+        await expect(page.getByTestId('block-sheet')).toBeVisible();
+    });
+}
+
+test('a handle of the chosen block goes before the "+" it stands on, also when the block is turned (Plan.md 145)', async ({ page }) => {
+    await emptySlide(page);
+    await tile(page, 'halves').check({ force: true });
+    const plus = (await add(page, 'a').boundingBox())!;
+    const at = { x: plus.x + plus.width / 2, y: plus.y + plus.height / 2 };
+    await page.getByTestId('grid').click({ position: { x: 5, y: 5 } });
+    await addBlock(page, 'shape');
+    // The middle of area a is at 490, 540 on the stage: the left side of the block, then – turned by 90° – its right one.
+    for (const [frame, turn] of [[{ width: 1400, height: 300, x: 490, y: 390 }, 0], [{ width: 1400, height: 400, x: -210, y: -360 }, 90]] as const) {
+        await openSection(page, 'measures');
+        for (const [field, value] of Object.entries(frame)) {
+            await page.getByTestId(`inspector-${field}`).fill(String(value));
+            await page.getByTestId(`inspector-${field}`).press('Tab');
+        }
+        if (turn) {
+            await openSection(page, 'frame-look');
+            await page.getByTestId('inspector-rotation').fill(String(turn));
+            await page.getByTestId('inspector-rotation').press('Tab');
+        }
+        await expect(add(page, 'a')).toBeVisible();
+        expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.className, at)).toContain('handle--');
+    }
+});
+
 test('changing the division moves a free block no more', async ({ page }) => {
     await emptySlide(page);
     await tile(page, 'halves').check({ force: true });

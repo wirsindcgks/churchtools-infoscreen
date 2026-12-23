@@ -25,7 +25,7 @@ import { neighbourGaps, pairGaps, sizeLabelPlace, type Measure } from './measure
 import { BLOCK_ICONS, blockBelow, boundingBox, clampFrame } from './ops';
 import QuickMenu from './QuickMenu.vue';
 import { cropPan, NO_CROP, type Crop } from './crop';
-import { handleAbove, handleReach, outerFrame, resizeRotated, snapAngle } from './rotate';
+import { handleAbove, handleNear, handleReach, outerFrame, resizeRotated, snapAngle } from './rotate';
 import { snapMove, snapResize, type Guide, type Handle } from './snap';
 import { clampPan, viewOnto, WHOLE, zoomAt, zoomedFit, type View } from './stage-zoom';
 import { vTip } from './tip';
@@ -556,6 +556,8 @@ const dropId = computed(() => {
     const options = { point: dragPoint.value ?? undefined, stage: editor.stage, released: editor.releasedFrom[dragId.value] };
     return dragged ? (dropRegion(dragged, regions.value, blocks.value, options)?.id ?? null) : null;
 });
+/** The width of the "+" in screen pixels. */
+const REGION_ADD = 36;
 function fillRegion(region: (typeof regions.value)[number]): void {
     editor.targetRegion = region;
     editor.blockSheetOpen = true;
@@ -628,6 +630,17 @@ const rotateRadius = (): number => (coarse.value ? 11 : 9);
 function rotateAbove(b: Block): boolean {
     const scale = fit.value.scale;
     return scale > 0 && handleAbove(b, rotateLift(b) / scale, rotateRadius() / scale, editor.stage);
+}
+/** Whether a handle of the chosen block stands on the "+" of an area: the handle then takes the press. */
+function underHandle(region: { x: number; y: number; width: number; height: number }): boolean {
+    const b = editor.block;
+    const scale = fit.value.scale;
+    if (!b || b.locked || b.type === 'template' || b.id === editor.croppingId || !scale) return false;
+    // Half the "+" and half what catches a press on a handle, in screen pixels.
+    const reach = (REGION_ADD / 2 + (coarse.value ? 22 : rotateRadius())) / scale;
+    const middle = { x: region.x + region.width / 2, y: region.y + region.height / 2 };
+    const lift = (rotateLift(b) / scale) * (rotateAbove(b) ? -1 : 1);
+    return handleNear(b, middle, frameFixed(b) ? [] : handlesOf(b), { lift, outset: tight(b) ? 22 / scale : 0, reach });
 }
 /** How far the rotate handle of the one chosen block reaches past its box: the short menu keeps clear of it (F1). */
 const quickClear = computed(() => {
@@ -1101,8 +1114,9 @@ function onEmptyAction(b: Block): void {
                         v-if="emptyIds.has(region.id) && !dragId"
                         v-tip="t.editor.stage.fillRegion"
                         class="region-add"
+                        :class="{ 'region-add--beneath': underHandle(region) }"
                         type="button"
-                        :style="{ '--add': `${36 / fit.scale}px` }"
+                        :style="{ '--add': `${REGION_ADD / fit.scale}px` }"
                         :aria-label="t.editor.stage.fillRegion"
                         data-testid="layout-region-add"
                         @pointerdown.stop
@@ -1443,7 +1457,8 @@ function onEmptyAction(b: Block): void {
     top: calc(100% + var(--s) * 12);
     left: 50%;
 }
-/* The areas of the division lie beneath the blocks' frames; only the "+" takes clicks. */
+/* The areas of the division lie beneath the blocks' frames; only the "+" takes clicks. It stands above them: a block may
+   reach over the middle of an area it does not fill, a backdrop always does. Only where a handle of the chosen block is, it goes beneath. */
 .region {
     position: absolute;
     box-sizing: border-box;
@@ -1457,6 +1472,7 @@ function onEmptyAction(b: Block): void {
 }
 .region-add {
     position: absolute;
+    z-index: 1;
     left: 50%;
     top: 50%;
     width: var(--add);
@@ -1471,6 +1487,9 @@ function onEmptyAction(b: Block): void {
     color: rgb(190, 24, 93);
     pointer-events: auto;
     cursor: pointer;
+}
+.region-add--beneath {
+    z-index: auto;
 }
 .region-add :deep(.d-icon) {
     width: 60%;

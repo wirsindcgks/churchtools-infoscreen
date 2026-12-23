@@ -36,7 +36,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 20. **Einstellungen ordnen und Texte kürzen** (Punkt 142) – die kleine Fassung nach den Entwürfen vom 2026-12-22; veröffentlicht mit `v0.78.0`. Offen: Durchsicht des Nutzers.
 21. **Liedblatt: deutsche Akkorde und Überschriften** (Punkt 143) – veröffentlicht mit `v0.78.0`. Offen: an einem Lied mit deutscher ChordPro-Datei am Bühnenmonitor ansehen.
 22. **Zeitregeln über Mitternacht** (Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
-23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – veröffentlicht mit `v0.78.0`. Offen: Durchsicht des Nutzers; verdeckter Knopf „Bereich füllen“ am Handy.
+23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen gebaut (unveröffentlicht). Offen: Durchsicht des Nutzers.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -668,7 +668,7 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Verteilt:** Die Bedienung am Handy steht in `docs/Musiker.md`, Einrichtung und Rechte verweisen aufeinander, statt sich zu wiederholen.
     - **Zweite Runde** *(Nutzer, 2026-12-23: „so gekürzt werden, dass ehrenamtliche sie auch lesen“, Hintergründe in ein Admin-Dokument)*: Neu ist `docs/Administration.md` mit allem zum Nachschlagen (Personen, Sicherheitslevel, Musiker, Handyseite, Liedblatt-Dateien, Bedienung am Gerät, gesperrte Rechte). `docs/Einrichtung.md` zeigt nur noch den Weg, `docs/Funktionen.md` nur noch, was ein Gestalter wissen will.
     - **Sicherheitslevel geklärt** (Nachtrag zu G73, Sicherheitsstufen je Gemeinde): Der Fernseher sieht Felder bis zu dem Level, das der Administrator ihm gibt. „Bis Stufe 1“ stammte aus der Zeit, als der Assistent das Recht selbst vergab. Oberfläche und Anleitungen sagen jetzt „Sicherheitslevel“ wie ChurchTools.
-    - **Nebenbei gefunden, offen:** Am Handy kann ein gesperrter Baustein den Knopf „Bereich füllen“ verdecken (Klicktest vom 2026-12-23, Startwert 1, Baustein „Liedblatt“).
+    - **Nebenbei gefunden und behoben am 2026-12-23, unveröffentlicht:** Ein Baustein konnte den Knopf „Bereich füllen“ verdecken (Klicktest, Startwert 1, Baustein „Liedblatt“ am Handy). Betroffen war jede Breite: Ein Baustein, der über die Mitte eines leeren Bereichs ragt, lag darüber, ein bildschirmfüllender Hintergrund immer. Der Knopf liegt jetzt über den Bausteinen; steht dort ein Griff des gewählten Bausteins, geht der Griff vor.
 
 ### Verzeichnis der erledigten Punkte
 
