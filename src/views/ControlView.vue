@@ -24,6 +24,7 @@ import ControlSlides from './ControlSlides.vue';
 import { buildClick, movedSlide, pollDelay } from './click-steering';
 import { leaveControl } from './control-back';
 import './control-card.css';
+import './control-wide.css';
 import { controlMemory } from './control-memory';
 import { isSteering, limitLeft, usePoll } from './control-pace';
 import { monitorList, monitorState, pickMonitor, rehearsalWithoutSheet, type Monitor } from './monitor-state';

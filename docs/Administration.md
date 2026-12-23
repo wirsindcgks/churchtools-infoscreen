@@ -199,7 +199,8 @@ flowchart LR
 - **Schwarz schalten** geht nur mit einem Presenter am Gerät. „Vor“ auf dem Handy holt das Bild zurück.
 - **Arrangements** stehen gekürzt da: „Standard-Arrangement“ als „Standard“, „Neues Arrangement“ als „Neu“; gleiche werden
   nummeriert.
-- **Auf Tablet und Computer** steht der Liedtext neben den Kacheln (Fenster ab 744 × 600 Pixel).
+- **Auf Tablet und Computer** steht auch der Liedtext (Fenster ab 744 × 600 Pixel): hochkant über den Kacheln, quer
+  links daneben.
 - **Im Lesemodus** schaltet nichts den Bildschirm, auch kein Presenter. Die Akkorde stehen in der Tonart des Arrangements.
   Die Schrift hat acht Stufen von 70 bis 200 %.
 - **Zurück zu ChurchTools** führt der Pfeil oben links. Wer auch Gestalter ist, landet über das Menü im Designer und kommt

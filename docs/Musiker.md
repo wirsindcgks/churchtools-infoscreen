@@ -70,12 +70,13 @@ Beginnt laut Plan ein Gottesdienst, endet die Probe von selbst. **„Lied beende
 steht dort wieder der QR-Code. Der Knopf steht am letzten Teil eines Liedes unter den Kacheln, mitten im Lied findest du
 ihn unten in der Suche (Lupe).
 
-## Auf Tablet und Computer: der Text gleich daneben
+## Auf Tablet und Computer: mit Liedtext
 
-Ist Platz, steht rechts neben den Kacheln der **Liedtext mit Akkorden**. Er läuft mit, während du links umschaltest. Mit
-**−** und **+** änderst du die Schrift.
+Ist Platz, steht zwischen „Jetzt" und den Kacheln der **Liedtext mit Akkorden**. Er läuft mit, während du umschaltest. Im
+Querformat steht er links, die Kacheln rechts. Mit **−** und **+** änderst du die Schrift, ein Tipp auf die Prozentzahl
+stellt wieder 100 % ein.
 
-<img src="bilder/steuerung-tablet-text.png" alt="Die Steuerung auf einem Tablet hochkant: links die Kacheln mit dem laufenden Refrain, rechts der Liedtext mit Akkorden, unten Zurück und Vor" width="420">
+<img src="bilder/steuerung-tablet-text.png" alt="Die Steuerung auf einem Tablet hochkant: oben „Jetzt“ mit dem Refrain, darunter der Liedtext mit Akkorden, dann die Kacheln, unten Zurück und Vor" width="420">
 
 Willst du nur lesen und nichts aus Versehen umschalten, nimm den Lesemodus.
 

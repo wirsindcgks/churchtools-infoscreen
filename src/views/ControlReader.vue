@@ -16,8 +16,8 @@ const props = defineProps<{
     parts: SheetSection[];
     /** The part the screen shows; without one the first part counts as running. */
     active: number | null;
-    /** Beside the tiles (Plan.md 148), which already name the song: without title and key, the font by the width of the column. */
-    beside?: boolean;
+    /** Below the title and "Jetzt" (Plan.md 148), which already name the song: without title and key, the font by its own width. */
+    below?: boolean;
 }>();
 
 const scroller = useTemplateRef<HTMLElement>('scroller');
@@ -120,11 +120,11 @@ async function setScale(index: number): Promise<void> {
 </script>
 
 <template>
-    <section class="reader" :class="{ beside }" data-testid="control-reader">
+    <section class="reader" :class="{ below }" data-testid="control-reader">
         <header class="reader-head">
-            <h3 v-if="beside" class="reader-word">{{ t.control.readerText }}</h3>
+            <h3 v-if="below" class="reader-word">{{ t.control.readerText }}</h3>
             <h2 v-else class="reader-title" data-testid="song-title">{{ title ?? t.control.readerNoSong }}</h2>
-            <span v-if="!beside && title !== null && songKey" class="reader-key" data-testid="song-key">{{ songKey }}</span>
+            <span v-if="!below && title !== null && songKey" class="reader-key" data-testid="song-key">{{ songKey }}</span>
             <span class="reader-gap" />
             <template v-if="title !== null && parts.length">
                 <button type="button" class="size" :aria-label="t.control.readerSmaller" :disabled="scaleIndex === 0" data-testid="reader-smaller" @click="step(-1)"><Icon name="minus" :size="22" /></button>
@@ -259,14 +259,20 @@ async function setScale(index: number): Promise<void> {
     line-height: 1.35;
     color: var(--c-text);
 }
-/* As high as the row of the title beside it, the buttons keep their 44 px. */
-.beside .reader-head {
-    margin: -7px 0;
+.below {
+    gap: 6px;
 }
-.beside .body {
+.below .body {
     container-type: inline-size;
 }
-.beside .scroller {
+/* The room below as a piece of its own: as padding it would hold the box higher than its place, over the parts. */
+.below .scroller::after {
+    content: '';
+    display: block;
+    padding-bottom: 50%;
+}
+.below .scroller {
+    padding-bottom: 0;
     font-size: calc(clamp(18px, 2.6cqi + 9px, 30px) * var(--reader-scale, 1));
 }
 .part {

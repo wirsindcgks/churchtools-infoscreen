@@ -40,7 +40,7 @@ const props = defineProps<{
     report?: PositionDoc | null;
     /** This phone steers (`control-pace.ts`): it reads first, the others stand back. */
     steering: boolean;
-    /** Room for the text of the song beside the tiles. */
+    /** Room for the text of the song, too. */
     wide: boolean;
 }>();
 /** What the band of the monitor says for the service: the start of the event. */
@@ -101,6 +101,8 @@ const reached = computed(() => {
     return p && p.phase !== 'upcoming' && p.position && p.position.index > 0 ? p.position.index : 1;
 });
 const current = computed(() => songs.value.find((s) => s.index === shownIndex.value) ?? null);
+/** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
+const showText = computed(() => props.wide && !!current.value?.parts.length);
 const upNext = computed(() => songAfter(songs.value, current.value, reached.value));
 const played = (index: number) => index < reached.value;
 
@@ -326,62 +328,55 @@ onMounted(() => void poll.now());
                 :active="current && activePart?.itemIndex === current.index ? activePart.section : null"
                 class="reader"
             />
-            <div v-else class="split">
-                <div class="steer">
-                    <div v-if="current" class="current" data-testid="control-current">
-                        <ControlSongCard
-                            :title="current.title"
-                            :song-key="current.key"
-                            :parts="current.parts"
-                            :active="activePart?.itemIndex === current.index ? activePart.section : null"
-                            :disabled="!stepping"
-                            @choose="(n) => choose({ itemIndex: current!.index, section: n })"
-                        >
-                            <template v-if="atEnd" #foot>
-                                <p class="note small" data-testid="control-end">{{ t.control.stepEnd }}</p>
-                            </template>
-                        </ControlSongCard>
-                    </div>
-                    <button v-if="upNext" type="button" class="after" :disabled="!stepping || firstSection(upNext.parts) === null" data-testid="control-after" @click="chooseNext">
-                        <span><span class="after-label">{{ t.control.after }}</span> · {{ upNext.title }}</span><span class="after-pill">{{ t.control.afterGo }}</span>
-                    </button>
-                    <section v-if="songs.length > 1" class="all control-card" data-testid="control-all">
-                        <button type="button" class="all-toggle" :aria-expanded="allOpen" @click="allOpen = !allOpen">
-                            <span>{{ t.control.allSongs(songs.length) }}</span>
-                            <Icon class="fold" name="chevron-down" :size="20" />
-                        </button>
-                        <ul v-if="allOpen" class="all-list">
-                            <ControlSong
-                                v-for="song in songs"
-                                :key="song.index"
-                                :title="song.title"
-                                :song-key="song.key"
-                                :parts="song.parts"
-                                :open="opened === song.index"
-                                :active="activePart?.itemIndex === song.index ? activePart.section : null"
-                                :shown="song.index === current?.index"
-                                :played="played(song.index) && song.index !== current?.index"
-                                :disabled="!stepping"
-                                @toggle="toggle(song.index)"
-                                @choose="(n) => choose({ itemIndex: song.index, section: n })"
-                            />
-                        </ul>
-                    </section>
-                    <p v-if="presenter" class="note" data-testid="control-presenter">{{ t.control.presenterDetected }}</p>
-                    <!-- In the fixed zone below the middle of the page (Plan.md 135 A). -->
-                    <Teleport defer to="#control-bar">
-                        <ControlBar :back-disabled="!previous" :forward-disabled="!following" :hint="forwardHint" @back="previous && choose(previous)" @forward="following && choose(following)" />
-                    </Teleport>
+            <div v-else class="steer" :class="{ 'with-text': showText }">
+                <div v-if="current" class="current song-box" data-testid="control-current">
+                    <ControlSongCard
+                        :title="current.title"
+                        :song-key="current.key"
+                        :parts="current.parts"
+                        :active="activePart?.itemIndex === current.index ? activePart.section : null"
+                        :disabled="!stepping"
+                        @choose="(n) => choose({ itemIndex: current!.index, section: n })"
+                    >
+                        <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
+                        <template v-if="showText" #text>
+                            <ControlReader below :title="current.title" :parts="current.parts" :active="activePart?.itemIndex === current.index ? activePart.section : null" class="song-text" />
+                        </template>
+                        <template v-if="atEnd" #foot>
+                            <p class="note small" data-testid="control-end">{{ t.control.stepEnd }}</p>
+                        </template>
+                    </ControlSongCard>
                 </div>
-                <!-- On a tablet or a computer the text of the song stands beside the tiles (Plan.md 148); it is loaded anyway. -->
-                <ControlReader
-                    v-if="wide && current"
-                    beside
-                    :title="current.title"
-                    :parts="current.parts"
-                    :active="activePart?.itemIndex === current.index ? activePart.section : null"
-                    class="text"
-                />
+                <button v-if="upNext" type="button" class="after" :disabled="!stepping || firstSection(upNext.parts) === null" data-testid="control-after" @click="chooseNext">
+                    <span><span class="after-label">{{ t.control.after }}</span> · {{ upNext.title }}</span><span class="after-pill">{{ t.control.afterGo }}</span>
+                </button>
+                <section v-if="songs.length > 1" class="all control-card" data-testid="control-all">
+                    <button type="button" class="all-toggle" :aria-expanded="allOpen" @click="allOpen = !allOpen">
+                        <span>{{ t.control.allSongs(songs.length) }}</span>
+                        <Icon class="fold" name="chevron-down" :size="20" />
+                    </button>
+                    <ul v-if="allOpen" class="all-list">
+                        <ControlSong
+                            v-for="song in songs"
+                            :key="song.index"
+                            :title="song.title"
+                            :song-key="song.key"
+                            :parts="song.parts"
+                            :open="opened === song.index"
+                            :active="activePart?.itemIndex === song.index ? activePart.section : null"
+                            :shown="song.index === current?.index"
+                            :played="played(song.index) && song.index !== current?.index"
+                            :disabled="!stepping"
+                            @toggle="toggle(song.index)"
+                            @choose="(n) => choose({ itemIndex: song.index, section: n })"
+                        />
+                    </ul>
+                </section>
+                <p v-if="presenter" class="note" data-testid="control-presenter">{{ t.control.presenterDetected }}</p>
+                <!-- In the fixed zone below the middle of the page (Plan.md 135 A). -->
+                <Teleport defer to="#control-bar">
+                    <ControlBar :back-disabled="!previous" :forward-disabled="!following" :hint="forwardHint" @back="previous && choose(previous)" @forward="following && choose(following)" />
+                </Teleport>
             </div>
         </template>
     </div>
@@ -402,29 +397,14 @@ onMounted(() => void poll.now());
     min-width: 0;
 }
 .service > .reader,
-.service > .split {
+.service > .steer {
     flex: 1 1 0;
-}
-.split {
-    min-height: 0;
-    display: flex;
-    gap: 28px;
 }
 .steer {
-    flex: 1 1 0;
-    min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
-}
-/* The tiles need no more than this; the rest of a wide window is for the text. */
-.steer:not(:last-child) {
-    max-width: 480px;
-}
-.split > .text {
-    flex: 1 1 0;
-    min-width: 0;
 }
 .steer > .current {
     flex: 1 1 0;

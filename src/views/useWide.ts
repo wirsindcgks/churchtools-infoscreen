@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, type Ref } from 'vue';
 
-/** From an iPad mini upright on: room for the tiles and the text of the song side by side (Plan.md 148). A phone lying on its side is too low. */
+/** From an iPad mini upright on: room for the text of the song as well as its parts (Plan.md 148). A phone lying on its side is too low. */
 export const WIDE_QUERY = '(min-width: 744px) and (min-height: 600px)';
 
 export function useWide(): Ref<boolean> {

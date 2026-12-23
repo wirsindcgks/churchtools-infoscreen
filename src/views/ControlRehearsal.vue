@@ -30,7 +30,7 @@ const props = defineProps<{
     report?: RehearsalDoc | null;
     /** This phone steers (`control-pace.ts`): it reads first, the others stand back. */
     steering: boolean;
-    /** Room for the text of the song beside the tiles. */
+    /** Room for the text of the song, too. */
     wide: boolean;
 }>();
 /** An own choice: this phone steers. */
@@ -87,6 +87,8 @@ const forwardHint = computed(() => (following.value === null || !sheet.value ? '
 /** At the last part "Vor" stays (Plan.md 124): the song changes by the search. */
 const atEnd = computed(() => !!sheet.value && section.value !== null && following.value === null);
 
+/** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
+const showText = computed(() => props.wide && !!sheet.value?.sections.length);
 const labels = computed(() => arrangementLabels(arrangements.value, t.control.arrangement));
 
 /**
@@ -208,7 +210,7 @@ async function adopt(doc: RehearsalDoc): Promise<void> {
         else song.value = null;
         return;
     }
-    // Another part of the same sheet: nothing to load, and the text beside the tiles stays where it is.
+    // Another part of the same sheet: nothing to load, and the text of the song stays where it is.
     if (song.value?.id === doc.songId && arrangementId.value === doc.arrangementId && (sheet.value || sheetLoading.value)) {
         section.value = doc.section;
         return;
@@ -298,43 +300,43 @@ onBeforeUnmount(() => {
                     </button>
                 </template>
             </ControlSheet>
-            <div v-if="song" class="split">
-                <div class="steer">
-                    <div class="song" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
-                        <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" :disabled="false" :hide-parts="!sheet" @choose="choose">
-                            <template #action>
-                                <button type="button" class="pick" :aria-label="t.control.chooseSong" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="22" /></button>
-                            </template>
-                            <template v-if="arrangements.length > 1" #sub>
-                                <div class="arrangements" role="group" :aria-label="t.control.arrangement">
-                                    <button v-for="(a, i) in arrangements" :key="a.id" type="button" class="pill" :class="{ chosen: a.id === arrangementId }" :aria-pressed="a.id === arrangementId" @click="showArrangement(a.id, null, true)">
-                                        <span class="pill-name">{{ labels[i]!.name }}</span><span v-if="labels[i]!.key" class="pill-key">&nbsp;· {{ labels[i]!.key }}</span>
-                                    </button>
-                                </div>
-                            </template>
-                            <template v-if="atEnd && sheet && !sheetLoading" #foot>
-                                <!-- At the last part "Lied beenden" stands in sight, a word in a frame like "Ändern" in the band (user, 2026-11-27); the sheet of the search keeps it for the middle of a song. -->
-                                <div class="last-row">
-                                    <p class="note small" data-testid="rehearsal-end-note">{{ t.control.stepEndRehearsal }}</p>
-                                    <button type="button" class="end-pill" data-testid="rehearsal-end-last" @click="endSong"><span class="end-frame">{{ t.control.endSong }}</span></button>
-                                </div>
-                            </template>
-                        </ControlSongCard>
-                    </div>
-                    <p v-if="sheetLoading" class="note">{{ t.control.rehearsalLoading }}</p>
-                    <template v-else-if="sheet">
-                        <!-- In the fixed zone below the middle of the page (Plan.md 135 A). -->
-                        <Teleport defer to="#control-bar">
-                            <ControlBar :back-disabled="previous === null" :forward-disabled="following === null" :hint="forwardHint" @back="previous !== null && choose(previous)" @forward="following !== null && choose(following)" />
-                        </Teleport>
-                        <p v-if="presenter" class="note" data-testid="rehearsal-presenter">{{ t.control.presenterDetected }}</p>
-                    </template>
-                    <p v-else class="note" data-testid="rehearsal-nosheet">
-                        {{ t.control.noRehearsalSheet }}
-                    </p>
+            <div v-if="song" class="steer" :class="{ 'with-text': showText }">
+                <div class="song song-box" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
+                    <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" :disabled="false" :hide-parts="!sheet" @choose="choose">
+                        <template #action>
+                            <button type="button" class="pick" :aria-label="t.control.chooseSong" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="22" /></button>
+                        </template>
+                        <template v-if="arrangements.length > 1" #sub>
+                            <div class="arrangements" role="group" :aria-label="t.control.arrangement">
+                                <button v-for="(a, i) in arrangements" :key="a.id" type="button" class="pill" :class="{ chosen: a.id === arrangementId }" :aria-pressed="a.id === arrangementId" @click="showArrangement(a.id, null, true)">
+                                    <span class="pill-name">{{ labels[i]!.name }}</span><span v-if="labels[i]!.key" class="pill-key">&nbsp;· {{ labels[i]!.key }}</span>
+                                </button>
+                            </div>
+                        </template>
+                        <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
+                        <template v-if="showText" #text>
+                            <ControlReader below :title="song.name ?? ''" :parts="sheet!.sections" :active="section" class="song-text" />
+                        </template>
+                        <template v-if="atEnd && sheet && !sheetLoading" #foot>
+                            <!-- At the last part "Lied beenden" stands in sight, a word in a frame like "Ändern" in the band (user, 2026-11-27); the sheet of the search keeps it for the middle of a song. -->
+                            <div class="last-row">
+                                <p class="note small" data-testid="rehearsal-end-note">{{ t.control.stepEndRehearsal }}</p>
+                                <button type="button" class="end-pill" data-testid="rehearsal-end-last" @click="endSong"><span class="end-frame">{{ t.control.endSong }}</span></button>
+                            </div>
+                        </template>
+                    </ControlSongCard>
                 </div>
-                <!-- On a tablet or a computer the text of the song stands beside the tiles (Plan.md 148); it is loaded anyway. -->
-                <ControlReader v-if="wide && sheet" beside :title="song.name ?? ''" :parts="sheet.sections" :active="section" class="text" />
+                <p v-if="sheetLoading" class="note">{{ t.control.rehearsalLoading }}</p>
+                <template v-else-if="sheet">
+                    <!-- In the fixed zone below the middle of the page (Plan.md 135 A). -->
+                    <Teleport defer to="#control-bar">
+                        <ControlBar :back-disabled="previous === null" :forward-disabled="following === null" :hint="forwardHint" @back="previous !== null && choose(previous)" @forward="following !== null && choose(following)" />
+                    </Teleport>
+                    <p v-if="presenter" class="note" data-testid="rehearsal-presenter">{{ t.control.presenterDetected }}</p>
+                </template>
+                <p v-else class="note" data-testid="rehearsal-nosheet">
+                    {{ t.control.noRehearsalSheet }}
+                </p>
             </div>
             <section v-else class="control-card none">
                 <p class="note">{{ t.control.rehearsalNone }}</p>
@@ -358,27 +360,13 @@ onBeforeUnmount(() => {
     flex: none;
     min-width: 0;
 }
-.rehearsal > .split {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-    gap: 28px;
-}
-.steer {
+.rehearsal > .steer {
     flex: 1 1 0;
     min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
-}
-/* The tiles need no more than this; the rest of a wide window is for the text. */
-.steer:not(:last-child) {
-    max-width: 480px;
-}
-.split > .text {
-    flex: 1 1 0;
-    min-width: 0;
 }
 /* The card takes what is left; it may shrink, but not to nothing – the parts must stay in view, the middle rolls before they vanish (user, 2026-11-27). */
 .rehearsal > .reader {
