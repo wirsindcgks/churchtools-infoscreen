@@ -143,6 +143,8 @@ export const useEditorStore = defineStore('editor', () => {
     const outdated = ref(false);
     /** The time of a publish that broke off (see `PartialPublishError`), for the next try. */
     let attemptAt: string | undefined;
+    /** Counts what was opened: a publishing that ends after another playlist was opened leaves that one alone. */
+    let openRun = 0;
     let draftTimer: ReturnType<typeof setTimeout> | null = null;
     /** Unused slides being deleted after a publish; the next publish waits for it. */
     let tidying: Promise<void> = Promise.resolve();
@@ -327,9 +329,10 @@ export const useEditorStore = defineStore('editor', () => {
         if (repository.value) media.value = await repository.value.listMedia();
     }
 
-    function markSaved(): void {
-        savedJson.value = JSON.stringify(draft.value);
-        baseline = new Map((draft.value?.slides ?? []).map((s) => [s.id, JSON.stringify(s)]));
+    /** `bundle` is what the store holds now – after publishing the state that was written, not what was edited meanwhile. */
+    function markSaved(bundle: PlaylistBundle): void {
+        savedJson.value = JSON.stringify(bundle);
+        baseline = new Map(bundle.slides.map((s) => [s.id, JSON.stringify(s)]));
     }
 
     function reset(
@@ -338,8 +341,9 @@ export const useEditorStore = defineStore('editor', () => {
         shared: LoadedPlaylist['sharedWith'] = {},
     ): void {
         leaveTemplateEdit();
+        openRun++;
         draft.value = cloneJson(bundle);
-        markSaved();
+        markSaved(draft.value);
         sharedWith.value = cloneJson(shared);
         revision.value = playlistRevision;
         endTextEdit();
@@ -1577,6 +1581,13 @@ export const useEditorStore = defineStore('editor', () => {
         if (draft.value) await open(draft.value.playlist.id);
     }
 
+    /** A change made while publishing was not scheduled – the draft was not to be saved then. */
+    function resumeDraft(): void {
+        if (!unsavedDraft.value || !draftSaveAllowed()) return;
+        draftStatus.value = 'pending';
+        scheduleDraft();
+    }
+
     /**
      * Publishes: the playlist and its slides go to the screens, then the draft is dropped (Plan.md 79, Paket E).
      * `mine`: the knowing overwrite after a playlist conflict – every slide of this playlist
@@ -1602,28 +1613,40 @@ export const useEditorStore = defineStore('editor', () => {
         clearDraftTimer();
         // A slide brought back by undo must not be written while it is still being deleted.
         await tidying;
+        const repo = repository.value;
+        const run = openRun;
+        // The stage stays open while this writes: what is changed meanwhile is not part of it and stays unpublished (Plan.md 147).
+        const written = cloneJson(draft.value);
+        const playlistId = written.playlist.id;
         try {
             // The playlist and its slides – screens and schedules stay as they are (Plan.md, F).
             // Only changed slides are written: a linked slide may have been published from another playlist since.
-            const changedSlideIds = draft.value.slides
+            const changedSlideIds = written.slides
                 .filter((s) => baseline.get(s.id) !== JSON.stringify(s) || (options.mine && !linkedIn(s.id).length))
                 .map((s) => s.id);
-            const saved = await repository.value.savePlaylist(draft.value, {
+            const saved = await repo.savePlaylist(written, {
                 expectedRevision: revision.value,
                 updatedBy: author.value,
                 changedSlideIds,
                 attemptAt,
             });
+            if (run !== openRun) {
+                // Another playlist is open by now; opened again, this one may have a newer draft.
+                if (draft.value.playlist.id !== playlistId) await repo.drafts.discard(playlistId).catch(() => undefined);
+                return true;
+            }
             attemptAt = undefined;
             revision.value = saved.revision;
-            draft.value.playlist.revision = saved.revision;
-            draft.value.playlist.updatedBy = saved.updatedBy;
-            draft.value.playlist.updatedAt = saved.updatedAt;
-            // The written slides now carry the publishing time – the next one of a shared slide compares against it.
-            for (const s of draft.value.slides) if (changedSlideIds.includes(s.id)) s.updatedAt = saved.updatedAt;
-            markSaved();
-            status.value = 'published';
+            for (const bundle of [written, draft.value]) {
+                bundle.playlist.revision = saved.revision;
+                bundle.playlist.updatedBy = saved.updatedBy;
+                bundle.playlist.updatedAt = saved.updatedAt;
+                // The written slides now carry the publishing time – the next one of a shared slide compares against it.
+                for (const s of bundle.slides) if (changedSlideIds.includes(s.id)) s.updatedAt = saved.updatedAt;
+            }
+            markSaved(written);
         } catch (e) {
+            if (run !== openRun) return false;
             if (e instanceof SlideConflictError) {
                 slideConflict.value = e.current;
                 conflict.value = null;
@@ -1640,11 +1663,18 @@ export const useEditorStore = defineStore('editor', () => {
                 error.value = e instanceof Error ? e.message : String(e);
                 status.value = 'error';
             }
+            resumeDraft();
             return false;
         }
         if (draftsOn.value) {
-            try {
-                await repository.value.drafts.discard(draft.value.playlist.id);
+            // Still "publishing": no draft is saved while the old one is being dropped.
+            const dropped = await repo.drafts.discard(playlistId).then(
+                () => true,
+                // Nothing changes: the next save sees "same as published" and discards then.
+                () => false,
+            );
+            if (run !== openRun) return true;
+            if (dropped) {
                 clearDraftTimer();
                 draftRevision.value = 0;
                 draftInfo.value = null;
@@ -1653,17 +1683,12 @@ export const useEditorStore = defineStore('editor', () => {
                 draftError.value = null;
                 draftJson.value = savedJson.value;
                 draftStatus.value = 'clean';
-            } catch {
-                // Nothing changes: the next save sees "same as published" and discards then.
-            }
-            // A change made while publishing was not scheduled – the draft was not to be saved then.
-            if (unsavedDraft.value && draftSaveAllowed()) {
-                draftStatus.value = 'pending';
-                scheduleDraft();
             }
         }
+        status.value = dirty.value ? 'idle' : 'published';
+        resumeDraft();
         // Slides removed now or, too fresh then, before. Only here: until it was dropped, the draft itself could still list them.
-        tidying = repository.value.tidySlides();
+        tidying = repo.tidySlides();
         return true;
     }
 

@@ -939,6 +939,79 @@ describe('drafts (Plan.md 79, Paket E)', () => {
         expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe('Neuer');
     });
 
+    /** Runs `during` once, while the first slide is being written; `fail` lets that write fail afterwards. */
+    function whileWriting(kv: MemoryKv, during: () => unknown, fail = false) {
+        const update = kv.updateValue.bind(kv);
+        vi.spyOn(kv, 'updateValue').mockImplementationOnce(async (...args) => {
+            await during();
+            if (fail) throw new Error('Netz weg');
+            await update(...args);
+        });
+    }
+
+    it('keeps what is changed while publishing as a draft, and publishes it the next time (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        editor.updateSlide({ name: 'Vorher' });
+        whileWriting(kv, () => editor.updateSlide({ name: 'Währenddessen' }));
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe('Vorher');
+        expect(editor.slide?.name).toBe('Währenddessen');
+        expect(editor.status).toBe('idle'); // not "published": something is open
+        expect(editor.dirty).toBe(true);
+        expect(editor.unsavedDraft).toBe(true); // leaving the page now saves or asks
+
+        await wait(5100);
+        expect(editor.draftStatus).toBe('saved');
+        expect((await repository.drafts.load(playlistId))?.slides[0]?.name).toBe('Währenddessen');
+
+        expect(await editor.publish()).toBe(true);
+        expect(editor.status).toBe('published');
+        expect(editor.dirty).toBe(false);
+        expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe('Währenddessen');
+        expect(await repository.drafts.load(playlistId)).toBeNull();
+    });
+
+    it('stays unpublished without drafts too, also for an undo while publishing (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup({ category: false });
+        const before = editor.slide!.name;
+        editor.updateSlide({ name: 'Neu' });
+        whileWriting(kv, () => editor.undo());
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe('Neu');
+        expect(editor.slide?.name).toBe(before);
+        expect(editor.dirty).toBe(true);
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe(before);
+    });
+
+    it('saves the draft after a failed publishing without a further change (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        editor.updateSlide({ name: 'Vorher' });
+        whileWriting(kv, () => editor.updateSlide({ name: 'Währenddessen' }), true);
+        expect(await editor.publish()).toBe(false);
+        expect(editor.status).toBe('error');
+        await wait(5100);
+        expect((await repository.drafts.load(playlistId))?.slides[0]?.name).toBe('Währenddessen');
+    });
+
+    it('leaves a playlist opened while publishing alone, with its draft (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        const other = await repository.createPlaylist({ name: 'Andere', stage: editor.stage }, 'Anna');
+        await editor.open(other.id);
+        editor.renamePlaylist('Andere, Entwurf');
+        await wait(2100);
+        await editor.open(playlistId);
+        editor.updateSlide({ name: 'Neu' });
+        await wait(5100);
+        whileWriting(kv, () => editor.open(other.id));
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe('Neu');
+        expect(await repository.drafts.load(playlistId)).toBeNull();
+        expect(editor.playlist?.name).toBe('Andere, Entwurf');
+        expect(editor.draftStatus).toBe('saved');
+        expect((await repository.drafts.load(other.id))?.playlist.name).toBe('Andere, Entwurf');
+    });
+
     it('lets the next save drop the draft when dropping it after publishing failed', async () => {
         const { editor, repository, playlistId } = await draftSetup();
         editor.updateSlide({ name: 'Neu' });
