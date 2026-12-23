@@ -38,7 +38,8 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 22. **Zeitregeln über Mitternacht** (Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
 23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen veröffentlicht mit `v0.78.1`. Offen: Durchsicht des Nutzers.
 24. **Handyseite: weniger Anfragen** (Punkt 148) – veröffentlicht mit `v0.80.0`, vorher auf der Testinstanz getestet (Nutzer, 2026-12-23): rund 20 statt sieben Handys im selben WLAN, Vorrang für steuernde Geräte, Liedtext bei den Kacheln auf Tablet und Computer. Offen: nach dem Release am Fernseher und mit vielen Handys zugleich.
-25. **Aus der Analyse** (Punkt 149) – die übrigen Befunde aus [`docs/analyse.md`](docs/analyse.md), nach Rang; keiner ist begonnen.
+25. **Einstellungen: alle Unterseiten gleich aufgebaut** (Punkt 150) – gebaut am 2026-12-23, unveröffentlicht. Offen: Durchsicht des Nutzers.
+26. **Aus der Analyse** (Punkt 149) – die übrigen Befunde aus [`docs/analyse.md`](docs/analyse.md), nach Rang; keiner ist begonnen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -706,6 +707,13 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Dokumente (T2):** `AGENTS.md` auf den heutigen Stand, `Plan.md` kürzer.
     - **Werkzeuge (T3 bis T7):** Hinweise auf Updates, Node-Version festlegen, CI nicht doppelt, Abhängigkeiten bereinigen.
     - **Später:** letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
+
+150. **Einstellungen: alle Unterseiten gleich aufgebaut** *(Nutzer, 2026-12-23: „Können wir die Einstellungsmenüs überarbeiten? Das Musiker Menü ist auch noch etwas unübersichtlich“, „einheitlich …, egal welche Unterseite“, „Neue Untermenüs folgen dem selben Konzept“)*. **Gebaut am 2026-12-23, unveröffentlicht.** Die Regeln für neue Seiten stehen in [`AGENTS.md`](AGENTS.md), „Ordnung in den Einstellungen“.
+    - **Aufbau:** Jede Karte ist eine `SettingsCard`: Überschrift, ein Satz, „Mehr dazu“, Datenschutz-Hinweis, Auswahl.
+    - **Musiker:** drei Karten („Wer steuert“, „Was sie außerdem dürfen“, „Adresse der Handyseite“). Proben und Klicksteuerung sind zwei Häkchen je Bildschirm statt zweier Listen; ohne Musikergruppe zeigt die Seite nur den ersten Schritt.
+    - **Personen:** Personenfelder, die die Geräte nicht sehen, stehen in einem Aufklapper mit Anzahl. Die eigene Gruppe „Infoscreen-People“ ist eine eigene Karte am Ende.
+    - **Dunkelmodus:** Rote Hinweise waren unlesbar (weiße Schrift auf hellem Rosa), auch alle Fehlermeldungen. Sie haben jetzt eigene dunkle Farben in `theme.css`, wie die gelben.
+    - **Zu Punkt 136 (eigene Rolle für die Steuerung, geparkt):** Kommt die Leitung dazu, passt sie als weitere Karte auf die Seite.
 
 ### Verzeichnis der erledigten Punkte
 

@@ -159,7 +159,7 @@ Einstellungen haben sie kein Recht. Die Beiträge der Gruppe sind abgeschaltet.
 
 Das Leserecht auf **Status** brauchen die Musiker, um zu sehen, was ein Bildschirm zeigt: welche Präsentation läuft, ob
 eine Probe gilt und, bei der Klicksteuerung, wo er in seiner Präsentation steht. Freigegeben wird unter Einstellungen →
-Musiker („Bildschirme für Proben", „Bildschirme für die Klicksteuerung"); ohne Freigabe nimmt „Rechte aktualisieren"
+Musiker (je Bildschirm „Proben" und „Klicksteuerung"); ohne Freigabe nimmt „Rechte aktualisieren"
 das Recht zurück. Die Kategorie gibt es erst, wenn ein Administrator die Startseite geöffnet hat.
 
 Die Mitglieder kommen aus den gewählten **Bandgruppen** über die „Automatische Mitgliedschaft" der Gruppe; **von Hand

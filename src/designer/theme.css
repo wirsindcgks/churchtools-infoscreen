@@ -23,6 +23,9 @@
     --d-accent-strong: var(--color-accent-secondary, oklch(37.9% 0.146 265.522));
     --d-danger: var(--color-destructive-bright, oklch(57.7% 0.245 27.325));
     --d-danger-pale: var(--color-destructive-b-pale, oklch(93.6% 0.032 17.717));
+    /* The frame and the heading of a red notice; the dark mode has its own (below). */
+    --d-danger-line: var(--d-danger);
+    --d-danger-ink: var(--d-danger);
     --d-warning: var(--color-warning-bright, oklch(76.9% 0.188 70.08));
     --d-warning-pale: var(--color-warning-b-pale, oklch(97.3% 0.071 103.193));
     /* The frame and the word of a small yellow notice (the screen card); the dark mode tones them down (below). */
@@ -101,6 +104,10 @@
     --d-warning-pale: var(--color-yellow-950, oklch(28.6% 0.066 53.813));
     --d-warning-line: var(--color-yellow-700, oklch(55.4% 0.135 66.442));
     --d-warning-ink: var(--color-yellow-200, oklch(94.5% 0.129 101.54));
+    /* Red notices likewise: the host's `b-pale` stays a light pink in the dark, under its white text (user, 2026-12-23). */
+    --d-danger-pale: var(--color-red-950, oklch(25.8% 0.092 26.042));
+    --d-danger-line: var(--color-red-700, oklch(50.5% 0.213 27.518));
+    --d-danger-ink: var(--color-red-300, oklch(80.8% 0.114 19.571));
     /* Checkboxes, time fields, sliders and scrollbars of the browser dark too: the host does not say so itself. */
     color-scheme: dark;
 }
