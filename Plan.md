@@ -835,6 +835,7 @@ Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der
 | 134 | Ladeanzeige beim Setzen der Rechte: drehender Ring mit Bitte zu bleiben, Nachfrage beim Verlassen der Einstellungen |
 | 139 | Hell und dunkel: der Designer folgt dem Dunkelmodus von ChurchTools (Flächen der Hostseite, gelbe Hinweise lesbar), der Lesemodus der Handyseite wird per Sonne/Mond neben dem Auge hell |
 | 146 | Hinweis, wenn „Rechte aktualisieren“ nötig ist: Karte unten rechts für Administratoren, „Später“ bis Mitternacht |
+| 147 | Veröffentlichen ohne Verlust: Änderungen während des Schreibens bleiben als Entwurf erhalten |
 
 ## Quellen
 
