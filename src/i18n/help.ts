@@ -10,9 +10,8 @@ const i = t.inspector;
 
 /** Plan.md 140: the help of the skip, the same for the next appointment and the list. */
 const SKIP_SOON_TEXT =
-    'Zeigt vor und nach dem Gottesdienst schon den nächsten. Laufende Termine und solche, die in weniger als der gewählten Zeit beginnen, ' +
-    'werden ausgelassen. Ein zweiter Gottesdienst am selben Tag erscheint, sobald er weiter entfernt ist. Liegen zwei Termine enger ' +
-    'beieinander als die gewählte Zeit, die Zeit kürzer stellen.';
+    'Zeigt vor und nach dem Gottesdienst schon den nächsten. Ausgelassen wird, was gerade läuft oder in weniger als der gewählten Zeit ' +
+    'beginnt. Liegen zwei Termine enger beieinander, die Zeit kürzer stellen.';
 
 export const th = {
     /** The page "Verlauf" (Plan.md 100). */
@@ -41,21 +40,20 @@ export const th = {
         text: {
             term: i.text,
             text:
-                'Was der Baustein zeigt. Eine neue Zeile im Feld ist auch auf dem Bildschirm eine neue Zeile. Schneller geht ein Doppelklick auf den Text ' +
-                'direkt auf der Folie. Was nicht in den Rahmen passt, wird abgeschnitten – dann den Rahmen größer ziehen oder die Schrift kleiner ' +
-                'stellen.',
+                'Was der Baustein zeigt; geht auch per Doppelklick auf der Folie. Zeilenumbrüche bleiben. Was nicht in den Rahmen passt, ' +
+                'wird abgeschnitten – dann den Rahmen vergrößern oder die Schrift verkleinern.',
         },
         image: {
             term: t.blocks.image,
             text:
-                'Das Bild kommt aus der Mediathek; dort lädt man auch neue hoch. Der Fernseher bekommt höchstens 1920 × 1080 Bildpunkte – größere ' +
-                'Dateien schaden nicht, werden aber nicht schärfer.',
+                'Das Bild kommt aus der Mediathek; dort lädt man auch neue hoch. Der Fernseher zeigt höchstens 1920 × 1080 Bildpunkte, ' +
+                'größere Dateien werden nicht schärfer.',
         },
         video: {
             term: t.blocks.video,
             text:
-                'Das Video kommt aus der Mediathek; dort lädt man MP4-Dateien hoch. Es beginnt jedes Mal von vorn, wenn die Folie erscheint, ' +
-                'und läuft in Schleife, solange sie steht. Im Designer zeigt die Folie nur ein Standbild.',
+                'Das Video kommt aus der Mediathek; dort lädt man MP4-Dateien hoch. Es beginnt mit der Folie von vorn und läuft in ' +
+                'Schleife. Im Designer steht nur ein Standbild.',
         },
         videoRuntime: {
             term: t.help.terms.runtime,
@@ -66,8 +64,8 @@ export const th = {
         sound: {
             term: i.sound,
             text:
-                'Spielt den Ton des Videos mit. Viele Browser starten Ton erst nach einem Klick auf die Seite; bis dahin läuft das Video stumm, und der ' +
-                'Fernseher zeigt einen Knopf „Ton an“.',
+                'Spielt den Ton des Videos mit. Viele Browser starten ihn erst nach einem Klick; bis dahin läuft das Video stumm, und auf ' +
+                'dem Fernseher steht ein Knopf „Ton an“.',
         },
         slideshowAdd: {
             term: i.addImages,
@@ -108,7 +106,7 @@ export const th = {
         },
         color: {
             term: t.common.fill.solid,
-            text: 'Die Farbe der Schrift. Je stärker sie sich vom Hintergrund abhebt, desto besser liest man sie von weitem.',
+            text: 'Die Farbe der Schrift. Je stärker der Kontrast zum Hintergrund, desto besser liest man sie von weitem.',
         },
         align: {
             term: i.align,
@@ -128,7 +126,7 @@ export const th = {
         },
         highlight: {
             term: i.highlight,
-            text: 'Ein farbiges Band hinter jeder Zeile, wie mit einem Textmarker. Macht Text über unruhigen Bildern lesbar; Farbe und Deckkraft stehen darunter.',
+            text: 'Ein farbiges Band hinter jeder Zeile, wie mit einem Textmarker. Macht Text über unruhigen Bildern lesbar.',
         },
         highlightColor: {
             term: i.highlightColor,
@@ -136,17 +134,17 @@ export const th = {
         },
         highlightOpacity: {
             term: i.highlightOpacity,
-            text: 'Wie stark das Band deckt, von 0 % bis 100 %. Bei den vorgegebenen 80 % scheint das Bild noch leicht durch.',
+            text: 'Wie stark das Band deckt, von 0 % bis 100 %. Vorgegeben sind 80 %.',
         },
         vertical: {
             term: i.vertical,
-            text: 'Wo der Text im Rahmen steht: oben, mittig oder unten. Das wirkt nur, wenn der Rahmen höher ist als der Text.',
+            text: 'Wo der Text im Rahmen steht: oben, mittig oder unten. Wirkt nur, wenn der Rahmen höher ist als der Text.',
         },
     },
 
     /** "Drehung und Deckkraft" – every block. */
     frameLook: {
-        intro: 'Dreht den ganzen Baustein oder lässt ihn durchscheinen, gleich, was er zeigt.',
+        intro: 'Dreht den ganzen Baustein oder lässt ihn durchscheinen.',
         items: [
             {
                 term: i.rotation,
@@ -190,7 +188,7 @@ export const th = {
                     'Ob das Bild ganz zu sehen ist oder den Rahmen füllt. „Ganz zeigen“ lässt bei unpassendem Seitenverhältnis freie Ränder, „Füllen“ ' +
                     'schneidet ab, was übersteht.',
             },
-            { term: i.tone, text: 'Färbt das Bild: abdunkeln, aufhellen oder in Graustufen. Abgedunkelt oder aufgehellt trägt es Text darüber besser.' },
+            { term: i.tone, text: 'Dunkelt das Bild ab, hellt es auf oder macht es grau. Text darüber liest sich dann besser.' },
             {
                 term: i.cropChoose,
                 text:
@@ -221,18 +219,17 @@ export const th = {
     advance: {
         term: i.advance,
         text:
-            'Nach Zeit: Jede Folie steht für ihre Anzeigedauer, dann kommt die nächste. Nach Zeit, Klicks greifen ein: dasselbe, aber ein Klick ' +
-            'vom Handy oder Presenter springt sofort weiter, danach läuft die Zeit normal weiter. Per Klick: Die Folie bleibt bis zum ' +
-            'Weiterschalten stehen; Anzeigedauer und Fortschritt gelten dann nicht. Klicks wirken nur auf Bildschirmen, die unter Einstellungen → ' +
-            'Musiker für die Klicksteuerung freigegeben sind.',
+            'Nach Zeit: Jede Folie steht für ihre Anzeigedauer. Nach Zeit, Klicks greifen ein: Ein Klick vom Handy oder Presenter springt ' +
+            'zusätzlich sofort weiter. Per Klick: Die Folie bleibt bis zum Weiterschalten stehen; Anzeigedauer und Fortschritt gelten ' +
+            'nicht. Klicks wirken nur auf Bildschirmen, die unter Einstellungen → Musiker für die Klicksteuerung freigegeben sind.',
     } satisfies HelpItem,
 
     /** "Form" of that bar (Plan.md 109), the same for every block and for the slide. */
     pageProgressStyle: {
         term: i.progressStyle,
         text:
-            'Balken: eine Spur, die sich je Seite füllt, abgesetzt mit Seitenzahl. Segmente: ein Abschnitt je Seite, Beitrag, Bild oder Folie; ' +
-            'man sieht, wie viele kommen – ohne Zahl.',
+            'Balken: eine Spur, die sich je Seite füllt, abgesetzt mit Seitenzahl. Segmente: ein Abschnitt je Seite, Beitrag, Bild oder ' +
+            'Folie, ohne Zahl.',
     } satisfies HelpItem,
 
     /** "Lage" of that bar (Plan.md 107), the same for every block and for the slide. */
@@ -245,8 +242,8 @@ export const th = {
     slideshow: {
         images: {
             intro:
-                'Die Bilder der Galerie in der Reihenfolge, in der sie erscheinen. Zum Umsortieren ziehen; ✕ nimmt das Bild aus der Galerie, in der ' +
-                'Mediathek bleibt es.',
+                'Die Bilder in der Reihenfolge, in der sie erscheinen; zum Umsortieren ziehen. ✕ nimmt ein Bild aus der Galerie, nicht aus ' +
+                'der Mediathek.',
         } satisfies HelpTopic,
         intro: 'Wie lange jedes Bild steht, wie es wechselt und wie es im Rahmen sitzt.',
         seconds: {
@@ -274,8 +271,8 @@ export const th = {
         view: {
             term: i.view,
             text:
-                'Was die Uhr zeigt: Uhrzeit, Datum oder beides. Sie geht nach der Uhr des Fernsehers; solange er deren Zeit nach einem Neustart ' +
-                'noch nicht bestätigen konnte, bleibt der Baustein leer statt eine falsche Zeit zu zeigen.',
+                'Uhrzeit, Datum oder beides, nach der Uhr des Fernsehers. Kann er sie nach einem Neustart noch nicht bestätigen, bleibt ' +
+                'der Baustein leer, statt eine falsche Zeit zu zeigen.',
         },
     },
 
@@ -288,7 +285,7 @@ export const th = {
         running: {
             term: i.duringAppointment,
             text:
-                'Ein Text, der statt der Zeit erscheint, solange ein Termin läuft – etwa „Der Gottesdienst hat begonnen“. Ohne Text zählt der Baustein ' +
+                'Erscheint statt der Zeit, solange ein Termin läuft, etwa „Der Gottesdienst hat begonnen“. Ohne Text zählt der Baustein ' +
                 'gleich zum nächsten Termin.',
         },
     },
@@ -296,8 +293,8 @@ export const th = {
     /** "Darstellung" of the agenda block (Plan.md 118). */
     agenda: {
         intro:
-            'Zeigt den laufenden Punkt des Ablaufplans und den nächsten, vor dem Beginn den ersten als „Gleich“. Der Baustein liest nur mit: ' +
-            'Weitergeschaltet wird in ChurchTools oder von außen, etwa aus der Präsentationssoftware.',
+            'Zeigt den laufenden Punkt des Ablaufplans und den nächsten, vor dem Beginn den ersten als „Gleich“. Weitergeschaltet wird in ' +
+            'ChurchTools oder von außen, etwa aus der Präsentationssoftware.',
         view: {
             term: i.view,
             text:
@@ -306,7 +303,9 @@ export const th = {
         },
         tile: {
             term: i.agendaTile,
-            text: 'Die Kachel vor dem Titel nennt die geplante Uhrzeit des Punktes oder seine Stelle im Ablauf, etwa „3 von 5“. Lieder ohne Dauer zählen nicht mit.',
+            text:
+                'Die Kachel vor dem Titel: geplante Uhrzeit des Punktes oder seine Stelle im Ablauf, etwa „3 von 5“. Lieder ohne Dauer zählen ' +
+                'nicht mit.',
         },
         countdownStyle: {
             term: i.agendaCountdownStyle,
@@ -314,79 +313,81 @@ export const th = {
         },
         signal: {
             term: i.showSignal,
-            text: 'Ein Rahmen um „Jetzt“: grün, ab „Gelb ab“ gelb, überzogen rot – zu sehen aus dem Augenwinkel.',
+            text: 'Ein Rahmen um „Jetzt“: grün, ab „Gelb ab“ gelb, überzogen rot.',
         },
         dark: {
             term: i.agendaDark,
-            text: 'Schwarze Kacheln mit weißer Schrift für den Bühnenmonitor. Gilt unabhängig von den Karten im Design und der Farbe unter „Schrift“.',
+            text: 'Schwarze Kacheln mit weißer Schrift für den Bühnenmonitor, unabhängig vom Design und der Farbe unter „Schrift“.',
         },
-        groupNotes: 'Notizen aus dem Ablaufplan für eine Dienstgruppe (etwa Band oder Technik) erscheinen unter dem laufenden Punkt. Nur in der Darstellung ' +
-            '„Eigene“. Sie stehen für alle sichtbar auf dem Bildschirm – auch die Notizen von Dienstgruppen, die in ChurchTools nicht jeder sehen ' +
-            'darf. Damit der Bildschirm sie zeigt, in den Einstellungen „Rechte aktualisieren“ wählen; offene Dienstgruppen brauchen das nicht.',
+        groupNotes:
+            'Notizen für eine Dienstgruppe (etwa Band oder Technik) unter dem laufenden Punkt, nur in der Darstellung „Kacheln“. Sie stehen ' +
+            'für alle sichtbar auf dem Bildschirm, auch Notizen von Dienstgruppen, die in ChurchTools nicht jeder sehen darf. Für diese in den ' +
+            'Einstellungen „Rechte aktualisieren“ wählen; offene Dienstgruppen brauchen das nicht.',
         next: { term: i.showNext, text: 'Zeigt unter dem laufenden Punkt, was danach kommt.' },
-        note: { term: i.showNote, text: 'Die Notiz des Punktes aus dem Ablaufplan – Hinweise fürs Team auf der Bühne. Sie steht für alle sichtbar auf dem Bildschirm.' },
+        note: { term: i.showNote, text: 'Die Notiz des Punktes aus dem Ablaufplan. Sie steht für alle sichtbar auf dem Bildschirm.' },
         responsible: { term: i.showResponsible, text: 'Zeigt Dienst und Namen der Eingeteilten, unbesetzte Dienste fallen weg.' },
         song: {
             term: i.showSong,
-            text: 'Bei Liedern Tonart und Tempo aus dem Arrangement, in „Jetzt“ und „Dann“. Das Arrangement steht dabei, wenn es nicht das Standard-Arrangement ist.',
+            text:
+                'Bei Liedern Tonart und Tempo des Arrangements, dazu sein Name, wenn es nicht das Standard-Arrangement ist. Gilt für „Jetzt“ ' +
+                'und „Dann“.',
         },
         countdown: {
             term: i.showCountdown,
-            text: 'Die Restzeit des laufenden Punktes im Kreis rechts – in Minuten, in der letzten Minute in Sekunden. Ist sie um, steht sie mit Minus ' +
-                'davor.',
+            text: 'Die Restzeit des laufenden Punktes im Kreis rechts, in Minuten, in der letzten Minute in Sekunden. Überzogen steht ein Minus davor.',
         },
         clock: {
             term: i.agendaClock,
-            text: 'Steht kein Ablauf an, zeigt der Baustein auf Wunsch groß die Uhrzeit. Darunter steht immer der nächste Termin mit Ablaufplan. Hängt ' +
-                'über dem Bildschirm schon eine Uhr, aus lassen.',
+            text: 'Zeigt groß die Uhrzeit, wenn kein Ablauf ansteht. Darunter steht immer der nächste Termin mit Ablaufplan.',
         },
         delay: {
             term: i.showDelay,
             text:
-                'Unter dem Kreis steht die „Gesamtzeit“: wie weit der Gottesdienst vom Ablaufplan abweicht. Wie in ChurchTools heißt Minus (in Rot), dass er ' +
-                'später dran ist, Plus, dass er voraus ist.',
+                'Die „Gesamtzeit“ unter dem Kreis: wie weit der Gottesdienst vom Ablaufplan abweicht. Wie in ChurchTools heißt Minus (rot) ' +
+                'später, Plus voraus.',
         },
     },
 
     /** The block "Liedblatt" (Plan.md 121 B). */
     songsheet: {
         intro:
-            'Zeigt den Text des Liedes, das im Ablaufplan gerade dran ist, mit Akkorden über der Silbe. Ist der Punkt kein Lied, aber der nächste, ' +
-            'steht dieses Lied da, überschrieben mit „Als Nächstes“; vor dem Beginn zählt der erste Punkt. Der Text kommt aus einer Datei am ' +
-            'Arrangement des Liedes in ChurchTools: mit Akkorden aus einer ChordPro-Datei (.chordpro, .cho, .chopro, .crd), sonst ohne Akkorde aus ' +
-            'einer .sng- oder .txt-Datei. Liedtexte auf dem Bildschirm zu zeigen fällt unter die CCLI-Lizenz eurer Gemeinde. Copyright und ' +
-            'Lizenznummer bleiben deshalb unten stehen – bitte nicht verdecken. Das Gerät braucht das Recht „Einzelne Song-Kategorien sehen“; ohne ' +
-            'es steht nur der Kopf mit den Liedangaben da. Musiker wählen den Liedteil auf dem Handy auf der Seite „Steuerung“ der Erweiterung ' +
-            '(Adresse …/steuerung); ohne Tipp zeigt das Liedblatt Teil 1 des Liedes.',
+            'Zeigt den Text des laufenden Liedes aus dem Ablaufplan, mit Akkorden über der Silbe. Ist erst der nächste Punkt ein Lied, ' +
+            'steht es unter „Als Nächstes“; vor dem Beginn zählt der erste Punkt.\n\nDer Text kommt aus einer Datei am Arrangement in ' +
+            'ChurchTools: mit Akkorden aus ChordPro (.chordpro, .cho, .chopro, .crd), sonst ohne aus .sng oder .txt. Das Gerät braucht das ' +
+            'Recht „Einzelne Song-Kategorien sehen“, sonst stehen nur die Liedangaben da.\n\nMusiker wählen den Liedteil auf dem Handy auf ' +
+            'der Seite „Steuerung“ (Adresse …/steuerung); ohne Tipp steht Teil 1 da.\n\nLiedtexte zu zeigen fällt unter die CCLI-Lizenz ' +
+            'eurer Gemeinde. Copyright und Lizenznummer unten bitte nicht verdecken.',
         source: {
             term: i.songsheetSource,
             text:
-                '„Ablauf“ zeigt das Lied, das im Ablaufplan gerade dran ist. „Probe“ zeigt das Lied, das die Musiker auf der Handyseite „Steuerung“ unter „Probe“ wählen – unabhängig von jedem Termin. ' +
-                'Für Proben legst du eine zweite Präsentation mit einem Liedblatt der Quelle „Probe“ an und lässt den Zeitplan zwischen ihr und der Gottesdienst-Präsentation umschalten. Vor der ersten Wahl zeigt der Bildschirm einen QR-Code zur Steuerung.',
+                '„Ablauf“ zeigt das Lied, das im Ablaufplan gerade dran ist. „Probe“ zeigt das Lied, das die Musiker auf der Handyseite ' +
+                '„Steuerung“ wählen, unabhängig von Terminen; bis dahin steht dort ein QR-Code zur Steuerung. Für Proben eine zweite ' +
+                'Präsentation mit dieser Quelle anlegen und per Zeitplan umschalten.',
         },
         chords: {
             term: i.showChords,
             text:
-                'Zeigt die Akkorde über den Silben, wenn die Datei welche enthält. Weicht die Tonart des Arrangements von der der Datei ab (gleiches ' +
-                'Geschlecht, Dur oder Moll), werden sie in die des Arrangements übertragen. Ein Liedteil wird nie geteilt; passt er nicht auf den ' +
-                'Bildschirm, wird die Schrift kleiner.',
+                'Zeigt die Akkorde über den Silben, wenn die Datei welche enthält. Sie werden in die Tonart des Arrangements übertragen, ' +
+                'wenn beide Dur oder beide Moll sind. Passt ein Liedteil nicht auf den Bildschirm, wird die Schrift kleiner.',
         },
         lead: {
             term: i.songsheetLead,
-            text: 'Das nächste Lied erscheint erst, wenn der laufende Punkt nur noch so viele Minuten hat. Während einer langen Predigt bleibt das Liedblatt so leer; ist der Schalter aus, steht das Lied sofort da.',
+            text:
+                'Das nächste Lied erscheint erst, wenn der laufende Punkt nur noch so viele Minuten hat. So bleibt das Liedblatt während der ' +
+                'Predigt leer; ausgeschaltet steht das Lied sofort da.',
         },
         pageByTime: {
             term: i.pageByTime,
             text:
-                'Ohne Handysteuerung zeigt das Liedblatt den ganzen Text in Spalten und blättert nach der Dauer des Liedes. ' +
-                'Ist der Schalter aus, steht Teil 1, bis ein Musiker auf dem Handy weiterschaltet.',
+                'Zeigt den ganzen Text in Spalten und blättert nach der Dauer des Liedes, ohne Handysteuerung. Ausgeschaltet steht Teil 1, ' +
+                'bis ein Musiker auf dem Handy weiterschaltet.',
         },
         songs: {
             term: i.songs,
             text:
-                'Zeigt, welche Lieder der nächsten vier Wochen Akkorde haben, also eine ChordPro-Datei am Arrangement. „Nur Text“ heißt: nur eine .sng- ' +
-                'oder .txt-Datei – das Liedblatt zeigt dann den Text ohne Akkorde. „Nur PDF“ und „Keine Datei“: Das Liedblatt bleibt bei den ' +
-                'Liedangaben. Eine ChordPro-Datei bekommt ihr zum Beispiel aus SongSelect und legt sie in ChurchTools am Arrangement ab.',
+                'Zeigt, welche Lieder der nächsten vier Wochen Akkorde haben, also eine ChordPro-Datei am Arrangement. „Nur Text“: nur ' +
+                'eine .sng- oder .txt-Datei, also ohne Akkorde. „Nur PDF“ und „Keine Datei“: Es stehen nur die Liedangaben da. ' +
+                'ChordPro-Dateien gibt es etwa bei SongSelect; leg sie in ChurchTools am Arrangement ab.',
         },
     },
 
@@ -396,7 +397,7 @@ export const th = {
         form: { term: i.shapeForm, text: 'Rechteck oder Ellipse. Eine Ellipse in einem quadratischen Rahmen ist ein Kreis.' },
         kind: {
             term: t.common.fill.kind,
-            text: 'Eine Farbe oder ein Verlauf zwischen zwei Farben. Der Winkel gibt die Richtung des Verlaufs: 0° läuft von unten nach oben, 90° von links nach rechts.',
+            text: 'Eine Farbe oder ein Verlauf zwischen zwei Farben. Winkel 0° läuft von unten nach oben, 90° von links nach rechts.',
         },
         corners: { term: i.cornerRadius, text: 'Rundet die Ecken des Rechtecks ab, in Bildpunkten. 0 heißt eckig.' },
         border: { term: i.shapeBorder, text: 'Eine Linie um die Form, so breit wie angegeben. 0 nimmt den Rand weg.' },
@@ -405,7 +406,7 @@ export const th = {
 
     /** "Darstellung" of the line. */
     line: {
-        intro: 'Eine waagrechte Linie, etwa als Trenner zwischen Überschrift und Text; schräg oder senkrecht wird sie mit der Drehung.',
+        intro: 'Eine waagrechte Linie, etwa zwischen Überschrift und Text; schräg oder senkrecht wird sie mit der Drehung.',
         items: [
             { term: t.common.fill.solid, text: 'Die Farbe der Linie.' },
             { term: i.lineThickness, text: 'Wie dick die Linie ist, in Bildpunkten der Folie. Wird sie dicker als ihr Rahmen, wächst der Rahmen mit.' },
@@ -433,13 +434,13 @@ export const th = {
     posts: {
         groups: {
             intro:
-                'Die Gruppen, deren Beiträge der Baustein zeigt: neueste zuerst, abgelaufene nie. Der Fernseher zeigt nur Beiträge öffentlicher Gruppen ' +
-                '– die übrigen sind hier als „nicht öffentlich“ markiert, die Vorschau zeigt sie mit deinen Rechten trotzdem.',
+                'Die Gruppen, deren Beiträge der Baustein zeigt: neueste zuerst, abgelaufene nie. Der Fernseher zeigt nur öffentliche ' +
+                'Gruppen; Beiträge der als „nicht öffentlich“ markierten siehst nur du in der Vorschau.',
         } satisfies HelpTopic,
         intro: 'Wie die Beiträge erscheinen und welche in Frage kommen.',
         view: {
             term: i.view,
-            text: 'Einer nach dem anderen oder mehrere untereinander. „Hervorgehoben“ zeigt je einen Beitrag groß, mit Bild; „Liste“ so viele, wie in den Rahmen passen.',
+            text: '„Hervorgehoben“ zeigt je einen Beitrag groß, mit Bild. „Liste“ zeigt so viele untereinander, wie in den Rahmen passen.',
         },
         count: { term: i.count, text: 'Wie viele Beiträge der Baustein höchstens zeigt, von 1 bis 10, die neuesten zuerst.' },
         period: { term: i.period, text: 'Zeigt nur Beiträge, die höchstens so viele Tage alt sind, von 1 bis 365.' },
@@ -467,26 +468,26 @@ export const th = {
                 {
                     term: i.groupsHomepage,
                     text:
-                        'Zeigt nur Gruppen, die ChurchTools auf dieser Homepage öffentlich zeigt. Eine Gruppen-Homepage legt man in ChurchTools ' +
-                        'an der Obergruppe an: Einstellungen → Allgemein → Außendarstellung.',
+                        'Zeigt nur Gruppen, die ChurchTools auf dieser Homepage öffentlich zeigt. Anlegen: in ChurchTools an der ' +
+                        'Obergruppe unter Einstellungen → Allgemein → Außendarstellung.',
                 },
                 {
                     term: i.allGroups,
                     text:
-                        'Zeigt jede Gruppe der Homepage, auch neue. Ausgeschaltet wählt man Gruppen einzeln und legt ihre Reihenfolge durch Ziehen fest.',
+                        'Zeigt jede Gruppe der Homepage, auch neue. Ausgeschaltet wählst du einzelne und ordnest sie durch Ziehen.',
                 },
             ],
         } satisfies HelpTopic,
-        intro: 'Ob die Gruppen als Karten mit QR-Code erscheinen oder als Liste, und wie lange jede Seite steht.',
+        intro: 'Karten mit QR-Code oder Liste, und wie lange jede Seite steht.',
         view: {
             term: i.view,
             text:
-                '„Hervorgehoben“ zeigt Karten mit QR-Code zur Gruppenseite, „Liste“ so viele Zeilen, wie in den Rahmen passen. ' +
-                'Beide blättern, wenn nicht alle Gruppen Platz haben.',
+                '„Hervorgehoben“ zeigt Karten mit QR-Code zur Gruppenseite, „Liste“ so viele Zeilen, wie passen. Beide blättern, wenn ' +
+                'nicht alle Platz haben.',
         },
         order: {
             term: i.order,
-            text: 'Nach Wochentag, beginnend mit Montag, oder nach Namen. Eine eigene Auswahl behält die Reihenfolge, die man ihr gibt.',
+            text: 'Nach Wochentag ab Montag oder nach Namen. Eine eigene Auswahl behält ihre Reihenfolge.',
         },
         perPage: (wide: boolean): HelpItem => ({
             term: i.groupsPerPage,
@@ -502,8 +503,8 @@ export const th = {
         }),
         details: {
             intro:
-                'Was eine Gruppe zeigt. Beschreibung, QR-Code und Bild der Leitung gibt es nur in der Ansicht „Hervorgehoben“. Namen der Leitung erscheinen nur, ' +
-                'wenn die Gruppen-Homepage in ChurchTools die Leiter zeigt – dann sind sie ohnehin öffentlich.',
+                'Was eine Gruppe zeigt. Beschreibung, QR-Code und Bild der Leitung gibt es nur bei „Hervorgehoben“. Namen der Leitung ' +
+                'erscheinen nur, wenn die Gruppen-Homepage in ChurchTools sie öffentlich zeigt.',
         } satisfies HelpTopic,
     },
 
@@ -511,42 +512,39 @@ export const th = {
     people: {
         group: {
             intro:
-                'Aus welcher Gruppe die Personen kommen: eine vorhandene, die ein Administrator unter Einstellungen → „Personen auf Bildschirmen“ ' +
-                'freigegeben hat, oder eine dort auf Wunsch angelegte eigene Gruppe „Infoscreen-People“. Ein Gruppenwechsel setzt Rollen und Angaben ' +
-                'zurück, denn sie gehören zur Gruppe. Angaben (Mitgliedsfelder) sieht der Fernseher nur mit dem gruppeninternen Recht ' +
-                '„Gruppenmitgliedsfelder sehen“, das ein Administrator ihm gibt; sonst stehen Name, Bild und Rolle da.',
+                'Eine Gruppe, die ein Administrator unter Einstellungen → „Personen auf Bildschirmen“ freigegeben hat, oder die dort auf ' +
+                'Wunsch angelegte „Infoscreen-People“. Ein Wechsel setzt Rollen und Angaben zurück. Mitgliedsfelder sieht der Fernseher ' +
+                'nur, wenn ein Administrator ihm das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ gibt; sonst stehen Name, Bild und ' +
+                'Rolle da.',
         } satisfies HelpTopic,
         roles: {
             intro: 'Die Rollen der gewählten Gruppe, deren Personen erscheinen. Ohne Auswahl erscheinen alle.',
         } satisfies HelpTopic,
         fields: {
             intro:
-                'Was unter dem Namen steht, in der Reihenfolge der Liste (zum Umsortieren ziehen). Die Stecknadel heftet eine Angabe rechts an – in der ' +
-                'Liste am rechten Rand, auf Karten rechts oben neben dem Namen (etwa eine Zimmernummer). Zur Wahl stehen die Rolle in der Gruppe, die ' +
-                'Mitgliedsfelder der Gruppe (bis zu acht) und die freigeschalteten Personenfelder. Mitgliedsfelder legt man in ChurchTools an der ' +
-                'Gruppe an. Der Fernseher sieht nur Felder bis zu der Sicherheitsstufe, die ihm ein Administrator freigegeben hat. Auswahlfelder ' +
-                'erscheinen mit dem Namen der Option, ein Kontrollkästchen mit dem Namen des Feldes (nur wenn es angehakt ist), Datum und Zahl in ' +
-                'deutscher Schreibweise, Kommentarfelder formatiert. Personenfelder (aus dem Personenprofil, etwa Telefon, E-Mail, Ort, Spitzname, ' +
-                'Geburtstag) stehen nur zur Wahl, wenn ein Administrator sie unter Einstellungen → Personen freigeschaltet hat; nimmt er eines zurück, ' +
-                'verschwindet es sofort vom Fernseher. Der Geburtstag erscheint nur als Tag und Monat, nie mit dem Jahr. Die Angaben stehen auf dem ' +
-                'Fernseher für alle, die vorbeigehen – wähle nur, was die Personen dort sehen lassen wollen.',
+                'Was unter dem Namen steht, in der Reihenfolge der Liste (zum Umsortieren ziehen). Die Stecknadel heftet eine Angabe ' +
+                'rechts an, etwa eine Zimmernummer.\n\nZur Wahl stehen die Rolle, bis zu acht Mitgliedsfelder der Gruppe (in ChurchTools ' +
+                'an der Gruppe angelegt) und Personenfelder aus dem Profil, etwa Telefon oder E-Mail, wenn ein Administrator sie unter ' +
+                'Einstellungen → „Personen auf Bildschirmen“ freigeschaltet hat. Nimmt er eines zurück, verschwindet es sofort vom ' +
+                'Fernseher. Der Fernseher sieht nur Felder bis zu der Sicherheitsstufe, die ihm ein Administrator gegeben hat.\n\nEin ' +
+                'Kontrollkästchen erscheint mit dem Namen des Feldes, nur wenn es angehakt ist; vom Geburtstag nur Tag und Monat, nie das ' +
+                'Jahr.\n\nDie Angaben stehen für alle sichtbar auf dem Fernseher – wähle nur, was die Personen dort sehen lassen wollen.',
         } satisfies HelpTopic,
         name: {
             intro:
-                'Wie der Name auf Karte und Liste zusammengesetzt wird. Platzhalter in geschweiften Klammern: {firstName} (Vorname), {lastName} ' +
-                '(Nachname) und die Schlüssel freigeschalteter Personenfelder, etwa {nickname}. Die Schnellwahl setzt ein gängiges Muster, „Feld ' +
-                'einfügen“ einen Platzhalter an die Stelle des Cursors. Ein leeres Feld lässt seinen Platzhalter weg, Klammern ohne Inhalt verschwinden ' +
-                'mit – „{nickname} ({firstName}) {lastName}“ wird für jemanden ohne Spitzname zu „Valentin Mustermann“. Ein Personenfeld erscheint nur, ' +
-                'wenn ein Administrator es freigeschaltet hat. Die Reihenfolge der Personen richtet sich weiter nach Vor- und Nachname.',
+                'Wie der Name zusammengesetzt wird. Platzhalter: {firstName} (Vorname), {lastName} (Nachname) und freigeschaltete ' +
+                'Personenfelder, etwa {nickname}. Die Schnellwahl setzt ein gängiges Muster, „Feld einfügen“ einen Platzhalter an den ' +
+                'Cursor. Leere Felder fallen samt ihren Klammern weg: „{nickname} ({firstName}) {lastName}“ wird ohne Spitzname zu ' +
+                '„Valentin Mustermann“. Die Personen bleiben nach Vor- und Nachname sortiert.',
         } satisfies HelpTopic,
-        intro: 'Wie die Personen erscheinen: Ansicht, Reihenfolge, Bild, wie viele auf einer Seite stehen und wie lange jede Seite bleibt.',
-        layout: { term: i.view, text: 'Karten zeigen jede Person mit Bild in einem Raster aus Spalten und Reihen. Die Liste zeigt eine Zeile je Person (kleines rundes Bild, ' +
-            'Name, gewählte Angaben) und passt, wo viele Personen auf eine Seite sollen. Beide blättern, wenn nicht alle Platz haben.' },
+        intro: 'Wie die Personen erscheinen und wie lange jede Seite bleibt.',
+        layout: { term: i.view, text:
+            'Karten zeigen jede Person mit Bild in Spalten und Reihen, die Liste eine Zeile je Person mit kleinem Bild. Beide blättern, wenn ' +
+            'nicht alle Platz haben.' },
         sort: { term: i.order, text: 'Nach Nachname, nach Vorname oder nach Rolle – in der Reihenfolge der Rollen in ChurchTools, darin nach Nachname.' },
         picture: { term: i.showPicture, text: 'Zeigt das Bild, das die Person in ChurchTools hat. Ohne Bild steht dort der Anfangsbuchstabe.' },
-        imageShape: { term: i.imageShape, text: 'Das Bild rund wie ein Profilbild oder als Quadrat mit denselben Ecken wie die Karte – in Karten und Liste.' },
-        grid: { term: i.columns, text: 'Nur bei Karten: wie viele nebeneinander und untereinander auf einer Seite stehen, je 1 bis 6. Passen nicht alle Personen darauf, ' +
-            'blättert der Baustein.' },
+        imageShape: { term: i.imageShape, text: 'Rund wie ein Profilbild oder als Quadrat mit den Ecken der Karte.' },
+        grid: { term: i.columns, text: 'Nur bei Karten: wie viele nebeneinander und untereinander auf einer Seite stehen, je 1 bis 6.' },
         seconds: { term: i.secondsPerPage, text: 'Wie lange jede Seite stehen bleibt, vorgegeben sind 15 Sekunden. Die Folie läuft, bis jede einmal zu sehen war.' },
     },
 
@@ -564,17 +562,17 @@ export const th = {
                 {
                     term: i.showTitles,
                     text:
-                        'Zeigt, wofür der Raum gebucht ist. Buchungstitel können Namen enthalten, etwa „Gespräch Familie X“ – für solche Räume ausschalten, ' +
-                        'dann steht dort „Belegt“.',
+                        'Zeigt, wofür der Raum gebucht ist. Buchungstitel können Namen enthalten, etwa „Gespräch Familie X“; ausgeschaltet ' +
+                        'steht dort „Belegt“.',
                 },
             ],
         } satisfies HelpTopic,
-        intro: 'Ob der Baustein mehrere Räume im Überblick zeigt oder das Türschild eines Raums.',
+        intro: 'Mehrere Räume im Überblick oder das Türschild eines Raums.',
         view: {
             term: i.view,
             text:
-                '„Übersicht“ zeigt die Belegung aller gewählten Räume und blättert, wenn sie nicht auf eine Seite passt. ' +
-                '„Türschild“ zeigt den ersten Raum der Liste: was gerade läuft, bis wann er frei ist und was danach kommt.',
+                '„Übersicht“ zeigt die Belegung aller gewählten Räume und blättert, wenn nötig. „Türschild“ zeigt den ersten Raum der ' +
+                'Liste: was gerade läuft, bis wann er frei ist und was danach kommt.',
         },
         period: { term: i.period, text: 'Wie viele Tage ab heute der Baustein vorausschaut, von 1 bis 14.' },
         seconds: {
@@ -588,14 +586,14 @@ export const th = {
         add: {
             term: i.socialAdd,
             text:
-                'Der Link zu einem Profil, etwa instagram.com/gemeinde; mit Enter kommt er in die Liste. Der Designer erkennt Zeichen und Name aus dem ' +
-                'Link, ohne Abfrage im Internet. Ein Baustein fasst höchstens 12 Profile.',
+                'Der Link zu einem Profil, etwa instagram.com/gemeinde; Enter nimmt ihn auf. Zeichen und Name erkennt der Designer am ' +
+                'Link, ohne Abfrage im Internet. Höchstens 12 Profile je Baustein.',
         },
         list: {
             intro: 'Die Profile in der Reihenfolge, in der sie erscheinen; zum Umsortieren ziehen.',
             items: [
                 { term: i.socialLink, text: 'Der Link zum Profil. Ändert man ihn, erkennt der Designer Zeichen und Name neu.' },
-                { term: i.socialLabel, text: 'Ersetzt den aus dem Link erkannten Namen, etwa durch „@gemeinde“. Bleibt das Feld leer, gilt der erkannte Name.' },
+                { term: i.socialLabel, text: 'Ersetzt den aus dem Link erkannten Namen, etwa durch „@gemeinde“.' },
             ],
         } satisfies HelpTopic,
         look: {
@@ -612,10 +610,10 @@ export const th = {
         address: {
             term: i.webAddress,
             text:
-                'Die Adresse der Seite im Rahmen oder ihr Einbettungscode. Sie gilt nach Enter oder beim Verlassen des Feldes; erst dann lädt die ' +
-                'Seite. Aus einem Einbettungscode („iframe“), wie ihn Karten, Umfragen oder Pinnwände anbieten, wird nur die Adresse übernommen. Viele ' +
-                'Seiten verbieten das Einbetten, auch manche Gemeinde-Website – dann bleibt der Rahmen leer oder zeigt einen Fehler; man sieht es ' +
-                'gleich auf der Folie. Die Seite wird nur gezeigt, nicht bedient. Ohne Netz bleibt der Rahmen leer.',
+                'Die Adresse der Seite oder ihr Einbettungscode („iframe“); davon wird nur die Adresse übernommen. Sie gilt nach Enter ' +
+                'oder beim Verlassen des Feldes. Viele Seiten verbieten das Einbetten, auch manche Gemeinde-Website: Dann bleibt der ' +
+                'Rahmen leer oder zeigt einen Fehler, schon hier auf der Folie. Die Seite lässt sich nicht bedienen und bleibt ohne Netz ' +
+                'leer.',
         },
         look: {
             intro: 'Wie groß die Seite im Rahmen erscheint.',
@@ -633,8 +631,7 @@ export const th = {
         content: {
             term: i.qrContent,
             text:
-                'Was der Code enthält, meist eine Adresse mit https://. Je kürzer der Inhalt, desto gröber das Muster – ' +
-                'und desto weiter weg kann man noch fotografieren.',
+                'Was der Code enthält, meist eine Adresse mit https://. Je kürzer der Inhalt, desto weiter weg kann man ihn fotografieren.',
         },
         look: {
             intro: 'Dunkel auf hell lesen alle Handykameras am sichersten.',
@@ -653,8 +650,8 @@ export const th = {
             {
                 term: i.showLogo,
                 text:
-                    'Zeigt das Logo aus den Gemeindeinfos von ChurchTools. Ist es auf dem Hintergrund schlecht zu sehen, nimmt „Logo wählen“ ein eigenes ' +
-                    'aus der Mediathek; „Logo zurücksetzen“ nimmt wieder das aus ChurchTools.',
+                    'Zeigt das Logo aus den Gemeindeinfos von ChurchTools. „Logo wählen“ nimmt ein eigenes aus der Mediathek, „Logo ' +
+                    'zurücksetzen“ wieder das aus ChurchTools.',
             },
         ],
     } satisfies HelpTopic,
@@ -674,7 +671,7 @@ export const th = {
     /** "Hintergrund" of the slide. */
     background: {
         intro:
-            'Was hinter allen Bausteinen der Folie liegt: eine Farbe, ein Verlauf oder ein Bild aus der Mediathek. Ein Bild füllt die ganze Folie, ' +
+            'Was hinter allen Bausteinen liegt: eine Farbe, ein Verlauf oder ein Bild aus der Mediathek. Ein Bild füllt die ganze Folie, ' +
             'Überstehendes wird abgeschnitten.',
     } satisfies HelpTopic,
 
@@ -690,13 +687,13 @@ export const th = {
         period: { term: i.period, text: 'Wie viele Tage ab heute die Liste vorausschaut, von 1 bis 366.' },
         count: {
             term: i.count,
-            text: 'Wie viele Termine die Liste höchstens zeigt, die nächsten zuerst. Für alle Termine des Zeitraums „Alle Termine, seitenweise“ einschalten.',
+            text: 'Wie viele Termine die Liste höchstens zeigt, die nächsten zuerst. Alle zeigt „Alle Termine, seitenweise“.',
         },
         showAll: {
             term: i.showAll,
             text:
-                'Zeigt jeden Termin des Zeitraums und blättert, wenn nicht alle auf eine Seite passen. Darunter steht die Zahl der Seiten; reicht die ' +
-                'Dauer der Folie nicht, läuft sie länger.',
+                'Zeigt jeden Termin des Zeitraums und blättert, wenn nötig; darunter steht die Zahl der Seiten. Reicht die Dauer der Folie ' +
+                'nicht, läuft sie länger.',
         },
         skipSoon: { term: i.skipSoonList, text: SKIP_SOON_TEXT },
         secondsPerPage: { term: i.secondsPerPage, text: 'Wie lange jede Seite stehen bleibt, bevor die Liste weiterblättert. Vorgegeben sind 10 Sekunden.' },
@@ -704,7 +701,6 @@ export const th = {
 
     /** "Räume zeigen für" of the appointment blocks. */
     roomsFor: {
-        intro: 'Für welche Kalender und Räume der gebuchte Raum genannt wird. Ein abgeschalteter Raum wird nur nicht genannt; der Termin bleibt in der ' +
-            'Liste.',
+        intro: 'Für welche Kalender und Räume der gebuchte Raum genannt wird. Der Termin bleibt in jedem Fall in der Liste.',
     } satisfies HelpTopic,
 };

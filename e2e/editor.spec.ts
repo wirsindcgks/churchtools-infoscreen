@@ -1907,7 +1907,7 @@ test('the text block explains itself: "Allgemein" from the head, one tab per sec
     // "Allgemein" opens with the sentence of the "+ Baustein" sheet; the tab names the topic, the panel does not repeat it.
     await expect(page.getByTestId('help-panel')).toContainText('Überschrift, Untertitel oder ein paar Zeilen.');
     await expect(page.getByTestId('help-panel').locator('h3')).toHaveCount(0);
-    await expect(page.getByTestId('help-panel')).toContainText('Doppelklick auf den Text');
+    await expect(page.getByTestId('help-panel')).toContainText('per Doppelklick auf der Folie');
     const tabs = await page.locator('[data-testid^="help-tab-"]').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
     expect(tabs).toEqual(['help-tab-general', 'help-tab-font', 'help-tab-frame-look', 'help-tab-arrange', 'help-tab-measures']);
     await expect(page.locator('[data-tip="Die Schriftgröße in Bildpunkten der Folie."]')).toHaveCount(1);

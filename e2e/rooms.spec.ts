@@ -400,7 +400,7 @@ test('without the type "Raum" the inspector points to the settings, where an adm
     await page.getByRole('checkbox', { name: /Gemeindezentrum/ }).check();
     await page.getByTestId('settings-save').click();
     // New rooms need new rights: a popup says so, it does not hide in a line below.
-    await expect(page.getByTestId('confirm-dialog')).toContainText('brauchen ihre Gruppen andere Rechte');
+    await expect(page.getByTestId('confirm-dialog')).toContainText('sehen die Änderung erst mit neuen Rechten');
     await page.getByTestId('confirm-ok').click();
     await expect(page.getByTestId('settings-saved')).toBeVisible();
     await expect(page.getByTestId('room-types-missing')).toHaveCount(0);
