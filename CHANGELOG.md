@@ -4,6 +4,22 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.81.0] – 2026-12-23
+
+### Geändert
+
+- **Einstellungen einheitlich aufgebaut** (Plan.md 150). Jede Seite zeigt zuerst kurz, worum es geht, dann die Auswahl.
+  Hintergründe stehen hinter „Mehr dazu“, Hinweise zum Datenschutz bleiben sichtbar.
+- **„Musiker“ übersichtlicher** (Plan.md 150). Drei Karten zeigen, wer steuert, was die Musiker außerdem dürfen und wo die
+  Handyseite liegt. „Proben“ und „Klicksteuerung“ kreuzt du jetzt direkt beim Bildschirm an. Bisherige Freigaben bleiben.
+- **Personenfelder kürzer** (Plan.md 150). Felder, die die Fernseher nicht sehen dürfen, stehen eingeklappt am Ende der
+  Liste.
+
+### Behoben
+
+- **Rote Hinweise im Dunkelmodus lesbar** (Plan.md 150). Bei „Datenschutz beachten“ und bei Fehlermeldungen stand weiße
+  Schrift auf hellem Rosa.
+
 ## [0.80.0] – 2026-12-23
 
 ### Neu
@@ -2524,6 +2540,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.81.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.81.0
 [0.80.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.80.0
 [0.79.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.79.0
 [0.78.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.78.1
