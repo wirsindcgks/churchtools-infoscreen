@@ -38,7 +38,8 @@ Mehr Bilder zeigt [**Der Designer in Bildern**](docs/Funktionen.md).
 
 - eine ChurchTools-Instanz, auf der **Extensions (Custom Modules)** freigeschaltet sind,
 - einen Administrator, der das Modul einmal einrichtet,
-- für jeden Bildschirm einen Fernseher oder Mini-PC mit aktuellem Browser im Kiosk-Modus.
+- für jeden Bildschirm einen Raspberry Pi oder Mini-PC mit aktuellem Browser im Kiosk-Modus (der eingebaute Browser
+  eines Smart-TVs ist oft zu alt).
 
 ## Loslegen
 

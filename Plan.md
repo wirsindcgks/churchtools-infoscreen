@@ -37,6 +37,9 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 21. **Liedblatt: deutsche Akkorde und Überschriften** (Punkt 143) – veröffentlicht mit `v0.78.0`. Offen: an einem Lied mit deutscher ChordPro-Datei am Bühnenmonitor ansehen.
 22. **Zeitregeln über Mitternacht** (Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
 23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen veröffentlicht mit `v0.78.1`. Offen: Durchsicht des Nutzers.
+24. **Veröffentlichen ohne Verlust** (Punkt 147) – Änderungen während des Veröffentlichens gingen verloren; behoben am 2026-12-23, unveröffentlicht.
+25. **Handyseite: weniger Anfragen** (Punkt 148) – im Gottesdienst reichen sieben Handys im selben WLAN bis an das Anfragelimit (G16). Gemessen, Lösungsweg steht (Stücke A bis C). Offen: Freigabe des Nutzers, dann bauen.
+26. **Aus der Analyse** (Punkt 149) – die übrigen Befunde aus [`docs/analyse.md`](docs/analyse.md), nach Rang; keiner ist begonnen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -670,6 +673,41 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Zweite Runde** *(Nutzer, 2026-12-23: „so gekürzt werden, dass ehrenamtliche sie auch lesen“, Hintergründe in ein Admin-Dokument)*: Neu ist `docs/Administration.md` mit allem zum Nachschlagen (Personen, Sicherheitslevel, Musiker, Handyseite, Liedblatt-Dateien, Bedienung am Gerät, gesperrte Rechte). `docs/Einrichtung.md` zeigt nur noch den Weg, `docs/Funktionen.md` nur noch, was ein Gestalter wissen will.
     - **Sicherheitslevel geklärt** (Nachtrag zu G73, Sicherheitsstufen je Gemeinde): Der Fernseher sieht Felder bis zu dem Level, das der Administrator ihm gibt. „Bis Stufe 1“ stammte aus der Zeit, als der Assistent das Recht selbst vergab. Oberfläche und Anleitungen sagen jetzt „Sicherheitslevel“ wie ChurchTools.
     - **Nebenbei gefunden und behoben am 2026-12-23, veröffentlicht mit `v0.78.1`:** Ein Baustein konnte den Knopf „Bereich füllen“ verdecken (Klicktest, Startwert 1, Baustein „Liedblatt“ am Handy). Betroffen war jede Breite: Ein Baustein, der über die Mitte eines leeren Bereichs ragt, lag darüber, ein bildschirmfüllender Hintergrund immer. Der Knopf liegt jetzt über den Bausteinen; steht dort ein Griff des gewählten Bausteins, geht der Griff vor.
+
+147. **Veröffentlichen ohne Verlust** *(gefunden bei der Analyse am 2026-12-23, [`docs/analyse.md`](docs/analyse.md) C1; Nutzer: „Behebe den Datenverlust beim Veröffentlichen, mit Test“)*. **Gebaut am 2026-12-23, unveröffentlicht.** Der Editor merkte sich nach dem Schreiben den Stand auf der Bühne als veröffentlicht, nicht den geschriebenen. Was in diesen Sekunden geändert wurde, stand weder auf den Bildschirmen noch im Entwurf, und der Editor meldete „Veröffentlicht“.
+    - **Jetzt** hält `publish()` den Stand vor dem Schreiben fest und nimmt nur ihn als veröffentlicht. Spätere Änderungen bleiben offen und werden als Entwurf gesichert; der Status springt dann nicht auf „Veröffentlicht“.
+    - **Zwei verwandte Fälle mitbehoben:** Nach einem gescheiterten Veröffentlichen sichert der Entwurf sofort weiter, nicht erst mit der nächsten Änderung. Wer währenddessen eine andere Präsentation öffnet, verliert deren Entwurf nicht mehr.
+    - Vier Tests in `editor-store.test.ts`; alle vier scheitern am alten Code.
+
+148. **Handyseite: weniger Anfragen im Gottesdienst** *(Analyse C2, Nutzer am 2026-12-23: „genauer analysieren und eine Lösung finden“)*. **Lösungsweg steht, nicht gebaut.**
+    - **Gemessen** *(2026-12-23, Unit-Test mit gestellter Uhr, gezählt über eine Minute; keine Instanz)*:
+
+      | Handyseite | Stand | Wahl | Ablauf | zusammen je Minute |
+      | --- | --- | --- | --- | --- |
+      | Gottesdienst mit Bildschirm, auch im Lesemodus | 20 | 24 | 24 | **68** |
+      | Gottesdienst ohne freigegebenen Bildschirm | – | 24 | 24 | 48 |
+      | Probe | 20 | 24 | – | 44 |
+      | Gottesdienst, Seite verdeckt | – | 24 | 24 | 48 |
+      | Gottesdienst, jede Antwort `429` | 20 | 24 | 24 | 68 |
+
+    - **Was das heißt:** Von den 600 je Minute und Adresse (G16, Anfragelimit) braucht der Bühnenmonitor rund 90 (aus dem Takt gerechnet). Es bleiben gut 500, das sind **sieben Handys**. Handys im Mobilfunk zählen nicht mit. Beim achten bekommen alle im WLAN `429`; der Bühnenmonitor wartet dann 60 Sekunden, die Handys fragen unvermindert weiter und halten die Sperre aufrecht.
+    - **Ursache:** Jedes Handy holt sich drei Dinge selbst, die der Bildschirm schon kennt: Ablauf, Wahl und seinen Stand.
+    - **A – Rücksicht:** Nach `429` wartet die Seite wie der Player (`retryAfterMs`, mindestens 60 Sekunden, mit Streuung); verdeckt fragt sie nicht; außerhalb der Zeit um den Termin (`pollableEvents`) fragt sie den Ablauf nicht ab. Das begrenzt den Schaden, hebt die Zahl der Handys aber nicht.
+    - **B – Der Bildschirm sagt alles in einem Wert:** Der Player schreibt in seinen Stand (`PositionDoc`, Kategorie `status`) zusätzlich die Position des Ablaufs und den gezeigten Liedteil, nur bei Änderung. Das Handy liest dann alle 2,5 Sekunden nur noch diesen einen Wert: **24 statt 68 je Minute, also rund 20 Handys statt sieben.** Kein neues Recht, kein Schema (der Wert ist keines). Meldet der Bildschirm die neuen Felder nicht (ältere Version, aus), liest die Seite wie bisher.
+    - **C – Probe ebenso:** Lied und Teil der Probe mit in den Stand, damit auch dort eine Abfrage reicht (24 statt 44).
+    - **Preis von B:** Wer mitliest, sieht einen neuen Teil im Mittel nach rund 2 statt gut 1 Sekunde, weil er den Umweg über den Bildschirm nimmt. Wer selbst tippt, sieht den eigenen Tipp weiter sofort.
+    - **Verworfen:** nur seltener fragen (für 20 Handys bräuchte es rund 7 Sekunden Abstand, zu träge zum Mitspielen); Handys teilen sich die Antworten (ginge nur mit eigenem Server).
+    - **Nicht gedeckt:** Ohne freigegebenen Bildschirm bleibt es bei zwei Abfragen (48). Die Anleitung empfiehlt dann, den Bühnenmonitor freizugeben.
+    - **Tests:** Anfragen je Minute zählen wie oben und als Grenze festhalten; `429`; verdeckt; Bildschirm ohne die neuen Felder; Tipp, den der Bildschirm noch nicht bestätigt hat. Danach mit mehreren Handys auf der Testinstanz.
+
+149. **Aus der Analyse** *(2026-12-23, [`docs/analyse.md`](docs/analyse.md) mit Belegen; Nutzer: „Den Rest mitnehmen“)*. Kürzel wie im Bericht. Entschieden ist nur die Geräteempfehlung.
+    - **Ältere Fernseher (B1) – entschieden (Nutzer, 2026-12-23):** Empfohlen werden Mini-PC oder Raspberry Pi; Einrichtungsanleitung und README sagen es und nennen Chrome 111 als Mindeststand. Kein Umbau für alte Fernseh-Browser.
+    - **Klein, zuerst:** Kachel zeigt eine falsche Geräteuhr (C3); Fehler in einem Baustein abfangen und mit dem Lebenszeichen melden (C6); der jüngste Datenabruf des Players gewinnt (C4); der Editor sagt, wenn ein Baustein nicht lesbar war (C5); „Folie ist zu voll“ mit Namen statt Kennung (B4); Schriftadressen auf die eigene Instanz prüfen (C8).
+    - **Tests bei jedem PR (T1):** der Klicktest in Kurzform, dann fünf feste Abläufe gegen die erfundene Gemeinde. Gehört zur Teststrategie (Punkt 60).
+    - **Zeitraum je Folie (D1):** „Zeigen von … bis …“, abgelaufene blass in der Folienleiste.
+    - **Dokumente (T2):** `AGENTS.md` auf den heutigen Stand, `Plan.md` kürzer.
+    - **Werkzeuge (T3 bis T7):** Hinweise auf Updates, Node-Version festlegen, CI nicht doppelt, Abhängigkeiten bereinigen.
+    - **Später:** letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
 
 ### Verzeichnis der erledigten Punkte
 

@@ -38,8 +38,10 @@ flowchart LR
   ChurchTools anfragen.
 - **Ein Administrator-Konto**, das Berechtigungen und Gruppen verwalten darf. Fehlende Rechte nennt die
   Einstellungsseite ([Einzelheiten](Rechte.md#churchtools-selbst--nur-für-administratoren)).
-- **Pro Fernseher ein Gerät mit Browser**, das dauerhaft im Vollbild eine Webseite zeigt, etwa ein Raspberry Pi,
-  ein Mini-PC oder ein Smart-TV mit Kiosk-Browser.
+- **Pro Fernseher ein Raspberry Pi oder Mini-PC** mit aktuellem Chrome oder Chromium, der dauerhaft im Vollbild eine
+  Webseite zeigt. Damit läuft der Infoscreen am besten.
+- **Vom eingebauten Browser eines Smart-TVs raten wir ab.** Er ist oft veraltet und bekommt meist keine Updates; der
+  Bildschirm bleibt dann leer oder zeigt nicht alles. Nötig ist mindestens Chrome 111.
 
 ---
 
