@@ -144,6 +144,8 @@ export const useEditorStore = defineStore('editor', () => {
     /** The time of a publish that broke off (see `PartialPublishError`), for the next try. */
     let attemptAt: string | undefined;
     let draftTimer: ReturnType<typeof setTimeout> | null = null;
+    /** Unused slides being deleted after a publish; the next publish waits for it. */
+    let tidying: Promise<void> = Promise.resolve();
     let draftSaving: Promise<void> | null = null;
     let lastDraftStart = 0;
     /** Each slide as last loaded or published, as JSON – what `publish()` compares to write only changed slides. */
@@ -1598,6 +1600,8 @@ export const useEditorStore = defineStore('editor', () => {
         clearDraftTimer();
         if (draftSaving) await draftSaving;
         clearDraftTimer();
+        // A slide brought back by undo must not be written while it is still being deleted.
+        await tidying;
         try {
             // The playlist and its slides – screens and schedules stay as they are (Plan.md, F).
             // Only changed slides are written: a linked slide may have been published from another playlist since.
@@ -1658,6 +1662,8 @@ export const useEditorStore = defineStore('editor', () => {
                 scheduleDraft();
             }
         }
+        // Slides removed now or, too fresh then, before. Only here: until it was dropped, the draft itself could still list them.
+        tidying = repository.value.tidySlides();
         return true;
     }
 

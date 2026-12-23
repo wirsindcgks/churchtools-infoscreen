@@ -6,6 +6,7 @@
 import { httpStatus } from '../ct/client';
 import { tr } from '../i18n/repository';
 import {
+    NewerDataError,
     readDraft,
     SchemaTooNewError,
     serialize,
@@ -265,6 +266,24 @@ export class DraftStore {
         } catch (error) {
             if (!missingRight(error)) throw error;
             return [];
+        }
+    }
+
+    /**
+     * Every slide a draft lists or holds. Null when that cannot be told – no category to see, no right on it, a draft that
+     * cannot be read or that a newer build wrote: whoever deletes slides must then leave them all.
+     */
+    async slideIdsInUse(): Promise<Set<string> | null> {
+        try {
+            const categoryId = await this.categoryId();
+            if (categoryId === null) return null;
+            const { entries, issues } = await this.readEntries(categoryId);
+            if (issues.length) return null;
+            this.kv.assertWritable(categoryId, entries.map((e) => e.value.id));
+            return new Set(entries.flatMap(({ doc }) => (doc.kind === 'playlist-draft' ? doc.slideIds : [doc.slide.id])));
+        } catch (error) {
+            if (missingRight(error) || error instanceof NewerDataError) return null;
+            throw error;
         }
     }
 

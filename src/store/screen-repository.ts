@@ -107,7 +107,7 @@ const INTERACTION_DEFAULTS = {
 } as const;
 const INTERACTION_KEYS = Object.keys(INTERACTION_DEFAULTS) as (keyof typeof INTERACTION_DEFAULTS)[];
 
-/** Orphans younger than this may belong to a save in progress and are kept. */
+/** Unused slides younger than this may belong to a save in progress and are kept. */
 export const ORPHAN_GRACE_MS = 60 * 60 * 1000;
 
 export class ScreenNotFoundError extends Error {
@@ -1383,7 +1383,9 @@ export class ScreenRepository {
         };
         if (bundle.playlist.banner) playlist.banner = stampBanner(stored.doc.banner, bundle.playlist.banner, options.updatedBy, now);
         const changed = options.changedSlideIds ? new Set(options.changedSlideIds) : null;
-        const toWrite = bundle.slides.filter((doc) => !changed || changed.has(doc.id));
+        const storedSlides = await this.valueIdsById('slides');
+        // One missing in the store is written as well: another designer may have removed it from the last playlist showing it.
+        const toWrite = bundle.slides.filter((doc) => !changed || changed.has(doc.id) || !storedSlides.has(doc.id));
 
         const screens = running.screens.map((s) => s.doc);
         const others = running.playlists.filter((p) => p.doc.id !== bundle.playlist.id);
@@ -1410,7 +1412,6 @@ export class ScreenRepository {
         const text = serialize(playlist);
 
         const ids = await this.ensureCategories();
-        const storedSlides = await this.valueIdsById('slides');
         this.kv.assertWritable(ids.playlists, [stored.valueId]);
         this.kv.assertWritable(ids.slides, toWrite.map((doc) => storedSlides.get(doc.id)));
         const written: string[] = [];
@@ -1509,7 +1510,7 @@ export class ScreenRepository {
         return saved;
     }
 
-    /** Deletes a playlist no screen shows; its slides go with the next tidy-up unless another playlist shows them. */
+    /** Deletes a playlist no screen shows, its draft, and the slides no other playlist and no draft lists. */
     async deletePlaylist(id: string): Promise<void> {
         const running = await this.readRunningScreens();
         const stored = running.playlists.find((p) => p.doc.id === id);
@@ -1528,6 +1529,7 @@ export class ScreenRepository {
         } catch (error) {
             console.warn('Der Entwurf der Präsentation konnte nicht verworfen werden:', error);
         }
+        await this.tidySlides();
     }
 
     /**
@@ -1810,7 +1812,7 @@ export class ScreenRepository {
         return uses;
     }
 
-    /** Removes only the index; playlists and slides become orphans for {@link collectOrphans}. */
+    /** Removes only the index; playlists are content of their own and stay with their slides (schema 1.4). */
     async deleteScreen(slug: string): Promise<void> {
         const ids = await this.ensureCategories();
         const { docs } = await this.readScreens();
@@ -1821,32 +1823,43 @@ export class ScreenRepository {
     }
 
     /**
-     * Not called yet: it deletes for good, and a draft may still list a slide that left the published playlist.
-     * Deletes slides no playlist references and the schedules of deleted
-     * screens. Playlists stay even when no screen shows them (schema 1.4):
-     * they are content in their own right and go only when deleted.
-     * Orphans younger than the grace period are kept: they may have been
-     * written by a save whose last write has not happened yet.
+     * Deletes for good the slides that no playlist and no draft lists any more (Plan.md 141, decided by the user on
+     * 2026-12-23); gives their number. In doubt it deletes nothing: when a playlist, a screen or a draft cannot be read, or the
+     * drafts cannot be seen at all, any slide might still be needed.
+     * Slides written within the grace period stay until the next time: their playlist may not have been written yet.
      */
-    async collectOrphans(now = new Date()): Promise<{ playlists: number; slides: number }> {
+    async deleteUnusedSlides(now = new Date()): Promise<number> {
         const ids = await this.ensureCategories();
-        const running = await this.readRunningScreens();
-        // An unreadable screen or schedule might reference anything.
-        if (running.issues.length) return { playlists: 0, slides: 0 };
-        const screens = running.screens;
-        const playlists = { docs: running.playlists };
+        // The slides first, what refers to them after: a slide taken over in between then still counts as used.
         const slides = await this.readSlides();
+        const inDrafts = await this.drafts.slideIdsInUse();
+        if (!inDrafts) return 0;
+        const running = await this.readRunningScreens();
+        if (running.issues.length) return 0;
+        const used = new Set([...inDrafts, ...running.playlists.flatMap((p) => p.doc.slideIds)]);
+        const isOld = (doc: SlideDoc) => !doc.updatedAt || now.getTime() - Date.parse(doc.updatedAt) > ORPHAN_GRACE_MS;
+        const unused = slides.docs.filter((s) => !used.has(s.doc.id) && isOld(s.doc));
+        if (!unused.length) return 0;
+        this.kv.assertWritable(ids.playlists, running.playlists.map((p) => p.valueId));
+        this.kv.assertWritable(ids.slides, unused.map((s) => s.valueId));
+        for (const s of unused) await this.kv.deleteValue(ids.slides, s.valueId);
+        // Someone may have published one of them while they were being deleted, finding it still there: it comes back.
+        const listed = new Set((await this.readPlaylistCategory()).playlists.flatMap((p) => p.doc.slideIds));
+        const again = unused.filter((s) => listed.has(s.doc.id));
+        if (again.length) {
+            const stored = await this.valueIdsById('slides');
+            for (const { doc } of again) if (!stored.has(doc.id)) await this.kv.createValue(ids.slides, serialize(doc));
+        }
+        return unused.length - again.length;
+    }
 
-        const isOld = (doc: AnyDoc) => !doc.updatedAt || now.getTime() - Date.parse(doc.updatedAt) > ORPHAN_GRACE_MS;
-        const usedSlides = new Set(playlists.docs.flatMap((p) => p.doc.slideIds));
-        const deadSlides = slides.docs.filter((s) => !usedSlides.has(s.doc.id) && isOld(s.doc));
-
-        // The schedule of a deleted screen goes with it; it counts as a playlist-category value.
-        const screenIds = new Set(screens.map((s) => s.doc.id));
-        const deadSchedules = running.schedules.filter((s) => !screenIds.has(s.doc.screenId) && isOld(s.doc));
-        for (const s of deadSchedules) await this.kv.deleteValue(ids.playlists, s.valueId);
-        for (const s of deadSlides) await this.kv.deleteValue(ids.slides, s.valueId);
-        return { playlists: 0, slides: deadSlides.length };
+    /** {@link deleteUnusedSlides} after something else that did succeed: a failure is no reason to report that as failed. */
+    async tidySlides(): Promise<void> {
+        try {
+            await this.deleteUnusedSlides();
+        } catch (error) {
+            console.warn('Nicht mehr verwendete Folien konnten nicht gelöscht werden:', error);
+        }
     }
 
     private checkReferences(screen: ScreenDoc, playlists: PlaylistDoc[], slides: SlideDoc[]): void {
