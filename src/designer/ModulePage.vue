@@ -7,6 +7,7 @@
 import { ref } from 'vue';
 import { LOCALE } from '../i18n/player';
 import ModuleSidebar from './ModuleSidebar.vue';
+import RightsPendingCard from './RightsPendingCard.vue';
 import { useOffsetTop } from './useOffsetTop';
 
 /**
@@ -27,6 +28,7 @@ const top = useOffsetTop(root);
             <ModuleSidebar />
             <main class="content"><slot /></main>
         </div>
+        <RightsPendingCard />
     </div>
 </template>
 
@@ -60,6 +62,10 @@ const top = useOffsetTop(root);
     border-radius: var(--d-radius-lg);
     background: var(--d-surface);
     box-shadow: var(--d-shadow-card);
+}
+/* Room to scroll the last rows out from under the floating card (Plan.md 146): its height and the gap below it. */
+.module-page:has(.rights-card) .content {
+    padding-bottom: 220px;
 }
 .content :deep(.d-card) {
     border-color: var(--d-edge);

@@ -40,9 +40,48 @@ function stored(): boolean | null {
     }
 }
 
-/** Sets the answer and keeps it for the session; the settings page calls it with what its own reckoning found. */
-export function setRightsPending(value: boolean): void {
+const SNOOZE_KEY = 'infoscreen-designer:rights-later';
+
+/** The local day, so „Später" holds until midnight where the person sits. */
+const today = (): string => new Date().toDateString();
+
+function readSnoozed(): boolean {
+    try {
+        return window.localStorage.getItem(SNOOZE_KEY) === today();
+    } catch {
+        return false;
+    }
+}
+
+/** True once „Später" was chosen today in this browser: the card (`RightsPendingCard.vue`) rests, the dot stays. */
+export const rightsSnoozed = ref<boolean>(readSnoozed());
+
+export function snoozeRights(): void {
+    rightsSnoozed.value = true;
+    try {
+        window.localStorage.setItem(SNOOZE_KEY, today());
+    } catch {
+        // Blocked storage: the card comes back with the next visit, nothing worse.
+    }
+}
+
+/** Done: whatever comes up next is new and may show again the same day. */
+function clearSnooze(): void {
+    rightsSnoozed.value = false;
+    try {
+        window.localStorage.removeItem(SNOOZE_KEY);
+    } catch {
+        // Blocked storage: nothing was kept.
+    }
+}
+
+/**
+ * Sets the answer and keeps it for the session; the settings page calls it with what its own reckoning found.
+ * `known` false: nothing could be worked out – no dot, but „Später" stands, for nothing was settled.
+ */
+export function setRightsPending(value: boolean, known = true): void {
     rightsPending.value = value;
+    if (!value && known) clearSnooze();
     try {
         window.sessionStorage.setItem(KEY, JSON.stringify({ value, at: Date.now() }));
     } catch {
@@ -50,11 +89,11 @@ export function setRightsPending(value: boolean): void {
     }
 }
 
-/** Reads what the button reads; any failure means no dot. */
-async function compute(): Promise<boolean> {
-    if (!(await isAdministrator())) return false;
+/** Reads what the button reads; null where that gives no answer (no administrator, demo, no catalogue, locked rights). */
+async function compute(): Promise<boolean | null> {
+    if (!(await isAdministrator())) return null;
     const handle = await getRepository();
-    if (handle.demo) return false;
+    if (handle.demo) return null;
     const repository = handle.repository;
     // Like SetupView.vue (arrival): the same reads, the categories only looked up.
     const [groups, settings, wikiCategories, calendars, publicCalendars, resources, usedRooms, roomsAtAppointments, serviceCalendarIds, agendaCalendarIds, agendaServiceGroupIds, serviceGroups, songsheet, visible, statusId, controlId, draftsId, changelogId, catalog, screenList] =
@@ -80,14 +119,14 @@ async function compute(): Promise<boolean> {
             loadAuthCatalog().catch(() => null),
             repository.listScreens(),
         ]);
-    if (!catalog) return false;
+    if (!catalog) return null;
     const categories = {
         ...visible,
         ...(statusId === null ? {} : { status: statusId }),
         ...(draftsId === null ? {} : { drafts: draftsId }),
         ...(changelogId === null ? {} : { changelog: changelogId }),
     };
-    if ((Object.keys(CATEGORIES) as CategoryKey[]).some((k) => categories[k] === undefined)) return false;
+    if ((Object.keys(CATEGORIES) as CategoryKey[]).some((k) => categories[k] === undefined)) return null;
 
     const publicIds = publicCalendars.map((c) => c.id);
     const publicSet = new Set(publicIds);
@@ -141,13 +180,15 @@ async function compute(): Promise<boolean> {
         settings?.peopleDeviceIds ?? [],
         await readLocks(),
     );
-    return !refreshIsEmpty(state.groups) && state.blocked.length === 0;
+    return state.blocked.length ? null : !refreshIsEmpty(state.groups);
 }
 
 let running: Promise<void> | null = null;
 
 /** Fills `rightsPending`: from the session while it is fresh, else by reading. Concurrent calls share one run. */
 export function checkRightsPending(): Promise<void> {
+    // A tab left open over midnight: „Später" was for yesterday.
+    rightsSnoozed.value = rightsSnoozed.value && readSnoozed();
     running ??= run().finally(() => (running = null));
     return running;
 }
@@ -159,7 +200,8 @@ async function run(): Promise<void> {
             rightsPending.value = known;
             return;
         }
-        setRightsPending(await compute());
+        const found = await compute();
+        setRightsPending(found ?? false, found !== null);
     } catch (e) {
         console.warn('Hinweis „Rechte aktualisieren" nicht ermittelt:', e);
         rightsPending.value = false;

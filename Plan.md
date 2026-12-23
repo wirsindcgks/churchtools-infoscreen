@@ -37,6 +37,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 21. **Liedblatt: deutsche Akkorde und Überschriften** (Punkt 143) – veröffentlicht mit `v0.78.0`. Offen: an einem Lied mit deutscher ChordPro-Datei am Bühnenmonitor ansehen.
 22. **Zeitregeln über Mitternacht** (Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
 23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen veröffentlicht mit `v0.78.1`. Offen: Durchsicht des Nutzers.
+24. **Hinweis, wenn „Rechte aktualisieren“ nötig ist** (Punkt 146) – gebaut am 2026-12-23, unveröffentlicht. Offen: Durchsicht des Nutzers, dann nach dem nächsten Update auf der Instanz sehen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -670,6 +671,11 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Zweite Runde** *(Nutzer, 2026-12-23: „so gekürzt werden, dass ehrenamtliche sie auch lesen“, Hintergründe in ein Admin-Dokument)*: Neu ist `docs/Administration.md` mit allem zum Nachschlagen (Personen, Sicherheitslevel, Musiker, Handyseite, Liedblatt-Dateien, Bedienung am Gerät, gesperrte Rechte). `docs/Einrichtung.md` zeigt nur noch den Weg, `docs/Funktionen.md` nur noch, was ein Gestalter wissen will.
     - **Sicherheitslevel geklärt** (Nachtrag zu G73, Sicherheitsstufen je Gemeinde): Der Fernseher sieht Felder bis zu dem Level, das der Administrator ihm gibt. „Bis Stufe 1“ stammte aus der Zeit, als der Assistent das Recht selbst vergab. Oberfläche und Anleitungen sagen jetzt „Sicherheitslevel“ wie ChurchTools.
     - **Nebenbei gefunden und behoben am 2026-12-23, veröffentlicht mit `v0.78.1`:** Ein Baustein konnte den Knopf „Bereich füllen“ verdecken (Klicktest, Startwert 1, Baustein „Liedblatt“ am Handy). Betroffen war jede Breite: Ein Baustein, der über die Mitte eines leeren Bereichs ragt, lag darüber, ein bildschirmfüllender Hintergrund immer. Der Knopf liegt jetzt über den Bausteinen; steht dort ein Griff des gewählten Bausteins, geht der Griff vor.
+
+146. **Hinweis, wenn „Rechte aktualisieren“ nötig ist** *(Nutzer, 2026-12-23: „ein Popup …, das kommt, wenn in den Einstellungen etwas offen ist“)*. **Gebaut am 2026-12-23, unveröffentlicht.** Der Punkt am Menüpunkt „Einstellungen“ (Archiv Punkt 122) wird leicht übersehen.
+    - **Was:** eine Karte unten rechts, am Handy über die Breite, mit „Zu den Einstellungen“ und „Später“ (`RightsPendingCard.vue`). Sie sperrt die Seite nicht. Nur für Administratoren, nicht im Editor und nicht in den Einstellungen.
+    - **Wann:** dieselbe Rechnung wie der Punkt (`src/setup/pending.ts`), keine weitere Abfrage. „Später“ gilt im Browser bis Mitternacht; ist zwischendurch alles erledigt und kommt Neues dazu, erscheint sie wieder.
+    - **Bewusst nicht dabei:** die übrigen Hinweise auf den Karten der Einstellungen („N zu prüfen“, kein Raumtyp). Sie bräuchten die ganze Rechteprüfung auf jeder Seite, und manche sind Entscheidungen, keine Aufgaben.
 
 ### Verzeichnis der erledigten Punkte
 
