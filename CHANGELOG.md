@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.79.0] – 2026-12-23
+
+### Neu
+
+- **Hinweis, wenn „Rechte aktualisieren“ nötig ist** (Plan.md 146). Administratoren sehen dann unten rechts eine Karte, etwa
+  nach einem Update oder wenn ein Bildschirm neue Rechte braucht. „Zu den Einstellungen“ führt direkt zu „Gruppen und
+  Rechte“, „Später“ blendet die Karte bis zum nächsten Tag aus. Der Punkt am Menüpunkt „Einstellungen“ bleibt.
+
 ## [0.78.1] – 2026-12-23
 
 ### Geändert
@@ -2493,6 +2501,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.79.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.79.0
 [0.78.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.78.1
 [0.78.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.78.0
 [0.77.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.1
