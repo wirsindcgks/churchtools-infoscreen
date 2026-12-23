@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.78.1] – 2026-12-23
+
+### Geändert
+
+- **Entfernte Folien werden wirklich gelöscht** (Plan.md 141). Bisher blieben sie für immer gespeichert. Jetzt gehen sie
+  beim Veröffentlichen, wenn keine andere Präsentation und kein Entwurf sie enthält; eben erst gespeicherte bei einem
+  späteren Veröffentlichen. Auch früher entfernte Folien verschwinden dabei endgültig. Solange der Editor offen ist, holt
+  „Rückgängig“ eine Folie zurück.
+
+### Behoben
+
+- **„Bereich füllen“ immer erreichbar** (Plan.md 145). Ein Baustein, der über die Mitte eines leeren Bereichs ragt, etwa
+  ein Hintergrund über die ganze Folie, verdeckte den Knopf „+“. Jetzt liegt der Knopf darüber.
+
 ## [0.78.0] – 2026-12-23
 
 ### Neu
@@ -2479,6 +2493,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.78.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.78.1
 [0.78.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.78.0
 [0.77.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.1
 [0.77.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.0
