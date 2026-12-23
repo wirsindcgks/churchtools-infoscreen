@@ -63,7 +63,7 @@ Die Kategorie **Steuerung** steht nicht in der Tabelle:
 
 - Das Gerät bekommt dort „Kategorien sehen" und „Daten in Kategorie sehen", sobald ein Baustein „Liedblatt" gezeigt
   wird **oder** Bildschirme für Proben vom Handy (Einstellungen → Musiker) oder für die Klicksteuerung freigegeben sind.
-  Fällt das weg, nimmt „Rechte aktualisieren" die Rechte zurück.
+  Fällt alles davon weg, nimmt „Rechte aktualisieren" die Rechte zurück.
 - Gestalter bekommen dasselbe Leserecht, sobald Bildschirme für Proben freigegeben sind, und behalten es; es schadet
   ihnen nicht.
 

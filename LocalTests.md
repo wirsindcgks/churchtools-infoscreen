@@ -224,6 +224,7 @@ holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter 
    Merge-Commit auf `main` taggen:
 
    ```sh
+   git checkout main && git pull
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```

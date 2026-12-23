@@ -28,11 +28,11 @@ Jeder Fernseher ist eine Kachel mit seinem aktuellen Bild und der Angabe **„on
 Präsentation im Editor; Adresse und Zeitplan stecken im Menü „…". Während einer Probe vom Handy steht dort **„Probe:
 <Präsentation> bis 19:30, von <Name>"**, solange der Fernseher sie zeigt.
 
-Mit Touch-Bedienung oder Maus lässt sich ein Bildschirm unter „…“ → „Einstellungen“ → „Bedienung“ (auch über
+Einen Bildschirm mit Touch oder Maus kann ein Administrator unter „…“ → „Einstellungen“ → „Bedienung“ (auch über
 **Einstellungen → Adressen der Bildschirme → „Einstellungen des Bildschirms“**) **interaktiv** schalten: Tippen oder Klicken
 links blättert zurück, rechts vor; nach der Wartezeit (Vorgabe 30 Sekunden) ohne Eingabe läuft die Präsentation von selbst
-weiter. Die Pfeile sind immer sichtbar oder erscheinen erst nach dem ersten Tippen. Blättert eine Folie Seiten (Beiträge,
-Gruppen, Personen, Termine, Räume, Galerie), blättert ein Tippen erst die Seiten (mehrere Bausteine gemeinsam), an der
+weiter. Die Pfeile sind immer sichtbar oder erscheinen erst nach dem ersten Tippen. Hat eine Folie blätternde Bausteine
+(Beiträge, Gruppen, Personen, Termine, Räume, Galerie), blättert ein Tippen erst die Seiten (mehrere Bausteine gemeinsam), an der
 letzten bzw. ersten Seite die Folie. Bildschirme ohne Eingabegerät bleiben aus.
 
 Unter „Bedienung“ gibt es außerdem **„Presenter am Gerät“**: Ein Presenter (USB oder Bluetooth), der am Gerät dieses
@@ -162,7 +162,7 @@ oder `.txt`-Datei. Weicht die Tonart des Arrangements von der der Datei ab (beid
 - Die Schrift ist für das ganze Lied gleich groß: so, dass sein größter Teil gerade passt – höchstens doppelt so groß wie
   unter „Schrift“ eingestellt, kleiner nur, wenn es nicht anders passt.
 
-**Liedablauf:** Kürzel wie „V1, C, V2, C, B, B, C“ (Strophe, Refrain, Bridge, „Pre“, „Intro“, „Tag“, „Schluss“ …) aus der
+**Liedablauf:** Der Baustein liest Kürzel wie „V1, C, V2, C, B, B, C“ (Strophe, Refrain, Bridge, „Pre“, „Intro“, „Tag“, „Schluss“ …) aus der
 **Bemerkung am Lied-Punkt** im Ablaufplan, sonst aus der **Beschreibung des Arrangements**. „Weiter“ folgt dann dieser
 Reihenfolge samt Wiederholungen; derselbe Teil zweimal hintereinander ist ein Schritt („Bridge 2×“). Teile, die nicht
 vorkommen, stehen auf dem Handy unter „Nicht im Ablauf“ zum spontanen Hinspringen.
@@ -349,7 +349,7 @@ dieses Lied gibt es keinen Text zum Mitlesen – vielleicht nur als PDF.“ Am T
 - Ein Lied bleibt dagegen stehen: Am letzten Teil geht Vor nicht zum nächsten Lied, am ersten geht Zurück nicht weiter. Der
   Knopf ist grau wie die anderen ausgegraut (nicht abgedunkeltes Blau), unter den Kacheln steht „Letzter Teil“. Das nächste
   Lied kommt über „Danach“ oder mit dem Ablauf.
-- Auf einer Folie einer Präsentation per Klick führt die Zeile **„Nächste Folie: <Name> ›“** weiter.
+- Steht das Lied auf einer Folie einer Präsentation per Klick, führt darunter die Zeile **„Nächste Folie: <Name> ›“** weiter.
 - Auf Folien bleiben die Knöpfe bedienbar: Ob ein blätternder Baustein noch eine Seite hat, weiß nur der Bildschirm.
 
 ```mermaid

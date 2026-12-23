@@ -135,7 +135,7 @@ Der Baustein **„Personen“** zeigt Karten mit Name, Bild und ausgewählten An
 Zimmernummern auf einer Freizeit. Er zeigt die Mitglieder **vorhandener Gruppen, die ein Administrator freigegeben
 hat** ([siehe unten](#eine-vorhandene-gruppe-zeigen)), oder einer **eigenen Gruppe „Infoscreen-People"**:
 
-- **Eigene Gruppe auf Wunsch:** unter **Einstellungen → Personen auf Bildschirmen** mit **„Eigene Gruppe
+- **Eigene Gruppe auf Wunsch:** Unter **Einstellungen → Personen auf Bildschirmen** gibt es **„Eigene Gruppe
   „Infoscreen-People" anlegen lassen"**, sobald der Assistent die Gruppen des Infoscreens eingerichtet hat. Die Geräte
   werden dort **automatisch Mitglied**, ein Recht an der Standardrolle gilt so für alle Geräte, ohne Aufnehmen von Hand.
   Nach einer Vorschau legt der Assistent nur diese Gruppe an, gibt der Gerätegruppe das Recht auf sie, nimmt die Geräte
@@ -157,8 +157,8 @@ hat** ([siehe unten](#eine-vorhandene-gruppe-zeigen)), oder einer **eigenen Grup
   bestimmt. Fehlt es, bleiben die Felder leer; die Prüfung der Gerätegruppe nennt das als Hinweis, nicht als Warnung.
 - **E-Mail-Adressen und andere Kontaktdaten zeigt der Baustein nur, wenn du sie ausdrücklich freischaltest**
   ([Personenfelder freischalten](#personenfelder-freischalten)). Gib dem Gerät sonst weder „Personendaten sehen“ noch
-  „Gruppenmitglieder sehen“: Beide geben schon in der ersten Sicherheitsstufe die E-Mail-Adresse frei. Die Prüfung
-  warnt davor.
+  „Gruppenmitglieder sehen“: Beide geben schon in der ersten Sicherheitsstufe die E-Mail-Adresse frei, und wer die
+  Adresse eines Fernsehers kennt, liest sie mit. Die Prüfung warnt davor.
 - **Beiträge sind in „Infoscreen-Devices“ und „Infoscreen-People“ abgeschaltet**, weil die Konten dort sonst Beiträge
   schreiben dürften. Der Assistent schaltet sie bei der Einrichtung und beim Anlegen der eigenen Gruppe ab; bei einer
   älteren Einrichtung holt „Rechte aktualisieren“ das nach (die Vorschau nennt es). Er fasst nur Gruppen an, die er
@@ -180,7 +180,7 @@ nicht; vom Geburtstag nur Tag und Monat, nie das Jahr). Das schaltet ein Adminis
    die freigegebenen Gruppen); das kleinste Gerät und die kleinste Gruppe bestimmen die Reichweite.
 2. **Einstellungen → Personen auf Bildschirmen**, Abschnitt **„Personenfelder"**: Der Designer zeigt, bis zu welcher
    Sicherheitsstufe die Geräte sehen, und listet die Personenfelder, die ChurchTools nennt. Ankreuzen lässt sich nur
-   ein Feld in dieser Reichweite. Die Freigabe bleibt auch dann nötig: Sie ist die zweite Schranke, die der
+   ein Feld in dieser Reichweite. Von selbst freigegeben ist es damit nicht: Dein Haken ist die zweite Schranke, die der
    Administrator bewusst setzt. Ein Feld in höherer Stufe ist ausgegraut und nennt die nötige Stufe
    („Sicherheitsstufe … – sehen die Geräte nicht“). Die Stufen liest der Designer bei jedem Aufruf frisch aus
    ChurchTools.
@@ -217,8 +217,8 @@ Baustein sagt „Gruppe ist nicht für Bildschirme freigegeben".
 **Mitgliedsfelder** brauchen auch hier das gruppeninterne Recht „Gruppenmitgliedsfelder sehen" auf der Stufe der Felder.
 Dafür gibt es zwei Wege:
 
-- **Über eine Obergruppe**, praktisch bei mehreren Gruppen unter einer gemeinsamen und unberührt von automatischen
-  Gruppen:
+- **Über eine Obergruppe**, praktisch, wenn mehrere Gruppen unter einer gemeinsamen Gruppe hängen, und unberührt
+  von automatischen Gruppen:
   - Das Gerätekonto in die Obergruppe aufnehmen. In den Untergruppen muss es nicht Mitglied sein.
   - Dort unter Berechtigungen → **„Berechtigung für die Untergruppen"** die Zahl der Ebenen wählen (mindestens „Eine
     Ebene von Untergruppen", bei „Keine Ebenen" wirkt das Recht nicht).
@@ -477,8 +477,10 @@ Mehr als lesen konnte das Gerät nie.
 - **Personen** zeigt der Baustein „Personen“ nur aus freigegebenen Gruppen und aus „Infoscreen-People“: Name, Bild,
   Rolle und die gewählten Mitgliedsfelder ([Einzelheiten](#personen-auf-den-bildschirmen)). **Wer die Adresse eines
   Fernsehers kennt, kann dieselben Angaben der Gruppe auch selbst abrufen**, nicht nur ansehen: Das Konto des Fernsehers
-  darf sie lesen. Trage in Mitgliedsfelder nichts ein, was nicht in den Flur gehört, und stelle sie nur auf
-  Sicherheitsstufe 1, wenn sie öffentlich sein dürfen.
+  darf sie lesen. Trage in Mitgliedsfelder nichts ein, was nicht in den Flur gehört, und stelle sie auf
+  Sicherheitsstufe 1 nur, wenn sie öffentlich sein dürfen. E-Mail, Telefon und Anschrift erhält das Gerät nie, es sei denn,
+  du schaltest [Personenfelder](#personenfelder-freischalten) frei; dann kann jeder mit der Adresse alle Felder bis zur
+  freigegebenen Stufe lesen.
 - **Eine eingebettete Webseite ist ein Aufruf bei Dritten:** Ihr Betreiber erfährt die Internetadresse des Geräts.
   Bettet nur ein, was ihr auch auf eurer Website einbetten würdet.
 - **Schriften kommen von eurer eigenen Instanz**, nicht von einem fremden Dienst.

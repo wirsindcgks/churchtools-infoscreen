@@ -15,7 +15,8 @@ flowchart LR
 - Beim Ausfall zeigt ein kleiner Punkt in der Ecke „keine Verbindung“. Bilder, Videos und eigene Schriften liegen auf dem
   Gerät.
 - **Im Designer** steht der Bildschirm nach 15 Minuten als „nicht online“.
-- Der Fernseher erholt sich auch nach einem Neustart ohne Netz von selbst, wenn er vorher schon einmal gelaufen ist.
+- **Ist ChurchTools wieder da, erholt sich der Fernseher von selbst**, auch nach einem Neustart ohne Netz, wenn er vorher
+  schon einmal gelaufen ist.
 
 ## Wann ihr eingreifen müsst
 
@@ -29,7 +30,8 @@ flowchart LR
 
 Stand `v0.48.1`, für das Neuladen nach einem Update ergänzt um Plan.md Punkt 117; abgelesen aus
 `src/player/controller.ts`, `src/player/timing.ts`, `src/player/service-worker.ts`, `src/sw/sw.ts` und
-`src/views/PlayerView.vue`. Neu geladen wird nur, wenn danach wieder der Player läuft. Außer wie im Ablauf unten lädt er:
+`src/views/PlayerView.vue`. Neu geladen wird nur, wenn danach wieder der Player läuft. Über den Ablauf unten
+hinaus lädt er neu:
 
 - bei Daten einer neueren Version, höchstens alle zehn Minuten (Befunde G16),
 - bei einer neueren installierten Fassung: Alle 15 Minuten holt der Browser die Datei des Service Workers frisch, eine
@@ -86,7 +88,7 @@ Neuladen von Hand oder ein Neustart des Kiosk-Browsers.
 ### Der Ausfall vom 21.10.2026
 
 ChurchTools hat am Nachmittag des 21.10. wegen einer PHP-Lücke die Systeme kurz heruntergefahren. Beide Screens meldeten
-sich zuletzt um 15:52 und 15:54, auch nicht wieder, als ChurchTools lief. Im Protokoll (Log Viewer, Person des
+sich zuletzt um 15:52 und 15:54 und danach nicht mehr, auch nicht, als ChurchTools wieder lief. Im Protokoll (Log Viewer, Person des
 Geräte-Benutzers) fehlen seither die Anmeldungen „mittels logintoken“, die jeder Fernseher alle 24 Stunden beim Ablauf
 seiner Sitzung schreibt (das nächtliche Neuladen schreibt keine). Bis `v0.48.0` reichte der Service Worker eine Fehler-
 oder Wartungsseite beim Neuladen unverändert weiter, und das nächtliche Neuladen prüfte nichts: Dort blieben die Fernseher
