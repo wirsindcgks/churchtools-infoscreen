@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleAbove, handleReach, outerFrame, resizeRotated, snapAngle } from './rotate';
+import { handleAbove, handleNear, handleReach, outerFrame, resizeRotated, snapAngle } from './rotate';
 
 describe('outerFrame (Plan.md F1)', () => {
     const frame = { x: 100, y: 100, width: 400, height: 100 };
@@ -127,5 +127,31 @@ describe('handleAbove', () => {
     it('turns with the block: a quarter turn at the left edge puts it on the other side', () => {
         expect(handleAbove({ ...frame, x: -50, rotation: 90 }, 28, 9, stage)).toBe(true);
         expect(handleAbove({ ...frame, x: -50, rotation: -90 }, 28, 9, stage)).toBe(false);
+    });
+});
+
+describe('handleNear (Plan.md 145)', () => {
+    const frame = { x: 100, y: 100, width: 400, height: 100 };
+    const all = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+    const place = { lift: 30, outset: 0, reach: 10 };
+
+    it('finds corners, sides and the rotate handle, but not the middle', () => {
+        for (const [x, y] of [[100, 100], [500, 200], [505, 145], [300, 230]] as const) expect(handleNear(frame, { x, y }, all, place)).toBe(true);
+        expect(handleNear(frame, { x: 300, y: 150 }, all, place)).toBe(false);
+        expect(handleNear(frame, { x: 300, y: 70 }, all, place)).toBe(false);
+        expect(handleNear(frame, { x: 300, y: 70 }, all, { ...place, lift: -30 })).toBe(true);
+    });
+
+    it('turns with the block', () => {
+        // At 90° the right side is at the bottom, and the rotate handle on the left.
+        const turned = { ...frame, rotation: 90 };
+        expect(handleNear(turned, { x: 300, y: 350 }, ['e'], place)).toBe(true);
+        expect(handleNear(turned, { x: 500, y: 150 }, ['e'], place)).toBe(false);
+        expect(handleNear(turned, { x: 220, y: 150 }, [], place)).toBe(true);
+    });
+
+    it('follows handles that stand outside, and leaves out those the block does not have', () => {
+        expect(handleNear(frame, { x: 522, y: 150 }, all, { ...place, outset: 22 })).toBe(true);
+        expect(handleNear(frame, { x: 500, y: 150 }, [], place)).toBe(false);
     });
 });

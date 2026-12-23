@@ -103,3 +103,26 @@ export function handleAbove(frame: RotatedFrame, lift: number, radius: number, s
     };
     return !fits(-1) && fits(1);
 }
+
+/**
+ * Whether a point lies within `reach` of a handle of a turned block. `handles` are named by their sides ("nw", "e"), `outset` is how
+ * far they stand outside the frame, `lift` how far the rotate handle stands below the block (negative: above it).
+ */
+export function handleNear(
+    frame: RotatedFrame,
+    point: { x: number; y: number },
+    handles: readonly string[],
+    { lift, outset, reach }: { lift: number; outset: number; reach: number },
+): boolean {
+    // The point in the block's own axes, seen from its middle.
+    const angle = (-(frame.rotation ?? 0) * Math.PI) / 180;
+    const dx = point.x - frame.x - frame.width / 2;
+    const dy = point.y - frame.y - frame.height / 2;
+    const own = { x: dx * Math.cos(angle) - dy * Math.sin(angle), y: dx * Math.sin(angle) + dy * Math.cos(angle) };
+    const near = (x: number, y: number) => Math.abs(own.x - x) < reach && Math.abs(own.y - y) < reach;
+    const side = (name: string, back: string, forth: string) => (name.includes(back) ? -1 : name.includes(forth) ? 1 : 0);
+    return (
+        near(0, Math.sign(lift) * (frame.height / 2) + lift) ||
+        handles.some((h) => near(side(h, 'w', 'e') * (frame.width / 2 + outset), side(h, 'n', 's') * (frame.height / 2 + outset)))
+    );
+}
