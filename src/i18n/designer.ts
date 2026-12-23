@@ -1042,6 +1042,7 @@ export const t = {
     defaults: {
         welcomeSlide: 'Willkommen',
         playlistNeedsName: 'Die Präsentation braucht einen Namen.',
+        publishFailedElsewhere: (name: string) => `„${name}“ wurde nicht veröffentlicht. Bitte öffne die Präsentation und veröffentliche sie noch einmal.`,
         noStorage: 'Kein Speicher angebunden.',
     },
 
