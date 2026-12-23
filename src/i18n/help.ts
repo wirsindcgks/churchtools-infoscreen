@@ -354,8 +354,8 @@ export const th = {
             'Zeigt den Text des laufenden Liedes aus dem Ablaufplan, mit Akkorden über der Silbe. Ist erst der nächste Punkt ein Lied, ' +
             'steht es unter „Als Nächstes“.\n\nText und Akkorde kommen aus einer Datei am Arrangement in ChurchTools: mit Akkorden aus ' +
             'ChordPro (.chordpro, .cho, .chopro, .crd), ohne aus .sng oder .txt. Unter „Lieder“ siehst du, wo eine fehlt. Zeigt nur der ' +
-            'Fernseher keinen Text, muss ein Administrator einmal „Rechte aktualisieren“ wählen.\n\nMusiker wählen den Liedteil auf dem Handy; ' +
-            'ohne Tipp steht Teil 1 da.\n\nLiedtexte zu zeigen fällt unter die CCLI-Lizenz eurer Gemeinde. Copyright und Lizenznummer ' +
+            'Fernseher keinen Text, muss ein Administrator einmal „Rechte aktualisieren“ wählen.\n\nMusiker wählen den Liedteil auf der ' +
+            'Handyseite „Steuerung“; ohne Tipp steht Teil 1 da.\n\nLiedtexte zu zeigen fällt unter die CCLI-Lizenz eurer Gemeinde. Copyright und Lizenznummer ' +
             'unten bitte nicht verdecken.',
         source: {
             term: i.songsheetSource,
@@ -513,7 +513,7 @@ export const th = {
         group: {
             intro:
                 'Die Gruppe, deren Mitglieder erscheinen. Zur Wahl steht, was ein Administrator unter Einstellungen → „Personen auf ' +
-                'Bildschirmen“ freigegeben hat. Ein Wechsel setzt Rollen und Angaben zurück.',
+                'Bildschirmen“ freigegeben hat, dazu „Infoscreen-People“, falls angelegt. Ein Wechsel setzt Rollen und Angaben zurück.',
         } satisfies HelpTopic,
         roles: {
             intro: 'Die Rollen der gewählten Gruppe, deren Personen erscheinen. Ohne Auswahl erscheinen alle.',
@@ -523,8 +523,8 @@ export const th = {
                 'Was unter dem Namen steht, in der Reihenfolge der Liste (zum Umsortieren ziehen). Die Stecknadel heftet eine Angabe ' +
                 'rechts an, etwa eine Zimmernummer.\n\nZur Wahl stehen die Rolle, bis zu acht Mitgliedsfelder der Gruppe und Felder aus dem ' +
                 'Profil, etwa Telefon. Fehlt ein Feld oder bleibt es auf dem Fernseher leer, muss ein Administrator es unter ' +
-                'Einstellungen → „Personen auf Bildschirmen“ oder in ChurchTools freigeben.\n\nEin Kontrollkästchen erscheint nur, wenn ' +
-                'es angehakt ist; vom Geburtstag nur Tag und Monat.\n\nDie Angaben stehen für alle sichtbar auf dem Fernseher – wähle ' +
+                'Einstellungen → „Personen auf Bildschirmen“ oder in ChurchTools freigeben.\n\nEin Kontrollkästchen erscheint als Name ' +
+                'des Feldes, nur wenn es angehakt ist; vom Geburtstag nur Tag und Monat.\n\nDie Angaben stehen für alle sichtbar auf dem Fernseher – wähle ' +
                 'nur, was die Personen dort sehen lassen wollen.',
         } satisfies HelpTopic,
         name: {

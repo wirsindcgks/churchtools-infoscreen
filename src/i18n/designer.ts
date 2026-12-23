@@ -734,8 +734,9 @@ export const t = {
         hideTagGone: 'Tag gelöscht',
         servicesTitle: 'Dienste zeigen',
         servicesInfo:
-            'Zeigt, wer den Dienst übernimmt, sobald die Person zugesagt hat. Zur Wahl stehen nur Dienste, deren Dienstgruppe in ChurchTools ' +
-            '‚Ohne Berechtigung einsehbar‘ ist. Zeigt der Fernseher keine, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
+            'Zeigt, wer den Dienst übernimmt, sobald die Person zugesagt hat. Zur Wahl stehen nur Dienste, die ein Administrator in den ' +
+            `Einstellungen unter „${SERVICES_TITLE}“ freigegeben hat. ` +
+            'Zeigt der Fernseher keine, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
         servicesFailed: 'Dienste konnten nicht geladen werden.',
         servicesNone: 'Keine Dienste verfügbar – in ChurchTools ist keine Dienstgruppe ‚Ohne Berechtigung einsehbar‘.',
         servicesNotAllowed:
@@ -1861,7 +1862,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         addPeople: {
             heading: 'Eigene Gruppe „Infoscreen-People“',
             optional:
-                'Freiwillig – nützlich, wenn die Karten Mitgliedsfelder zeigen sollen: Die Geräte werden hier automatisch Mitglied. Gibst du der Standardrolle dieser Gruppe in ChurchTools „Gruppenmitgliedsfelder sehen“, gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
+                'Freiwillig – nützlich, wenn die Karten Mitgliedsfelder zeigen sollen: Die Geräte werden hier automatisch Mitglied. Gibst du der Standardrolle dieser Gruppe in ChurchTools das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ bis zum Sicherheitslevel der Felder, gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
             needsAssistant: 'Die eigene Gruppe legt der Assistent an, sobald die Gruppen des Infoscreens unter „Gruppen und Rechte“ eingerichtet sind.',
             button: 'Eigene Gruppe „Infoscreen-People“ anlegen lassen',
             title: 'Eigene Gruppe anlegen',
@@ -1965,7 +1966,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             /** Behind "Mehr dazu", a paragraph each. */
             detail: [
                 'Die Gruppe selbst bleibt unberührt. Der Assistent gibt nur der Gerätegruppe das Recht, sie zu sehen („Rechte aktualisieren“).',
-                'Mitgliedsfelder, etwa „Büro“, sieht der Fernseher erst, wenn du ihm in ChurchTools das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ gibst, bis zum Sicherheitslevel der Felder: als Mitglied der Gruppe oder über eine Obergruppe.',
+                'Mitgliedsfelder, etwa „Büro“, sieht der Fernseher erst, wenn du ihm in ChurchTools das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ gibst, bis zum Sicherheitslevel der Felder. Dafür muss sein Konto Mitglied der Gruppe oder einer Obergruppe sein.',
                 'Nimmst du eine Freigabe zurück, verschwindet die Gruppe sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
             ],
             add: 'Gruppe freigeben',
@@ -2026,7 +2027,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                 screensChoose: 'Bildschirm wählen',
                 screensNone: 'Noch kein Bildschirm freigegeben.',
                 screenWithdraw: (name: string) => `Bildschirm „${name}“ nicht mehr für die Klicksteuerung freigeben`,
-                note: 'Danach „Rechte aktualisieren“, damit Fernseher und Musiker lesen dürfen, was sie brauchen. Die Namen der freigegebenen Bildschirme sehen dann alle Musiker.',
+                note: 'Nach dem Speichern „Rechte aktualisieren“ wählen, damit Fernseher und Musiker lesen dürfen, was sie brauchen. Die Namen der freigegebenen Bildschirme können alle Musiker sehen.',
             },
             rehearsal: {
                 title: 'Proben vom Handy',
@@ -2047,7 +2048,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                 unreleased: (names: string[]) => `Noch nicht freigegeben: ${names.join(', ')}. Auf dem Handy erscheinen nur hier freigegebene Präsentationen.`,
                 needsGroup: 'Die Auswahl ist möglich, sobald die Musikergruppe angelegt ist.',
                 needsControl: 'Die Auswahl ist nicht möglich: Die Kategorie „Steuerung“ fehlt oder ist für dich nicht sichtbar.',
-                note: 'Die Namen der freigegebenen Bildschirme und Präsentationen sehen dann alle Musiker.',
+                note: 'Die Namen der freigegebenen Bildschirme und Präsentationen können alle Musiker sehen.',
                 tooLarge: 'Die Auswahl ist zu groß für die Liste der Musiker. Gib weniger Bildschirme oder Präsentationen frei oder kürze ihre Namen.',
                 gone: 'Bildschirme und Präsentationen, die es nicht mehr gibt, fallen beim Speichern aus der Freigabe.',
             },
@@ -2056,7 +2057,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             title: 'Personenfelder',
             privacyTitle: 'Datenschutz beachten',
             privacy:
-                'Der Baustein zeigt nur die Felder, die du hier ankreuzt. ChurchTools gibt dem Gerät aber immer ein ganzes Sicherheitslevel frei: Es kann alle Felder bis zu diesem Level lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in den gezeigten Gruppen. Das kann auch jeder, der die Adresse eines Fernsehers kennt.',
+                'Der Baustein zeigt nur die Felder, die du hier ankreuzt. ChurchTools gibt dem Gerät aber immer ein ganzes Sicherheitslevel frei: Es kann alle Felder bis zu diesem Level lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in allen freigegebenen Gruppen und in „Infoscreen-People“. Das kann auch jeder, der die Adresse eines Fernsehers kennt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab – und mit den Personen, deren Angaben erscheinen.',
             lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen. Das Recht für weitere Felder steht unter „Mehr dazu“.',
             detail: [
