@@ -4,6 +4,34 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.78.0] – 2026-12-23
+
+### Neu
+
+- **Zeitregeln über Mitternacht** (Plan.md 144). Eine Regel wie „samstags 22:00–02:00“ oder „bis 00:00“ ist jetzt
+  möglich, sie endet am Folgetag. Bestehende Regeln „bis 23:59“ laufen ohne Zutun bis Mitternacht; bisher zeigte der
+  Bildschirm in der letzten Minute kurz die Standard-Präsentation.
+- **Hintergründe für Administratoren** (Plan.md 145). Eine
+  [neue Anleitung zum Nachschlagen](docs/Administration.md): Personen und Sicherheitslevel, Musiker, Dateien für das
+  Liedblatt, gesperrte Rechte.
+
+### Geändert
+
+- **Einstellungen übersichtlicher** (Plan.md 142). Die Karten stehen unter „Einrichtung“, „Bildschirme“ und „Was
+  Bildschirme zeigen dürfen“. Einzelheiten stehen hinter „Mehr dazu“. „Gruppen für ‚Personen‘“ heißt jetzt „Personen auf
+  Bildschirmen“.
+- **Kürzere Texte** (Plan.md 145). Hilfe, Einstellungen und Anleitungen sagen das Nötige in weniger Worten.
+- **„Sicherheitslevel“ statt „Sicherheitsstufe“** (Plan.md 145), wie in ChurchTools. Der Fernseher sieht Felder bis zu dem
+  Level, das ein Administrator ihm gibt; die Angabe „Stufe 1“ war überholt.
+
+### Behoben
+
+- **Liedblatt liest deutsche Akkorde richtig** (Plan.md 143). Akkorde wie „Hm“ und „C6/9“ wandern jetzt mit, wenn das Lied
+  in eine andere Tonart umgerechnet wird. Überschriften wie „Vers“, „Vorspiel“ oder „[Chorus]“ werden erkannt.
+- **Einrichtung kündigt die richtigen Gruppen an** (Plan.md 145). Der Dialog nannte drei Gruppen, angelegt werden zwei;
+  „Infoscreen-People“ gibt es nur auf Wunsch.
+- **Weniger Schreibzugriffe im Wiki.** Die Mediathek schrieb ihre Anleitungsseite bei jedem Öffnen neu, auch ohne Änderung.
+
 ## [0.77.1] – 2026-12-22
 
 ### Geändert
@@ -2451,6 +2479,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.78.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.78.0
 [0.77.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.1
 [0.77.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.77.0
 [0.76.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.76.2
