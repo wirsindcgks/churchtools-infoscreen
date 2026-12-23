@@ -353,7 +353,8 @@ describe('ScreenRepository', () => {
             expect(loaded.playlist).toMatchObject({ name: 'Gottesdienst', revision: 1, updatedBy: 'Anna' });
             expect(loaded.slides).toHaveLength(1);
             expect(loaded.screens).toEqual([]);
-            await repo.collectOrphans(new Date(Date.now() + ORPHAN_GRACE_MS + 1000));
+            await repo.drafts.ensureCategory();
+            expect(await repo.deleteUnusedSlides(new Date(Date.now() + ORPHAN_GRACE_MS + 1000))).toBe(0);
             expect((await repo.loadPlaylist(made.id)).slides).toHaveLength(1);
         });
 
@@ -529,11 +530,23 @@ describe('ScreenRepository', () => {
             ).rejects.toBeInstanceOf(ConflictError);
         });
 
-        it('deletes a playlist no screen shows; its slides go with the next tidy-up', async () => {
+        it('deletes a playlist no screen shows, with its slides', async () => {
+            await repo.drafts.ensureCategory();
+            const ids = await repo.ensureCategories();
+            const old = await repo.createPlaylist({ name: 'Alt', stage: LANDSCAPE }, 'Anna', new Date(Date.now() - 2 * ORPHAN_GRACE_MS));
+            expect(await kv.listValues(ids.slides)).toHaveLength(1);
+            await repo.deletePlaylist(old.id);
+            await expect(repo.loadPlaylist(old.id)).rejects.toBeInstanceOf(PlaylistNotFoundError);
+            expect(await kv.listValues(ids.slides)).toEqual([]);
+        });
+
+        it('still deletes the playlist when its slides cannot be deleted', async () => {
             const made = await repo.createPlaylist({ name: 'Entwurf', stage: LANDSCAPE }, 'Anna');
+            vi.spyOn(repo, 'deleteUnusedSlides').mockRejectedValue(new Error('weg'));
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
             await repo.deletePlaylist(made.id);
             await expect(repo.loadPlaylist(made.id)).rejects.toBeInstanceOf(PlaylistNotFoundError);
-            expect(await repo.collectOrphans(new Date(Date.now() + ORPHAN_GRACE_MS + 1000))).toEqual({ playlists: 0, slides: 1 });
+            expect(warn).toHaveBeenCalledOnce();
         });
 
         it('discards the draft of a deleted playlist with it, and still deletes when that fails', async () => {
@@ -601,14 +614,12 @@ describe('ScreenRepository', () => {
             expect(record.mock.calls.flatMap(([entry]) => entry.details ?? [])).toContain('interaction');
         });
 
-        it('collects the schedule of a deleted screen, but keeps its playlists', async () => {
-            const { screen } = await created();
-            await repo.saveSchedule(screen.id, { defaultPlaylistId: makePlaylist().id, rules: [] }, { expectedRevision: null, updatedBy: 'Gestalterin' });
+        it('keeps the playlists of a deleted screen, with their slides', async () => {
+            await created();
+            await repo.drafts.ensureCategory();
             await repo.deleteScreen('foyer-links');
-            await repo.collectOrphans(new Date(Date.now() + ORPHAN_GRACE_MS + 1000));
+            expect(await repo.deleteUnusedSlides(new Date(Date.now() + ORPHAN_GRACE_MS + 1000))).toBe(0);
             expect((await repo.listPlaylists()).map((o) => o.playlist.id)).toEqual([makePlaylist().id]);
-            const ids = await repo.ensureCategories();
-            expect(await kv.listValues(ids.playlists)).toHaveLength(1);
         });
 
         it('tells the player cheaply what was last saved: one read of the playlists (Plan.md 26)', async () => {
@@ -758,17 +769,101 @@ describe('ScreenRepository', () => {
         await expect(repo.loadScreen('gibt-es-nicht')).rejects.toBeInstanceOf(ScreenNotFoundError);
     });
 
-    it('collects orphans only after the grace period', async () => {
+    describe('deleteUnusedSlides (Plan.md 141)', () => {
         const savedAt = new Date('2026-10-04T08:00:00Z');
-        await repo.saveScreen(bundle(), { ...save, expectedRevision: null, now: savedAt });
-        await repo.deleteScreen('foyer-links');
-
-        const soon = new Date(savedAt.getTime() + ORPHAN_GRACE_MS / 2);
-        expect(await repo.collectOrphans(soon)).toEqual({ playlists: 0, slides: 0 });
-
-        // The playlist stays – it is content of its own (schema 1.4); its slides are still in it.
         const later = new Date(savedAt.getTime() + ORPHAN_GRACE_MS * 2);
-        expect(await repo.collectOrphans(later)).toEqual({ playlists: 0, slides: 0 });
+        const PLAYLIST = makePlaylist().id;
+
+        /** Two slides, then `slide-2` is removed and that is published. */
+        async function removed(options: { drafts?: boolean } = {}) {
+            if (options.drafts !== false) await repo.drafts.ensureCategory();
+            await repo.saveScreen(bundle(), { ...save, expectedRevision: null, now: savedAt });
+            const loaded = await repo.loadPlaylist(PLAYLIST);
+            await repo.savePlaylist(
+                { playlist: { ...loaded.playlist, slideIds: ['slide-1'] }, slides: loaded.slides.filter((s) => s.id === 'slide-1') },
+                { expectedRevision: loaded.playlist.revision ?? 0, updatedBy: 'Anna', now: savedAt, changedSlideIds: [] },
+            );
+        }
+        const storedIds = async () =>
+            (await kv.listValues((await repo.ensureCategories()).slides)).map((v) => (JSON.parse(v.value) as { id: string }).id).sort();
+
+        it('deletes a removed slide, but only after the grace period', async () => {
+            await removed();
+            expect(await repo.deleteUnusedSlides(new Date(savedAt.getTime() + ORPHAN_GRACE_MS / 2))).toBe(0);
+            expect(await storedIds()).toEqual(['slide-1', 'slide-2']);
+            expect(await repo.deleteUnusedSlides(later)).toBe(1);
+            expect(await storedIds()).toEqual(['slide-1']);
+        });
+
+        it('keeps a slide as long as any draft lists it, also one of another playlist', async () => {
+            await removed();
+            const other = await repo.createPlaylist({ name: 'Andere', stage: { width: 1920, height: 1080 } }, 'Ben', savedAt);
+            await repo.drafts.save({ playlistId: other.id, name: 'Andere', slideIds: ['slide-2'], slides: [] }, { expectedRevision: 0, updatedBy: 'Ben' });
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+            await repo.drafts.discard(other.id);
+            expect(await repo.deleteUnusedSlides(later)).toBe(1);
+        });
+
+        it('deletes nothing when the drafts cannot be seen, read or were written by a newer build', async () => {
+            await removed({ drafts: false });
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+            const drafts = (await repo.drafts.ensureCategory())!;
+            const broken = await kv.createValue(drafts, '{"kind":"playlist-draft"');
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+            await kv.deleteValue(drafts, broken.id);
+            await repo.drafts.save({ playlistId: 'p', name: 'P', slideIds: [], slides: [] }, { expectedRevision: 0, updatedBy: 'Ben' });
+            const [draft] = await kv.listValues(drafts);
+            const doc = JSON.parse(draft!.value) as { schema: { major: number; minor: number } };
+            await kv.updateValue(drafts, draft!.id, JSON.stringify({ ...doc, schema: { ...doc.schema, minor: doc.schema.minor + 1 } }));
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+            vi.spyOn(kv, 'listValues').mockImplementation(async (id) => {
+                if (id === drafts) throw Object.assign(new Error('Forbidden'), { response: { status: 403 } });
+                return MemoryKv.prototype.listValues.call(kv, id);
+            });
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+        });
+
+        it('deletes nothing when a playlist cannot be read', async () => {
+            await removed();
+            await kv.createValue((await repo.ensureCategories()).playlists, '{"kind":"playlist"');
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+            expect(await storedIds()).toEqual(['slide-1', 'slide-2']);
+        });
+
+        it('deletes nothing when a playlist was written by a newer build', async () => {
+            await removed();
+            const { playlists } = await repo.ensureCategories();
+            const stored = (await kv.listValues(playlists)).find((v) => (JSON.parse(v.value) as { id: string }).id === PLAYLIST)!;
+            const doc = JSON.parse(stored.value) as { schema: { major: number; minor: number } };
+            await kv.updateValue(playlists, stored.id, JSON.stringify({ ...doc, schema: { ...doc.schema, minor: doc.schema.minor + 1 } }));
+            await expect(repo.deleteUnusedSlides(later)).rejects.toThrow();
+            expect(await storedIds()).toEqual(['slide-1', 'slide-2']);
+        });
+
+        it('brings a slide back that someone published while it was being deleted', async () => {
+            await removed();
+            const { playlists } = await repo.ensureCategories();
+            const stored = (await kv.listValues(playlists)).find((v) => (JSON.parse(v.value) as { id: string }).id === PLAYLIST)!;
+            const remove = kv.deleteValue.bind(kv);
+            vi.spyOn(kv, 'deleteValue').mockImplementation(async (category, id) => {
+                await kv.updateValue(playlists, stored.id, JSON.stringify({ ...(JSON.parse(stored.value) as object), slideIds: ['slide-1', 'slide-2'] }));
+                await remove(category, id);
+            });
+            expect(await repo.deleteUnusedSlides(later)).toBe(0);
+            expect((await repo.loadPlaylist(PLAYLIST)).slides.map((s) => s.id)).toEqual(['slide-1', 'slide-2']);
+        });
+
+        it('publishing writes a listed slide again that is gone from the store, though it was not changed', async () => {
+            await removed();
+            const { playlist, slides } = await repo.loadPlaylist(PLAYLIST);
+            const kept = makeSlide({ id: 'slide-2', updatedAt: savedAt.toISOString() });
+            await repo.deleteUnusedSlides(later);
+            await repo.savePlaylist(
+                { playlist: { ...playlist, slideIds: ['slide-1', 'slide-2'] }, slides: [...slides, kept] },
+                { expectedRevision: playlist.revision, updatedBy: 'Ben', now: later, changedSlideIds: [] },
+            );
+            expect((await repo.loadPlaylist(PLAYLIST)).slides.map((s) => s.id)).toEqual(['slide-1', 'slide-2']);
+        });
     });
 
     describe('linked slides (Plan.md 49)', () => {
@@ -875,15 +970,15 @@ describe('ScreenRepository', () => {
             expect(await kv.listValues(ids.slides)).toHaveLength(4);
         });
 
-        it('keeps shared slides while any playlist shows them when tidying up', async () => {
+        it('keeps shared slides while any playlist shows them', async () => {
             const { b } = await linkedPair();
+            await repo.drafts.ensureCategory();
+            const ids = await repo.ensureCategories();
             await repo.deleteScreen('foyer-links');
             await repo.deletePlaylist(A);
-            const soon = later(ORPHAN_GRACE_MS / 60_000 + 60 * 24);
-            expect(await repo.collectOrphans(soon)).toEqual({ playlists: 0, slides: 0 });
             expect((await repo.loadPlaylist(b)).slides).toHaveLength(2);
             await repo.deletePlaylist(b);
-            expect(await repo.collectOrphans(soon)).toEqual({ playlists: 0, slides: 2 });
+            expect(await kv.listValues(ids.slides)).toEqual([]);
         });
     });
 
@@ -1052,10 +1147,11 @@ describe('ScreenRepository', () => {
             expect((await repo.contentRevisions(id)).templates).toEqual({ 'template-1': 2, other: 1 });
         });
 
-        it('leaves templates standing when collecting orphans', async () => {
+        it('leaves templates standing when unused slides are deleted', async () => {
+            await repo.drafts.ensureCategory();
             await repo.saveScreen(bundle(), { ...save, expectedRevision: null });
             await repo.saveTemplate(head, { expectedRevision: null, updatedBy: 'Anna' });
-            await repo.collectOrphans(new Date(Date.now() + ORPHAN_GRACE_MS + 1000));
+            await repo.deleteUnusedSlides(new Date(Date.now() + ORPHAN_GRACE_MS + 1000));
             expect(await repo.listTemplates()).toHaveLength(1);
         });
 

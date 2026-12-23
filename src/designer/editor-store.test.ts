@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { DraftsUnavailableError } from '../store/drafts';
 import { MemoryKv } from '../store/memory-kv';
-import { ScreenRepository } from '../store/screen-repository';
+import { ORPHAN_GRACE_MS, ScreenRepository } from '../store/screen-repository';
 import { useEditorStore } from './editor-store';
 import { createScreenBundle } from './ops';
 import { SCHEMA_VERSION, type ContentBlock } from '../model/schema';
@@ -813,6 +813,32 @@ describe('drafts (Plan.md 79, Paket E)', () => {
         expect(editor.draftStatus).toBe('off');
         expect(await editor.publish()).toBe(true);
         expect(editor.status).toBe('published');
+    });
+
+    it('deletes a removed slide once that is published, and undo brings it back (Plan.md 141)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        const slides = (await repository.ensureCategories()).slides;
+        editor.addSlide();
+        expect(await editor.publish()).toBe(true);
+        const id = editor.slide!.id;
+        await wait(ORPHAN_GRACE_MS + 1000);
+        editor.removeSlide(id);
+        await wait(2100); // the draft is saved, the slide still runs on the screens
+        expect(await kv.listValues(slides)).toHaveLength(2);
+        expect(await editor.publish()).toBe(true);
+        await wait(0);
+        expect(await kv.listValues(slides)).toHaveLength(1);
+        editor.undo();
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides.map((s) => s.id)).toContain(id);
+
+        // Undone and published at once, while the slide is still being deleted: it comes back all the same.
+        await wait(ORPHAN_GRACE_MS + 1000);
+        editor.removeSlide(id);
+        await editor.publish();
+        editor.undo();
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides.map((s) => s.id)).toContain(id);
     });
 
     it('starts clean and saves 2 s after the last change, only the differing slides', async () => {
