@@ -17,7 +17,8 @@ Der Weg Schritt für Schritt steht in der [Einrichtung](Einrichtung.md), jedes e
 ## Personen auf den Bildschirmen
 
 Der Baustein „Personen“ zeigt Mitglieder von Gruppen, die du unter **Einstellungen → Personen auf Bildschirmen**
-freigibst. Je nachdem, was auf der Karte stehen soll, braucht der Fernseher mehr:
+freigibst, und der eigenen Gruppe [„Infoscreen-People“](#die-eigene-gruppe-infoscreen-people), falls angelegt. Wer dort
+Mitglied ist, darf erscheinen. Je nachdem, was auf der Karte stehen soll, braucht der Fernseher mehr:
 
 | Was die Karte zeigt | Was der Fernseher dafür braucht | Wer es vergibt |
 | --- | --- | --- |

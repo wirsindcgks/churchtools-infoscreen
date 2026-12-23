@@ -102,8 +102,8 @@ alle sichtbar.** Mehr dazu: [Ablauf](Administration.md#ablauf).
 Zeigt der Band den **Text des laufenden Liedes**, mit **Akkorden über der Silbe**. Das Lied kommt aus dem Ablaufplan oder, in der
 Probe, vom Handy der Musiker.
 
-- **Weiterschalten:** Die Musiker wählen den Liedteil am Handy ([Für Musiker](Musiker.md)). Ohne Handy blättert das Liedblatt
-  mit „Nach Zeit blättern“ von selbst.
+- **Weiterschalten:** Die Musiker wählen den Liedteil am Handy ([Für Musiker](Musiker.md)); bis dahin steht der erste
+  Teil da. Ohne Handysteuerung im Baustein „Nach Zeit blättern“ einschalten.
 - **Es fehlt der Text oder es fehlen Akkorde?** Beides kommt aus einer Datei am Lied in ChurchTools. Welche es sein muss, steht in
   [Liedblatt: die Datei](Administration.md#liedblatt-die-datei).
 
@@ -121,7 +121,7 @@ auf Wunsch der Leitung und einem **QR-Code zum Anmelden**. Gezeigt wird nur, was
 ### Personen
 
 Ansprechpartner als **Karten** oder als **Liste**, mit Name, Bild und Rolle. Die Personen kommen aus einer Gruppe, die ein
-Administrator freigegeben hat.
+Administrator freigegeben hat, oder aus „Infoscreen-People“, falls angelegt.
 
 - **„Angaben“** bestimmt, was unter dem Namen steht und in welcher Reihenfolge. Die **Stecknadel** heftet eine Angabe rechts oben
   an, etwa eine Zimmernummer.

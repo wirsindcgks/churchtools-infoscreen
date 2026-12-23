@@ -130,7 +130,7 @@ Der Baustein **„Personen“** zeigt Karten mit Name, Bild und Rolle, etwa Ansp
 2. Im Designer wählt der Baustein unter „Gruppe“ diese Gruppe.
 
 **Mehr Angaben auf der Karte**, etwa Funktion, Büro oder Telefon? Dafür gibst du dem Fernseher in ChurchTools ein
-zusätzliches Recht: [Personen – Hintergründe](Administration.md#personen-auf-den-bildschirmen).
+zusätzliches Recht, am einfachsten über die eigene Gruppe „Infoscreen-People“: [Personen – Hintergründe](Administration.md#personen-auf-den-bildschirmen).
 
 ### Musiker steuern das Liedblatt
 
@@ -142,10 +142,12 @@ Zeigt ein Bildschirm den Baustein „Liedblatt“, können die Musiker vom Handy
 4. **Einstellungen → Gruppen und Rechte → „Rechte aktualisieren“.**
 5. Die **Adresse der Handyseite** kopieren und zusammen mit der Anleitung [Für Musiker](Musiker.md) an die Band geben.
 
-**Ohne Handysteuerung:** Im Baustein „Nach Zeit blättern“ einschalten. Dann blättert das Liedblatt nach der Dauer des Liedes.
+Solange niemand tippt, steht der erste Teil da. **Ohne Handysteuerung** im Baustein „Nach Zeit blättern“ einschalten, dann
+blättert das Liedblatt nach der Dauer des Liedes.
 
 **Klicksteuerung:** Sollen die Musiker auch Präsentationen vom Handy weiterschalten, gib auf derselben Seite unter
-**„Bildschirme für die Klicksteuerung“** die Bildschirme frei. Danach „Rechte aktualisieren“.
+**„Bildschirme für die Klicksteuerung“** die Bildschirme frei, **„Speichern“**, danach „Rechte aktualisieren“. In der Präsentation
+muss unter „Weiterschalten“ „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ stehen.
 
 #### Proben
 
@@ -156,7 +158,7 @@ In der Probe suchen die Musiker ihr Lied selbst aus, ohne Termin im Ablaufplan.
    - **nach Plan:** im Zeitplan des Bildschirms eine Regel anlegen, etwa „donnerstags 19 bis 22 Uhr“ oder nach einem Kalender
      „Bandproben“, oder
    - **auf Wunsch der Band:** auf der Seite „Musiker“ unter **„Bildschirme für Proben“** und **„Präsentationen für Proben“**
-     freigeben und danach „Rechte aktualisieren“. Dann startet die Band die Probe am Handy.
+     freigeben, **„Speichern“**, danach „Rechte aktualisieren“. Dann startet die Band die Probe am Handy.
 
 Solange kein Lied gewählt ist, zeigt der Bildschirm einen **QR-Code** zur Handyseite.
 
@@ -274,7 +276,7 @@ Die Reihenfolge ist wichtig: **erst die Einrichtung, dann die Extension.**
 2. **Sein Passwort ändern** – die Adresse auf dem verlorenen Gerät meldet sich nicht mehr an.
 3. Für das Ersatzgerät eine **neue Adresse erzeugen**. Andere Fernseher am selben Konto brauchen ebenfalls eine neue.
 
-Mehr als lesen konnte das Gerät nie.
+Inhalte ändern konnte das Gerät nie, nur die Statusmeldungen der Bildschirme.
 
 ## Was öffentlich ist – Datenschutz
 
@@ -287,10 +289,11 @@ Mehr als lesen konnte das Gerät nie.
   sein darf.
 - **Gruppen und Beiträge** zeigt der Designer nur, soweit ChurchTools sie ohnehin öffentlich zeigt. Namen von
   Leitung und Autoren erscheinen nur, wenn ein Gestalter sie einschaltet.
-- **Personen** erscheinen nur aus Gruppen, die du freigibst. **Wer die Adresse eines Fernsehers kennt, kann dieselben Angaben
-  auch selbst abrufen.** Welche das über Name, Bild und Rolle hinaus sind, bestimmst du über das
-  [Sicherheitslevel](Administration.md#sicherheitslevel). E-Mail, Telefon und Anschrift erhält das Gerät nur, wenn du ihm das Recht
-  auf Personendaten gibst.
+- **Personen** erscheinen nur aus Gruppen, die du freigibst, und aus „Infoscreen-People“, falls angelegt. **Wer die Adresse
+  eines Fernsehers kennt, kann dieselben Angaben auch selbst abrufen.** Trage in Mitgliedsfelder nichts ein, was nicht in den
+  Flur gehört.
+- **E-Mail, Telefon und Anschrift** erhält das Gerät nur, wenn du ihm „Personendaten sehen“ oder „Gruppenmitglieder sehen“ gibst.
+  Dann kann jeder mit der Adresse alle Felder bis zum vergebenen [Sicherheitslevel](Administration.md#sicherheitslevel) lesen.
 - **Eine eingebettete Webseite ist ein Aufruf bei Dritten:** Ihr Betreiber erfährt die Internetadresse des Geräts.
   Bettet nur ein, was ihr auch auf eurer Website einbetten würdet.
 - **Schriften kommen von eurer eigenen Instanz**, nicht von einem fremden Dienst.
