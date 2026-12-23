@@ -1310,3 +1310,9 @@ In ungefährer Reihenfolge des Nutzens:
     - **Wann:** dieselbe Rechnung wie der Punkt (`src/setup/pending.ts`), keine weitere Abfrage. „Später“ gilt im Browser bis Mitternacht; ist zwischendurch alles erledigt und kommt Neues dazu, erscheint sie wieder.
     - **Bewusst nicht dabei:** die übrigen Hinweise auf den Karten der Einstellungen („N zu prüfen“, kein Raumtyp). Sie bräuchten die ganze Rechteprüfung auf jeder Seite, und manche sind Entscheidungen, keine Aufgaben.
     - **Abschluss:** Veröffentlicht mit `v0.79.0` am 2026-12-23, Produktivinstanz am selben Tag; mit offenen Rechten auf der Testinstanz geprüft (Nutzer, 2026-12-23). Nichts offen.
+
+147. **Veröffentlichen ohne Verlust** *(gefunden bei der Analyse am 2026-12-23, [`docs/analyse.md`](docs/analyse.md) C1; Nutzer: „Behebe den Datenverlust beim Veröffentlichen, mit Test“)*. **Veröffentlicht mit `v0.80.0`.** Der Editor merkte sich nach dem Schreiben den Stand auf der Bühne als veröffentlicht, nicht den geschriebenen. Was in diesen Sekunden geändert wurde, stand weder auf den Bildschirmen noch im Entwurf, und der Editor meldete „Veröffentlicht“.
+    - **Jetzt** hält `publish()` den Stand vor dem Schreiben fest und nimmt nur ihn als veröffentlicht. Spätere Änderungen bleiben offen und werden als Entwurf gesichert; der Status springt dann nicht auf „Veröffentlicht“.
+    - **Zwei verwandte Fälle mitbehoben:** Nach einem gescheiterten Veröffentlichen sichert der Entwurf sofort weiter, nicht erst mit der nächsten Änderung. Wer währenddessen eine andere Präsentation öffnet, verliert deren Entwurf nicht mehr.
+    - Vier Tests in `editor-store.test.ts`; alle vier scheitern am alten Code.
+    - **Abschluss:** Veröffentlicht mit `v0.80.0` am 2026-12-23, Produktivinstanz am selben Tag; auf der Testinstanz geprüft (Nutzer, 2026-12-23). Nichts offen.
