@@ -666,6 +666,8 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Maßstab, auch für neue Texte:** Jede Tatsache steht einmal. Es bleiben Bedingungen, Grenzen, Zahlen, Rechtenamen, Warnungen und Datenschutzfolgen; weg fallen Wiederholungen, Anläufe und Begründungen, die niemand zum Bedienen braucht. Ganze Sätze, kein Telegrammstil.
     - **Unverändert:** Namen von Knöpfen und Feldern, Überschriften der Anleitungen (Anker) und der Text der Wiki-Übersichtsseite (jede Änderung daran schreibt der Designer nach ChurchTools). Interne Dokumente und der Changelog blieben außen vor.
     - **Verteilt:** Die Bedienung am Handy steht in `docs/Musiker.md`, Einrichtung und Rechte verweisen aufeinander, statt sich zu wiederholen.
+    - **Zweite Runde** *(Nutzer, 2026-12-23: „so gekürzt werden, dass ehrenamtliche sie auch lesen“, Hintergründe in ein Admin-Dokument)*: Neu ist `docs/Administration.md` mit allem zum Nachschlagen (Personen, Sicherheitslevel, Musiker, Handyseite, Liedblatt-Dateien, Bedienung am Gerät, gesperrte Rechte). `docs/Einrichtung.md` zeigt nur noch den Weg, `docs/Funktionen.md` nur noch, was ein Gestalter wissen will.
+    - **Sicherheitslevel geklärt** (Nachtrag zu G73, Sicherheitsstufen je Gemeinde): Der Fernseher sieht Felder bis zu dem Level, das der Administrator ihm gibt. „Bis Stufe 1“ stammte aus der Zeit, als der Assistent das Recht selbst vergab. Oberfläche und Anleitungen sagen jetzt „Sicherheitslevel“ wie ChurchTools.
 
 ### Verzeichnis der erledigten Punkte
 

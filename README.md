@@ -20,9 +20,9 @@ ChurchTools. Ein Fernseher mit Kiosk-Browser zeigt das Ergebnis.
   zeigt – auch am Handy und auf dem Tablet.
 - **Ausprobieren ohne Risiko:** Der Editor sichert jede Änderung als Entwurf; die Fernseher zeigen sie erst nach
   „Veröffentlichen".
-- **Inhalte aus ChurchTools zeigen:** Termine als Liste oder als Karten (auf Wunsch mit Ort, Raum und Diensten),
-  den nächsten Termin, Gruppen mit Treffzeit und QR-Code zur Anmeldung, aktuelle Beiträge und die Raumbelegung.
-  Was in ChurchTools geändert wird, erscheint von selbst auf dem Bildschirm.
+- **Inhalte aus ChurchTools zeigen, immer aktuell:** Termine als Liste oder als Karten (auf Wunsch mit Ort, Raum und Diensten),
+  den nächsten Termin, Gruppen mit Treffzeit und QR-Code zur Anmeldung, Personen, aktuelle Beiträge und die Raumbelegung.
+- **Gottesdienst begleiten:** Ablauf mit Restzeit für die Bühne und Liedtexte mit Akkorden, von den Musikern am Handy gesteuert.
 - **Wechseln nach Plan:** Mehrere Folien laufen als Präsentation. Zeitpläne schalten um, etwa „30 Minuten vor dem
   Gottesdienst die Begrüßung". Hinweise und Laufschrift liegen über allen Folien und verschwinden zur eingestellten
   Zeit von selbst.
@@ -50,8 +50,7 @@ Mehr Bilder zeigt [**Der Designer in Bildern**](docs/Funktionen.md).
    des Fernsehers eintragen.
 
 Probiert es bitte **zuerst in einer Test- oder Demo-Instanz** aus und nicht direkt in eurer produktiven Umgebung:
-Der Assistent legt Gruppen und Rechte an. Die Adresse eines Fernsehers enthält einen Login-Token; behandelt sie
-wie ein Passwort.
+Der Assistent legt Gruppen und Rechte an.
 
 Die Anleitungen:
 
@@ -59,18 +58,21 @@ Die Anleitungen:
 - **[Für Musiker](docs/Musiker.md)** – das Liedblatt vom Handy oder Tablet steuern und mitlesen, in einfachen Worten; zum Weitergeben an die Band.
 - **[Einrichtung für Administratoren](docs/Einrichtung.md)** – Installation, Rechte, Geräte-Benutzer, Kiosk-Browser,
   Updates und Datenschutz.
+- **[Hintergründe für Administratoren](docs/Administration.md)** – zum Nachschlagen: Personen, Sicherheitslevel, Musiker,
+  Liedblatt-Dateien, gesperrte Rechte.
 - **[Rechte-Übersicht](docs/Rechte.md)** – wer welche Rechte braucht, als Tabelle.
 - **[Wenn ChurchTools ausfällt](docs/Ausfall.md)** – was der Fernseher dann zeigt, als Ablauf.
 
 ## Datenschutz
 
-Die zehn mitgelieferten Schriften kommen von eurer eigenen Instanz, es gibt keinen Aufruf an Dritte. Eigene Schriften
-(WOFF2, WOFF, TTF oder OTF, in bis zu drei Schnitten) ladet ihr selbst hoch: Sie liegen im Wiki-Bereich eurer Instanz
-und auf dem Gerät und laufen auch ohne Netz. Hochladen sollt ihr nur Schriften, die eure Gemeinde auf Bildschirmen
-zeigen darf. Der Fernseher hat ein eigenes Konto, das nur lesen darf – bis auf sein Lebenszeichen, das die Startseite
-als „online" zeigt. Seine Adresse trägt statt eines Passworts einen Login-Token, den ein Passwortwechsel ungültig
-macht. Gruppen und Beiträge erscheinen nur, wenn ChurchTools sie ohnehin öffentlich zeigt, und Namen von Diensten nur
-nach Freigabe durch einen Administrator.
+- **Kein Aufruf an Dritte:** Schriften, auch eigene, liegen auf eurer Instanz. Ausnahme sind Webseiten, die ihr selbst einbettet.
+- **Der Fernseher darf nur lesen**, mit einem eigenen Konto. Er schreibt nur sein Lebenszeichen, das die Startseite als „online"
+  zeigt.
+- **Seine Adresse enthält einen Login-Token.** Behandelt sie wie ein Passwort; ein Passwortwechsel macht sie ungültig.
+- **Namen erscheinen nur nach Freigabe:** Dienste und Personen gibt ein Administrator frei, Gruppen und Beiträge zeigt der
+  Designer nur, wenn sie in ChurchTools öffentlich sind.
+
+Ausführlich: [Was öffentlich ist](docs/Einrichtung.md#was-öffentlich-ist--datenschutz).
 
 ## Stand
 

@@ -175,7 +175,8 @@ nicht die Änderungen, sondern lange Sitzungen, Testläufe, Bilder und Berichte.
   nie fester Offset; Timer und Listener werden beim Abbau entfernt (Kiosk-Tabs laufen wochenlang).
 - **Tests:** Unit-Tests für neue Logik; betroffene e2e-Tests per `grep` nach Testids und Texten in `e2e/` gefunden und
   angepasst – die Pflichtprüfung `check` fährt keine e2e.
-- **Doku und Plan:** `docs/Funktionen.md` bzw. `docs/Rechte.md`/`docs/Einrichtung.md` für sichtbare Änderungen; in
+- **Doku und Plan:** Sichtbare Änderungen in `docs/Funktionen.md` (für Ehrenamtliche: kurz, ohne Technik) bzw.
+  `docs/Einrichtung.md` (nur der Weg); Hintergründe und Sonderfälle in `docs/Administration.md`, Rechte in `docs/Rechte.md`; in
   `Plan.md` der Stand des Punktes; keine fremden Werkzeuge oder Anbieter im Plan; Nummern (Plan, G, Issues) nie ohne
   Stichwort.
 

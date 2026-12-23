@@ -12,7 +12,7 @@ flowchart LR
     D --> E["Fernseher holt sich<br>den neuen Stand selbst"]
 ```
 
-- Beim Ausfall zeigt ein kleiner Punkt in der Ecke „keine Verbindung“. Bilder, Videos und eigene Schriften liegen auf dem
+- Beim Ausfall erscheint ein kleiner Punkt in der Ecke. Bilder, Videos und eigene Schriften liegen auf dem
   Gerät.
 - **Im Designer** steht der Bildschirm nach 15 Minuten als „nicht online“.
 - **Ist ChurchTools wieder da, erholt sich der Fernseher von selbst**, auch nach einem Neustart ohne Netz, wenn er vorher
@@ -20,7 +20,7 @@ flowchart LR
 
 ## Wann ihr eingreifen müsst
 
-- **Der Fernseher zeigt „abgemeldet“:** Seine Anmeldung gilt nicht mehr, etwa nach einer Passwortänderung oder
+- **Der Fernseher zeigt „… nicht bei ChurchTools angemeldet“:** Seine Anmeldung gilt nicht mehr, etwa nach einer Passwortänderung oder
   wenn ChurchTools nach einem Sicherheitsvorfall Anmeldungen zurücksetzt. Eine neue Adresse erzeugen
   ([Einrichtung, Schritt 7](Einrichtung.md#7-den-fernseher-einrichten)).
 - **Der Bildschirm bleibt lange nach dem Ausfall „nicht online“:** den Kiosk-Browser oder das Gerät neu starten.
@@ -28,7 +28,8 @@ flowchart LR
 <details>
 <summary>Für Entwickler: der Ablauf im Einzelnen</summary>
 
-Stand `v0.48.1`, für das Neuladen nach einem Update ergänzt um Plan.md Punkt 117; abgelesen aus
+Beschreibt das Verhalten seit `v0.48.1`, mit dem Neuladen nach einem Update (Plan.md Punkt 117); die Zeiten sind am
+2026-12-23 mit dem Code verglichen. Abgelesen aus
 `src/player/controller.ts`, `src/player/timing.ts`, `src/player/service-worker.ts`, `src/sw/sw.ts` und
 `src/views/PlayerView.vue`. Neu geladen wird nur, wenn danach wieder der Player läuft. Über den Ablauf unten
 hinaus lädt er neu:

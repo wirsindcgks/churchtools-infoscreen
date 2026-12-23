@@ -758,7 +758,7 @@ zeigen – und für seine Antworten, die den Zuschnitt bestimmt haben.
   Gruppe selbst bleibt unberührt. Im Designer wählt der Baustein unter „Gruppe“ „Infoscreen-People“ oder eine freigegebene
   Gruppe; eine nicht freigegebene Gruppe liest der Fernseher nicht und sagt das. Mitgliedsfelder gibt es in einer
   freigegebenen Gruppe nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen“, das der Administrator dem Gerät gibt
-  (siehe [Einrichtung](docs/Einrichtung.md#eine-vorhandene-gruppe-zeigen)); die Prüfung der Gerätegruppe zeigt das als
+  (siehe [Hintergründe](docs/Administration.md#eine-vorhandene-gruppe-zeigen)); die Prüfung der Gerätegruppe zeigt das als
   Hinweis.
 - **Personenfelder freischalten.** Ein Administrator schaltet unter Einstellungen → „Gruppen für Personen“ im Abschnitt
   „Personenfelder“ Angaben aus dem Personenprofil frei: Telefon geschäftlich und privat, Handy, E-Mail, PLZ, Ort und
@@ -768,7 +768,7 @@ zeigen – und für seine Antworten, die den Zuschnitt bestimmt haben.
   zurück, sobald kein Feld mehr freigeschaltet ist; „Rechte aktualisieren“ und die Prüfung kennen das. Im Designer wählt der
   Baustein „Personen“ unter „Personenfelder“ aus den freigeschalteten Feldern; der Fernseher liest sie nur dann und zeigt
   sie unter den Mitgliedsfeldern. Nimmt ein Administrator ein Feld zurück, verschwindet es sofort vom Fernseher (siehe
-  [Einrichtung](docs/Einrichtung.md#personenfelder-freischalten)).
+  [Hintergründe](docs/Administration.md#personenfelder-freischalten)).
 - **Listenansicht für „Personen“.** Neben den Karten zeigt der Baustein die Personen als Liste: je Person eine Zeile mit
   kleinem rundem Bild, Name, Rolle und den gewählten Angaben, seitenweise mit Fortschritt wie bei den Gruppen. Die Ansicht
   wählt man im Designer als Kachel „Ansicht“; Spalten und Reihen gelten nur für Karten. Danke an Bernhard

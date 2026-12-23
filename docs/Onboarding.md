@@ -1,8 +1,7 @@
 # Onboarding – der Einstieg je Rolle
 
 Wer mit dem Infoscreen Designer arbeitet, hat eine von drei Rollen. Hier steht für jede, was in welcher Reihenfolge zu
-tun ist. Einzelheiten: [Einrichtungsanleitung](Einrichtung.md), Rechte: [Rechte-Übersicht](Rechte.md), Funktionen:
-[Der Designer in Bildern](Funktionen.md).
+tun ist. Was der Designer kann, zeigt [Der Designer in Bildern](Funktionen.md).
 
 | Rolle | Wer | Aufgabe |
 | --- | --- | --- |
@@ -32,11 +31,12 @@ Etwa eine halbe Stunde, den Fernseher nicht mitgezählt.
 
 **Danach gelegentlich:**
 
-- **Nach jedem Update** und wenn ein Bildschirm neue Räume zeigt: Einstellungen → Gruppen und Rechte →
-  **„Rechte aktualisieren"** (eine Vorschau zeigt vorher, was sich ändert; was kein Bildschirm mehr braucht, fällt weg).
+- **Nach jedem Update** und wenn ein Bildschirm neue Räume, Dienste, Abläufe oder Lieder zeigt: Einstellungen → Gruppen und
+  Rechte → **„Rechte aktualisieren"**.
 - **Gerät verloren?** Passwort des Geräte-Kontos ändern, neue Adresse erzeugen
   ([Notbremse](Einrichtung.md#wenn-ein-gerät-verloren-geht--die-notbremse)).
 - **Jemand hört auf zu gestalten?** Aus der Gruppe „Infoscreen-Designer" nehmen – die Rechte gehen mit.
+- **Eine Frage zu Personen, Musikern oder Rechten?** [Hintergründe für Administratoren](Administration.md).
 
 ## Gestalter – Inhalte gestalten
 
