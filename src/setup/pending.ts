@@ -40,9 +40,45 @@ function stored(): boolean | null {
     }
 }
 
+const SNOOZE_KEY = 'infoscreen-designer:rights-later';
+
+/** The local day, so „Später" holds until midnight where the person sits. */
+const today = (): string => new Date().toDateString();
+
+function readSnoozed(): boolean {
+    try {
+        return window.localStorage.getItem(SNOOZE_KEY) === today();
+    } catch {
+        return false;
+    }
+}
+
+/** True once „Später" was chosen today in this browser: the card (`RightsPendingCard.vue`) rests, the dot stays. */
+export const rightsSnoozed = ref<boolean>(readSnoozed());
+
+export function snoozeRights(): void {
+    rightsSnoozed.value = true;
+    try {
+        window.localStorage.setItem(SNOOZE_KEY, today());
+    } catch {
+        // Blocked storage: the card comes back with the next visit, nothing worse.
+    }
+}
+
+/** Done: whatever comes up next is new and may show again the same day. */
+function clearSnooze(): void {
+    rightsSnoozed.value = false;
+    try {
+        window.localStorage.removeItem(SNOOZE_KEY);
+    } catch {
+        // Blocked storage: nothing was kept.
+    }
+}
+
 /** Sets the answer and keeps it for the session; the settings page calls it with what its own reckoning found. */
 export function setRightsPending(value: boolean): void {
     rightsPending.value = value;
+    if (!value) clearSnooze();
     try {
         window.sessionStorage.setItem(KEY, JSON.stringify({ value, at: Date.now() }));
     } catch {
@@ -148,6 +184,8 @@ let running: Promise<void> | null = null;
 
 /** Fills `rightsPending`: from the session while it is fresh, else by reading. Concurrent calls share one run. */
 export function checkRightsPending(): Promise<void> {
+    // A tab left open over midnight: „Später" was for yesterday.
+    rightsSnoozed.value = rightsSnoozed.value && readSnoozed();
     running ??= run().finally(() => (running = null));
     return running;
 }

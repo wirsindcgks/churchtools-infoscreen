@@ -137,13 +137,13 @@
     opacity: 0.5;
     cursor: default;
 }
-.infoscreen-designer :where(button.d-btn--primary) {
+.infoscreen-designer :where(button.d-btn--primary, a.d-btn--primary) {
     border-color: var(--d-accent);
     background: var(--d-accent);
     color: var(--d-accent-text);
     font-weight: var(--d-weight-button);
 }
-.infoscreen-designer :where(button.d-btn--primary:hover:not(:disabled)) {
+.infoscreen-designer :where(button.d-btn--primary:hover:not(:disabled), a.d-btn--primary:hover) {
     border-color: var(--d-accent-strong);
     background: var(--d-accent-strong);
 }
@@ -601,7 +601,7 @@
 }
 
 /* `--d-accent-strong` is a pale blue in the dark – white text on it would vanish: the hover only brightens the accent. */
-.dark .infoscreen-designer :where(button.d-btn--primary:hover:not(:disabled)) {
+.dark .infoscreen-designer :where(button.d-btn--primary:hover:not(:disabled), a.d-btn--primary:hover) {
     border-color: var(--d-accent);
     background: var(--d-accent);
     filter: brightness(1.12);

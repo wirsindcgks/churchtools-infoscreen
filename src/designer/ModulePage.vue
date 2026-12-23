@@ -7,6 +7,7 @@
 import { ref } from 'vue';
 import { LOCALE } from '../i18n/player';
 import ModuleSidebar from './ModuleSidebar.vue';
+import RightsPendingCard from './RightsPendingCard.vue';
 import { useOffsetTop } from './useOffsetTop';
 
 /**
@@ -27,6 +28,7 @@ const top = useOffsetTop(root);
             <ModuleSidebar />
             <main class="content"><slot /></main>
         </div>
+        <RightsPendingCard />
     </div>
 </template>
 

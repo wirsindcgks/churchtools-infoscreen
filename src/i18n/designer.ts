@@ -1736,6 +1736,15 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         rightsPending: 'Rechte aktualisieren nötig',
     },
 
+    /** The card that tells an administrator about open rights on every page of the module (Plan.md 146). */
+    rightsCard: {
+        title: 'Rechte aktualisieren',
+        text: 'Seit einem Update oder einer Änderung passen die Rechte nicht mehr. Auf Bildschirmen oder beim Gestalten kann deshalb etwas fehlen.',
+        open: 'Zu den Einstellungen',
+        later: 'Später',
+        laterHint: 'Heute nicht mehr anzeigen',
+    },
+
     /** The dialog of the entry "Steuerung" from a tablet up: the QR code of the phone page. */
     controlQr: {
         title: 'Mit dem Handy steuern',

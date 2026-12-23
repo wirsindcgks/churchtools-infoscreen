@@ -28,7 +28,7 @@ vi.mock('./provision', () => ({
 }));
 
 import { CATEGORIES } from '../store/screen-repository';
-import { checkRightsPending, rightsPending, setRightsPending } from './pending';
+import { checkRightsPending, rightsPending, rightsSnoozed, setRightsPending, snoozeRights } from './pending';
 
 function repository() {
     const visible = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, 1]));
@@ -180,5 +180,19 @@ describe('checkRightsPending (Plan.md 122)', () => {
         rightsPending.value = false;
         await checkRightsPending();
         expect(rightsPending.value).toBe(true);
+    });
+
+    it('„Später" holds for the day, not for the next one (Plan.md 146)', async () => {
+        vi.useFakeTimers({ now: new Date(2026, 11, 23, 22) });
+        try {
+            snoozeRights();
+            await checkRightsPending();
+            expect(rightsSnoozed.value).toBe(true);
+            vi.setSystemTime(new Date(2026, 11, 24, 8));
+            await checkRightsPending();
+            expect(rightsSnoozed.value).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
