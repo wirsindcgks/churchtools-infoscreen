@@ -145,6 +145,8 @@ export const useEditorStore = defineStore('editor', () => {
     let attemptAt: string | undefined;
     /** Counts what was opened: a publishing that ends after another playlist was opened leaves that one alone. */
     let openRun = 0;
+    /** Publishings still writing, by playlist: opening one of these again waits, else it would load the state from before (Plan.md 147). */
+    const publishing = new Map<string, Promise<unknown>>();
     let draftTimer: ReturnType<typeof setTimeout> | null = null;
     /** Unused slides being deleted after a publish; the next publish waits for it. */
     let tidying: Promise<void> = Promise.resolve();
@@ -374,6 +376,11 @@ export const useEditorStore = defineStore('editor', () => {
         templatePage.value = false;
         const repo = repository.value;
         if (!repo) throw new Error(t.defaults.noStorage);
+        const writing = publishing.get(playlistId);
+        if (writing) {
+            await writing;
+            clearDraftTimer();
+        }
         draftsOn.value = await repo.drafts.categoryId().then((id) => id !== null, () => false);
         let stored: Awaited<ReturnType<typeof repo.drafts.load>> = null;
         if (draftsOn.value) {
@@ -1588,12 +1595,27 @@ export const useEditorStore = defineStore('editor', () => {
         scheduleDraft();
     }
 
+    async function publish(options: { mine?: boolean } = {}): Promise<boolean> {
+        const id = draft.value?.playlist.id;
+        const run = publishNow(options);
+        if (!id) return run;
+        const settled = run.then(
+            () => undefined,
+            () => undefined,
+        );
+        publishing.set(id, settled);
+        void settled.then(() => {
+            if (publishing.get(id) === settled) publishing.delete(id);
+        });
+        return run;
+    }
+
     /**
      * Publishes: the playlist and its slides go to the screens, then the draft is dropped (Plan.md 79, Paket E).
      * `mine`: the knowing overwrite after a playlist conflict – every slide of this playlist
      * alone is written as the draft has it, not only the changed ones; linked slides still only when changed.
      */
-    async function publish(options: { mine?: boolean } = {}): Promise<boolean> {
+    async function publishNow(options: { mine?: boolean } = {}): Promise<boolean> {
         if (templateEdit.value || templatePage.value) return false;
         if (!repository.value || !draft.value) return false;
         if (!draft.value.playlist.name.trim()) {
@@ -1618,6 +1640,7 @@ export const useEditorStore = defineStore('editor', () => {
         // The stage stays open while this writes: what is changed meanwhile is not part of it and stays unpublished (Plan.md 147).
         const written = cloneJson(draft.value);
         const playlistId = written.playlist.id;
+        const known = new Set(baseline.keys());
         try {
             // The playlist and its slides – screens and schedules stay as they are (Plan.md, F).
             // Only changed slides are written: a linked slide may have been published from another playlist since.
@@ -1631,8 +1654,8 @@ export const useEditorStore = defineStore('editor', () => {
                 attemptAt,
             });
             if (run !== openRun) {
-                // Another playlist is open by now; opened again, this one may have a newer draft.
-                if (draft.value.playlist.id !== playlistId) await repo.drafts.discard(playlistId).catch(() => undefined);
+                // Another playlist is open by now; opening this one again waits for this, so there is no newer draft.
+                await repo.drafts.discard(playlistId).catch(() => undefined);
                 return true;
             }
             attemptAt = undefined;
@@ -1644,9 +1667,16 @@ export const useEditorStore = defineStore('editor', () => {
                 // The written slides now carry the publishing time – the next one of a shared slide compares against it.
                 for (const s of bundle.slides) if (changedSlideIds.includes(s.id)) s.updatedAt = saved.updatedAt;
             }
+            // Linked slides taken over meanwhile count as unchanged, too.
+            const linkedMeanwhile = [...baseline].filter(([id]) => !known.has(id));
             markSaved(written);
+            for (const [id, json] of linkedMeanwhile) baseline.set(id, json);
         } catch (e) {
-            if (run !== openRun) return false;
+            if (run !== openRun) {
+                // Its draft is still there; said here, because its own page is gone.
+                error.value = t.defaults.publishFailedElsewhere(written.playlist.name);
+                return false;
+            }
             if (e instanceof SlideConflictError) {
                 slideConflict.value = e.current;
                 conflict.value = null;

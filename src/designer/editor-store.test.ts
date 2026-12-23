@@ -1012,6 +1012,49 @@ describe('drafts (Plan.md 79, Paket E)', () => {
         expect((await repository.drafts.load(other.id))?.playlist.name).toBe('Andere, Entwurf');
     });
 
+    it('opening the same playlist while it is published waits and loads the new state (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        editor.updateSlide({ name: 'Neu' });
+        await wait(5100);
+        let opened: Promise<void> | undefined;
+        whileWriting(kv, () => void (opened = editor.open(playlistId)));
+        expect(await editor.publish()).toBe(true);
+        await opened;
+        expect(editor.slide?.name).toBe('Neu');
+        expect(editor.dirty).toBe(false);
+        expect(await repository.drafts.load(playlistId)).toBeNull();
+        // No conflict with the own publishing.
+        editor.updateSlide({ name: 'Noch neuer' });
+        expect(await editor.publish()).toBe(true);
+        expect((await repository.loadPlaylist(playlistId)).slides[0]?.name).toBe('Noch neuer');
+    });
+
+    it('says so when publishing fails after another playlist was opened, and keeps the draft (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        const other = await repository.createPlaylist({ name: 'Andere', stage: editor.stage }, 'Anna');
+        const name = editor.playlist!.name;
+        editor.updateSlide({ name: 'Neu' });
+        await wait(5100);
+        whileWriting(kv, () => editor.open(other.id), true);
+        expect(await editor.publish()).toBe(false);
+        expect(editor.playlist?.id).toBe(other.id);
+        expect(editor.error).toContain(name);
+        expect((await repository.drafts.load(playlistId))?.slides[0]?.name).toBe('Neu');
+    });
+
+    it('a linked slide taken over while publishing stays unchanged (Plan.md 147)', async () => {
+        const { editor, repository, playlistId, kv } = await draftSetup();
+        const other = await repository.createPlaylist({ name: 'Andere', stage: editor.stage }, 'Anna');
+        const foreign = (await repository.loadPlaylist(other.id)).slides;
+        editor.updateSlide({ name: 'Neu' });
+        whileWriting(kv, () => editor.insertSlides(foreign, { linked: true, from: { id: other.id, name: 'Andere' } }));
+        expect(await editor.publish()).toBe(true);
+        const save = vi.spyOn(repository, 'savePlaylist');
+        expect(await editor.publish()).toBe(true);
+        expect(save.mock.calls[0]![1].changedSlideIds).toEqual([]);
+        expect((await repository.loadPlaylist(playlistId)).slides.map((s) => s.id)).toContain(foreign[0]!.id);
+    });
+
     it('lets the next save drop the draft when dropping it after publishing failed', async () => {
         const { editor, repository, playlistId } = await draftSetup();
         editor.updateSlide({ name: 'Neu' });
