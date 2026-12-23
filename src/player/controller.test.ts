@@ -581,6 +581,8 @@ describe('player controller', () => {
         await vi.advanceTimersByTimeAsync(INTERVALS.controlMs * 3);
         expect(player.state.rehearsal).toBeNull();
         expect(rehearsalItem).toHaveBeenCalledTimes(2);
+        // The end itself is kept for the report to the phones (Plan.md 148).
+        expect(player.state.rehearsalChoice?.ended).toBe(true);
 
         doc = rehearsalDoc(8);
         await vi.advanceTimersByTimeAsync(INTERVALS.controlMs * 3);

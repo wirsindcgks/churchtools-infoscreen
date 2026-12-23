@@ -9,7 +9,7 @@ import { reactive } from 'vue';
 import { POLL_AFTER_MS, pollableEvents, type AgendaFeed, type LivePositions } from '../agenda/live';
 import { isRehearsalSheet, REHEARSAL_MAX_AGE_MS, type RehearsalState } from '../agenda/songsheet';
 import type { Appointment } from '../appointments/normalize';
-import { pendingClicks, type ClickAction, type OverrideDoc } from '../agenda/control';
+import { pendingClicks, type ClickAction, type OverrideDoc, type RehearsalDoc } from '../agenda/control';
 import type { PositionDoc } from '../model/position';
 import { effectiveAdvance, reportsPosition } from './click';
 import { httpStatus, NotAuthenticatedError, retryAfterMs, WrongPersonError } from '../ct/client';
@@ -44,6 +44,8 @@ export interface PlayerState {
      * `undefined` = not read yet – the block then shows nothing rather than the QR code for a moment (user, 2026-11-13).
      */
     rehearsal?: RehearsalState | null;
+    /** The rehearsal choice as stored, an ended or old one included, for the report to the phone page (Plan.md 148); `undefined` = not read yet. */
+    rehearsalChoice?: RehearsalDoc | null;
     /** The override of this screen by the musicians (Plan.md 125 B); `undefined` = not read, `null` = none. Not in the offline cache. */
     override?: OverrideDoc | null;
     /**
@@ -605,6 +607,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             const loaded = state.screen;
             if (loaded && !blocked && shownSlides(loaded, deps.now()).some((slide) => slide.blocks.some((b) => b.type === 'songsheet' && isRehearsalSheet(b)))) {
                 const doc = await data.rehearsal();
+                state.rehearsalChoice = doc;
                 const before = state.rehearsal;
                 if (!doc || doc.ended || deps.now().getTime() + clockSkewMs - Date.parse(doc.at) > REHEARSAL_MAX_AGE_MS) {
                     state.rehearsal = null;
@@ -704,7 +707,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
 
     /**
      * Where this screen stands (Plan.md 124 C, 135 B), for the phone page: written to `status` only when it changed – presentation, mode,
-     * rehearsal, songsheet and, where clicks count, slide, black and the last click applied; a page of a list does not count, and a
+     * rehearsal, songsheet with what the screen knows of its song (Plan.md 148) and, where clicks count, slide, black and the last click applied; a page of a list does not count, and a
      * presentation by time brings no slide – and a little later, so that several clicks in a row are one write. Only a screen released
      * for the rehearsal override or the click steering reports.
      * Whatever goes wrong here touches nothing else: it is only logged, and after a `403` the player does not ask again for a while.

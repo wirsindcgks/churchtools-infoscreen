@@ -25,10 +25,12 @@ import { buildClick, movedSlide, pollDelay } from './click-steering';
 import { leaveControl } from './control-back';
 import './control-card.css';
 import { controlMemory } from './control-memory';
+import { isSteering, limitLeft, usePoll } from './control-pace';
 import { monitorList, monitorState, pickMonitor, rehearsalWithoutSheet, type Monitor } from './monitor-state';
 import { useRehearsalControl } from './useRehearsalControl';
 import { readLight, readReading, writeLight, writeReading } from './reader-scale';
 import { useWakeLock } from './useWakeLock';
+import { useWide } from './useWide';
 
 // On stage the phone must not lock while the page is open (user, 2026-11-13).
 useWakeLock();
@@ -110,11 +112,15 @@ watch(lightOn, () => {
     for (const { el } of scrollLocked) el.style.backgroundColor = ground();
 });
 
-// --- reading the position of the monitor: every 3 seconds, every second for 15 after an own click (G16), only while the page is seen ---
+const wide = useWide();
 
-let lastClickMs: number | null = null;
-let timer: ReturnType<typeof setTimeout> | undefined;
-let gone = false;
+// --- reading the position of the monitor: every 3 seconds, every second for 15 after an own tap (G16), only while the page is seen ---
+
+const lastTapMs = ref<number | null>(null);
+/** This phone switched something lately (Plan.md 148): it goes first, the ones that read along stand back. */
+const steering = computed(() => isSteering(lastTapMs.value, readingOn.value, tick.value));
+/** ChurchTools refuses for a while (`429`): the page says so and what it shows stays. */
+const limited = computed(() => limitLeft(steering.value, tick.value) > 0);
 /** Counts the monitors chosen: a reading of a monitor left meanwhile is dropped. */
 let run = 0;
 
@@ -129,42 +135,18 @@ async function read(): Promise<void> {
     readAt.value = Date.now();
 }
 
-function schedule(): void {
-    clearTimeout(timer);
-    if (gone || document.visibilityState !== 'visible') return;
-    timer = setTimeout(async () => {
-        try {
-            await read();
-            failure.value = null;
-        } catch (e) {
-            // The last position stays.
-            failure.value = t.control.failed(e instanceof Error ? e.message : null);
-        }
-        schedule();
-    }, pollDelay(lastClickMs, Date.now()));
-}
-
-/** Reads at once and keeps the pace – on opening, after a change of monitor and when the page becomes visible again. */
-async function start(): Promise<void> {
-    clearTimeout(timer);
-    if (gone || document.visibilityState !== 'visible') return;
-    try {
-        await read();
-        failure.value = null;
-    } catch (e) {
-        failure.value = t.control.failed(e instanceof Error ? e.message : null);
-    }
-    schedule();
-}
-
-function onVisibility(): void {
-    if (document.visibilityState === 'visible') void start();
-    else clearTimeout(timer);
-}
+const poll = usePoll({
+    read,
+    delay: () => pollDelay(lastTapMs.value, Date.now()),
+    steering: () => steering.value,
+    done: () => (failure.value = null),
+    // The last position stays.
+    failed: (e) => (failure.value = t.control.failed(e instanceof Error ? e.message : null)),
+});
 
 function clicked(): void {
-    lastClickMs = Date.now();
-    schedule();
+    lastTapMs.value = tick.value = Date.now();
+    poll.schedule();
 }
 
 /**
@@ -229,12 +211,12 @@ watch(
         sheetOpen.value = false;
         rehearsal.reset();
         failure.value = null;
-        void start();
+        void poll.now();
     },
 );
 
+let gone = false;
 onMounted(async () => {
-    document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('pointerdown', closeSwitchOnOutside);
     document.addEventListener('keydown', closeSwitchOnEscape);
     try {
@@ -256,7 +238,7 @@ onMounted(async () => {
         monitors.value = monitorList(catalog.value);
         Object.assign(controlMemory, { monitors: monitors.value, timeZone: zone });
         // The monitor of the memory is still there, so its watcher does not read: read here.
-        if (monitor.value && monitor.value.id === before) await start();
+        if (monitor.value && monitor.value.id === before) await poll.now();
     } catch (e) {
         failure.value = t.control.failed(e instanceof Error ? e.message : null);
     } finally {
@@ -267,9 +249,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
     gone = true;
     ++run;
-    clearTimeout(timer);
     clearInterval(ticker);
-    document.removeEventListener('visibilitychange', onVisibility);
     document.removeEventListener('pointerdown', closeSwitchOnOutside);
     document.removeEventListener('keydown', closeSwitchOnEscape);
 });
@@ -325,9 +305,10 @@ onBeforeUnmount(() => {
                     @start="startRehearsal"
                 />
                 <p v-if="rehearsal.notSaved.value && !sheetOpen" class="warn" role="alert">{{ t.control.notSaved }}</p>
-                <p v-if="failure" class="warn" role="alert">{{ failure }}</p>
-                <ControlService v-if="middle === 'service'" :repository="repository" :author="author" :time-zone="timeZone" :event-id="serviceEventId" :show-plan="!monitor" :reading="readingOn" @info="(next) => (info = next)" />
-                <ControlRehearsal v-else-if="middle === 'rehearsal' && repository" :repository="repository" :author="author" :reading="readingOn" />
+                <p v-if="limited" class="warn" role="alert" data-testid="control-limited">{{ t.control.limited }}</p>
+                <p v-else-if="failure" class="warn" role="alert">{{ failure }}</p>
+                <ControlService v-if="middle === 'service'" :repository="repository" :author="author" :time-zone="timeZone" :event-id="serviceEventId" :show-plan="!monitor" :reading="readingOn" :report="position" :steering="steering" :wide="wide" @info="(next) => (info = next)" @tapped="clicked" />
+                <ControlRehearsal v-else-if="middle === 'rehearsal' && repository" :repository="repository" :author="author" :reading="readingOn" :report="position?.song" :steering="steering" :wide="wide" @tapped="clicked" />
                 <button v-if="nextSlide && !readingOn" type="button" class="next-slide" data-testid="control-next-slide" @click="goNextSlide">{{ t.control.nextSlide(nextSlide.name) }}</button>
                 <p v-if="nextSlide && !readingOn && nextSlideNotSaved" class="warn" role="alert">{{ t.control.notSaved }}</p>
                 <p v-else-if="noProbeSheet" class="note" data-testid="monitor-no-sheet">{{ t.control.noProbeSheet }}</p>

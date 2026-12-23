@@ -1,3 +1,5 @@
+import { readControl, readRehearsal, type ControlDoc, type RehearsalDoc } from '../agenda/control';
+import type { LivePosition } from '../agenda/live';
 import { MAX_VALUE_LENGTH } from './read';
 
 /**
@@ -35,6 +37,15 @@ export interface PositionDoc {
      * presentation's, not the slide's: the first songsheet of any slide shown – the slide changes without a write.
      */
     songsheet?: PositionSongsheet;
+    /**
+     * What the screen knows of the event of `songsheet` (Plan.md 148), so that the phones need not read it themselves: where the live agenda
+     * stands (`null` = it may not read it) and the choice of the musicians (`null` = none). Both or neither; missing = not read yet, or an
+     * older player – the phone then reads itself.
+     */
+    live?: ReportedLive | null;
+    choice?: ControlDoc | null;
+    /** The same for a songsheet of the rehearsal: the choice as stored, an ended one included; `null` = none. */
+    song?: RehearsalDoc | null;
     /** The stage is black. */
     black?: true;
     /** The `seq` of the click applied last; 0 where none was. */
@@ -46,6 +57,9 @@ export interface PositionDoc {
     /** ISO time of ChurchTools, not of the device clock. */
     at: string;
 }
+
+/** The live position without the offset of the clock: that one is each device's own. */
+export type ReportedLive = Omit<LivePosition, 'offsetMs'>;
 
 /** A position with the slides – where clicks count; what the phone steers by clicks. */
 export type ClickPosition = PositionDoc & Required<Pick<PositionDoc, 'slideId' | 'number' | 'total' | 'slides'>>;
@@ -73,6 +87,15 @@ function readSongsheet(raw: unknown): PositionSongsheet | undefined {
         if (r.source === 'agenda') return typeof r.eventId === 'number' && Number.isInteger(r.eventId) && r.eventId > 0 ? { source: 'agenda', eventId: r.eventId } : true;
     }
     return raw === true ? true : undefined;
+}
+
+function readLive(raw: unknown): ReportedLive | null | undefined {
+    if (raw === null) return null;
+    if (typeof raw !== 'object') return undefined;
+    const r = raw as Record<string, unknown>;
+    const index = whole(r.index, 0);
+    if (index === null || typeof r.set !== 'boolean') return undefined;
+    return { index, set: r.set, switchMs: typeof r.switchMs === 'number' ? r.switchMs : null, addSeconds: typeof r.addSeconds === 'number' ? r.addSeconds : 0 };
 }
 
 /** Reads one value tolerantly: `null` for anything that is not a usable position; entries of `slides` without an id are left out; never throws. */
@@ -116,6 +139,14 @@ export function readPosition(raw: unknown): PositionDoc | null {
     } else if (advance !== 'time') return null;
     const sheet = readSongsheet(r.songsheet);
     if (sheet) doc.songsheet = sheet;
+    if (sheet && sheet !== true && sheet.source === 'agenda') {
+        const live = readLive(r.live);
+        const choice = r.choice === null ? null : (readControl(r.choice) ?? undefined);
+        if (live !== undefined && choice !== undefined && (choice === null || choice.eventId === sheet.eventId)) Object.assign(doc, { live, choice });
+    } else if (sheet && sheet !== true) {
+        const song = r.song === null ? null : (readRehearsal(r.song) ?? undefined);
+        if (song !== undefined) doc.song = song;
+    }
     if (typeof r.by === 'string' && r.by) doc.by = r.by;
     if (typeof r.clickAt === 'string' && !Number.isNaN(Date.parse(r.clickAt))) doc.clickAt = r.clickAt;
     if (r.black === true) doc.black = true;

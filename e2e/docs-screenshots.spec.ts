@@ -421,6 +421,9 @@ test.describe('on a tablet', () => {
         await fakeChurch(page, new URL(baseURL!).origin);
         await openControlService(page);
         await page.getByTestId('control-current').getByRole('button', { name: 'Refrain' }).click();
+        // The text beside the tiles (Plan.md 148).
+        await expect(page.getByTestId('reader-scroller')).toBeVisible();
+        await shoot(page, 'steuerung-tablet-text');
         await page.getByTestId('control-read').click();
         await expect(page.getByTestId('reader-scroller')).toBeVisible();
         await shoot(page, 'steuerung-tablet');

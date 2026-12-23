@@ -8,10 +8,11 @@ import type { SongResponse } from '../ct/api';
 import * as ctApi from '../ct/api';
 import ControlView from './ControlView.vue';
 import { controlMemory } from './control-memory';
+import { limitedUntil } from './control-pace';
 
 const store = vi.hoisted(() => ({ repository: null as unknown }));
 vi.mock('vue-router', () => ({ useRouter: () => ({ options: { history: { state: { back: null } } } }) }));
-vi.mock('../ct/client', () => ({ currentPerson: vi.fn(async () => ({})), displayName: () => 'Max' }));
+vi.mock('../ct/client', async (importOriginal) => ({ ...(await importOriginal<typeof import('../ct/client')>()), currentPerson: vi.fn(async () => ({})), displayName: () => 'Max' }));
 vi.mock('../ct/api', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../ct/api')>()),
     fetchTimeZone: vi.fn(async () => 'Europe/Berlin'),
@@ -69,6 +70,7 @@ describe('ControlView (Plan.md 135 C)', () => {
         vi.setSystemTime(NOW);
         localStorage.clear();
         Object.assign(controlMemory, { monitors: null, monitorId: null, events: null, eventId: null, timeZone: null });
+        limitedUntil.value = 0;
         vi.spyOn(churchToolsPlayerData, 'agendaEvents').mockResolvedValue([event]);
         vi.spyOn(churchToolsPlayerData, 'agendaPosition').mockResolvedValue(null);
     });
@@ -409,6 +411,202 @@ describe('ControlView (Plan.md 135 C)', () => {
         await vi.advanceTimersByTimeAsync(3100);
         expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
         expect(wrapper.get('[data-testid="control-now"]').text()).toContain('2 von 3');
+    });
+
+    describe('how often it asks (Plan.md 148)', () => {
+        const live = { index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0 };
+        const choice = { eventId: 7, itemIndex: 1, section: 1, at: NOW.toISOString(), by: 'Anna' };
+        const service = (over: Partial<PositionDoc> = {}) => position({ songsheet: { source: 'agenda', eventId: 7 }, live, choice: null, ...over });
+        const agenda = () => vi.mocked(churchToolsPlayerData.agendaPosition);
+        const limit = Object.assign(new Error('429'), { response: { status: 429 } });
+        /** All readings of the page so far; the ones at the start are taken off by the difference. */
+        const asked = (repository: ReturnType<typeof setup>['repository']) =>
+            repository.readPosition.mock.calls.length + repository.readControls.mock.calls.length + repository.readRehearsal.mock.calls.length + agenda().mock.calls.length;
+        async function perMinute(repository: ReturnType<typeof setup>['repository']): Promise<number> {
+            const before = asked(repository);
+            await vi.advanceTimersByTimeAsync(60_000);
+            return asked(repository) - before;
+        }
+        beforeEach(() => agenda().mockResolvedValue({ ...live, offsetMs: 0 }));
+
+        it('one value every 3 seconds where the screen reports agenda and choice: at most 25 a minute', async () => {
+            const { repository, wrapper } = setup({ catalog: catalog(), positions: { s1: service() } });
+            await flushPromises();
+            expect(await perMinute(repository)).toBeLessThanOrEqual(25);
+            wrapper.unmount();
+        });
+
+        it('the same in the rehearsal', async () => {
+            const song = { kind: 'rehearsal' as const, songId: 9, arrangementId: 4, section: 0, at: NOW.toISOString() };
+            const { repository, wrapper } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'rehearsal' }, song }) }, rehearsal: song });
+            await flushPromises();
+            expect(await perMinute(repository)).toBeLessThanOrEqual(25);
+            wrapper.unmount();
+        });
+
+        it('takes agenda and choice from the screen, and a part of a colleague with the next reading', async () => {
+            const positions = { s1: service() };
+            const { wrapper, repository } = setup({ catalog: catalog(), positions });
+            await flushPromises();
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Strophe 1');
+            const own = repository.readControls.mock.calls.length;
+            positions.s1 = service({ choice });
+            await vi.advanceTimersByTimeAsync(3100);
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(repository.readControls.mock.calls.length).toBe(own);
+            wrapper.unmount();
+        });
+
+        it('takes a song and its end in the rehearsal from the screen', async () => {
+            const song = { kind: 'rehearsal' as const, songId: 9, arrangementId: 4, section: 1, at: NOW.toISOString() };
+            const positions: Record<string, PositionDoc> = { s1: position({ songsheet: { source: 'rehearsal' }, song: null }) };
+            const { wrapper } = setup({ catalog: catalog(), positions });
+            await flushPromises();
+            positions.s1 = position({ songsheet: { source: 'rehearsal' }, song });
+            await vi.advanceTimersByTimeAsync(3100);
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            positions.s1 = position({ songsheet: { source: 'rehearsal' }, song: { ...song, songId: 0, arrangementId: 0, section: 0, ended: true, at: new Date().toISOString() } });
+            await vi.advanceTimersByTimeAsync(3100);
+            expect(wrapper.find('[data-testid="rehearsal-song"]').exists()).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('reads itself where the screen reports nothing new (off, or an older version), and follows it again', async () => {
+            const positions = { s1: service() };
+            const { wrapper, repository } = setup({ catalog: catalog(), positions });
+            repository.readControls.mockResolvedValue({ 7: choice } as never);
+            await flushPromises();
+            // The own reading knows a choice the screen has not reported.
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            const before = repository.readControls.mock.calls.length;
+            await vi.advanceTimersByTimeAsync(20_000);
+            expect(repository.readControls.mock.calls.length - before).toBe(5);
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            positions.s1 = service({ choice });
+            await vi.advanceTimersByTimeAsync(8000);
+            const caughtUp = repository.readControls.mock.calls.length;
+            await vi.advanceTimersByTimeAsync(20_000);
+            expect(repository.readControls.mock.calls.length - caughtUp).toBeLessThanOrEqual(1);
+            wrapper.unmount();
+        });
+
+        it('keeps the own tap on show until the screen reports it', async () => {
+            const positions = { s1: service() };
+            const { wrapper, repository } = setup({ catalog: catalog(), positions });
+            await flushPromises();
+            await wrapper.get('[data-testid="step-forward"]').trigger('click');
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            await vi.advanceTimersByTimeAsync(5000);
+            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(repository.writeControl).toHaveBeenCalledTimes(1);
+            wrapper.unmount();
+        });
+
+        it('a phone that steers reads faster than one that reads along, where no screen reports', async () => {
+            const { wrapper, repository } = setup({ catalog: null });
+            await flushPromises();
+            const reading = await perMinute(repository);
+            expect(reading).toBeLessThanOrEqual(30);
+            await wrapper.get('[data-testid="step-forward"]').trigger('click');
+            expect(await perMinute(repository)).toBeGreaterThan(reading);
+            wrapper.unmount();
+        });
+
+        it('after a 429 nobody asks for a minute; the one that steers is back first, and a tap is written all the same', async () => {
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: service() } });
+            await flushPromises();
+            await wrapper.get('[data-testid="step-forward"]').trigger('click');
+            repository.readPosition.mockRejectedValueOnce(limit);
+            await vi.advanceTimersByTimeAsync(1100);
+            expect(wrapper.get('[data-testid="control-limited"]').text()).toContain('Pause');
+            const before = asked(repository);
+            await vi.advanceTimersByTimeAsync(58_000);
+            expect(asked(repository)).toBe(before);
+            await wrapper.get('[data-testid="step-back"]').trigger('click');
+            expect(repository.writeControl).toHaveBeenCalledTimes(2);
+            await vi.advanceTimersByTimeAsync(16_000);
+            expect(asked(repository)).toBeGreaterThan(before);
+            expect(wrapper.find('[data-testid="control-limited"]').exists()).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('one that reads along stands back half a minute longer after a 429', async () => {
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: service() } });
+            await flushPromises();
+            repository.readPosition.mockRejectedValueOnce(limit);
+            await vi.advanceTimersByTimeAsync(3100);
+            const before = asked(repository);
+            await vi.advanceTimersByTimeAsync(86_000);
+            expect(asked(repository)).toBe(before);
+            await vi.advanceTimersByTimeAsync(18_000);
+            expect(asked(repository)).toBeGreaterThan(before);
+            wrapper.unmount();
+        });
+
+        it('asks nothing while the page is hidden, and at once when it is back', async () => {
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'agenda', eventId: 7 } }) } });
+            await flushPromises();
+            const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+            document.dispatchEvent(new Event('visibilitychange'));
+            expect(await perMinute(repository)).toBe(0);
+            hidden.mockRestore();
+            const before = asked(repository);
+            document.dispatchEvent(new Event('visibilitychange'));
+            await flushPromises();
+            expect(asked(repository)).toBeGreaterThan(before);
+            wrapper.unmount();
+        });
+
+        it('asks for no agenda long before the service', async () => {
+            vi.setSystemTime(NOW.getTime() - 3 * 3600_000);
+            const { wrapper } = setup({ catalog: null });
+            await flushPromises();
+            await vi.advanceTimersByTimeAsync(60_000);
+            expect(agenda()).not.toHaveBeenCalled();
+            wrapper.unmount();
+        });
+
+        it('tries again where the events could not be read', async () => {
+            vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValueOnce(new Error('weg'));
+            const { wrapper } = setup({ catalog: null });
+            await flushPromises();
+            expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
+            await vi.advanceTimersByTimeAsync(4100);
+            expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Segenslied');
+            wrapper.unmount();
+        });
+    });
+
+    describe('with room for the text (Plan.md 148)', () => {
+        const wideWindow = (matches: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('744px') && matches, addEventListener: () => undefined, removeEventListener: () => undefined }));
+        const song = { kind: 'rehearsal', songId: 9, arrangementId: 4, section: 0, at: NOW.toISOString() };
+        afterEach(() => vi.unstubAllGlobals());
+
+        it('shows the text beside the tiles in the rehearsal, the title once, and it follows the part', async () => {
+            wideWindow(true);
+            const { wrapper } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'rehearsal' } }) }, rehearsal: song });
+            await flushPromises();
+            expect(wrapper.findAll('[data-testid="song-title"]')).toHaveLength(1);
+            expect(wrapper.get('[data-testid="control-reader"] [data-testid="reader-chord"]').text()).toBe('C');
+            await wrapper.get('[data-testid="step-forward"]').trigger('click');
+            expect(wrapper.findAll('[data-testid="reader-part"]')[1]!.attributes('aria-current')).toBe('true');
+            // The reading mode still shows the text alone.
+            await wrapper.get('[data-testid="control-read"]').trigger('click');
+            expect(wrapper.findAll('[data-testid="control-reader"]')).toHaveLength(1);
+            expect(wrapper.find('[data-testid="rehearsal-song"]').exists()).toBe(false);
+        });
+
+        it('shows it in the service too, and not on a phone', async () => {
+            wideWindow(true);
+            const wide = setup({ catalog: null });
+            await flushPromises();
+            expect(wide.wrapper.find('[data-testid="control-reader"]').exists()).toBe(true);
+            wide.wrapper.unmount();
+            wideWindow(false);
+            const phone = setup({ catalog: null });
+            await flushPromises();
+            expect(phone.wrapper.find('[data-testid="control-reader"]').exists()).toBe(false);
+        });
     });
 
     describe('reading mode (Plan.md 138)', () => {

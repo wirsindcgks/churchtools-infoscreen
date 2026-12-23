@@ -38,7 +38,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 22. **Zeitregeln über Mitternacht** (Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
 23. **Texte in Plugin und Anleitungen gekürzt** (Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen veröffentlicht mit `v0.78.1`. Offen: Durchsicht des Nutzers.
 24. **Veröffentlichen ohne Verlust** (Punkt 147) – Änderungen während des Veröffentlichens gingen verloren; behoben am 2026-12-23, unveröffentlicht.
-25. **Handyseite: weniger Anfragen** (Punkt 148) – im Gottesdienst reichen sieben Handys im selben WLAN bis an das Anfragelimit (G16). Gemessen, Lösungsweg steht (Stücke A bis C). Offen: Freigabe des Nutzers, dann bauen.
+25. **Handyseite: weniger Anfragen** (Punkt 148) – gebaut am 2026-12-23, unveröffentlicht: rund 20 statt sieben Handys im selben WLAN, Vorrang für steuernde Geräte, Liedtext neben den Kacheln auf Tablet und Computer. Offen: mit mehreren Handys auf der Testinstanz, dann nach dem Release mit dem Fernseher.
 26. **Aus der Analyse** (Punkt 149) – die übrigen Befunde aus [`docs/analyse.md`](docs/analyse.md), nach Rang; keiner ist begonnen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
@@ -679,7 +679,11 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Zwei verwandte Fälle mitbehoben:** Nach einem gescheiterten Veröffentlichen sichert der Entwurf sofort weiter, nicht erst mit der nächsten Änderung. Wer währenddessen eine andere Präsentation öffnet, verliert deren Entwurf nicht mehr.
     - Vier Tests in `editor-store.test.ts`; alle vier scheitern am alten Code.
 
-148. **Handyseite: weniger Anfragen im Gottesdienst** *(Analyse C2, Nutzer am 2026-12-23: „genauer analysieren und eine Lösung finden“)*. **Lösungsweg steht, nicht gebaut.**
+148. **Handyseite: weniger Anfragen im Gottesdienst** *(Analyse C2, Nutzer am 2026-12-23: „genauer analysieren und eine Lösung finden“)*. **A bis C gebaut am 2026-12-23, unveröffentlicht.**
+    - **Gebaut:** A, B und C wie unten, der Takt steht in `src/views/control-pace.ts`. Alle 30 Sekunden sieht die Seite selbst nach; weiß sie mehr als der Bildschirm (aus, langsam), liest sie selbst, bis er aufgeholt hat. Mitlesen braucht damit höchstens 25 Anfragen je Minute (Grenze im Test).
+    - **Vorrang für das steuernde Gerät (Nutzer, 2026-12-23):** Wer in den letzten zehn Minuten getippt hat und nicht im Lesemodus ist, steuert. Sein Handy fragt nach einem Tipp 15 Sekunden lang jede Sekunde (bis 60 je Minute) und ist nach `429` zuerst zurück; die anderen warten 30 Sekunden länger. Tipps hält die Seite nie zurück. Eine echte Warteschlange gibt es ohne Server nicht, ChurchTools nennt auch nicht, wie viele Anfragen übrig sind.
+    - **Liedtext neben den Kacheln (Nutzer, 2026-12-23):** ab 744 × 600 Pixel, in Gottesdienst und Probe. Keine zusätzliche Anfrage, der Text ist schon geladen.
+    - **Steuerung lokal, ohne ChurchTools? (Frage des Nutzers, 2026-12-23) – vorerst nein (Empfehlung):** Ein Server im Haus müsste in jeder Gemeinde eingerichtet und gepflegt werden, samt Zertifikat, Anmeldung und Rechten. Eine direkte Verbindung zwischen Handy und Bildschirm scheitert oft an Gäste-WLANs und Mobilfunk, der Weg über ChurchTools bliebe als Rückfall nötig. Neu ansehen, wenn der Test mit mehreren Handys zeigt, dass die Verzögerung stört oder 20 Handys nicht reichen.
     - **Gemessen** *(2026-12-23, Unit-Test mit gestellter Uhr, gezählt über eine Minute; keine Instanz)*:
 
       | Handyseite | Stand | Wahl | Ablauf | zusammen je Minute |

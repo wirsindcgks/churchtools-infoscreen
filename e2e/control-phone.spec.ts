@@ -187,3 +187,42 @@ for (const [name, viewport] of [
         });
     });
 }
+
+// Tablet and computer (Plan.md 148): the text of the song stands beside the tiles; a phone, also on its side, keeps the tiles alone.
+for (const [name, viewport, beside] of [
+    ['iPad portrait', { width: 768, height: 1024 }, true],
+    ['iPad landscape', { width: 1024, height: 768 }, true],
+    ['computer', { width: 1440, height: 900 }, true],
+    ['phone on its side', { width: 844, height: 390 }, false],
+] as const) {
+    test.describe(`the text beside the tiles on a ${name}`, () => {
+        test.use({ viewport });
+
+        test(beside ? 'stands right of them, both whole in the window, and follows the part' : 'is not there', async ({ page }) => {
+            await answerSong(page, 8);
+            await seedRehearsal(page, 0);
+            await page.goto('steuerung');
+            await expect(page.locator('[data-testid="rehearsal-song"] .part')).toHaveCount(8);
+            if (!beside) {
+                await expect(page.getByTestId('control-reader')).toHaveCount(0);
+                return;
+            }
+            await expect(page.getByTestId('reader-chord').first()).toBeVisible();
+            await expect(page.getByTestId('song-title')).toHaveCount(1);
+            const tiles = await box(page, '[data-testid="rehearsal-song"]');
+            const text = await box(page, '[data-testid="control-reader"]');
+            const bar = await box(page, '[data-testid="control-bar"]');
+            expect(text.x).toBeGreaterThanOrEqual(tiles.x + tiles.width);
+            expect(text.x + text.width).toBeLessThanOrEqual(viewport.width);
+            for (const b of [tiles, text]) expect(b.y + b.height).toBeLessThanOrEqual(bar.y + 1);
+            const over = await page.evaluate(() => {
+                const el = document.querySelector('[data-testid="reader-scroller"]')!;
+                return { page: document.scrollingElement!.scrollHeight - window.innerHeight, sheet: el.scrollWidth - el.clientWidth };
+            });
+            expect(over.page).toBeLessThanOrEqual(0);
+            expect(over.sheet).toBe(0);
+            await page.getByTestId('step-forward').click();
+            await expect(page.getByTestId('reader-part').nth(1)).toHaveAttribute('aria-current', 'true');
+        });
+    });
+}
