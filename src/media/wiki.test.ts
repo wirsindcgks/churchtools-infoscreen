@@ -1,6 +1,6 @@
 import { churchtoolsClient } from '@churchtools/churchtools-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createCategory, findCategory, pickCategory, setCategoryInMenu, wikiRestoreLogLine } from './wiki';
+import { createCategory, ensureOverviewPage, findCategory, overviewText, pickCategory, setCategoryInMenu, wikiRestoreLogLine } from './wiki';
 
 describe('the wiki area of the media library (G36, Plan.md F)', () => {
     afterEach(() => vi.restoreAllMocks());
@@ -25,6 +25,16 @@ describe('the wiki area of the media library (G36, Plan.md F)', () => {
         expect(pickCategory(areas, { wikiCategoryId: 99 })?.id).toBe(7);
         expect(pickCategory(areas, null)?.id).toBe(7);
         expect(pickCategory([{ id: 9, name: 'Bilder Foyer' }], null)).toBeNull();
+    });
+
+    it('leaves the overview page alone when only the line break at the end is missing, as ChurchTools stores it', async () => {
+        const get = vi.spyOn(churchtoolsClient, 'get').mockResolvedValue({ guid: 'g', text: overviewText('/x/').trim() });
+        const patch = vi.spyOn(churchtoolsClient, 'patch').mockResolvedValue({});
+        await ensureOverviewPage(7, '/x/');
+        expect(patch).not.toHaveBeenCalled();
+        get.mockResolvedValue({ guid: 'g', text: `${overviewText('/x/').trim()} alt` });
+        await ensureOverviewPage(7, '/x/');
+        expect(patch).toHaveBeenCalledOnce();
     });
 
     it('createCategory is created under „Ausgeblendet": the library is looked after in the designer', async () => {
