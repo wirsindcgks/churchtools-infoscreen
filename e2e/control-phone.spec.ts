@@ -157,7 +157,7 @@ for (const [name, viewport] of [
             await answerSong(page, 4);
             await seedRehearsal(page, 1);
             await page.goto('steuerung');
-            await expect(page.locator('[data-testid="rehearsal-song"] .part')).toHaveCount(4);
+            await expect(page.locator('[data-testid="rehearsal-song"] .song-parts .part')).toHaveCount(4);
             await page.getByTestId('control-read').click();
             await expect(page.getByTestId('control-read')).toHaveAttribute('aria-pressed', 'true');
             await expect(page.getByTestId('reader-part')).toHaveCount(4);
@@ -184,6 +184,55 @@ for (const [name, viewport] of [
             await page.getByTestId('control-read').click();
             await expect(page.getByTestId('control-page')).not.toHaveClass(/light/);
             await page.evaluate(() => localStorage.removeItem('infoscreen-designer.control-reading-light'));
+        });
+    });
+}
+
+// Tablet and computer (Plan.md 148; user, 2026-12-23): the text of the song stands after "Jetzt" and before the parts – upright one below the
+// other, across side by side. A phone, also on its side, keeps the parts alone.
+for (const [name, viewport, layout] of [
+    ['iPad portrait', { width: 768, height: 1024 }, 'below'],
+    ['iPad landscape', { width: 1024, height: 768 }, 'beside'],
+    ['computer', { width: 1440, height: 900 }, 'beside'],
+    ['phone on its side', { width: 844, height: 390 }, null],
+] as const) {
+    test.describe(`the text of the song on a ${name}`, () => {
+        test.use({ viewport });
+
+        test(layout ? `stands between "Jetzt" and the parts (${layout}), over nothing else, and follows the part` : 'is not there', async ({ page }) => {
+            await answerSong(page, 8);
+            await seedRehearsal(page, 0);
+            await page.goto('steuerung');
+            await expect(page.locator('[data-testid="rehearsal-song"] .part[type="button"]')).toHaveCount(8);
+            if (!layout) {
+                await expect(page.getByTestId('control-reader')).toHaveCount(0);
+                return;
+            }
+            await expect(page.getByTestId('reader-chord').first()).toBeVisible();
+            await expect(page.getByTestId('song-title')).toHaveCount(1);
+            const now = await box(page, '[data-testid="control-now"]');
+            const text = await box(page, '[data-testid="reader-scroller"]');
+            const parts = await box(page, '.song-parts');
+            const bar = await box(page, '[data-testid="control-bar"]');
+            expect(text.y).toBeGreaterThanOrEqual(now.y + now.height);
+            if (layout === 'below') expect(text.y + text.height).toBeLessThanOrEqual(parts.y);
+            else expect(text.x + text.width).toBeLessThanOrEqual(parts.x);
+            expect(text.height).toBeGreaterThan(150);
+            for (const b of [text, parts]) {
+                expect(b.y + b.height).toBeLessThanOrEqual(bar.y + 1);
+                expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
+            }
+            const over = await page.evaluate(() => {
+                const sheet = document.querySelector('[data-testid="reader-scroller"]')!;
+                const tiles = document.querySelector('.song-parts')!;
+                return { page: document.scrollingElement!.scrollHeight - window.innerHeight, sheet: sheet.scrollWidth - sheet.clientWidth, tiles: tiles.scrollHeight - tiles.clientHeight };
+            });
+            expect(over.page).toBeLessThanOrEqual(0);
+            expect(over.sheet).toBe(0);
+            // All eight parts are in sight without rolling.
+            expect(over.tiles).toBeLessThanOrEqual(1);
+            await page.getByTestId('step-forward').click();
+            await expect(page.getByTestId('reader-part').nth(1)).toHaveAttribute('aria-current', 'true');
         });
     });
 }

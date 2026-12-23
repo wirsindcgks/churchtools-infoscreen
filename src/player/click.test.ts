@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SlideDoc } from '../model/schema';
-import { canStepSlide, reportsPosition, songsheetOf, songsheetOfSlides } from './click';
+import { canStepSlide, reportsPosition, songOf, songsheetOf, songsheetOfSlides } from './click';
 
 const block = (id: string, type: string, extra: Record<string, unknown> = {}) => ({ id, type, ...extra }) as unknown as SlideDoc['blocks'][number];
 
@@ -63,5 +63,31 @@ describe('canStepSlide (Plan.md 124: forward starts over, back holds)', () => {
         expect(canStepSlide(0, 0, 1)).toBe(false);
         expect(canStepSlide(0, 1, 1)).toBe(false);
         expect(canStepSlide(0, 1, -1)).toBe(false);
+    });
+});
+
+describe('songOf (Plan.md 148)', () => {
+    const live = { index: 2, set: true, switchMs: 5, addSeconds: 0, offsetMs: 123 };
+    const choice = { eventId: 7, itemIndex: 2, section: 1, at: '2026-12-23T10:00:00Z' };
+    const agenda = { source: 'agenda' as const, eventId: 7 };
+
+    it('reports agenda and choice of the event, without the offset of the clock', () => {
+        expect(songOf(agenda, { positions: { 7: live }, controls: { 7: choice } }, undefined)).toEqual({ live: { index: 2, set: true, switchMs: 5, addSeconds: 0 }, choice });
+        expect(songOf(agenda, { positions: { 7: null }, controls: {} }, undefined)).toEqual({ live: null, choice: null });
+    });
+
+    it('reports nothing until both are read, or without a known source', () => {
+        expect(songOf(agenda, { positions: { 7: live } }, undefined)).toEqual({});
+        expect(songOf(agenda, { positions: {}, controls: {} }, undefined)).toEqual({});
+        expect(songOf(agenda, undefined, undefined)).toEqual({});
+        expect(songOf(true, undefined, null)).toEqual({});
+        expect(songOf(undefined, undefined, null)).toEqual({});
+    });
+
+    it('reports the choice of the rehearsal, none included', () => {
+        const song = { kind: 'rehearsal' as const, songId: 9, arrangementId: 4, section: 0, at: '2026-12-23T10:00:00Z' };
+        expect(songOf({ source: 'rehearsal' }, undefined, song)).toEqual({ song });
+        expect(songOf({ source: 'rehearsal' }, undefined, null)).toEqual({ song: null });
+        expect(songOf({ source: 'rehearsal' }, undefined, undefined)).toEqual({});
     });
 });

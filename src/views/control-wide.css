@@ -1,0 +1,57 @@
+/*
+ * The song on a tablet or a computer, with its text (Plan.md 148; user, 2026-12-23: the text after "Jetzt" and before the parts). The song card
+ * gives up its box here, so that its rows and those of the page stand in one layout. Not scoped: the rows belong to several components.
+ *
+ * Upright: one below the other – title, "Jetzt", text, parts, "Danach". Across there is no height for that; the same order runs from left to
+ * right: title and "Jetzt" on top, below them the text and the parts.
+ */
+.control .steer.with-text > .song-box,
+.control .steer.with-text .song-card {
+    display: contents;
+}
+.control .steer.with-text .song-text {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 9rem;
+}
+.control .steer.with-text .song-parts {
+    flex: 0 1 auto;
+    min-height: 68px;
+}
+@media (orientation: portrait) {
+    .control .steer.with-text .song-parts .parts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (orientation: landscape) {
+    .control .steer.with-text {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+        grid-template-rows: auto auto minmax(68px, 1fr) repeat(4, auto);
+        gap: 0 28px;
+    }
+    /* Whatever has no place of its own: the right column, below the parts. */
+    .control .steer.with-text > *,
+    .control .steer.with-text .song-card > * {
+        grid-column: 2;
+        margin-top: 12px;
+    }
+    .control .steer.with-text .song-card > .song-head {
+        grid-area: 1 / 1;
+        margin-top: 0;
+    }
+    .control .steer.with-text .song-card > .now {
+        grid-area: 1 / 2;
+        margin-top: 0;
+    }
+    .control .steer.with-text .song-card > .arrangements {
+        grid-area: 2 / 1;
+    }
+    .control .steer.with-text .song-card > .song-text {
+        grid-area: 3 / 1 / -1 / 2;
+        min-height: 0;
+    }
+    .control .steer.with-text .song-card > .song-parts {
+        grid-area: 2 / 2 / 4 / 3;
+    }
+}

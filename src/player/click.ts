@@ -1,5 +1,7 @@
 import { isRehearsalSheet } from '../agenda/songsheet';
-import type { PositionSongsheet } from '../model/position';
+import type { ControlDoc, RehearsalDoc } from '../agenda/control';
+import type { AgendaFeed } from '../agenda/live';
+import type { PositionDoc, PositionSongsheet } from '../model/position';
 import type { PlaylistDoc, SlideDoc } from '../model/schema';
 
 /**
@@ -36,6 +38,19 @@ export function songsheetOfSlides(slides: readonly Pick<SlideDoc, 'blocks'>[], e
         if (sheet) return sheet;
     }
     return undefined;
+}
+
+/**
+ * What the position says of the song of `songsheet` (Plan.md 148): agenda and choice of the event, or the choice of the rehearsal – so that a
+ * phone reads one value instead of three. Empty until the player has read it. Without the offset of the clock, which changes with every reading.
+ */
+export function songOf(songsheet: PositionSongsheet | undefined, agenda: Pick<AgendaFeed, 'positions' | 'controls'> | undefined, rehearsal: RehearsalDoc | null | undefined): Pick<PositionDoc, 'live' | 'choice' | 'song'> {
+    if (!songsheet || songsheet === true) return {};
+    if (songsheet.source === 'rehearsal') return rehearsal === undefined ? {} : { song: rehearsal };
+    const live = agenda?.positions[songsheet.eventId];
+    if (live === undefined || !agenda?.controls) return {};
+    const choice: ControlDoc | null = agenda.controls[songsheet.eventId] ?? null;
+    return { live: live && { index: live.index, set: live.set, switchMs: live.switchMs, addSeconds: live.addSeconds }, choice };
 }
 
 /** Whether this screen reports where it stands (Plan.md 135 B): when the settings release it for the rehearsal override or the click steering. */

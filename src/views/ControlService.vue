@@ -6,13 +6,15 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { type ControlDoc, type PartRef } from '../agenda/control';
-import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
+import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, pollableEvents, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
 import { sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
 import { fetchCalendars } from '../ct/api';
+import { httpStatus } from '../ct/client';
 import { t } from '../i18n/designer';
 import { LOCALE } from '../i18n/player';
 import { appointmentWindow, churchToolsPlayerData } from '../player/data';
 import { usePresenterKeys } from '../player/presenter-keys';
+import type { PositionDoc } from '../model/position';
 import type { ScreenRepository } from '../store/screen-repository';
 import Icon from '../designer/Icon.vue';
 import ControlBar from './ControlBar.vue';
@@ -20,6 +22,7 @@ import ControlReader from './ControlReader.vue';
 import ControlSong from './ControlSong.vue';
 import ControlSongCard from './ControlSongCard.vue';
 import { controlMemory } from './control-memory';
+import { CHECK_MS, directDelay, noteLimit, usePoll } from './control-pace';
 import { firstSection, partName, songAfter, stayInSong, type SongEntry } from './song-steps';
 
 const props = defineProps<{
@@ -33,14 +36,19 @@ const props = defineProps<{
     showPlan: boolean;
     /** The reading mode: the sheet alone, nothing that switches the screen. */
     reading: boolean;
+    /** What the monitor reports (Plan.md 148): agenda and choice come from it, so that this page need not read them. */
+    report?: PositionDoc | null;
+    /** This phone steers (`control-pace.ts`): it reads first, the others stand back. */
+    steering: boolean;
+    /** Room for the text of the song, too. */
+    wide: boolean;
 }>();
 /** What the band of the monitor says for the service: the start of the event. */
-const emit = defineEmits<{ info: [info: { eventStartMs: number | null }] }>();
+const emit = defineEmits<{ info: [info: { eventStartMs: number | null }]; /** An own choice: this phone steers. */ tapped: [] }>();
 
-const POLL_MS = 2500;
-
-const loaded = ref(!!controlMemory.events);
 const failure = ref<string | null>(null);
+const eventsRead = ref(false);
+const loaded = computed(() => eventsRead.value || !!events.value.length || failure.value !== null);
 const events = shallowRef<AgendaEvent[]>(controlMemory.events ?? []);
 const chosenId = ref<number | null>(controlMemory.eventId);
 const eventId = computed(() => props.eventId ?? chosenId.value);
@@ -51,8 +59,6 @@ const local = shallowRef<ControlDoc | null>(null);
 const opened = ref<number | null>(null);
 const allOpen = ref(false);
 const notSaved = ref(false);
-let timer: ReturnType<typeof setTimeout> | undefined;
-let gone = false;
 
 const event = computed(() => events.value.find((e) => e.eventId === eventId.value) ?? null);
 const control = computed(() => local.value ?? stored.value);
@@ -95,6 +101,8 @@ const reached = computed(() => {
     return p && p.phase !== 'upcoming' && p.position && p.position.index > 0 ? p.position.index : 1;
 });
 const current = computed(() => songs.value.find((s) => s.index === shownIndex.value) ?? null);
+/** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
+const showText = computed(() => props.wide && !!current.value?.parts.length);
 const upNext = computed(() => songAfter(songs.value, current.value, reached.value));
 const played = (index: number) => index < reached.value;
 
@@ -145,35 +153,98 @@ function preselected(list: AgendaEvent[]): AgendaEvent {
     return list.find((e) => e.startMs <= now && now <= e.endMs) ?? list.find((e) => e.startMs > now) ?? list[list.length - 1]!;
 }
 
+/** What the screen reports of the event shown here; `null` – nothing, this page reads itself. */
+const reported = computed(() => {
+    const r = props.report;
+    const sheet = r?.songsheet;
+    if (!r || r.live === undefined || r.choice === undefined || !sheet || sheet === true || sheet.source !== 'agenda' || sheet.eventId !== eventId.value) return null;
+    return { live: r.live, choice: r.choice };
+});
+/** The own reading knew more than the screen reported – it is off or slow. Until it has caught up this page reads itself. */
+const behind = ref(false);
+const followed = computed(() => (behind.value ? null : reported.value));
+/** The clock of this device against the server, from the own readings: that of the screen would be wrong here. */
+let offsetMs = 0;
+
+function takeStored(control: ControlDoc | undefined): void {
+    stored.value = control;
+    // The reading has caught up with the tap: the stored choice counts again.
+    if (local.value && control && Date.parse(control.at) >= Date.parse(local.value.at)) local.value = null;
+}
+
+function takeReport(): void {
+    const r = followed.value;
+    if (!r) return;
+    position.value = r.live && { ...r.live, offsetMs };
+    takeStored(r.choice ?? undefined);
+}
+
+/** Whether the screen has not yet seen what was just read. A reset of the live agenda it keeps on purpose, so that is none. */
+function isBehind(pos: LivePosition | null, control: ControlDoc | undefined): boolean {
+    const r = reported.value;
+    if (!r) return false;
+    if (control && !(r.choice && Date.parse(r.choice.at) >= Date.parse(control.at))) return true;
+    if (!pos?.set) return false;
+    return !r.live?.set || r.live.index !== pos.index || r.live.switchMs !== pos.switchMs || r.live.addSeconds !== pos.addSeconds;
+}
+
+/** The events of today with their songs, once; where that failed, again after a while – it takes many requests. */
+let eventsReading: Promise<void> | null = null;
+let eventsFailed: { error: unknown; at: number } | null = null;
+async function readEvents(): Promise<void> {
+    const calendarIds = (await fetchCalendars()).map((c) => c.id);
+    const { from, to } = appointmentWindow(new Date(), props.timeZone, 1);
+    const read = (await churchToolsPlayerData.agendaEvents(calendarIds, from, to, props.timeZone, { sheets: true, stillAt: new Date(Date.now() - POLL_AFTER_MS) })).filter(hasSong).sort((a, b) => a.startMs - b.startMs);
+    eventsRead.value = true;
+    events.value = read;
+    // An event chosen on the last visit stays chosen while it is still there.
+    if (!read.some((e) => e.eventId === chosenId.value)) chosenId.value = read.length ? preselected(read).eventId : null;
+    controlMemory.events = read;
+}
+
 async function refresh(): Promise<void> {
+    if (!eventsRead.value) {
+        if (!eventsFailed || Date.now() - eventsFailed.at >= CHECK_MS) {
+            eventsFailed = null;
+            await (eventsReading ??= readEvents()
+                .catch((error: unknown) => void (eventsFailed = { error, at: Date.now() }))
+                .finally(() => (eventsReading = null)));
+        }
+        // What the last visit knew still serves; a `429` holds back all the same.
+        if (eventsFailed && (!event.value || httpStatus((eventsFailed as { error: unknown }).error) === 429)) {
+            const { error } = eventsFailed as { error: unknown };
+            // The limit is waited for once, by the pace of the page; after it the events are read again at once.
+            if (httpStatus(error) === 429) eventsFailed = null;
+            throw error;
+        }
+    }
     const id = eventId.value;
     const repository = props.repository;
-    if (id === null || !repository) return;
+    // Long before and after the service nobody switches, and the screens do not ask either.
+    if (id === null || !repository || !event.value || !pollableEvents([event.value], Date.now()).length) return;
     const [pos, controls] = await Promise.all([churchToolsPlayerData.agendaPosition(id), repository.readControls()]);
     // Another event was chosen while the reading ran.
     if (id !== eventId.value) return;
-    position.value = pos;
-    stored.value = controls[id];
-    // The reading has caught up with the tap: the stored choice counts again.
-    if (local.value && stored.value && Date.parse(stored.value.at) >= Date.parse(local.value.at)) local.value = null;
-}
-
-async function guarded(read: () => Promise<void>): Promise<void> {
-    try {
-        await read();
-        failure.value = null;
-    } catch (e) {
-        failure.value = t.control.failed(e instanceof Error ? e.message : null);
+    if (pos) offsetMs = pos.offsetMs;
+    behind.value = isBehind(pos, controls[id]);
+    if (followed.value) {
+        takeReport();
+        return;
     }
+    position.value = pos;
+    takeStored(controls[id]);
 }
 
-function schedule(): void {
-    if (gone) return;
-    timer = setTimeout(async () => {
-        await guarded(refresh);
-        schedule();
-    }, POLL_MS);
-}
+const poll = usePoll({
+    read: refresh,
+    delay: () => directDelay(!!followed.value, props.steering),
+    steering: () => props.steering,
+    done: () => (failure.value = null),
+    failed: (e) => (failure.value = t.control.failed(e instanceof Error ? e.message : null)),
+});
+watch(() => props.report, takeReport, { immediate: true });
+// The screen begins or stops to report, or this phone begins to steer: the pace changes.
+watch([() => !!reported.value, () => props.steering], () => poll.schedule());
 
 async function choose(part: PartRef): Promise<void> {
     const e = event.value;
@@ -185,10 +256,12 @@ async function choose(part: PartRef): Promise<void> {
     if (props.author) doc.by = props.author;
     notSaved.value = false;
     local.value = doc;
+    emit('tapped');
     try {
         await repository.writeControl(doc);
     } catch (error) {
         console.warn('Die Wahl konnte nicht gespeichert werden:', error);
+        noteLimit(error);
         if (local.value === doc) local.value = null;
         notSaved.value = true;
     }
@@ -207,38 +280,17 @@ watch(eventId, async () => {
     stored.value = undefined;
     position.value = null;
     opened.value = null;
-    await guarded(refresh);
+    behind.value = false;
+    takeReport();
+    await poll.now();
 });
 // The repository comes after the first frame: read once it is there.
 watch(
     () => props.repository,
-    (repository) => repository && void guarded(refresh),
+    (repository) => repository && void poll.now(),
 );
 
-onMounted(async () => {
-    schedule();
-    try {
-        const calendarIds = (await fetchCalendars()).map((c) => c.id);
-        const { from, to } = appointmentWindow(new Date(), props.timeZone, 1);
-        const read = (await churchToolsPlayerData.agendaEvents(calendarIds, from, to, props.timeZone, { sheets: true, stillAt: new Date(Date.now() - POLL_AFTER_MS) })).filter(hasSong).sort((a, b) => a.startMs - b.startMs);
-        if (gone) return;
-        events.value = read;
-        // An event chosen on the last visit stays chosen while it is still there.
-        if (!read.some((e) => e.eventId === chosenId.value)) chosenId.value = read.length ? preselected(read).eventId : null;
-        controlMemory.events = read;
-        // The event may not have changed, so its watcher does not read: read here.
-        await guarded(refresh);
-    } catch (e) {
-        failure.value = t.control.failed(e instanceof Error ? e.message : null);
-    } finally {
-        loaded.value = true;
-    }
-});
-
-onBeforeUnmount(() => {
-    gone = true;
-    clearTimeout(timer);
-});
+onMounted(() => void poll.now());
 </script>
 
 <template>
@@ -276,8 +328,8 @@ onBeforeUnmount(() => {
                 :active="current && activePart?.itemIndex === current.index ? activePart.section : null"
                 class="reader"
             />
-            <template v-else>
-                <div v-if="current" class="current" data-testid="control-current">
+            <div v-else class="steer" :class="{ 'with-text': showText }">
+                <div v-if="current" class="current song-box" data-testid="control-current">
                     <ControlSongCard
                         :title="current.title"
                         :song-key="current.key"
@@ -286,6 +338,10 @@ onBeforeUnmount(() => {
                         :disabled="!stepping"
                         @choose="(n) => choose({ itemIndex: current!.index, section: n })"
                     >
+                        <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
+                        <template v-if="showText" #text>
+                            <ControlReader below :title="current.title" :parts="current.parts" :active="activePart?.itemIndex === current.index ? activePart.section : null" class="song-text" />
+                        </template>
                         <template v-if="atEnd" #foot>
                             <p class="note small" data-testid="control-end">{{ t.control.stepEnd }}</p>
                         </template>
@@ -321,7 +377,7 @@ onBeforeUnmount(() => {
                 <Teleport defer to="#control-bar">
                     <ControlBar :back-disabled="!previous" :forward-disabled="!following" :hint="forwardHint" @back="previous && choose(previous)" @forward="following && choose(following)" />
                 </Teleport>
-            </template>
+            </div>
         </template>
     </div>
 </template>
@@ -335,14 +391,22 @@ onBeforeUnmount(() => {
     flex-direction: column;
     gap: 12px;
 }
-.service > * {
+.service > *,
+.steer > * {
     flex: none;
     min-width: 0;
 }
-.service > .reader {
+.service > .reader,
+.service > .steer {
     flex: 1 1 0;
 }
-.service > .current {
+.steer {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.steer > .current {
     flex: 1 1 0;
     /* The card takes what is left, but is never squeezed to nothing: the parts stay in view, the middle rolls before they vanish. */
     min-height: 9rem;

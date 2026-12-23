@@ -40,6 +40,8 @@ const now = computed(() => {
         </header>
         <slot name="sub" />
         <ControlNow v-if="!hideParts && now" :title="now.title" :number="now.number" :total="now.total" />
+        <!-- Where there is room: the text of the song (`control-wide.css`). -->
+        <slot name="text" />
         <div v-if="!hideParts" class="song-parts">
             <ul class="song-list">
                 <ControlSong :title="title" :song-key="songKey" :parts="parts" open bare :active="active" :disabled="disabled" @choose="(n) => emit('choose', n)" />

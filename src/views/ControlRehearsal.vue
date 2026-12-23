@@ -17,12 +17,25 @@ import ControlReader from './ControlReader.vue';
 import ControlSheet from './ControlSheet.vue';
 import ControlSongCard from './ControlSongCard.vue';
 import { arrangementLabels } from './arrangement-labels';
+import { directDelay, noteLimit, usePoll } from './control-pace';
 import { sectionName } from './song-steps';
 import { usePresenterKeys } from '../player/presenter-keys';
 
-const props = defineProps<{ repository: ScreenRepository; author: string; /** The reading mode: the sheet alone, nothing that switches the screen. */ reading: boolean }>();
+const props = defineProps<{
+    repository: ScreenRepository;
+    author: string;
+    /** The reading mode: the sheet alone, nothing that switches the screen. */
+    reading: boolean;
+    /** The choice as the monitor reports it (Plan.md 148), `null` = none; missing – it does not, this page reads itself. */
+    report?: RehearsalDoc | null;
+    /** This phone steers (`control-pace.ts`): it reads first, the others stand back. */
+    steering: boolean;
+    /** Room for the text of the song, too. */
+    wide: boolean;
+}>();
+/** An own choice: this phone steers. */
+const emit = defineEmits<{ tapped: [] }>();
 
-const POLL_MS = 2500;
 const SEARCH_MS = 300;
 const MIN_QUERY = 2;
 
@@ -43,8 +56,6 @@ let appliedAt = 0;
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 let searchRun = 0;
 let loadRun = 0;
-let pollTimer: ReturnType<typeof setTimeout> | undefined;
-let gone = false;
 
 /** Search, then play (user, 2026-11-13): the search is a sheet from below, so the song and its parts keep the whole page. */
 const searchOpen = ref(false);
@@ -76,6 +87,8 @@ const forwardHint = computed(() => (following.value === null || !sheet.value ? '
 /** At the last part "Vor" stays (Plan.md 124): the song changes by the search. */
 const atEnd = computed(() => !!sheet.value && section.value !== null && following.value === null);
 
+/** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
+const showText = computed(() => props.wide && !!sheet.value?.sections.length);
 const labels = computed(() => arrangementLabels(arrangements.value, t.control.arrangement));
 
 /**
@@ -148,10 +161,12 @@ async function choose(n: number): Promise<void> {
     if (props.author) doc.by = props.author;
     appliedAt = Date.parse(doc.at);
     notSaved.value = false;
+    emit('tapped');
     try {
         await props.repository.writeRehearsal(doc);
     } catch (error) {
         console.warn('Die Wahl konnte nicht gespeichert werden:', error);
+        noteLimit(error);
         notSaved.value = true;
     }
 }
@@ -174,62 +189,85 @@ async function endSong(): Promise<void> {
     if (props.author) doc.by = props.author;
     appliedAt = Date.parse(doc.at);
     notSaved.value = false;
+    emit('tapped');
     try {
         await props.repository.writeRehearsal(doc);
     } catch (error) {
         console.warn('Die Wahl konnte nicht gespeichert werden:', error);
+        noteLimit(error);
         notSaved.value = true;
     }
 }
 
 /** Takes over what another musician chose later than this page knows. */
 async function adopt(doc: RehearsalDoc): Promise<void> {
-    appliedAt = Date.parse(doc.at);
+    const before = appliedAt;
+    const at = Date.parse(doc.at);
+    appliedAt = at;
     if (doc.ended) {
         // Whoever is typing a search keeps it.
         if (!query.value.trim()) clearSong();
         else song.value = null;
         return;
     }
+    // Another part of the same sheet: nothing to load, and the text of the song stays where it is.
+    if (song.value?.id === doc.songId && arrangementId.value === doc.arrangementId && (sheet.value || sheetLoading.value)) {
+        section.value = doc.section;
+        return;
+    }
     if (song.value?.id !== doc.songId) {
         // Whoever is typing a search keeps it open; the song of the other musician shows once it is closed.
-        song.value = await fetchSong(doc.songId);
+        try {
+            const found = await fetchSong(doc.songId);
+            // A younger choice came meanwhile.
+            if (appliedAt !== at) return;
+            song.value = found;
+        } catch (error) {
+            // The next reading tries again.
+            if (appliedAt === at) appliedAt = before;
+            throw error;
+        }
     }
     await showArrangement(doc.arrangementId, doc.section);
 }
 
+/** Takes over what another musician chose later. A choice older than the screens keep it is none here either: the page shows what the screens show (user, 2026-11-13). */
+async function take(doc: RehearsalDoc | null): Promise<void> {
+    if (doc && Date.parse(doc.at) > appliedAt && Date.now() - Date.parse(doc.at) <= REHEARSAL_MAX_AGE_MS) {
+        await adopt(doc);
+        failure.value = null;
+    }
+}
+
+/** The own reading knew a younger choice than the screen reported – it is off or slow. Until it has caught up this page reads itself. */
+const behind = ref(false);
 async function refresh(): Promise<void> {
     const doc = await props.repository.readRehearsal();
-    // A choice older than the screens keep it is none here either: the page shows what the screens show (user, 2026-11-13).
-    if (doc && Date.parse(doc.at) > appliedAt && Date.now() - Date.parse(doc.at) <= REHEARSAL_MAX_AGE_MS) await adopt(doc);
+    behind.value = props.report !== undefined && !!doc && !(props.report && Date.parse(props.report.at) >= Date.parse(doc.at));
+    await take(doc);
 }
 
-function schedule(): void {
-    if (gone) return;
-    pollTimer = setTimeout(async () => {
-        try {
-            await refresh();
-            failure.value = null;
-        } catch (e) {
-            failure.value = t.control.failed(e instanceof Error ? e.message : null);
-        }
-        schedule();
-    }, POLL_MS);
-}
-
-onMounted(async () => {
-    try {
-        await refresh();
-    } catch (e) {
-        failure.value = t.control.failed(e instanceof Error ? e.message : null);
-    }
-    schedule();
+const done = () => (failure.value = null);
+const failed = (e: unknown) => (failure.value = t.control.failed(e instanceof Error ? e.message : null));
+const poll = usePoll({
+    read: refresh,
+    delay: () => directDelay(props.report !== undefined && !behind.value, props.steering),
+    steering: () => props.steering,
+    done,
+    failed,
 });
+watch(
+    () => props.report,
+    (doc) => void take(doc ?? null).catch((e: unknown) => !noteLimit(e) && failed(e)),
+    { immediate: true },
+);
+// The screen begins or stops to report, or this phone begins to steer: the pace changes.
+watch([() => props.report !== undefined, () => props.steering], () => poll.schedule());
+
+onMounted(() => void poll.now());
 
 onBeforeUnmount(() => {
-    gone = true;
     clearTimeout(searchTimer);
-    clearTimeout(pollTimer);
 });
 </script>
 
@@ -262,8 +300,8 @@ onBeforeUnmount(() => {
                     </button>
                 </template>
             </ControlSheet>
-            <template v-if="song">
-                <div class="song" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
+            <div v-if="song" class="steer" :class="{ 'with-text': showText }">
+                <div class="song song-box" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
                     <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" :disabled="false" :hide-parts="!sheet" @choose="choose">
                         <template #action>
                             <button type="button" class="pick" :aria-label="t.control.chooseSong" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="22" /></button>
@@ -274,6 +312,10 @@ onBeforeUnmount(() => {
                                     <span class="pill-name">{{ labels[i]!.name }}</span><span v-if="labels[i]!.key" class="pill-key">&nbsp;· {{ labels[i]!.key }}</span>
                                 </button>
                             </div>
+                        </template>
+                        <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
+                        <template v-if="showText" #text>
+                            <ControlReader below :title="song.name ?? ''" :parts="sheet!.sections" :active="section" class="song-text" />
                         </template>
                         <template v-if="atEnd && sheet && !sheetLoading" #foot>
                             <!-- At the last part "Lied beenden" stands in sight, a word in a frame like "Ändern" in the band (user, 2026-11-27); the sheet of the search keeps it for the middle of a song. -->
@@ -295,7 +337,7 @@ onBeforeUnmount(() => {
                 <p v-else class="note" data-testid="rehearsal-nosheet">
                     {{ t.control.noRehearsalSheet }}
                 </p>
-            </template>
+            </div>
             <section v-else class="control-card none">
                 <p class="note">{{ t.control.rehearsalNone }}</p>
                 <button type="button" class="pick words" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="20" />{{ t.control.chooseSong }}</button>
@@ -313,19 +355,28 @@ onBeforeUnmount(() => {
     flex-direction: column;
     gap: 14px;
 }
-.rehearsal > * {
+.rehearsal > *,
+.steer > * {
     flex: none;
     min-width: 0;
+}
+.rehearsal > .steer {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 /* The card takes what is left; it may shrink, but not to nothing – the parts must stay in view, the middle rolls before they vanish (user, 2026-11-27). */
 .rehearsal > .reader {
     flex: 1 1 0;
 }
-.rehearsal > .song {
+.steer > .song {
     display: flex;
     flex-direction: column;
 }
-.rehearsal > .song.fill {
+.steer > .song.fill {
     flex: 1 1 0;
     min-height: 9rem;
 }

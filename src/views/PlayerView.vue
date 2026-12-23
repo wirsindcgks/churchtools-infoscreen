@@ -16,7 +16,7 @@ import { createVideoCache } from '../player/video-cache';
 import { screenVideoUrls } from '../player/video';
 import { createPreloader } from '../player/preload';
 import { turnsWithin } from '../player/paging';
-import { canStepSlide, effectiveAdvance, songsheetOf, songsheetOfSlides } from '../player/click';
+import { canStepSlide, effectiveAdvance, songsheetOf, songOf, songsheetOfSlides } from '../player/click';
 import { presenterAction } from '../player/presenter-keys';
 import { placeInRotation, useRotation } from '../player/rotation';
 import { activeOverride, activePlaylistId, type ScheduleContext } from '../player/schedule';
@@ -352,10 +352,12 @@ watch(
 );
 /** The songsheet of the presentation as a whole, for the position by time (`songsheetOfSlides`). */
 const playlistSongsheet = computed(() => songsheetOfSlides(slides.value, seenEvents));
+/** What the screen knows of the song, for the phones (Plan.md 148). As text: agenda and choice are new objects every second, but rarely say something new. */
+const songState = computed(() => JSON.stringify(songOf(advance.value === 'time' ? playlistSongsheet.value : songsheet.value, state?.agenda, state?.rehearsalChoice)));
 // Where the screen stands, for the phone page (Plan.md 135 B). Where clicks count it follows slide, black and clicks; by time it follows only
 // presentation, rehearsal and songsheet – no write per slide. The player drops what did not change and reports only a released screen.
 watch(
-    [advance, playlist, override, current, slides, black, appliedSeq, appliedBy, songsheet, playlistSongsheet],
+    [advance, playlist, override, current, slides, black, appliedSeq, appliedBy, songsheet, playlistSongsheet, songState],
     () => {
         const slide = current.value;
         const running = playlist.value;
@@ -364,6 +366,7 @@ watch(
             playlistId: running.id,
             playlistName: running.name,
             advance: advance.value,
+            ...(JSON.parse(songState.value) as ReturnType<typeof songOf>),
             ...(override.value ? { rehearsal: { until: override.value.until, ...(override.value.by ? { by: override.value.by } : {}) } } : {}),
         };
         if (advance.value === 'time') {

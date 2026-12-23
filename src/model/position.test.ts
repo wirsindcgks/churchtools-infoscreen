@@ -93,4 +93,22 @@ describe('readPosition: presentation, mode, rehearsal and no slides (Plan.md 135
         expect(fitPositionSlides(read).playlistName).toHaveLength(40);
         expect(fitPositionSlides(read).slides).toBeUndefined();
     });
+
+    it('reads what the screen knows of the song (Plan.md 148), agenda and choice only together', () => {
+        const base = { kind: 'position', screenId: 's', playlistId: 'p', advance: 'time', seq: 0, at: '2026-12-23T10:00:00Z' };
+        const live = { index: 2, set: true, switchMs: 5, addSeconds: 0 };
+        const choice = { eventId: 7, itemIndex: 2, section: 1, at: '2026-12-23T10:00:00Z' };
+        const agenda = { ...base, songsheet: { source: 'agenda', eventId: 7 } };
+        expect(readPosition({ ...agenda, live, choice })).toMatchObject({ live, choice });
+        expect(readPosition({ ...agenda, live: null, choice: null })).toMatchObject({ live: null, choice: null });
+        for (const broken of [{ live }, { choice }, { live: { index: 'x' }, choice }, { live, choice: 'x' }, { live, choice: { ...choice, eventId: 8 } }]) {
+            const read = readPosition({ ...agenda, ...broken })!;
+            expect([read.live, read.choice]).toEqual([undefined, undefined]);
+        }
+        const song = { kind: 'rehearsal', songId: 9, arrangementId: 4, section: 0, at: '2026-12-23T10:00:00Z' };
+        expect(readPosition({ ...base, songsheet: { source: 'rehearsal' }, song })?.song).toEqual(song);
+        expect(readPosition({ ...base, songsheet: { source: 'rehearsal' }, song: null })?.song).toBeNull();
+        expect(readPosition({ ...base, songsheet: { source: 'rehearsal' } })?.song).toBeUndefined();
+        expect(readPosition({ ...base, song })?.song).toBeUndefined();
+    });
 });

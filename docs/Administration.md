@@ -173,13 +173,23 @@ flowchart LR
     H["Handyseite"]
     S["Kategorie „Steuerung“<br>was die Musiker wählen"]
     B -->|"meldet"| T
-    T -->|"alle 3 Sekunden"| H
+    T -->|"alle 3 Sekunden,<br>nach einem Tipp jede Sekunde"| H
     H -->|"schreibt"| S
     S -->|"jede Sekunde"| B
 ```
 
 - **Ein Tipp kommt nach ein bis zwei Sekunden am Bildschirm an.** Der gewählte Liedteil gilt für alle Liedblätter des
   Gottesdienstes bzw. für alle Probenbildschirme.
+- **Viele Handys im selben WLAN:** ChurchTools erlaubt 600 Anfragen je Minute und Internetanschluss. Ein Handy, das
+  mitliest, braucht davon etwa 25, denn der Bildschirm meldet Ablauf und Liedteil in einem Wert. Rund 20 Handys passen
+  so neben den Bühnenmonitor; im Mobilfunk zählen sie nicht mit. **Wer steuert, hat Vorrang:** Sein Handy fragt öfter
+  nach. Wer nur mitliest, sieht einen neuen Teil nach zwei bis drei Sekunden.
+- **„Gerade fragen sehr viele Geräte zugleich an“:** Das Limit ist erreicht. Handys, die steuern, warten gut eine Minute,
+  die anderen eine halbe Minute länger. Ein Tipp wird weiter sofort gesendet, kann in dieser Zeit aber scheitern; dann
+  steht dort „Nicht gespeichert“.
+- **Den Bühnenmonitor freigeben lohnt sich** auch dafür: Ohne freigegebenen Bildschirm liest jedes Handy Ablauf und
+  Liedteil selbst und braucht mehr Anfragen. Das gilt auch, solange der Bildschirm aus ist oder noch eine ältere Version
+  zeigt.
 - **Welcher Bildschirm?** Bei mehreren wählt man oben am Namen; die Seite merkt sich den letzten. Ist keiner freigegeben,
   zeigt sie nur den Gottesdienst nach dem Ablauf, ohne Band.
 - **„Probe starten“** gibt es nur bei freigegebenen Bildschirmen und nicht, während der Bildschirm einen Gottesdienst zeigt.
@@ -189,6 +199,8 @@ flowchart LR
 - **Schwarz schalten** geht nur mit einem Presenter am Gerät. „Vor“ auf dem Handy holt das Bild zurück.
 - **Arrangements** stehen gekürzt da: „Standard-Arrangement“ als „Standard“, „Neues Arrangement“ als „Neu“; gleiche werden
   nummeriert.
+- **Auf Tablet und Computer** steht auch der Liedtext (Fenster ab 744 × 600 Pixel): hochkant über den Kacheln, quer
+  links daneben.
 - **Im Lesemodus** schaltet nichts den Bildschirm, auch kein Presenter. Die Akkorde stehen in der Tonart des Arrangements.
   Die Schrift hat acht Stufen von 70 bis 200 %.
 - **Zurück zu ChurchTools** führt der Pfeil oben links. Wer auch Gestalter ist, landet über das Menü im Designer und kommt
