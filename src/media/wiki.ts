@@ -145,7 +145,8 @@ export async function ensureOverviewPage(categoryId: number, extensionUrl: strin
     const text = page?.text ?? '';
     if (text.trim() !== '' && !text.startsWith(MARKER)) return;
     const body = overviewText(extensionUrl);
-    if (text === body) return;
+    // ChurchTools drops the line break at the end: compared as stored, the page would be written anew with every visit.
+    if (text.trim() === body.trim()) return;
     if (page) {
         // Reading works by title, changing only by GUID (G27).
         await churchtoolsClient.patch(`/wiki/categories/${categoryId}/pages/${page.guid}`, { text: body, isMarkdown: true });
