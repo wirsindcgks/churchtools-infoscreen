@@ -1316,3 +1316,11 @@ In ungefährer Reihenfolge des Nutzens:
     - **Zwei verwandte Fälle mitbehoben:** Nach einem gescheiterten Veröffentlichen sichert der Entwurf sofort weiter, nicht erst mit der nächsten Änderung. Wer währenddessen eine andere Präsentation öffnet, verliert deren Entwurf nicht mehr.
     - Vier Tests in `editor-store.test.ts`; alle vier scheitern am alten Code.
     - **Abschluss:** Veröffentlicht mit `v0.80.0` am 2026-12-23, Produktivinstanz am selben Tag; auf der Testinstanz geprüft (Nutzer, 2026-12-23). Nichts offen.
+
+150. **Einstellungen: alle Unterseiten gleich aufgebaut** *(Nutzer, 2026-12-23: „Können wir die Einstellungsmenüs überarbeiten? Das Musiker Menü ist auch noch etwas unübersichtlich“, „einheitlich …, egal welche Unterseite“, „Neue Untermenüs folgen dem selben Konzept“)*. **Veröffentlicht mit `v0.81.0`.** Die Regeln für neue Seiten stehen in [`AGENTS.md`](../AGENTS.md), „Ordnung in den Einstellungen“.
+    - **Aufbau:** Jede Karte ist eine `SettingsCard`: Überschrift, ein Satz, „Mehr dazu“, Datenschutz-Hinweis, Auswahl.
+    - **Musiker:** drei Karten („Wer steuert“, „Was sie außerdem dürfen“, „Adresse der Handyseite“). Proben und Klicksteuerung sind zwei Häkchen je Bildschirm statt zweier Listen; ohne Musikergruppe zeigt die Seite nur den ersten Schritt.
+    - **Personen:** Personenfelder, die die Geräte nicht sehen, stehen in einem Aufklapper mit Anzahl. Die eigene Gruppe „Infoscreen-People“ ist eine eigene Karte am Ende.
+    - **Dunkelmodus:** Rote Hinweise waren unlesbar (weiße Schrift auf hellem Rosa), auch alle Fehlermeldungen. Sie haben jetzt eigene dunkle Farben in `theme.css`, wie die gelben.
+    - **Zu Punkt 136 (eigene Rolle für die Steuerung, geparkt):** Kommt die Leitung dazu, passt sie als weitere Karte auf die Seite.
+    - **Abschluss:** Veröffentlicht mit `v0.81.0` am 2026-12-23, Produktivinstanz seit dem 2026-12-23; auf der Testinstanz geprüft (Nutzer, 2026-12-23). Nichts offen.
