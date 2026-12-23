@@ -67,7 +67,7 @@ test('own fonts: upload, add a cut, save, choose in a block, delete with the pla
     await openSection(page, 'design-font');
     const fonts = page.getByTestId('custom-fonts');
     await expect(fonts.getByTestId('custom-fonts-empty')).toBeVisible();
-    await expect(fonts).toContainText('Die Lizenz der Schrift entscheidet.');
+    await expect(fonts).toContainText('Lade nur Schriften hoch, deren Lizenz das Zeigen auf Bildschirmen erlaubt.');
 
     // Refused before anything is sent: wrong ending, and a file that is no font.
     await fonts.getByTestId('custom-font-file').setInputFiles({ name: 'plan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') });

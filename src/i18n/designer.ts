@@ -62,7 +62,7 @@ export const t = {
         alive: {
             online: 'online',
             neverText: 'noch nie abgerufen',
-            neverTitle: 'Dieser Bildschirm hat sich noch nie gemeldet – ein Fernseher meldet sich alle fünf Minuten, sobald er läuft und das Recht dazu hat.',
+            neverTitle: 'Noch nie gemeldet – ein laufender Fernseher mit dem Recht dazu meldet sich alle fünf Minuten.',
             playerVersion: (version: string) => ` · Player ${version}`,
             offlineSince: (when: string) => `nicht online seit ${when}`,
             playerDiffers: (version: string, installed: string) => `Player ${version}, installiert ${installed}`,
@@ -70,7 +70,7 @@ export const t = {
             standOf: (when: string) => `Stand ${when}`,
             standStale: (when: string) => `Stand ${when} · veraltet`,
             standUnknown: 'Stand der Präsentation unbekannt',
-            standTitle: 'Stand der Präsentation, wie der Fernseher sie geladen hat: die letzte Änderung an ihr oder einer ihrer Folien',
+            standTitle: 'Letzte Änderung an der Präsentation oder einer Folie, wie der Fernseher sie geladen hat',
             lastReported: 'Zuletzt gemeldet – so war es beim letzten Lebenszeichen',
         },
         /** The mark on a presentation that runs on a screen right now (Plan.md 77). */
@@ -113,8 +113,8 @@ export const t = {
         calendars: {
             title: 'Kalender',
             info: (path: string) =>
-                'Zur Wahl stehen öffentliche Kalender und die, die ein Administrator für Bildschirme freigegeben hat. Öffentlich ist ein Kalender, den man in ChurchTools auch ohne ' +
-                `Anmeldung sieht. Fehlt einer, gibt ihn frei, wer in ChurchTools Berechtigungen verwalten darf: ${path}.`,
+                'Zur Wahl stehen öffentliche Kalender (in ChurchTools ohne Anmeldung sichtbar) und für Bildschirme freigegebene. Fehlt ' +
+                `einer, gibt ihn frei, wer in ChurchTools Berechtigungen verwalten darf: ${path}.`,
             releasedBadge: 'nicht öffentlich',
             nonePublic: 'Kein Kalender ist öffentlich.',
             release: (path: string) => `Freigeben kann, wer in ChurchTools Berechtigungen verwalten darf: ${path}.`,
@@ -162,11 +162,11 @@ export const t = {
         done: 'Fertig',
         close: 'Einführung beenden',
         steps: {
-            slides: { title: 'Folien', text: 'Hier liegen die Folien dieser Präsentation. Wähle eine aus, um sie zu bearbeiten, und ziehe sie, um die Reihenfolge zu ändern.' },
+            slides: { title: 'Folien', text: 'Die Folien dieser Präsentation. Wähle eine zum Bearbeiten, ziehe sie, um die Reihenfolge zu ändern.' },
             add: { title: 'Baustein hinzufügen', text: 'Mit „+ Baustein“ legst du Texte, Bilder, Termine und mehr auf die Folie.' },
-            stage: { title: 'Die Bildfläche', text: 'Klicke einen Baustein an: Du kannst ihn an seinen Platz ziehen, und über ihm erscheint sein Kurzmenü mit den häufigsten Einstellungen.' },
+            stage: { title: 'Die Bildfläche', text: 'Klicke einen Baustein an: Du kannst ihn ziehen, und über ihm erscheint sein Kurzmenü mit den häufigsten Einstellungen.' },
             inspector: { title: 'Einstellungen', text: 'Rechts stellst du die Folie oder den gewählten Baustein ein. Das „?“ an einem Bereich öffnet die Hilfe dazu.' },
-            preview: { title: 'Vorschau', text: 'Hier siehst du die Präsentation so, wie sie auf dem Fernseher läuft – ohne dass etwas verändert wird.' },
+            preview: { title: 'Vorschau', text: 'So läuft die Präsentation auf dem Fernseher – ohne etwas zu verändern.' },
             publish: {
                 title: 'Veröffentlichen',
                 text: 'Mit „Veröffentlichen“ geht deine Arbeit auf die Fernseher.',
@@ -236,11 +236,11 @@ export const t = {
             saving: 'Speichert …',
         },
         draftsOff:
-            'Entwürfe gibt es, sobald ein Administrator unter Einstellungen ‚Rechte aktualisieren‘ klickt. ' +
-            'Bis dahin geht jede Änderung mit „Veröffentlichen“ direkt auf die Fernseher.',
+            'Entwürfe gibt es erst, wenn ein Administrator unter Einstellungen ‚Rechte aktualisieren‘ klickt. Bis dahin geht ' +
+            '„Veröffentlichen“ direkt auf die Fernseher.',
         reloadData: 'Daten neu laden',
         discardDraft: 'Entwurf verwerfen',
-        discardDraftQuestion: 'Entwurf verwerfen? Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.',
+        discardDraftQuestion: 'Entwurf verwerfen? Alles seit dem letzten Veröffentlichen geht verloren.',
         discardDraftConfirm: 'Verwerfen',
         linkedPublishTitle: 'Verknüpfte Folien veröffentlichen?',
         linkedPublishOne: (name: string, where: string) =>
@@ -259,7 +259,7 @@ export const t = {
         undo: 'Rückgängig',
         redo: 'Wiederholen',
         preview: 'Vorschau',
-        previewTitle: 'Die Präsentation abspielen wie auf dem Fernseher – mit allen Änderungen, ohne zu veröffentlichen',
+        previewTitle: 'Abspielen wie auf dem Fernseher – mit allen Änderungen, ohne zu veröffentlichen',
         player: 'Player',
         playerTitle: (name: string) => `Player von „${name}“ öffnen – zeigt den veröffentlichten Stand`,
         moreActions: 'Weitere Aktionen',
@@ -386,7 +386,7 @@ export const t = {
             embedTitle: 'Eine ganze Präsentation einbetten',
             embedLabel: 'Präsentation einbetten\u00a0…',
             embedBlockedEmbeds: 'Diese Präsentation bettet schon eine andere ein – je Präsentation geht eine Einbettung.',
-            embedBlockedEmbedded: (names: string) => `Diese Präsentation ist selbst in ${names} eingebettet und kann deshalb nichts einbetten – es geht nur eine Ebene.`,
+            embedBlockedEmbedded: (names: string) => `Diese Präsentation ist in ${names} eingebettet und kann selbst nichts einbetten – es geht nur eine Ebene.`,
             embedded: (n: number) => `${n} ${n === 1 ? 'Folie' : 'Folien'} · eingebettet`,
             embedMissing: 'Präsentation nicht gefunden',
             editEmbed: 'Bearbeiten',
@@ -400,10 +400,10 @@ export const t = {
             takeAs: 'Übernehmen als',
             asCopy: 'Als Kopie',
             asLinked: 'Verknüpft',
-            copyHint: 'Übernommen werden Kopien – was du hier änderst, bleibt in der anderen Präsentation, wie es ist.',
+            copyHint: 'Übernommen werden Kopien – Änderungen hier ändern die andere Präsentation nicht.',
             linkedHint: (source: string) =>
-                `Verknüpfte Folien bleiben gleich: Was du hier änderst, ändert sich auch in „${source}" – und umgekehrt. ` +
-                `Die Verknüpfung entsteht beim Veröffentlichen; erst dann zeigt auch „${source}" sie an.`,
+                `Verknüpfte Folien bleiben gleich: Änderungen hier gelten auch in „${source}" und umgekehrt. Die Verknüpfung entsteht erst ` +
+                'beim Veröffentlichen.',
             loading: 'Lade Präsentationen …',
             none: 'Es gibt keine andere Präsentation in diesem Format.',
             playlist: 'Präsentation',
@@ -415,7 +415,7 @@ export const t = {
         /** The dialog "Präsentation einbetten" (Plan.md 120). */
         embed: {
             title: 'Präsentation einbetten',
-            hint: 'Die Folien des Hauptteils laufen hier an dieser Stelle mit. Bearbeitet werden sie im Hauptteil – jede Änderung dort erscheint auch hier, sobald sie veröffentlicht ist.',
+            hint: 'Die Folien des Hauptteils laufen an dieser Stelle mit. Bearbeitet werden sie dort; Änderungen erscheinen hier, sobald sie veröffentlicht sind.',
             loading: 'Lade Präsentationen …',
             none: 'Es gibt keine Präsentation in diesem Format, die sich einbetten lässt.',
             slideCount: (n: number) => `${n} ${n === 1 ? 'Folie' : 'Folien'}`,
@@ -574,7 +574,7 @@ export const t = {
         lockedTitle: 'Entsperren, um den Baustein wieder zu bearbeiten',
         lockTitle: 'Sperren: nicht mehr verschieben, ändern oder löschen',
         deleteBlock: 'Baustein löschen',
-        lockedHint: 'Gesperrt: Der Baustein lässt sich nicht verschieben, ändern oder löschen, bis du ihn entsperrst.',
+        lockedHint: 'Gesperrt: Verschieben, Ändern und Löschen gehen erst nach dem Entsperren.',
         text: 'Text',
         cornerRadius: 'Ecken',
         shapeForm: 'Form',
@@ -633,12 +633,10 @@ export const t = {
         runningPlaceholder: 'leer: zum nächsten Termin zählen',
         countMode: 'Zählweise',
         countInfo:
-            'Zählt bis zum Beginn des nächsten Termins dieser Kalender; ganztägige Termine zählen nicht mit. ' +
-            'Passt gut auf eine Präsentation, die ein Zeitplan „30 Minuten vor Beginn“ einschaltet.',
+            'Zählt bis zum Beginn des nächsten Termins dieser Kalender, ganztägige ausgenommen. Passt zu einem Zeitplan „30 Minuten vor Beginn“.',
         /** The block "Ablauf" (Plan.md 118): the paragraph under the calendars, and its two switches. */
         agendaInfo:
-            'Der Baustein wählt den Termin selbst: den heutigen dieser Kalender, dessen Ablaufplan gerade läuft, sonst den nächsten. ' +
-            'Weitergeschaltet wird in ChurchTools.',
+            'Zeigt den heutigen Termin dieser Kalender, dessen Ablaufplan gerade läuft, sonst den nächsten. Weitergeschaltet wird in ChurchTools.',
         showCountdown: 'Countdown',
         showDelay: 'Verspätung',
         agendaClock: 'Uhr ohne Ablauf',
@@ -664,15 +662,16 @@ export const t = {
         songsheetLeadSummary: (n: number) => `Nächstes ${n} Min. vor Ende`,
         /** The block "Liedblatt" (Plan.md 121 B): the paragraph under the calendars. */
         songsheetInfo:
-            'Der Baustein folgt dem Ablaufplan wie „Ablauf“: Er zeigt den Text des Liedes, das gerade dran ist, sonst des nächsten Liedes. ' +
-            'Weitergeschaltet wird in ChurchTools.',
+            'Zeigt den Text des laufenden Liedes im Ablaufplan, sonst des nächsten. Weitergeschaltet wird in ChurchTools.',
         songsheetSource: 'Quelle',
         songsheetSourceAgenda: 'Ablauf',
         songsheetSourceRehearsal: 'Probe',
         songsheetRehearsalInfo: 'Die Musiker wählen das Lied auf der Handyseite „Steuerung“ unter „Probe“.',
         songs: 'Lieder',
         songsLoading: 'Lieder werden gelesen …',
-        songsDenied: 'Die Lieder der Ablaufpläne kannst du nicht sehen – dafür braucht es in ChurchTools die Rechte für Ablaufpläne und „Einzelne Song-Kategorien sehen“.',
+        songsDenied:
+            'Die Lieder kannst du nicht sehen – dafür braucht es in ChurchTools die Rechte für Ablaufpläne und „Einzelne Song-Kategorien ' +
+            'sehen“.',
         songsFailed: 'Die Lieder ließen sich nicht lesen.',
         songsNone: 'In den nächsten vier Wochen steht kein Lied in einem Ablaufplan.',
         songsSummaryNone: 'Keine Lieder',
@@ -718,27 +717,26 @@ export const t = {
         showRoomInfo: (visitor = false) =>
             (visitor
                 ? 'Zeigt die ausgewählten gebuchten Räume rechtsbündig; hat ein Termin keinen, steht dort der eingetragene Ort. Termine ohne Raum bleiben sichtbar. '
-                : 'Zeigt die gebuchten Räume des Termins: in Zeilen am Ende der Zeile, bei Karten und beim nächsten Termin mit der Pin-Nadel. Ein eingetragener Ort geht vor, damit nichts doppelt steht. ') +
-            'Nur bestätigte Buchungen, keine, die noch warten. Damit der Fernseher sie sieht, bekommt das Gerät mit „Rechte aktualisieren“ ' +
-            'das Recht, alle Räume zu sehen; zeigt kein Bildschirm mehr Räume an Terminen, nimmt „Rechte aktualisieren“ es zurück.',
+                : 'Zeigt die gebuchten Räume des Termins: in Zeilen am Zeilenende, bei Karten und beim nächsten Termin mit Pin-Nadel. Ein eingetragener Ort geht vor. ') +
+            'Nur bestätigte Buchungen. Zeigt der Fernseher keine Räume, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
         roomsFor: 'Räume zeigen für',
         roomsForCalendars: 'Kalender',
         roomsForRooms: 'Räume',
         roomsOffInfo: 'Ein abgeschalteter Raum wird nur nicht genannt. Der Termin bleibt in der Liste.',
-        roomsNone: 'Räume sind noch nicht geladen oder es gibt keine. Dann werden alle gebuchten Räume genannt.',
+        roomsNone: 'Räume sind noch nicht geladen oder es gibt keine. Dann werden alle gebuchten genannt.',
         roomTypeMissing:
-            'Keine Ressource gilt als Raum: Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“. Ein Administrator wählt unter Einstellungen → Räume, welche Ressourcentypen Räume sind.',
+            'Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“. Ein Administrator wählt unter Einstellungen → Räume, welche Ressourcentypen Räume sind.',
         roomsRestricted: 'eingeschränkt',
         hideTagsTitle: 'Tags ausblenden',
         hideTagsNone: 'keine',
-        hideTagsInfo: 'Termine, die einen der gewählten Tags tragen, erscheinen nicht auf dem Bildschirm. Tags vergibt man in ChurchTools am Termin.',
+        hideTagsInfo: 'Termine mit einem der gewählten Tags erscheinen nicht auf dem Bildschirm. Tags vergibt man in ChurchTools am Termin.',
         hideTagsEmpty: 'In ChurchTools gibt es noch keine Termin-Tags. Man vergibt sie am Termin und verwaltet sie im Kalender über das Tag-Symbol.',
         hideTagGone: 'Tag gelöscht',
         servicesTitle: 'Dienste zeigen',
         servicesInfo:
-            'Zeigt, wer den Dienst übernimmt – nur zugesagte Einteilungen und nur Dienste aus Dienstgruppen, die in ChurchTools ‚Ohne Berechtigung einsehbar‘ sind. ' +
-            'Die Vorschau zeigt, was dein Konto sehen darf. Damit der Fernseher die Dienste sieht, bekommt das Gerät mit „Rechte aktualisieren“ ' +
-            'das Recht, die Events dieser Kalender zu sehen – und nimmt es zurück, wenn kein Baustein sie mehr braucht.',
+            'Zeigt, wer den Dienst übernimmt, sobald die Person zugesagt hat. Zur Wahl stehen nur Dienste, die ein Administrator in den ' +
+            `Einstellungen unter „${SERVICES_TITLE}“ freigegeben hat. ` +
+            'Zeigt der Fernseher keine, muss ein Administrator einmal „Rechte aktualisieren“ wählen.',
         servicesFailed: 'Dienste konnten nicht geladen werden.',
         servicesNone: 'Keine Dienste verfügbar – in ChurchTools ist keine Dienstgruppe ‚Ohne Berechtigung einsehbar‘.',
         servicesNotAllowed:
@@ -747,7 +745,7 @@ export const t = {
         notPublic: 'nicht öffentlich',
         noPostGroups: 'Keine Gruppe mit Beiträgen sichtbar.',
         postsNotPublic:
-            'Der Fernseher zeigt nur Beiträge öffentlicher Gruppen. Die Vorschau hier zeigt mehr, weil sie mit deinen Rechten liest.',
+            'Der Fernseher zeigt nur Beiträge öffentlicher Gruppen. Die Vorschau liest mit deinen Rechten und zeigt mehr.',
         postsLayoutCard: 'Hervorgehoben',
         layoutList: 'Liste',
         count: 'Anzahl',
@@ -798,7 +796,7 @@ export const t = {
         removeField: 'Angabe entfernen',
         pinRight: 'Rechts zeigen',
         noFieldsChosen: 'Noch keine Angaben gewählt. Es erscheinen nur Name und Bild.',
-        noFieldsThere: 'Die Gruppe hat noch keine Mitgliedsfelder, oder sie sind für das Gerät nicht sichtbar. Die Rolle lässt sich trotzdem zeigen.',
+        noFieldsThere: 'Die Gruppe hat noch keine Mitgliedsfelder, oder das Gerät sieht sie nicht. Die Rolle lässt sich trotzdem zeigen.',
         peopleRoleEntry: 'Rolle in der Gruppe',
         peopleEntryGroups: { group: 'Gruppe', member: 'Mitgliedsfelder', person: 'Personenfelder' },
         personFields: 'Personenfelder',
@@ -827,8 +825,8 @@ export const t = {
         peopleGroupGone: (id: number) => `Gruppe ${id} – nicht (mehr) freigegeben`,
         peopleGroupHint: 'Weitere Gruppen gibt ein Administrator unter Einstellungen → „Personen auf Bildschirmen“ frei.',
         peopleChooseGroup: 'Gruppe wählen',
-        peopleNoGroupsAtAll: 'Es ist noch keine Gruppe freigegeben. Ein Administrator gibt Gruppen unter Einstellungen → „Personen auf Bildschirmen“ frei oder legt dort eine eigene Gruppe „Infoscreen-People“ an.',
-        peopleUnreleased: 'Diese Gruppe ist nicht für Bildschirme freigegeben. Ein Administrator gibt sie unter Einstellungen → „Personen auf Bildschirmen“ frei; bis dahin zeigt der Fernseher den Baustein ohne Personen.',
+        peopleNoGroupsAtAll: 'Noch keine Gruppe freigegeben. Ein Administrator gibt unter Einstellungen → „Personen auf Bildschirmen“ Gruppen frei oder legt dort eine eigene Gruppe „Infoscreen-People“ an.',
+        peopleUnreleased: 'Nicht für Bildschirme freigegeben: Bis ein Administrator die Gruppe unter Einstellungen → „Personen auf Bildschirmen“ freigibt, zeigt der Fernseher den Baustein ohne Personen.',
         peopleNoGroup: 'Für diesen Baustein ist noch keine Gruppe gewählt.',
         peopleDenied: 'Das Gerät darf die Gruppe „Infoscreen-People“ nicht lesen. Ein Administrator gibt ihr mit „Rechte aktualisieren“ die nötigen Rechte.',
         details: 'Angaben',
@@ -913,7 +911,7 @@ export const t = {
         layerOf: (n: number, total: number) => `Ebene ${n} von ${total}`,
         regionFixed: 'Im Bereich fest',
         regionFixedSummary: 'im Bereich fest',
-        regionFixedInfo: 'Der Baustein hat die Größe des Bereichs der Aufteilung und bleibt dort; wechselt die Aufteilung, wandert er mit.',
+        regionFixedInfo: 'Der Baustein füllt seinen Bereich der Aufteilung und wandert mit, wenn sie wechselt.',
         /** The list of the slide's blocks above the slide's settings (Plan.md 79, D6). */
         slideBlocks: 'Bausteine dieser Folie',
         /** The list under "Auf der Folie" (Plan.md 133); the divider above already names the level. */
@@ -925,14 +923,14 @@ export const t = {
         linkedAlso: (names: string) => `Auch in: ${names}`,
         linkedPending: 'ab dem Veröffentlichen',
         linkedInfo:
-            'Änderungen an dieser Folie – auch Dauer und „Abgeschaltet" – gelten in allen genannten Präsentationen. ' +
-            '„Verknüpfung lösen" macht daraus eine eigene Kopie nur für diese Präsentation.',
+            'Änderungen an dieser Folie – auch Dauer und „Abgeschaltet" – gelten in allen genannten Präsentationen. „Verknüpfung lösen" ' +
+            'macht daraus eine eigene Kopie.',
         unlink: 'Verknüpfung lösen',
         slideSection: 'Folie',
         displaySeconds: 'Anzeigedauer',
-        displaySecondsInfo: 'Wie lange die Folie steht, bevor die nächste kommt. Bausteine mit mehreren Seiten können sie verlängern.',
+        displaySecondsInfo: 'Wie lange die Folie steht. Bausteine mit mehreren Seiten können das verlängern.',
         enabled: 'Anzeigen',
-        enabledInfo: 'Aus: Die Folie bleibt in der Präsentation, wird auf den Bildschirmen aber übersprungen.',
+        enabledInfo: 'Aus: Die Folie bleibt in der Präsentation, die Bildschirme überspringen sie.',
         hiddenShort: 'ausgeblendet',
         runsLonger: (seconds: number) => `Läuft ${seconds} s – so lange braucht die Terminliste für alle Seiten.`,
         background: 'Hintergrund',
@@ -984,12 +982,11 @@ export const t = {
         interactionAfter: 'an der Kachel unter „…“ → „Einstellungen“ → „Bedienung“.',
         interaction: 'Blättern am Bildschirm',
         interactionInfo:
-            'Ob man an einem Bildschirm mit Touch oder Maus selbst blättern kann, gehört zum Bildschirm, nicht zur Präsentation: Ein ' +
-            'Administrator schaltet es auf der Startseite an der Kachel unter „…“ → „Einstellungen“ → „Bedienung“ ein. Die Folien ' +
-            'brauchen dafür nichts.',
+            'Blättern per Touch oder Maus gehört zum Bildschirm: Ein Administrator schaltet es auf der Startseite an der Kachel unter „…“ ' +
+            '→ „Einstellungen“ → „Bedienung“ ein.',
         scheduleInfo:
-            'Auf welchem Bildschirm sie wann läuft, legt der Zeitplan des Bildschirms fest – unter „Zeitpläne" oder an ' +
-            'der Kachel des Bildschirms. Veröffentlichen ändert alle Bildschirme, die sie zeigen.',
+            'Wann sie wo läuft, legt der Zeitplan des Bildschirms fest – unter „Zeitpläne" oder an seiner Kachel. ' +
+            'Veröffentlichen ändert alle Bildschirme, die sie zeigen.',
         progress: 'Fortschrittsbalken',
         progressShort: 'Fortschritt',
         progressEdgeShort: 'am Rand',
@@ -997,7 +994,7 @@ export const t = {
         advances: { time: 'Nach Zeit', 'time-click': 'Nach Zeit, Klicks greifen ein', click: 'Per Klick' },
         advanceShort: { 'time-click': 'Klicks greifen ein', click: 'per Klick' },
         advanceNoProgress: 'Bei „Per Klick“ gibt es keinen Fortschritt.',
-        advanceNoDuration: 'Bei „Per Klick“ gilt die Anzeigedauer nicht: Die Folie bleibt stehen, bis weitergeschaltet wird. Der Wert bleibt erhalten.',
+        advanceNoDuration: 'Bei „Per Klick“ gilt die Anzeigedauer nicht. Der Wert bleibt erhalten.',
         progressStyle: 'Form',
         progressStyles: { bar: 'Balken', segments: 'Segmente' },
         progressPlacement: 'Lage',
@@ -1006,9 +1003,8 @@ export const t = {
         pageProgressHintOff: 'Ein Balken für die ganze Präsentation: ',
         pageProgressHintLink: 'Abschnitt „Präsentation“.',
         progressInfo:
-            'Gilt für alle Folien dieser Präsentation: Ein dünner Balken am unteren Rand zeigt, wie lange die Folie noch steht, ' +
-            'daneben die wievielte Folie es ist. ' +
-            'Als Segmente gibt es je Folie einen Abschnitt, ohne Zahl.',
+            'Für alle Folien dieser Präsentation: Ein dünner Balken unten zeigt, wie lange die Folie noch steht, daneben ihre Nummer. ' +
+            'Segmente zeigen je Folie einen Abschnitt, ohne Zahl.',
         bannerRunningBefore: (text: string) => `Hinweisband: „${text}" – bearbeiten unter`,
         bannerNoneBefore: 'Kein Hinweisband – anlegen unter',
         bannerLink: 'Hinweise',
@@ -1056,16 +1052,15 @@ export const t = {
         deleteConfirm: (name: string, slug: string) =>
             `Bildschirm „${name}" löschen?\n\nEin Gerät, das die Adresse „${slug}" aufruft, zeigt danach eine Fehlermeldung.`,
         demoNotice:
-            'Demo-Modus: Die Bildschirme liegen in diesem Browser, nicht in ChurchTools; Termine, Name und Logo kommen live. ' +
-            'Designer und Player in anderen Tabs dieses Browsers sehen dieselben Bildschirme.',
+            'Demo-Modus: Die Bildschirme liegen in diesem Browser, nicht in ChurchTools; auch andere Tabs sehen sie. Termine, Name und ' +
+            'Logo kommen live.',
         resetDemo: 'Demo zurücksetzen',
         rightsMissing: 'Dir fehlen Rechte, um hier alles zu nutzen:',
         rightsAdminBefore: 'Was eine Gruppe noch braucht, zeigen die',
         rightsAdminAfter: '; dort legt der Assistent die Gruppen samt Rechten an. Rechte einer Gruppe wirken erst, wenn sie den Status „aktiv" hat.',
         rightsOther: 'Rechte vergibt ein Administrator deiner Gemeinde: Er nimmt dich in die Gruppe „Infoscreen-Designer" auf.',
         intro:
-            'Die Fernseher und was sie gerade zeigen. Ein Klick auf eine Kachel öffnet die Präsentation, die dort gerade läuft; ' +
-            'Adresse, Zeitplan und Einstellungen stecken im Menü „…".',
+            'Ein Klick auf eine Kachel öffnet die dort laufende Präsentation; Adresse, Zeitplan und Einstellungen stecken im Menü „…".',
         searchPlaceholder: 'Suchen nach Name oder Adresse …',
         searchLabel: 'Bildschirme durchsuchen',
         empty: 'Noch keine Bildschirme angelegt.',
@@ -1119,20 +1114,20 @@ export const t = {
             interactionOn: (seconds: number, always: boolean) => `Interaktiv, ${seconds} s, Pfeile ${always ? 'immer' : 'nach Tippen'}`,
             interactive: 'Interaktiv (Touch oder Maus)',
             interactiveInfo:
-                'Betrachter blättern am Bildschirm selbst: Tippen oder Klicken links blättert zurück, rechts vor. Nur für Bildschirme mit Touch oder Maus.',
+                'Tippen oder Klicken links blättert zurück, rechts vor. Nur für Bildschirme mit Touch oder Maus.',
             presenterOn: 'Presenter am Gerät',
             presenterKeys: 'Presenter am Gerät',
             presenterKeysInfo:
-                'Ein Presenter (USB oder Bluetooth) am Gerät dieses Bildschirms schaltet weiter – wirkt bei Präsentationen mit „Per Klick“ oder „Klicks greifen ein“. ' +
-                'Am Gerät schaltet er Folien und Seiten blätternder Bausteine, nicht die Liedteile im Ablauf; die schaltet man vom Handy. Der Browser des Geräts braucht den Fokus.',
+                'Ein Presenter (USB oder Bluetooth) am Gerät schaltet Folien und Seiten weiter, bei Präsentationen mit „Per Klick“ oder ' +
+                '„Klicks greifen ein“. Liedteile schaltet man vom Handy. Der Browser des Geräts muss im Vordergrund sein.',
             wait: 'Wartezeit (Sekunden)',
-            waitInfo: 'So lange bleibt eine Folie nach dem letzten Tippen mindestens stehen; danach läuft die Präsentation von selbst weiter.',
+            waitInfo: 'Mindestdauer einer Folie nach dem letzten Tippen; danach läuft die Präsentation von selbst weiter.',
             arrows: 'Pfeile',
             arrowsAlways: 'Immer sichtbar',
             arrowsAfterTap: 'Erst nach dem ersten Tippen',
             arrowsInfo: '„Erst nach dem ersten Tippen“ passt, wenn ein Schild am Bildschirm aufs Blättern hinweist.',
             address: 'Adresse',
-            fixedHint: 'Format und Adresse bleiben fest. Was der Bildschirm zeigt, gestalten die Gestalter im Editor.',
+            fixedHint: 'Format und Adresse bleiben fest. Den Inhalt gestalten die Gestalter im Editor.',
         },
     },
 
@@ -1140,8 +1135,8 @@ export const t = {
     playlists: {
         deleteConfirm: (name: string) => `Präsentation „${name}" löschen?`,
         intro:
-            'Was die Bildschirme zeigen. Eine Präsentation kann auf mehreren Bildschirmen laufen; welche wann läuft, legt der Zeitplan ' +
-            'eines Bildschirms fest – unter „Zeitpläne" oder an der Kachel des Bildschirms.',
+            'Eine Präsentation kann auf mehreren Bildschirmen laufen; welche wann läuft, legt der Zeitplan eines Bildschirms fest – ' +
+            'unter „Zeitpläne" oder an seiner Kachel.',
         searchPlaceholder: 'Suchen nach Präsentation oder Bildschirm …',
         searchLabel: 'Präsentationen durchsuchen',
         all: 'Alle Präsentationen',
@@ -1173,7 +1168,7 @@ export const t = {
             title: 'Präsentation erstellen',
             namePlaceholder: 'z. B. Gottesdienst',
             nameHint: 'Lässt sich im Editor ändern.',
-            formatHint: 'Sie läuft auf Bildschirmen desselben Formats. Welche das sind, wählt der Zeitplan eines Bildschirms.',
+            formatHint: 'Sie läuft auf Bildschirmen desselben Formats; auf welchen, legt deren Zeitplan fest.',
         },
         picker: {
             newOption: '＋ Neue Präsentation anlegen …',
@@ -1190,7 +1185,7 @@ export const t = {
         all: 'Alle Zeitpläne',
         count: (n: number) => `${n} ${n === 1 ? 'Zeitplan' : 'Zeitpläne'}`,
         intro:
-            'Welche Präsentation auf welchem Bildschirm wann läuft. Jeder Bildschirm hat genau einen Zeitplan; er entsteht von selbst, sobald der Bildschirm angelegt wird. Passt keine Regel, läuft die Standard-Präsentation; passen mehrere, ' +
+            'Jeder Bildschirm hat genau einen Zeitplan, der beim Anlegen von selbst entsteht. Passt keine Regel, läuft die Standard-Präsentation; passen mehrere, ' +
             'gilt die obere. Ein Klick auf eine Zeile zeigt ihre Präsentation, ein Klick auf das Bild öffnet den Zeitplan.',
         searchPlaceholder: 'Suchen nach Bildschirm oder Präsentation …',
         searchLabel: 'Zeitpläne durchsuchen',
@@ -1244,14 +1239,12 @@ export const t = {
             introBefore: 'Ein Bildschirm zeigt seine',
             introDefault: 'Standard-Präsentation',
             introAfter:
-                '– außer eine Regel sagt, dass zu bestimmten Zeiten etwas anderes laufen soll. Zur Wahl stehen alle Präsentationen im Format ' +
-                'des Bildschirms; dieselbe Präsentation darf auf mehreren Bildschirmen laufen.',
+                '– außer eine Regel zeigt zu bestimmten Zeiten etwas anderes. Zur Wahl stehen alle Präsentationen im Format des Bildschirms.',
             normally: 'Normalerweise zeigt dieser Bildschirm',
             defaultPlaylist: 'Standard-Präsentation',
             otherTimes: 'Zu bestimmten Zeiten etwas anderes zeigen',
             noRules: (name: string) =>
-                `Noch keine Regel – es läuft immer „${name}". Soll zum Beispiel sonntags vormittags oder rund um den Gottesdienst ` +
-                'eine andere Präsentation laufen, lege eine Regel an.',
+                `Noch keine Regel – es läuft immer „${name}". Soll etwa rund um den Gottesdienst etwas anderes laufen, lege eine Regel an.`,
             severalRules: 'Passen mehrere Regeln, gilt die obere.',
             atTimes: 'Zu bestimmten Uhrzeiten',
             aroundAppointments: 'Rund um Termine',
@@ -1267,7 +1260,7 @@ export const t = {
             calendarIgnored: '(nicht öffentlich – wird ignoriert)',
             calendarInvisible: '(nicht sichtbar)',
             shows: 'zeigt',
-            needSecond: 'Dafür braucht es eine zweite Präsentation: lege sie hier an – oder wähle oben in der Liste eine vorhandene.',
+            needSecond: 'Dafür braucht es eine zweite Präsentation: hier anlegen oder oben in der Liste wählen.',
             playlistOfRule: (n: number) => `Präsentation der Regel ${n}`,
             appointmentRuleTitle: 'Vor, während und nach Terminen ausgewählter Kalender',
             noCalendars: 'Keine Kalender sichtbar',
@@ -1282,7 +1275,8 @@ export const t = {
             appointmentRulesHint: (days: number) =>
                 `Termin-Regeln rechnen mit den Terminen der nächsten ${days} Tage. Der Fernseher wechselt erst, wenn seine Uhr bestätigt ist.`,
             agendaEndHint:
-                '„Ende des Ablaufs“: Der Bildschirm wechselt, sobald im Ablaufplan der letzte Punkt mit Dauer abgelaufen ist – spätestens zur angegebenen Zeit nach Ende des Termins. Die Vorschau rechnet mit dem Ende des Termins. Das Gerät braucht dafür die Rechte für Ablaufpläne: in der Einrichtung „Rechte aktualisieren“.',
+                '„Ende des Ablaufs“: Der Bildschirm wechselt, wenn der letzte Punkt mit Dauer vorbei ist, spätestens zur angegebenen Zeit nach ' +
+                'Ende des Termins. Die Vorschau rechnet mit dem Ende des Termins. Ein Administrator muss dafür einmal „Rechte aktualisieren“ wählen.',
             conflict: (by: string | null | undefined, name: string) => `${by ?? 'Jemand'} hat den Zeitplan von „${name}" inzwischen gespeichert.`,
             reload: 'Neu laden',
             keepMine: 'Meine Fassung speichern',
@@ -1294,8 +1288,8 @@ export const t = {
         title: 'Hinweise',
         new: 'Neuer Hinweis',
         intro:
-            'Ein Band über allen Folien – etwa „Heute Parkplatz gesperrt". Es läuft auf allen gewählten Präsentationen und ' +
-            'verschwindet zur eingestellten Zeit von selbst.',
+            'Ein Band über allen Folien der gewählten Präsentationen, etwa „Heute Parkplatz gesperrt". ' +
+            'Es verschwindet zur eingestellten Zeit von selbst.',
         endConfirm: (text: string) => `Hinweis „${text}“ auf allen Präsentationen beenden?`,
         modeStatic: 'Stehend',
         modeTicker: 'Laufschrift',
@@ -1347,9 +1341,9 @@ export const t = {
         uploadAria: 'Bilder und Videos hochladen',
         upload: 'Hochladen',
         intro:
-            'Bilder und Videos für alle Bildschirme. Sie liegen im Wiki-Bereich „Infoscreen" von ChurchTools – dort bitte nichts löschen, ' +
-            'sonst fehlt die Datei auf den Fernsehern. Wer ein Bild kennt, kann es ohne Anmeldung abrufen; nichts ' +
-            'Vertrauliches hochladen. Videos: MP4 (H.264) bis 128 MB.',
+            'Bilder und Videos für alle Bildschirme. Sie liegen im Wiki-Bereich „Infoscreen" von ChurchTools – dort nichts löschen, sonst ' +
+            'fehlt die Datei auf den Fernsehern. Wer ein Bild kennt, kann es ohne Anmeldung abrufen; nichts Vertrauliches hochladen. ' +
+            'Videos: MP4 (H.264) bis 128 MB.',
         searchPlaceholder: 'Suchen nach Datei, Bildschirm, Präsentation oder Folie …',
         searchLabel: 'Mediathek durchsuchen',
         count: (n: number) => `${n} ${n === 1 ? 'Datei' : 'Dateien'}`,
@@ -1418,7 +1412,7 @@ export const t = {
             failed: (name: string, message: string) => `„${name}": ${message}`,
             notDeleted: (kept: string[]) => `Nicht gelöscht: ${kept.join('; ')}.`,
             noCategory: (name: string) =>
-                `Der Wiki-Bereich „${name}" ist nicht zu finden – entweder gibt es ihn noch nicht, oder dir fehlt das Recht, ihn zu sehen. Ein Administrator prüft das in den Einstellungen unter „Gruppen und Rechte".`,
+                `Der Wiki-Bereich „${name}" ist nicht zu finden: Es gibt ihn noch nicht, oder dir fehlt das Recht, ihn zu sehen. Ein Administrator prüft das in den Einstellungen unter „Gruppen und Rechte".`,
             inUse: (what: string, usage: string) => `Das ${what} wird noch verwendet: ${usage}.`,
             notAnImage: (name: string) => `„${name}" ist kein Bild, das ChurchTools anzeigen kann.`,
             notAVideo: (name: string) => `„${name}" ist kein Video, das ChurchTools abspielen kann.`,
@@ -1465,9 +1459,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         title: 'Über & Neuigkeiten',
         intro: 'Was der Infoscreen Designer kann und was sich zuletzt geändert hat.',
         description:
-            'Gestaltet Infoscreens für die Fernseher der Gemeinde direkt in ChurchTools: Folien mit Texten, Bildern, ' +
-            'Terminen aus dem Kalender, Countdowns, Beiträgen und Gruppen aus ChurchTools, Webseiten und QR-Codes, dazu Laufschrift über allen Folien; ' +
-            'Präsentationen, die nach Zeitplan laufen; ein Design für alle Bildschirme. Die Fernseher zeigen Änderungen nach etwa 20 Sekunden.',
+            'Gestaltet Infoscreens für die Fernseher der Gemeinde direkt in ChurchTools: Folien mit Texten, Bildern, Terminen, Countdowns, ' +
+            'Beiträgen, Gruppen, Webseiten und QR-Codes, dazu Laufschrift über allen Folien; Präsentationen nach Zeitplan; ein Design für ' +
+            'alle Bildschirme. Die Fernseher zeigen Änderungen nach etwa 20 Sekunden.',
         allVersions: 'Alle Versionen auf GitHub',
         report: 'Fehler melden oder etwas wünschen',
         source: 'Quellcode und Anleitung',
@@ -1491,7 +1485,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         failed: 'Der Verlauf konnte nicht gelesen werden.',
         listLabel: 'Änderungen',
         count: (n: number) => (n === 1 ? '1 Eintrag' : `${n} Einträge`),
-        note: 'Der Designer schreibt die Einträge mit. Sie zeigen, wer eine Änderung gespeichert hat, sind aber nicht fälschungssicher.',
+        note: 'Die Einträge zeigen, wer eine Änderung gespeichert hat, sind aber nicht fälschungssicher.',
         personLabel: 'Person',
         allPersons: 'Alle Personen',
         areaLabel: 'Bereich',
@@ -1545,9 +1539,8 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         discard: 'Verwerfen',
         saving: 'Speichere …',
         intro:
-            'Das Erscheinungsbild aller Bildschirme. Ecken, Akzentfarbe, Darstellung der Termine und Bildformat gelten ' +
-            'sofort überall; ein Baustein mit eigener Darstellung behält sie. Text- und Hintergrundfarbe und die ' +
-            'Schrift bekommen neue Folien und Bausteine.',
+            'Ecken, Akzentfarbe, Darstellung der Termine und Bildformat gelten sofort auf allen Bildschirmen; ein Baustein mit eigener ' +
+            'Darstellung behält sie. Text- und Hintergrundfarbe und Schrift gelten für neue Folien und Bausteine.',
         ratios: { wide: '16:9 – breit', square: '1:1 – quadratisch', free: 'Frei – wie das Bild' },
         corners: {
             round: 'Rund',
@@ -1557,7 +1550,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         colors: {
             title: 'Farben',
             accentHint: 'Für Kalender ohne eigene Farbe, für Kacheln und den Seitenbalken.',
-            textHint: 'Text und Hintergrund gelten für neue Folien und Bausteine; bestehende bleiben, wie sie sind.',
+            textHint: 'Text und Hintergrund gelten für neue Folien und Bausteine; bestehende behalten ihre.',
         },
         surfaces: { title: 'Ecken und Karten', corners: 'Ecken' },
         cards: {
@@ -1570,7 +1563,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             colorHint: 'Eine Farbe mit eigener Deckkraft.',
             colorLabel: 'Farbe',
             opacity: 'Deckkraft',
-            hint: 'Für die Karte von „Nächster Termin“ (Form „Modern“), für „Beiträge“ und „Gruppen“ sowie die Tür-Anzeige der Raumbelegung. Kalender- und Akzentfarben bleiben, wie sie sind.',
+            hint:
+                'Für die Karte von „Nächster Termin“ (Form „Modern“), für „Beiträge“, „Gruppen“ und die Tür-Anzeige der Raumbelegung. ' +
+                'Kalender- und Akzentfarben bleiben.',
         },
         palette: {
             title: 'Farbpalette',
@@ -1588,8 +1583,10 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             hint: 'Mit dieser Schrift beginnen neue Bausteine und Hinweise; bestehende behalten ihre.',
             custom: {
                 title: 'Eigene Schriften',
-                hint: 'Lade die Hausschrift der Gemeinde hoch (WOFF2, WOFF, TTF oder OTF, je Datei bis 5 MB). Sie steht danach in jeder Schriftauswahl. Die Dateien liegen auf dem Gerät und laufen auch ohne Netz.',
-                license: 'Lade nur Schriften hoch, die die Gemeinde auf Bildschirmen zeigen darf. Die Lizenz der Schrift entscheidet.',
+                hint:
+                    'Lade die Hausschrift der Gemeinde hoch (WOFF2, WOFF, TTF oder OTF, je Datei bis 5 MB). Sie steht danach in jeder ' +
+                    'Schriftauswahl und läuft auch ohne Netz.',
+                license: 'Lade nur Schriften hoch, deren Lizenz das Zeigen auf Bildschirmen erlaubt.',
                 add: 'Schrift hochladen',
                 empty: 'Noch keine eigene Schrift.',
                 max: (n: number) => `Höchstens ${n} Schriften.`,
@@ -1634,7 +1631,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         },
         preview: {
             title: 'Vorschau',
-            hint: 'Mit echten Terminen der ersten Kalender, so wie ein Fernseher im Querformat sie zeigt.',
+            hint: 'Echte Termine der ersten Kalender, wie ein Fernseher im Querformat sie zeigt.',
         },
     },
 
@@ -1759,10 +1756,14 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
     setup: {
         adminsOnly: {
             title: 'Die Einstellungen sind Sache der ChurchTools-Administratoren.',
-            text: 'Sie legen die Gruppen für Gestalter und Geräte an und vergeben deren Rechte. Wer Infoscreens gestaltet, braucht diese Seite nicht – fehlt dir ein Recht, wende dich an einen Administrator deiner Gemeinde.',
+            text:
+                'Sie legen die Gruppen für Gestalter und Geräte an und vergeben deren Rechte. Zum Gestalten brauchst du diese Seite nicht – ' +
+                'fehlt dir ein Recht, wende dich an einen von ihnen.',
         },
         overview: {
-            intro: 'Hier verwalten ChurchTools-Administratoren die Gruppen und Rechte für Gestalter und Geräte, die Adressen der Bildschirme und die Mediathek im Wiki.',
+            intro:
+                'Für ChurchTools-Administratoren: Gruppen und Rechte für Gestalter und Geräte, die Adressen der Bildschirme und die Mediathek ' +
+                'im Wiki.',
             /** The headings over the cards. */
             sections: { setup: 'Einrichtung', screens: 'Bildschirme', shown: 'Was Bildschirme zeigen dürfen' },
             /** The marks on the cards (Plan.md 79, B3): only what the page knows without a request of its own. */
@@ -1786,21 +1787,27 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         groups: {
             title: 'Gruppen und Rechte',
             intro: 'Wer gestalten darf und was die Fernseher lesen dürfen.',
-            lead: 'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Du kannst unten auch eigene Gruppen wählen; die Prüfung sagt dann, was fehlt, und ändert nichts.',
+            lead:
+                'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Wählst du unten eigene Gruppen, prüft ' +
+                'die Seite nur, was fehlt, und ändert nichts.',
             assistant: 'Automatisch einrichten',
             done: (designer: string, device: string) =>
                 `Die Gruppen des Infoscreens sind eingerichtet. Wer gestalten soll, wird Mitglied in „${designer}", die Konten der Fernseher in „${device}" – mehr ist nicht zu tun.`,
             doneHint: 'Zeigt ein Bildschirm etwas Neues, bringt „Rechte aktualisieren“ die Gruppen auf den Stand. Vorher siehst du, was sich ändert.',
             doneDetail:
-                'Rechte, die kein Bildschirm mehr braucht, nimmt der Assistent dabei zurück. Geändert werden nur Rechte an Kalendern und Räumen, die du selbst siehst.',
+                'Dabei nimmt der Assistent Rechte zurück, die kein Bildschirm mehr braucht. Er ändert nur Rechte an Kalendern und Räumen, die du selbst siehst.',
             donePeople: (people: string) =>
-                `In „${people}“ nimmst du auf, wer im Baustein „Personen“ erscheinen darf; die Mitgliedsfelder legst du dort in ChurchTools an. Die Geräte sind schon Mitglied – sie müssen es bleiben, sonst bleiben die Felder leer.`,
+                `In „${people}“ nimmst du auf, wer im Baustein „Personen“ erscheinen darf; die Mitgliedsfelder legst du dort in ` +
+                'ChurchTools an. Die Geräte müssen Mitglied bleiben, sonst bleiben die Felder leer.',
             updateRights: 'Rechte aktualisieren',
             /** Under every button of the assistant that ends by saving the settings (Plan.md 112). */
             noSettingsRight:
-                'Dafür fehlt dir das Modulrecht „Daten in Kategorie bearbeiten“ auf die Kategorie „Einstellungen“ (Einrichtung, Schritt 2). Ohne es ließe sich nicht speichern, was der Assistent anlegt oder ändert.',
+                'Dafür fehlt dir das Modulrecht „Daten in Kategorie bearbeiten“ auf die Kategorie „Einstellungen“ (Einrichtung, Schritt ' +
+                '2). Der Assistent könnte sonst nichts speichern.',
             removeSetup: 'Automatische Einrichtung rückgängig machen',
-            fresh: 'Legt zwei Gruppen vom gewählten Typ an – Gestalter und Geräte – und gibt ihren Rollen die nötigen Rechte. Danach müssen nur noch Personen in die Gruppen aufgenommen werden.',
+            fresh:
+                'Legt zwei Gruppen vom gewählten Typ an, für Gestalter und für Geräte, und gibt ihren Rollen die nötigen Rechte. Danach nimmst ' +
+                'du nur noch Personen auf.',
             foreign: (names: string) =>
                 `Es gibt schon ${names}. Der Assistent übernimmt keine fremden Gruppen – wähle sie unten aus und prüfe ihre Rechte.`,
             whatHappens: 'Was genau passiert',
@@ -1810,10 +1817,10 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             pleaseChoose: '– bitte wählen –',
             typesFailed: 'Die Gruppentypen ließen sich nicht laden.',
             typeRecommended:
-                'Empfohlen: „Merkmal". Gestalter und Fernseher bekommen auch die Rechte, die dieser Typ seinen Rollen gibt – wähle einen Typ, der wenig mitbringt.',
+                'Empfohlen: „Merkmal". Gestalter und Fernseher bekommen auch die Rechte der Rollen dieses Typs – wähle einen, der wenig mitbringt.',
             create: 'Gruppen und Rechte anlegen',
             working: 'Rechte werden gesetzt … Bitte bleib auf dieser Seite, bis es fertig ist.',
-            leaveWhileWorking: 'Die Rechte werden gerade gesetzt. Verlässt du die Seite jetzt, bleiben sie halb gesetzt – dann hilft „Rechte aktualisieren“.',
+            leaveWhileWorking: 'Die Rechte werden gerade gesetzt. Verlässt du die Seite, bleiben sie halb gesetzt – dann hilft „Rechte aktualisieren“.',
             leaveAnyway: 'Trotzdem verlassen',
             group: 'Gruppe',
             noneChosen: '– keine gewählt –',
@@ -1821,9 +1828,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             noSuitable: 'Keine passende Gruppe? In ChurchTools unter „Gruppen" eine anlegen, auf „aktiv" stellen und hier wählen.',
             checking: 'Prüfe …',
             checkNote:
-                'Geprüft werden die Rechte der Gruppenrollen und ihrer Gruppentyp-Rollen, bei Geräten dazu Personenstatus und direkt vergebene Rechte. Weitere Gruppen eines Gerätekontos werden genannt, ihre Rechte aber nicht geprüft.',
+                'Geprüft werden die Rechte der Gruppenrollen und Gruppentyp-Rollen, bei Geräten auch Personenstatus und direkt vergebene Rechte. Weitere Gruppen eines Gerätekontos werden nur genannt, nicht geprüft.',
             sameGroup: 'Gestalter und Geräte sind dieselbe Gruppe.',
-            sameGroupDetail: 'Dann bekommen die Geräte die Rechte der Gestalter – mehr, als ein unbeaufsichtigtes Gerät haben sollte.',
+            sameGroupDetail: 'Dann bekommen die Geräte die Rechte der Gestalter – zu viel für ein unbeaufsichtigtes Gerät.',
             checkFailed: 'Prüfen nicht möglich.',
             designer: {
                 title: 'Gestalter',
@@ -1832,7 +1839,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             device: {
                 title: 'Geräte',
                 purpose:
-                    'Die Konten, mit denen sich die Fernseher anmelden. Sie brauchen nur Leserechte: auf die Kalender ihrer Bildschirme und, für Videos, auf den Wiki-Bereich „Infoscreen" – sonst nichts.',
+                    'Die Konten, mit denen sich die Fernseher anmelden. Sie brauchen nur Leserechte auf die Kalender ihrer Bildschirme und, für Videos, auf den Wiki-Bereich „Infoscreen".',
             },
         },
         plan: {
@@ -1844,10 +1851,10 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         abilityHint: (missing: string[], typeName: string | undefined) =>
             `Dafür fehlt dir in ChurchTools unter „Gruppen": ${missing.join(' und ')}${typeName ? ` (für „${typeName}")` : ''}. Oder alles zusammen: „Gruppen verwalten".`,
         assistantRun: {
-            question: (typeName: string | undefined, designer: string, device: string, people: string) =>
-                `Drei Gruppen vom Typ „${typeName}" anlegen – „${designer}", „${device}" und „${people}" – und ihren Rollen die Rechte geben?\n\n` +
-                'In „Infoscreen-Devices“ und „Infoscreen-People“ werden die Beiträge abgeschaltet – dort liest sie niemand. ' +
-                'Bestehende Gruppen und Rollen bleiben unberührt. „Automatische Einrichtung rückgängig machen" nimmt es zurück.',
+            question: (typeName: string | undefined, designer: string, device: string) =>
+                `Zwei Gruppen vom Typ „${typeName}" anlegen – „${designer}" und „${device}" – und ihren Rollen die Rechte geben?\n\n` +
+                'In „Infoscreen-Devices“ werden die Beiträge abgeschaltet – dort liest sie niemand. Bestehende Gruppen und Rollen ' +
+                'bleiben unberührt. „Automatische Einrichtung rückgängig machen" nimmt es zurück.',
             wikiCreated: (name: string) => `Wiki-Bereich „${name}" angelegt.`,
             aborted: (reason: string) => `Abgebrochen: ${reason}`,
         },
@@ -1855,8 +1862,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         addPeople: {
             heading: 'Eigene Gruppe „Infoscreen-People“',
             optional:
-                'Das ist freiwillig: Der Baustein „Personen“ zeigt auch die oben freigegebenen Gruppen. Mit einer eigenen Gruppe nur für die Bildschirme werden die Geräte dort automatisch Mitglied. ' +
-                'Gibt ein Administrator der Standardrolle dieser Gruppe in ChurchTools das Recht „Gruppenmitgliedsfelder sehen“, gilt es damit für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
+                'Freiwillig – nützlich, wenn die Karten Mitgliedsfelder zeigen sollen: Die Geräte werden hier automatisch Mitglied. Gibst du der Standardrolle dieser Gruppe in ChurchTools das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ bis zum Sicherheitslevel der Felder, gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
             needsAssistant: 'Die eigene Gruppe legt der Assistent an, sobald die Gruppen des Infoscreens unter „Gruppen und Rechte“ eingerichtet sind.',
             button: 'Eigene Gruppe „Infoscreen-People“ anlegen lassen',
             title: 'Eigene Gruppe anlegen',
@@ -1893,11 +1899,11 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         rightsNeeded: {
             title: 'Rechte aktualisieren?',
             ask:
-                'Gespeichert. Damit Gestalter und Fernseher die Änderung sehen, brauchen ihre Gruppen andere Rechte. ' +
-                'Jetzt „Rechte aktualisieren“? Vorher zeigt eine Vorschau, was sich ändert.',
+                'Gespeichert. Gestalter und Fernseher sehen die Änderung erst mit neuen Rechten. Jetzt „Rechte aktualisieren“? Vorher ' +
+                'zeigt eine Vorschau, was sich ändert.',
             byHand:
-                'Gespeichert. Damit Gestalter und Fernseher die Änderung sehen, brauchen ihre Gruppen andere Rechte. ' +
-                'Unter „Gruppen und Rechte“ zeigt die Prüfung, was fehlt.',
+                'Gespeichert. Gestalter und Fernseher sehen die Änderung erst mit neuen Rechten. Unter „Gruppen und Rechte“ zeigt die ' +
+                'Prüfung, was fehlt.',
             now: 'Jetzt aktualisieren',
             later: 'Später',
         },
@@ -1906,23 +1912,23 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             item: (label: string, group: string) => `${label} (${group})`,
             collective: (items: string[]) =>
                 `In eurem ChurchTools sind Rechte gesperrt, die der Assistent vergeben oder zurücknehmen müsste: ${items.join('; ')}. ` +
-                'Gesperrte Rechte kann nur eine weisungsbefugte Person mit „Berechtigungen verwalten“ ändern. ' +
-                'Sie kann diese Rechte selbst vergeben oder die Sperre aufheben (Rechteverwaltung → „Gesperrte Berechtigungen“); danach den Assistenten noch einmal starten. ' +
+                'Ändern kann sie nur eine weisungsbefugte Person mit „Berechtigungen verwalten“: Sie kann sie ' +
+                'selbst vergeben oder die Sperre aufheben (Rechteverwaltung → „Gesperrte Berechtigungen“). Danach den Assistenten noch einmal starten. ' +
                 'Der Assistent hat nichts verändert.',
             single: (name: string) =>
                 `Das Recht „${name}“ ist in eurem ChurchTools gesperrt. ` +
                 'Ändern kann es nur eine weisungsbefugte Person mit „Berechtigungen verwalten“ – sie kann es selbst vergeben oder die Sperre aufheben (Rechteverwaltung → „Gesperrte Berechtigungen“).',
             fallbackName: (authId: number) => `Recht ${authId}`,
         },
-        rightsOfOthers: 'Rechte anderer lesen darf nur, wer in ChurchTools Berechtigungen verwalten darf. Diese Seite ist für Administratoren.',
+        rightsOfOthers: 'Diese Seite ist für Administratoren: Rechte anderer liest nur, wer in ChurchTools Berechtigungen verwalten darf.',
         services: {
             title: SERVICES_TITLE,
             intro: 'Welche Dienste mit Namen auf einem Fernseher erscheinen dürfen.',
             privacyTitle: 'Datenschutz beachten',
             privacy:
-                'Wer hier einen Dienst freigibt, macht Namen öffentlich: Vor- und Nachname der Eingeteilten stehen im Foyer, für alle, die vorbeigehen – und für jeden, der die Adresse eines Fernsehers kennt.',
+                'Ein freigegebener Dienst macht Namen öffentlich: Vor- und Nachname der Eingeteilten sieht, wer im Foyer vorbeigeht – und jeder, der die Adresse eines Fernsehers kennt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab.',
-            lead: 'Dienste zeigen, wer eingeteilt ist – mit Vor- und Nachnamen, für alle sichtbar, die am Fernseher vorbeigehen. Hier legst du fest, welche Dienste Gestalter überhaupt wählen können. Ohne Auswahl erscheint kein Dienst. Zur Wahl stehen nur Dienste, deren Dienstgruppe in ChurchTools „Ohne Berechtigung einsehbar" ist und die Namen nicht verbergen.',
+            lead: 'Gestalter können nur die Dienste zeigen, die du hier freigibst. Ein Dienst fehlt? Seine Dienstgruppe muss in ChurchTools „Ohne Berechtigung einsehbar" sein und die Namen zeigen.',
             failed: 'Dienste konnten nicht geladen werden.',
             none: 'In ChurchTools gibt es keinen Dienst, der gezeigt werden könnte.',
             fallbackName: (id: number) => `Dienst ${id}`,
@@ -1933,9 +1939,11 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         rooms: {
             title: 'Räume',
             intro: 'Welche Ressourcentypen als Räume gelten.',
-            lead: 'Räume kommen aus den Ressourcen von ChurchTools. Als Raum gilt, was zu einem der hier gewählten Ressourcentypen gehört – ohne Auswahl der Typ „Raum“. Nur diese Ressourcen stehen in der Raumbelegung und an Terminen zur Wahl, und nur für sie vergibt „Rechte aktualisieren“ das Recht „Ressource sehen“.',
+            lead:
+                'Wähle die Ressourcentypen, die bei euch Räume sind. Ohne Auswahl gilt der Typ „Raum“. Nur diese Räume lassen sich auf Bildschirmen zeigen.',
             missing:
-                'Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“, und es ist kein anderer gewählt. Deshalb zeigt kein Bildschirm Räume. Wähle die Typen, deren Ressourcen Räume sind.',
+                'Diese ChurchTools-Instanz hat keinen Ressourcentyp „Raum“, und es ist kein anderer gewählt: Kein Bildschirm zeigt Räume. ' +
+                'Wähle die Typen, deren Ressourcen Räume sind.',
             failed: 'Die Ressourcen konnten nicht geladen werden.',
             none: 'In ChurchTools gibt es keine Ressourcentypen.',
             empty: 'Keine Ressourcen',
@@ -1945,7 +1953,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             intro: 'Welche nicht öffentlichen Kalender Fernseher zeigen dürfen.',
             lead: 'Wer die Adresse eines Fernsehers kennt, kann einen freigegebenen Kalender ganz lesen, auch intern markierte Termine. Der Fernseher selbst zeigt intern markierte Termine nie.',
             detail:
-                'Ohne Freigabe zeigt ein Fernseher nur öffentliche Kalender. Freigegebene Kalender sehen Gestalter und Fernseher nach „Rechte aktualisieren“. Nimmst du eine Freigabe zurück, verschwindet der Kalender sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer halben Stunde nach.',
+                'Ohne Freigabe zeigt ein Fernseher nur öffentliche Kalender. Freigegebene Kalender sehen Gestalter und Fernseher nach „Rechte aktualisieren“. Nimmst du eine Freigabe zurück, verschwindet der Kalender sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
             none: 'Alle Kalender sind öffentlich.',
             failed: 'Die Kalender konnten nicht geladen werden.',
             notPublic: 'nicht öffentlich',
@@ -1958,14 +1966,14 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             /** Behind "Mehr dazu", a paragraph each. */
             detail: [
                 'Die Gruppe selbst bleibt unberührt. Der Assistent gibt nur der Gerätegruppe das Recht, sie zu sehen („Rechte aktualisieren“).',
-                'Mitgliedsfelder sieht der Fernseher nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen“ (Stufe 1), als Mitglied der Gruppe oder über eine Obergruppe. Nimmst du das Gerätekonto von Hand auf, gibst du der Rolle das Recht.',
+                'Mitgliedsfelder, etwa „Büro“, sieht der Fernseher erst, wenn du ihm in ChurchTools das gruppeninterne Recht „Gruppenmitgliedsfelder sehen“ gibst, bis zum Sicherheitslevel der Felder. Dafür muss sein Konto Mitglied der Gruppe oder einer Obergruppe sein.',
                 'Nimmst du eine Freigabe zurück, verschwindet die Gruppe sofort vom Fernseher; das Recht wirkt in ChurchTools noch bis zu einer Dreiviertelstunde nach.',
             ],
             add: 'Gruppe freigeben',
             choose: 'Gruppe wählen',
             none: 'Keine weitere Gruppe freigegeben.',
             rightsFailed: (reason: string) =>
-                `Die Freigabe ist gespeichert. Die Rechte für die Gerätegruppe konnten dabei nicht gesetzt werden (${reason}). Das ist nicht schlimm: „Rechte aktualisieren“ unter „Gruppen und Rechte“ holt es nach. Nicht freigegebene Gruppen liest ein Fernseher ohnehin nicht.`,
+                `Die Freigabe ist gespeichert. Die Rechte für die Gerätegruppe konnten dabei nicht gesetzt werden (${reason}). „Rechte aktualisieren“ unter „Gruppen und Rechte“ holt das nach. Nicht freigegebene Gruppen liest ein Fernseher ohnehin nicht.`,
             withdraw: (name: string) => `Freigabe von „${name}“ zurücknehmen`,
         },
         /** „Musiker": the group whose members steer the song sheet from the phone (Plan.md 121 E3). */
@@ -1974,7 +1982,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             intro: 'Musiker steuern das Liedblatt vom Handy; die Gruppe füllt sich aus den Bandgruppen.',
             waiting: 'Musiker steuern das Liedblatt vom Handy. Einrichten lässt es sich, sobald eine Folie den Baustein „Liedblatt“ enthält.',
             lead:
-                'Musiker wählen auf dem Handy, welchen Teil eines Liedes die Bildschirme zeigen. Dafür gibt es die Gruppe „Infoscreen-Musiker“; ihre Mitglieder kommen automatisch aus den Bandgruppen, die du hier wählst.',
+                'Musiker wählen auf dem Handy, welchen Liedteil die Bildschirme zeigen. Die Mitglieder der Gruppe „Infoscreen-Musiker“ kommen automatisch aus den hier gewählten Bandgruppen.',
             sources: 'Bandgruppen',
             add: 'Mitglieder übernehmen aus',
             choose: 'Gruppe wählen',
@@ -1988,7 +1996,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             noMembers: 'Jetzt ist niemand darin.',
             replaceHint: 'Von Hand aufgenommene Mitglieder entfernt der nächste Abgleich: In der Gruppe bleibt, wer in einer der Bandgruppen ist.',
             byHand:
-                'Dir fehlt in ChurchTools das Recht „Personen verwalten“. Die Gruppe und ihre Rechte legt der Assistent trotzdem an; die automatische Mitgliedschaft richtest du dann in ChurchTools selbst ein: Gruppe öffnen, „Automatische Mitgliedschaft“, Filter „Mitgliedschaft in einer Gruppe“ mit den Bandgruppen.',
+                'Dir fehlt in ChurchTools das Recht „Personen verwalten“. Gruppe und Rechte legt der Assistent trotzdem an; die ' +
+                'automatische Mitgliedschaft richtest du selbst ein: Gruppe öffnen, „Automatische Mitgliedschaft“, Filter „Mitgliedschaft ' +
+                'in einer Gruppe“ mit den Bandgruppen.',
             address: 'Adresse der Handyseite',
             addressNote: 'Die Musiker öffnen diese Seite auf dem Handy (angemeldet in ChurchTools).',
             copy: 'Kopieren',
@@ -2012,16 +2022,16 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             byHandLog: 'Ohne „Personen verwalten“ keine automatische Mitgliedschaft – bitte in ChurchTools einrichten.',
             click: {
                 title: 'Klicksteuerung',
-                lead: 'Auf diesen Bildschirmen schalten die Musiker Präsentationen mit „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ vom Handy aus weiter. Die Musiker sehen die Bildschirme nicht: Hier gibst du frei, welche sie steuern dürfen.',
+                lead: 'Auf diesen Bildschirmen schalten die Musiker Präsentationen vom Handy weiter. Die Präsentation muss auf „Per Klick“ oder „Nach Zeit, Klicks greifen ein“ stehen.',
                 screens: 'Bildschirme für die Klicksteuerung',
                 screensChoose: 'Bildschirm wählen',
                 screensNone: 'Noch kein Bildschirm freigegeben.',
                 screenWithdraw: (name: string) => `Bildschirm „${name}“ nicht mehr für die Klicksteuerung freigeben`,
-                note: 'Beim Speichern landet die Liste mit den Namen in der Kategorie „Steuerung“. Danach auf „Rechte aktualisieren“ tippen, damit Fernseher und Musiker lesen dürfen, was sie brauchen. Der Bildschirm prüft die Freigabe selbst.',
+                note: 'Nach dem Speichern „Rechte aktualisieren“ wählen, damit Fernseher und Musiker lesen dürfen, was sie brauchen. Die Namen der freigegebenen Bildschirme können alle Musiker sehen.',
             },
             rehearsal: {
                 title: 'Proben vom Handy',
-                lead: 'Für eine Probe überschreiben die Musiker vom Handy aus die Präsentation eines Bildschirms. Die Musiker sehen weder Bildschirme noch Präsentationen: Hier gibst du frei, was sie wählen dürfen.',
+                lead: 'Für eine Probe holen die Musiker vom Handy eine Präsentation auf einen Bildschirm. Gib hier frei, welche Bildschirme und Präsentationen sie wählen dürfen.',
                 screens: 'Bildschirme für Proben',
                 screensAdd: 'Bildschirm freigeben',
                 screensChoose: 'Bildschirm wählen',
@@ -2035,10 +2045,10 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                 playlistWithdraw: (name: string) => `Präsentation „${name}“ nicht mehr freigeben`,
                 playlistsLoading: 'Die Präsentationen werden gelesen …',
                 noSheet: (name: string) => `„${name}“ ist freigegeben, hat aber kein Probenblatt.`,
-                unreleased: (names: string[]) => `Noch nicht freigegeben: ${names.join(', ')}. Auf dem Handy erscheint eine Präsentation erst, wenn sie hier freigegeben ist.`,
+                unreleased: (names: string[]) => `Noch nicht freigegeben: ${names.join(', ')}. Auf dem Handy erscheinen nur hier freigegebene Präsentationen.`,
                 needsGroup: 'Die Auswahl ist möglich, sobald die Musikergruppe angelegt ist.',
                 needsControl: 'Die Auswahl ist nicht möglich: Die Kategorie „Steuerung“ fehlt oder ist für dich nicht sichtbar.',
-                note: 'Beim Speichern landet die Liste mit den Namen in der Kategorie „Steuerung“, die die Musiker lesen. Der Bildschirm prüft die Freigabe selbst.',
+                note: 'Die Namen der freigegebenen Bildschirme und Präsentationen können alle Musiker sehen.',
                 tooLarge: 'Die Auswahl ist zu groß für die Liste der Musiker. Gib weniger Bildschirme oder Präsentationen frei oder kürze ihre Namen.',
                 gone: 'Bildschirme und Präsentationen, die es nicht mehr gibt, fallen beim Speichern aus der Freigabe.',
             },
@@ -2047,41 +2057,41 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             title: 'Personenfelder',
             privacyTitle: 'Datenschutz beachten',
             privacy:
-                'Hier gibst du frei, welche Angaben aus dem Personenprofil der Baustein „Personen“ zeigen darf. ChurchTools gibt sie dem Gerät aber nur als ganze Sicherheitsstufe: Technisch kann das Gerät alle Felder bis zu seiner Stufe lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in den freigegebenen Gruppen und in „Infoscreen-People“. Das kann auch jeder lesen, der die Adresse eines Fernsehers kennt. Der Baustein zeigt nur die Felder, die du hier ankreuzt.',
+                'Der Baustein zeigt nur die Felder, die du hier ankreuzt. ChurchTools gibt dem Gerät aber immer ein ganzes Sicherheitslevel frei: Es kann alle Felder bis zu diesem Level lesen, auch E-Mail, Telefon und Geburtsdatum der Personen in allen freigegebenen Gruppen und in „Infoscreen-People“. Das kann auch jeder, der die Adresse eines Fernsehers kennt.',
             privacyAsk: 'Stimmt die Freigabe vorher mit der Gemeindeleitung ab – und mit den Personen, deren Angaben erscheinen.',
-            lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen; welches Recht dort weitere Felder öffnet, steht unter „Mehr dazu“.',
+            lead: 'Kreuze an, welche Angaben Gestalter im Baustein „Personen“ wählen können. Zur Wahl steht, was die Geräte in ChurchTools sehen dürfen. Das Recht für weitere Felder steht unter „Mehr dazu“.',
             detail: [
-                'Angeboten werden die Personenfelder, die in ChurchTools aktiv und sichtbar sind und in einer Sicherheitsstufe liegen, die die Geräte sehen.',
-                'Die Stufe gibt ein Administrator in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe. Der Infoscreen vergibt sie nicht selbst.',
-                'Die Stufen bauen aufeinander auf: Wer eine Stufe sieht, sieht die darunter mit. Ändert eine Gemeinde in ChurchTools die Sicherheitsstufe eines Feldes, ändert sich, was das Gerät lesen kann.',
+                'Angeboten werden Felder, die in ChurchTools aktiv und sichtbar sind und deren Sicherheitslevel die Geräte sehen.',
+                'Das Level gibst du den Geräten in ChurchTools: „Personendaten sehen“ an der Gerätegruppe oder, enger, „Gruppenmitglieder sehen“ an der Rolle des Gerätekontos in jeder gezeigten Gruppe. Der Infoscreen vergibt diese Rechte nicht.',
+                'Wer ein Level sieht, sieht auch die niedrigeren. Ändert jemand in ChurchTools das Level eines Feldes, ändert sich, was die Geräte lesen können.',
                 'Das Geburtsdatum zeigt der Baustein nur als Tag und Monat, nie mit dem Jahr.',
             ],
             failed: 'Die Personenfelder konnten nicht geladen werden. Eine bestehende Freischaltung lässt sich trotzdem zurücknehmen.',
             none: 'ChurchTools nennt keine Personenfelder, die der Baustein zeigen kann.',
-            level: (name: string) => `Sicherheitsstufe „${name}“`,
-            outOfReach: (name: string) => `Sicherheitsstufe „${name}“ – sehen die Geräte nicht`,
-            levelUnknown: 'Sicherheitsstufe unbekannt',
+            level: (name: string) => `Sicherheitslevel „${name}“`,
+            outOfReach: (name: string) => `Sicherheitslevel „${name}“ – sehen die Geräte nicht`,
+            levelUnknown: 'Sicherheitslevel unbekannt',
             reach: (name: string) => `Die Geräte sehen Personendaten in allen gezeigten Gruppen bis „${name}“.`,
             reachNone:
-                'Die Geräte sehen nicht in jeder gezeigten Gruppe Personendaten. Damit Felder angeboten werden, gib in ChurchTools auf der niedrigsten Sicherheitsstufe, in der die gewünschten Felder liegen, der Gerätegruppe „Personendaten sehen“ – oder der Rolle des Gerätekontos in jeder gezeigten Gruppe „Gruppenmitglieder sehen“ (gilt nur für deren Mitglieder).',
-            reachUnknown: 'Welche Sicherheitsstufe die Geräte sehen, ist noch nicht bekannt.',
+                'Die Geräte sehen noch nicht in jeder gezeigten Gruppe Personendaten. Gib ihnen in ChurchTools das niedrigste Sicherheitslevel, in dem die gewünschten Felder liegen: der Gerätegruppe „Personendaten sehen“ oder, nur für die Mitglieder, der Rolle des Gerätekontos in jeder gezeigten Gruppe „Gruppenmitglieder sehen“.',
+            reachUnknown: 'Welches Sicherheitslevel die Geräte sehen, ist noch nicht bekannt.',
             confirm: (names: string, level: string) =>
-                `Wirklich freischalten: ${names}?\n\nDas Gerät darf „Personendaten sehen“ bis „${level}“ und kann damit alle Felder bis zu dieser Stufe lesen – auch E-Mail, Telefon und Geburtsdatum. Wer die Adresse eines Fernsehers kennt, kann das ebenfalls. Der Baustein zeigt nur die angekreuzten Felder.`,
+                `Wirklich freischalten: ${names}?\n\nMit „Personendaten sehen“ bis „${level}“ kann das Gerät alle Felder bis zu diesem Level lesen – auch E-Mail, Telefon und Geburtsdatum. Wer die Adresse eines Fernsehers kennt, kann das ebenfalls. Der Baustein zeigt nur die angekreuzten Felder.`,
             release: 'Freischalten',
             rightsFailed: (reason: string) =>
-                `Die Freischaltung ist gespeichert. Das Recht für die Gerätegruppe konnte dabei nicht angepasst werden (${reason}). Das ist nicht schlimm: „Rechte aktualisieren“ unter „Gruppen und Rechte“ holt es nach. Ohne das Recht bleiben die Felder auf dem Fernseher leer.`,
+                `Die Freischaltung ist gespeichert. Das Recht für die Gerätegruppe konnte dabei nicht angepasst werden (${reason}). „Rechte aktualisieren“ unter „Gruppen und Rechte“ holt das nach. Ohne das Recht bleiben die Felder auf dem Fernseher leer.`,
         },
         wiki: {
             title: 'Mediathek im Wiki',
             intro: 'Wo die Bilder der Mediathek im Wiki stehen.',
             text: (name: string) =>
-                `Die Bilder der Mediathek liegen im Wiki-Bereich „${name}". Gepflegt werden sie im Designer; im Wiki lässt sich der Bereich unter „Ausgeblendet" aus dem Blick räumen. Er bleibt dort erreichbar – verborgen im strengen Sinn wird er nicht.`,
+                `Die Bilder der Mediathek liegen im Wiki-Bereich „${name}". Gepflegt werden sie im Designer. Im Wiki kannst du den Bereich unter „Ausgeblendet" aus dem Blick räumen; er bleibt dort aber erreichbar.`,
             stateBefore: 'Im Wiki steht er zurzeit',
             stateHidden: 'unter „Ausgeblendet"',
             stateShown: 'unter „Kategorien"',
             ownerCreated: 'Angelegt vom Infoscreen Designer.',
             ownerForeign:
-                'Nicht als vom Designer angelegt vermerkt – etwa weil es ihn schon gab. Er gehört damit der Gemeinde und wird vom Designer nie gelöscht.',
+                'Nicht als vom Designer angelegt vermerkt, etwa weil es ihn schon gab. Er gehört der Gemeinde, der Designer löscht ihn nie.',
             showAgain: 'Wieder unter „Kategorien" zeigen',
             hide: 'Unter „Ausgeblendet" führen',
             demo: 'Im Demo-Modus nicht verfügbar.',
@@ -2091,7 +2101,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             title: 'Adressen der Bildschirme',
             intro: 'Erzeugt die Adresse, mit der sich der Fernseher eines Bildschirms selbst anmeldet, und öffnet die Einstellungen des Bildschirms.',
             formTitle: 'Adresse für einen Bildschirm',
-            text: 'Mit dieser Adresse meldet sich der Fernseher bei jedem Start selbst als Geräte-Benutzer an – eine Anmeldung im Browser hielte nur 24 Stunden. Trag sie als Startseite des Kiosk-Browsers ein.',
+            text: 'Mit dieser Adresse meldet sich der Fernseher bei jedem Start als Geräte-Benutzer an (eine Anmeldung im Browser hielte nur 24 Stunden). Trag sie als Startseite des Kiosk-Browsers ein.',
             noScreens: 'Noch keine Bildschirme angelegt.',
             screen: 'Bildschirm',
             username: 'Benutzername des Geräte-Kontos',
@@ -2104,7 +2114,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             copied: 'Kopiert',
             keyTitle: 'Diese Adresse ist ein Schlüssel.',
             keyText: (personId: number | null) =>
-                `Wer sie hat, sieht ChurchTools mit den Rechten des Geräte-Kontos (Person ${personId}) – nur lesend bis auf sein Lebenszeichen, aber ohne Passwort. Nicht per E-Mail oder Chat weitergeben. Ungültig wird sie, sobald das Passwort des Kontos geändert wird.`,
+                `Wer sie hat, sieht ChurchTools ohne Passwort mit den Rechten des Geräte-Kontos (Person ${personId}), nur lesend bis auf ` +
+                'das Lebenszeichen. Nicht per E-Mail oder Chat weitergeben. Ungültig wird sie, sobald das Passwort des Kontos geändert ' +
+                'wird.',
         },
         version: {
             before: (version: string) => `Infoscreen Designer ${version} – was neu ist, steht unter`,
@@ -2134,7 +2146,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                     : 'neu einrichten geht jederzeit.'),
             deviceAccounts: 'Gerätekonten',
             deviceAccountsAdvice:
-                'Empfehlung: Ändere danach die Passwörter dieser Konten in ChurchTools oder lösche die Konten. Erst dann funktionieren die Adressen der Bildschirme nicht mehr – sie enthalten die Anmeldung dieser Konten. Der Designer kann das nicht selbst tun.',
+                'Empfehlung: Ändere danach in ChurchTools die Passwörter dieser Konten oder lösche die Konten; der Designer kann das nicht. Erst dann funktionieren die Adressen der Bildschirme nicht mehr, denn sie enthalten die Anmeldung dieser Konten.',
             overview: 'Was beim Abbau sonst passiert und was bleibt',
             thisStep: 'Dieser Schritt',
             groupsDeleted: 'Die oben genannten Gruppen werden mit Rollen, Rechten und Mitgliedschaften gelöscht.',
@@ -2150,11 +2162,11 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             byHand: 'Bleibt, von Hand zu erledigen',
             wikiByHand: 'Der Wiki-Bereich mit den Bildern: sichern, dann im Wiki löschen oder behalten. Die Adressen der Bilder bleiben ohne Anmeldung erreichbar, bis das Bild gelöscht ist.',
             deviceByHand:
-                'Der Geräte-Benutzer: Passwort ändern (empfohlen) oder die Person löschen – sein Login-Token steckt in den Adressen der Bildschirme und gilt bis dahin weiter. Archivieren kannst du ihn danach.',
+                'Der Geräte-Benutzer: Passwort ändern (empfohlen) oder die Person löschen. Bis dahin gilt sein Login-Token in den Adressen der Bildschirme weiter. Archivieren kannst du ihn danach.',
             kioskByHand: 'Die Kiosk-Browser der Fernseher: umstellen oder ausschalten.',
             guide: 'Ausführlich in der Anleitung',
             ownWarning: (names: string) =>
-                `Du bist selbst Mitglied in ${names}. Hast du die Rechte am Designer nur über diese Gruppe, kommst du danach nicht mehr hinein – prüfe vorher Schritt 2 der Einrichtung.`,
+                `Du bist selbst Mitglied in ${names}. Hast du die Designer-Rechte nur darüber, kommst du danach nicht mehr hinein – prüfe vorher Schritt 2 der Einrichtung.`,
             confirmBefore: 'Zum Bestätigen',
             confirmWord: 'entfernen',
             confirmAfter: 'eintippen',
@@ -2224,8 +2236,8 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         },
         wikiCreation: {
             notVisible: (name: string) =>
-                `Der Wiki-Bereich „${name}" wurde schon angelegt, ist für Sie aber nicht sichtbar – lassen Sie sich das Recht geben, ihn zu sehen.`,
-            noRight: 'Ihnen fehlt das Recht, das Wiki zu sehen; ohne es lässt sich nicht prüfen, ob es den Bereich schon gibt.',
+                `Der Wiki-Bereich „${name}" wurde schon angelegt, du siehst ihn aber nicht – lass dir das Recht dazu geben.`,
+            noRight: 'Dir fehlt das Recht, das Wiki zu sehen; ohne es lässt sich nicht prüfen, ob es den Bereich schon gibt.',
         },
         catalogUnreadable: 'Der Rechtekatalog von ChurchTools ist nicht lesbar.',
         /** The traffic lights of the groups (`checks.ts`). */
@@ -2256,7 +2268,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             roleMayDesign: (role: string) => `Rolle „${role}" darf Bildschirme gestalten.`,
             roleTooMuch: (role: string) => `Rolle „${role}" darf Bildschirme oder Einstellungen ändern – das ist Sache der Administratoren.`,
             roleTooMuchDetail:
-                '„Rechte aktualisieren" nimmt das bei den Gruppen des Assistenten zurück; bei eigenen Gruppen in der Rechteverwaltung von ChurchTools entfernen.',
+                'Bei Gruppen des Assistenten nimmt „Rechte aktualisieren" das zurück; bei eigenen Gruppen in der Rechteverwaltung von ChurchTools entfernen.',
             roleRooms: (role: string) => `Rolle „${role}" sieht nicht alle Räume.`,
             roleRoomsDetail: 'Dann fehlen sie im Baustein „Raumbelegung". „Rechte aktualisieren" gibt sie den Gruppen des Assistenten.',
             noAppointments: 'Noch zeigt kein Bildschirm Termine.',
@@ -2273,7 +2285,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             otherGroupRights: (label: string, group: string, count: number, names: string, more: number) =>
                 `Über ${group} hat ${label} ${count === 1 ? 'ein Recht' : `${count} Rechte`}, ${count === 1 ? 'das' : 'die'} ein Gerät nicht braucht: ${names}${more > 0 ? ` und ${more} weitere` : ''}.`,
             otherGroupRightsDetail:
-                'Wer die Adresse des Fernsehers kennt, hat diese Rechte auch. Das Konto aus der Gruppe nehmen – oder die Rechte an seiner Rolle dort zurücknehmen (Rechteverwaltung → Gruppen). Gezählt sind auch Rechte innerhalb der Gruppe, etwa Mitglieder sehen oder Beiträge schreiben.',
+                'Wer die Adresse des Fernsehers kennt, hat diese Rechte auch. Nimm das Konto aus der Gruppe oder nimm die Rechte an seiner Rolle dort zurück (Rechteverwaltung → Gruppen). Auch gruppeninterne Rechte zählen, etwa Mitglieder sehen oder Beiträge schreiben.',
             otherGroupUnread: (label: string, group: string) => `${label} ist auch Mitglied in ${group} – welche Rechte die Gruppe gibt, ist ungeklärt.`,
             otherGroupsUnread: (label: string) => `Ob ${label} in weiteren Gruppen ist, ist ungeklärt.`,
             otherGroupsUnreadDetail:
@@ -2298,18 +2310,19 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             servicesVisible: 'Dienste an Terminen sind sichtbar.',
             agendaBlind: (labels: string) => `Ablauf: ${labels} kann die Live-Agenda nicht lesen.`,
             agendaBlindDetail:
-                'Der Baustein „Ablauf" braucht drei Rechte: „Events" sehen (301), „Events von einzelnen Kalendern sehen" (306) und „Ablaufpläne für einzelne Kalender sehen" (331), die beiden letzten für jeden Kalender. „Rechte aktualisieren" gibt sie der Gerätegruppe – nur für öffentliche oder freigegebene Kalender.',
+                'Der Baustein „Ablauf" braucht „Events" sehen (301) sowie für jeden Kalender „Events von einzelnen Kalendern sehen" (306) und „Ablaufpläne für einzelne Kalender sehen" (331). „Rechte aktualisieren" gibt sie der Gerätegruppe – nur für öffentliche oder freigegebene Kalender.',
             agendaVisible: 'Die Live-Agenda ist für den Baustein „Ablauf" lesbar.',
             groupNotesBlind: (labels: string) => `Notizen der Dienstgruppen: ${labels} sieht sie nicht.`,
             groupNotesBlindDetail:
-                'Der Baustein „Ablauf" zeigt Notizen von Dienstgruppen, die nicht offen sind; dafür braucht das Gerät „Dienste einzelner Dienstkategorien sehen" (304) für jede. In den Einstellungen „Rechte aktualisieren" wählen.',
+                'Für die Notizen nicht offener Dienstgruppen im Baustein „Ablauf" braucht das Gerät „Dienste einzelner Dienstkategorien sehen" (304) für jede. In den Einstellungen „Rechte aktualisieren" wählen.',
             groupNotesVisible: 'Die Geräte sehen die Notizen der gewählten Dienstgruppen.',
             songsBlind: (labels: string) => `Liedblatt: ${labels} fehlt „Einzelne Song-Kategorien sehen" – die Liedblätter bleiben leer.`,
             songsBlindDetail:
                 'Der Baustein „Liedblatt" liest die Lieder des Ablaufs und ihre Dateien; dafür braucht das Gerät „Einzelne Song-Kategorien sehen" (313). „Rechte aktualisieren" gibt es der Gerätegruppe für alle Song-Kategorien.',
             songsPartly: (labels: string) => `Liedblatt: ${labels} sieht nur einzelne Song-Kategorien.`,
             songsPartlyDetail:
-                'Lieder aus anderen Kategorien zeigt der Baustein „Liedblatt" ohne Liedtext. „Rechte aktualisieren" gibt der Gerätegruppe „Einzelne Song-Kategorien sehen" (313) für alle Kategorien.',
+                'Lieder aus anderen Kategorien erscheinen ohne Liedtext. „Rechte aktualisieren" gibt der Gerätegruppe „Einzelne ' +
+                'Song-Kategorien sehen" (313) für alle Kategorien.',
             controlBlind: (labels: string) => `Die Steuerung der Musiker kommt nicht an – ${labels} fehlt „Steuerung sehen".`,
             controlBlindDetail:
                 'Die Musiker wählen den Liedteil auf dem Handy; der Bildschirm liest ihn aus der Kategorie „Steuerung". „Rechte aktualisieren" gibt der Gerätegruppe „Daten in Kategorie sehen" dafür.',
@@ -2327,7 +2340,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             videoOk: 'Videos können laufen: der Wiki-Bereich „Infoscreen" ist sichtbar.',
             wikiHolders: (labels: string, n: number) => `${labels} ${n === 1 ? 'hat' : 'haben'} Wiki-Rechte, die ein Gerät nicht braucht.`,
             wikiHoldersDetail:
-                'Bilder lädt der Fernseher ohne Anmeldung, zum Abspielen von Videos genügt „Wiki-Bereich Infoscreen sehen". Weniger Rechte heißt weniger Schaden, wenn ein Gerät verloren geht.',
+                'Bilder lädt der Fernseher ohne Anmeldung, für Videos genügt „Wiki-Bereich Infoscreen sehen". Weniger Rechte bedeuten weniger Schaden, wenn ein Gerät verloren geht.',
             excess: (label: string, count: number, names: string, more: number) =>
                 `${label} hat ${count === 1 ? 'ein Recht' : `${count} Rechte`}, ${count === 1 ? 'das' : 'die'} ein Gerät nicht braucht: ${names}${more > 0 ? ` und ${more} weitere` : ''}.`,
             excessFallback: (id: number) => `Recht ${id}`,
@@ -2339,54 +2352,54 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             peopleBlindDetail: 'Es fehlt „Gruppe inkl. ihrer Gruppenmitglieder sehen" für diese Gruppe. „Rechte aktualisieren" vergibt es.',
             releasedNotMember: (labels: string, name: string) => `${labels} sieht in „${name}" keine Mitgliedsfelder – Name, Bild und Rolle erscheinen.`,
             releasedNotMemberDetail:
-                'Reicht das, ist nichts zu tun. Mitgliedsfelder sieht ein Gerät nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen" auf der Sicherheitsstufe der gewünschten Felder – als Mitglied der Gruppe oder über eine Obergruppe. Wer sie braucht, nimmt das Gerätekonto in eine Obergruppe auf und gibt dessen Rolle dort das Recht unter „Berechtigung für die Untergruppen“ (mindestens eine Ebene), oder nimmt es in die Gruppe selbst auf; das Recht gilt dann für alle mit dieser Rolle.',
+                'Reicht das, ist nichts zu tun. Mitgliedsfelder sieht ein Gerät nur mit dem gruppeninternen Recht „Gruppenmitgliedsfelder sehen" bis zum Sicherheitslevel der gewünschten Felder – als Mitglied der Gruppe oder über eine Obergruppe. Dafür das Gerätekonto in eine Obergruppe aufnehmen und dessen Rolle dort das Recht unter „Berechtigung für die Untergruppen“ geben (mindestens eine Ebene), oder es in die Gruppe selbst aufnehmen; das Recht gilt dann für alle mit dieser Rolle.',
             peopleNoMemberFields: (labels: string, name: string) => `${labels} sieht in „${name}" keine Mitgliedsfelder – Name, Bild und Rolle erscheinen.`,
             peopleNoMemberFieldsDetail:
-                'Der Infoscreen vergibt „Gruppenmitgliedsfelder sehen" nicht selbst. Reicht Name, Bild und Rolle, ist nichts zu tun. Sonst in ChurchTools der Standardrolle von „Infoscreen-People" das gruppeninterne Recht „Gruppenmitgliedsfelder sehen" auf der Sicherheitsstufe der gewünschten Mitgliedsfelder geben.',
+                'Reichen Name, Bild und Rolle, ist nichts zu tun. Der Infoscreen vergibt „Gruppenmitgliedsfelder sehen" nicht selbst. Sonst in ChurchTools der Standardrolle von „Infoscreen-People" das gruppeninterne Recht „Gruppenmitgliedsfelder sehen" bis zum Sicherheitslevel der gewünschten Mitgliedsfelder geben.',
             memberFieldsMissingLevel: (label: string, group: string, id: number) =>
-                `${label} hat „Gruppenmitgliedsfelder sehen“ in „${group}“ für eine Sicherheitsstufe, die es nicht gibt (ID ${id}).`,
+                `${label} hat „Gruppenmitgliedsfelder sehen“ in „${group}“ für ein Sicherheitslevel, das es nicht gibt (ID ${id}).`,
             memberFieldsMissingLevelDetail:
-                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Versionen des Infoscreens haben es auf ID 1 vergeben. Es zeigt auf keine Stufe – in der Rechteverwaltung an der Rolle entfernen und, wenn Mitgliedsfelder gezeigt werden sollen, die passende Stufe geben.',
+                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Infoscreen-Versionen haben es auf ID 1 vergeben. Es zeigt auf kein Level: in der Rechteverwaltung an der Rolle entfernen und für Mitgliedsfelder das passende Level geben.',
             peopleNotMember: (labels: string, name: string) => `${labels} ist nicht Mitglied in „${name}" – die Mitgliedsfelder bleiben leer.`,
-            peopleNotMemberDetail: 'Mitgliedsfelder sieht ein Gerät nur als Mitglied der Gruppe. Das Gerätekonto dort aufnehmen oder „Rechte aktualisieren" – das nimmt alle Geräte der Gerätegruppe auf.',
+            peopleNotMemberDetail: 'Mitgliedsfelder sieht ein Gerät nur als Mitglied der Gruppe. Das Gerätekonto dort aufnehmen, oder „Rechte aktualisieren" nimmt alle Geräte der Gerätegruppe auf.',
             personData: (labels: string) => `${labels} darf Personendaten sehen – damit auch E-Mail-Adressen.`,
             personDataDetail:
-                'Das Recht „Personendaten sehen“ gibt schon in der ersten Sicherheitsstufe die E-Mail-Adresse frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Dasselbe gilt für „Gruppenmitglieder sehen“ in einer gezeigten Gruppe, dort für deren Mitglieder. Für den Baustein „Personen“ sind sie nur nötig, wenn Personenfelder freigeschaltet sind – sonst wegnehmen.',
+                '„Personendaten sehen“ gibt schon auf dem ersten Sicherheitslevel die E-Mail-Adresse frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Ebenso „Gruppenmitglieder sehen“ in einer gezeigten Gruppe, für deren Mitglieder. Der Baustein „Personen“ braucht sie nur bei freigeschalteten Personenfeldern – sonst wegnehmen.',
             personDataGroups: (labels: string, groups: string[]) =>
                 `${labels} darf in ${groups.map((g) => `„${g}“`).join(', ')} die Gruppenmitglieder sehen – damit auch E-Mail-Adressen, obwohl kein Bildschirm diese Gruppe zeigt.`,
             personDataGroupsDetail:
-                'Das gruppeninterne Recht „Gruppenmitglieder sehen“ gibt schon in der ersten Sicherheitsstufe die E-Mail-Adresse der Mitglieder frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Nur in einer Gruppe, die ein Bildschirm zeigt, ist es ein Weg zu Personenfeldern. Hier in der Rechteverwaltung wegnehmen oder die Gruppe unter „Personen auf Bildschirmen“ freigeben.',
+                'Das gruppeninterne Recht „Gruppenmitglieder sehen“ gibt schon auf dem ersten Sicherheitslevel die E-Mail-Adresse der Mitglieder frei, und wer die Adresse eines Fernsehers kennt, liest sie mit. Zu Personenfeldern führt es nur in einer gezeigten Gruppe. Hier in der Rechteverwaltung wegnehmen oder die Gruppe unter „Personen auf Bildschirmen“ freigeben.',
             groupMembersMissingLevel: (label: string, group: string, id: number) =>
-                `${label} hat „Gruppenmitglieder sehen“ in „${group}“ für eine Sicherheitsstufe, die es nicht gibt (ID ${id}).`,
+                `${label} hat „Gruppenmitglieder sehen“ in „${group}“ für ein Sicherheitslevel, das es nicht gibt (ID ${id}).`,
             groupMembersMissingLevelDetail:
-                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an. Es zeigt auf keine Stufe und öffnet keine Personenfelder – in der Rechteverwaltung an der Rolle entfernen und, wenn Personenfelder gezeigt werden sollen, die passende Stufe geben.',
+                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an. Es zeigt auf kein Level und öffnet keine Personenfelder: in der Rechteverwaltung an der Rolle entfernen und für Personenfelder das passende Level geben.',
             // Released person fields (Plan.md 112, Stück 3): 125 is set by the administrator; the check reads how far a device sees (G73).
             personFieldsReleased: (names: string) => `Personenfelder freigeschaltet: ${names}.`,
             personFieldsReleasedDetail:
-                'Das Gerät darf Personendaten bis zu der Stufe sehen, die ihm in ChurchTools gegeben ist – mit „Personendaten sehen“ oder, in der gezeigten Gruppe, mit „Gruppenmitglieder sehen“ (dann nur für deren Mitglieder). Technisch kann es damit alle Felder bis zu dieser Stufe lesen – auch E-Mail, Telefon und Geburtsdatum –, und mit der Adresse eines Fernsehers kann das auch jeder andere. Der Baustein „Personen“ zeigt nur die freigeschalteten.',
+                'Das Gerät darf Personendaten bis zu dem Sicherheitslevel sehen, das du ihm in ChurchTools gegeben hast – mit „Personendaten sehen“ oder, in der gezeigten Gruppe, mit „Gruppenmitglieder sehen“ (dann nur für deren Mitglieder). Technisch kann es damit alle Felder bis zu diesem Level lesen (auch E-Mail, Telefon und Geburtsdatum), ebenso jeder mit der Adresse eines Fernsehers. Der Baustein „Personen“ zeigt nur die freigeschalteten.',
             personFieldsBlind: (labels: string) => `${labels} darf keine Personendaten sehen – die freigeschalteten Personenfelder bleiben leer.`,
             personFieldsBlindDetail:
-                'Es fehlt „Personendaten sehen“ oder, für die gezeigten Gruppen, „Gruppenmitglieder sehen“ (dieses gilt nur für deren Mitglieder und in jeder gezeigten Gruppe). Der Infoscreen vergibt beides nicht selbst: in ChurchTools der Gerätegruppe das Recht auf der Sicherheitsstufe der Felder geben.',
+                'Es fehlt „Personendaten sehen“ oder, für die gezeigten Gruppen, „Gruppenmitglieder sehen“ (gilt nur für deren Mitglieder, nötig in jeder gezeigten Gruppe). Der Infoscreen vergibt beides nicht selbst: in ChurchTools der Gerätegruppe das Recht bis zum Sicherheitslevel der Felder geben.',
             personDataMissingLevel: (labels: string, ids: number[]) =>
-                `${labels} hat „Personendaten sehen“ für eine Sicherheitsstufe, die es nicht gibt (ID ${ids.join(', ')}).`,
+                `${labels} hat „Personendaten sehen“ für ein Sicherheitslevel, das es nicht gibt (ID ${ids.join(', ')}).`,
             personDataMissingLevelDetail:
-                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Versionen des Infoscreens haben es so vergeben. Es zeigt auf keine Stufe – in der Rechteverwaltung entfernen und, wenn Personenfelder gezeigt werden sollen, die passende Stufe geben.',
+                'ChurchTools nimmt ein solches Recht ohne Fehlermeldung an; frühere Infoscreen-Versionen haben es so vergeben. Es zeigt auf kein Level: in der Rechteverwaltung entfernen und für Personenfelder das passende Level geben.',
             personFieldsOutOfReach: (labels: string, names: string, level: string) => `${labels} sieht Personendaten nur bis „${level}“ – ${names} bleiben leer.`,
             personFieldsOutOfReachDetail:
-                'Die Felder liegen in einer höheren Sicherheitsstufe. In ChurchTools der Gerätegruppe „Personendaten sehen“ auf deren Stufe geben – oder die Felder hier nicht freischalten.',
+                'Die Felder liegen auf einem höheren Sicherheitslevel. In ChurchTools der Gerätegruppe „Personendaten sehen“ bis zu diesem Level geben – oder die Felder hier nicht freischalten.',
             personDataBeyond: (labels: string, reach: string, need: string) =>
                 `${labels} sieht Personendaten bis „${reach}“, die freigeschalteten Felder brauchen nur „${need}“.`,
             personDataBeyondDetail:
-                'Höhere Stufen geben weitere Felder frei, etwa die Straße, und wer die Adresse eines Fernsehers kennt, liest sie mit. In der Rechteverwaltung auf die Stufe der Felder zurücknehmen.',
-            levelAll: 'alle Stufen',
-            levelFallback: (id: number) => `Stufe ${id}`,
+                'Höhere Sicherheitslevel geben weitere Felder frei, etwa die Straße; wer die Adresse eines Fernsehers kennt, liest sie mit. In der Rechteverwaltung auf das Level der Felder zurücknehmen.',
+            levelAll: 'alle Level',
+            levelFallback: (id: number) => `Level ${id}`,
             scope: (label: string, parts: string, more: number) =>
                 `${label} darf mehr als nötig: ${parts}${more > 0 ? ` und ${more} weitere` : ''}.`,
             scopePart: (right: string, data: string) => `${right} auch für ${data}`,
             scopeAll: 'alle',
             scopeFallback: (wiki: boolean, id: number) => `${wiki ? 'Wiki-Bereich' : 'Kategorie'} ${id}`,
             scopeDetail:
-                'Wer die Adresse des Fernsehers kennt, hat diese Rechte auch. Mit Schreibrechten außerhalb von „Status" kann er ändern, was die Bildschirme zeigen; ein Gerät sieht keine Entwürfe und nur den Wiki-Bereich der Mediathek. Die Rechte kommen aus dem Status, der Person, einer Rolle der Gerätegruppe oder einer weiteren Gruppe – dort in der Rechteverwaltung zurücknehmen.',
+                'Wer die Adresse des Fernsehers kennt, hat diese Rechte auch. Mit Schreibrechten außerhalb von „Status" kann er ändern, was die Bildschirme zeigen; ein Gerät sieht keine Entwürfe und nur den Wiki-Bereich der Mediathek. Die Rechte kommen aus Status, Person, einer Rolle der Gerätegruppe oder einer weiteren Gruppe – dort in der Rechteverwaltung zurücknehmen.',
             excessDetail:
                 'Ein Gerät soll nur lesen – bis auf sein Lebenszeichen –, und nur, was seine Bildschirme zeigen: Wer die Adresse des Fernsehers kennt, hat diese Rechte auch. Meist kommen sie aus dem Personenstatus oder einer anderen Gruppe des Kontos. Die Namen sind die der Rechteverwaltung von ChurchTools; dort der Person einen Status ohne diese Rechte geben.',
             categories: {

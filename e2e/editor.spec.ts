@@ -1907,7 +1907,7 @@ test('the text block explains itself: "Allgemein" from the head, one tab per sec
     // "Allgemein" opens with the sentence of the "+ Baustein" sheet; the tab names the topic, the panel does not repeat it.
     await expect(page.getByTestId('help-panel')).toContainText('Überschrift, Untertitel oder ein paar Zeilen.');
     await expect(page.getByTestId('help-panel').locator('h3')).toHaveCount(0);
-    await expect(page.getByTestId('help-panel')).toContainText('Doppelklick auf den Text');
+    await expect(page.getByTestId('help-panel')).toContainText('per Doppelklick auf der Folie');
     const tabs = await page.locator('[data-testid^="help-tab-"]').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
     expect(tabs).toEqual(['help-tab-general', 'help-tab-font', 'help-tab-frame-look', 'help-tab-arrange', 'help-tab-measures']);
     await expect(page.locator('[data-tip="Die Schriftgröße in Bildpunkten der Folie."]')).toHaveCount(1);
@@ -2567,7 +2567,7 @@ test.describe('drafts (Plan.md 79, Paket E)', () => {
         await expect(page.getByTestId('save-status')).toHaveText(/^Entwurf gesichert/, { timeout: 10_000 });
         await page.getByTestId('editor-more').click();
         await page.getByTestId('more-discard-draft').click();
-        await expect(page.getByTestId('confirm-dialog')).toContainText('Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.');
+        await expect(page.getByTestId('confirm-dialog')).toContainText('Alles seit dem letzten Veröffentlichen geht verloren.');
         await page.getByTestId('confirm-ok').click();
         await expect(page.getByTestId('save-status')).toHaveText('Alles veröffentlicht');
         await expect(page.getByTestId('frame-clock')).toHaveCount(before);
