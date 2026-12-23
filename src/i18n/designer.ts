@@ -1790,8 +1790,8 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             title: 'Gruppen und Rechte',
             intro: 'Wer gestalten darf und was die Fernseher lesen dürfen.',
             lead:
-                'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Eigene Gruppen unten prüft die Seite nur ' +
-                'und ändert nichts.',
+                'Rechte hängen in ChurchTools an Gruppen. Am einfachsten legt der Assistent sie an. Wählst du unten eigene Gruppen, prüft ' +
+                'die Seite nur, was fehlt, und ändert nichts.',
             assistant: 'Automatisch einrichten',
             done: (designer: string, device: string) =>
                 `Die Gruppen des Infoscreens sind eingerichtet. Wer gestalten soll, wird Mitglied in „${designer}", die Konten der Fernseher in „${device}" – mehr ist nicht zu tun.`,
@@ -1864,9 +1864,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         addPeople: {
             heading: 'Eigene Gruppe „Infoscreen-People“',
             optional:
-                'Freiwillig: Der Baustein „Personen“ zeigt auch die oben freigegebenen Gruppen. In einer eigenen Gruppe werden die Geräte ' +
-                'automatisch Mitglied. Gibt ein Administrator deren Standardrolle in ChurchTools das Recht „Gruppenmitgliedsfelder sehen“, ' +
-                'gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
+                'Freiwillig: Der Baustein „Personen“ zeigt auch die oben freigegebenen Gruppen. In der eigenen Gruppe werden die Geräte ' +
+                'automatisch Mitglied. Gibt ein Administrator der Standardrolle dieser Gruppe in ChurchTools das Recht ' +
+                '„Gruppenmitgliedsfelder sehen“, gilt es für alle Geräte. Beiträge werden in der Gruppe abgeschaltet.',
             needsAssistant: 'Die eigene Gruppe legt der Assistent an, sobald die Gruppen des Infoscreens unter „Gruppen und Rechte“ eingerichtet sind.',
             button: 'Eigene Gruppe „Infoscreen-People“ anlegen lassen',
             title: 'Eigene Gruppe anlegen',
@@ -1916,7 +1916,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
             item: (label: string, group: string) => `${label} (${group})`,
             collective: (items: string[]) =>
                 `In eurem ChurchTools sind Rechte gesperrt, die der Assistent vergeben oder zurücknehmen müsste: ${items.join('; ')}. ` +
-                'Ändern kann sie nur eine weisungsbefugte Person mit „Berechtigungen verwalten“: ' +
+                'Ändern kann sie nur eine weisungsbefugte Person mit „Berechtigungen verwalten“: Sie kann sie ' +
                 'selbst vergeben oder die Sperre aufheben (Rechteverwaltung → „Gesperrte Berechtigungen“). Danach den Assistenten noch einmal starten. ' +
                 'Der Assistent hat nichts verändert.',
             single: (name: string) =>

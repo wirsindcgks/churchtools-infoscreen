@@ -11,7 +11,7 @@ const i = t.inspector;
 /** Plan.md 140: the help of the skip, the same for the next appointment and the list. */
 const SKIP_SOON_TEXT =
     'Zeigt vor und nach dem Gottesdienst schon den nächsten. Ausgelassen wird, was gerade läuft oder in weniger als der gewählten Zeit ' +
-    'beginnt. Liegen zwei Termine enger beieinander, die Zeit kürzer stellen.';
+    'beginnt. Liegen zwei Termine enger beieinander als die gewählte Zeit, stell sie kürzer.';
 
 export const th = {
     /** The page "Verlauf" (Plan.md 100). */
@@ -320,9 +320,9 @@ export const th = {
             text: 'Schwarze Kacheln mit weißer Schrift für den Bühnenmonitor, unabhängig vom Design und der Farbe unter „Schrift“.',
         },
         groupNotes:
-            'Notizen für eine Dienstgruppe (etwa Band oder Technik) unter dem laufenden Punkt, nur in der Darstellung „Kacheln“. Sie stehen ' +
-            'für alle sichtbar auf dem Bildschirm, auch Notizen von Dienstgruppen, die in ChurchTools nicht jeder sehen darf. Für diese in den ' +
-            'Einstellungen „Rechte aktualisieren“ wählen; offene Dienstgruppen brauchen das nicht.',
+            'Zeigt Notizen für eine Dienstgruppe (etwa Band oder Technik) unter dem laufenden Punkt, nur in der Darstellung „Kacheln“. Sie ' +
+            'stehen für alle sichtbar auf dem Bildschirm, auch Notizen von Dienstgruppen, die in ChurchTools nicht jeder sehen darf. Für ' +
+            'diese in den Einstellungen „Rechte aktualisieren“ wählen; offene Dienstgruppen brauchen das nicht.',
         next: { term: i.showNext, text: 'Zeigt unter dem laufenden Punkt, was danach kommt.' },
         note: { term: i.showNote, text: 'Die Notiz des Punktes aus dem Ablaufplan. Sie steht für alle sichtbar auf dem Bildschirm.' },
         responsible: { term: i.showResponsible, text: 'Zeigt Dienst und Namen der Eingeteilten, unbesetzte Dienste fallen weg.' },
@@ -353,7 +353,7 @@ export const th = {
         intro:
             'Zeigt den Text des laufenden Liedes aus dem Ablaufplan, mit Akkorden über der Silbe. Ist erst der nächste Punkt ein Lied, ' +
             'steht es unter „Als Nächstes“; vor dem Beginn zählt der erste Punkt.\n\nDer Text kommt aus einer Datei am Arrangement in ' +
-            'ChurchTools: mit Akkorden aus ChordPro (.chordpro, .cho, .chopro, .crd), sonst ohne aus .sng oder .txt. Das Gerät braucht das ' +
+            'ChurchTools: mit Akkorden aus ChordPro (.chordpro, .cho, .chopro, .crd), sonst ohne Akkorde aus .sng oder .txt. Das Gerät braucht das ' +
             'Recht „Einzelne Song-Kategorien sehen“, sonst stehen nur die Liedangaben da.\n\nMusiker wählen den Liedteil auf dem Handy auf ' +
             'der Seite „Steuerung“ (Adresse …/steuerung); ohne Tipp steht Teil 1 da.\n\nLiedtexte zu zeigen fällt unter die CCLI-Lizenz ' +
             'eurer Gemeinde. Copyright und Lizenznummer unten bitte nicht verdecken.',
@@ -361,8 +361,8 @@ export const th = {
             term: i.songsheetSource,
             text:
                 '„Ablauf“ zeigt das Lied, das im Ablaufplan gerade dran ist. „Probe“ zeigt das Lied, das die Musiker auf der Handyseite ' +
-                '„Steuerung“ wählen, unabhängig von Terminen; bis dahin steht dort ein QR-Code zur Steuerung. Für Proben eine zweite ' +
-                'Präsentation mit dieser Quelle anlegen und per Zeitplan umschalten.',
+                '„Steuerung“ wählen, unabhängig von Terminen; bis dahin steht dort ein QR-Code zur Steuerung. Für Proben legst du eine ' +
+                'zweite Präsentation mit einem Liedblatt der Quelle „Probe“ an und lässt den Zeitplan umschalten.',
         },
         chords: {
             term: i.showChords,
@@ -379,8 +379,8 @@ export const th = {
         pageByTime: {
             term: i.pageByTime,
             text:
-                'Zeigt den ganzen Text in Spalten und blättert nach der Dauer des Liedes, ohne Handysteuerung. Ausgeschaltet steht Teil 1, ' +
-                'bis ein Musiker auf dem Handy weiterschaltet.',
+                'Zeigt den ganzen Text in Spalten und blättert nach der Dauer des Liedes, solange kein Musiker auf dem Handy wählt. ' +
+                'Ausgeschaltet steht Teil 1, bis ein Musiker weiterschaltet.',
         },
         songs: {
             term: i.songs,
@@ -435,7 +435,7 @@ export const th = {
         groups: {
             intro:
                 'Die Gruppen, deren Beiträge der Baustein zeigt: neueste zuerst, abgelaufene nie. Der Fernseher zeigt nur öffentliche ' +
-                'Gruppen; Beiträge der als „nicht öffentlich“ markierten siehst nur du in der Vorschau.',
+                'Gruppen. Beiträge der als „nicht öffentlich“ markierten siehst du nur in der Vorschau, mit deinen Rechten.',
         } satisfies HelpTopic,
         intro: 'Wie die Beiträge erscheinen und welche in Frage kommen.',
         view: {
@@ -687,7 +687,9 @@ export const th = {
         period: { term: i.period, text: 'Wie viele Tage ab heute die Liste vorausschaut, von 1 bis 366.' },
         count: {
             term: i.count,
-            text: 'Wie viele Termine die Liste höchstens zeigt, die nächsten zuerst. Alle zeigt „Alle Termine, seitenweise“.',
+            text:
+                'Wie viele Termine die Liste höchstens zeigt, die nächsten zuerst. Für alle Termine des Zeitraums „Alle Termine, seitenweise“ ' +
+                'einschalten.',
         },
         showAll: {
             term: i.showAll,
