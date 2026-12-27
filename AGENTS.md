@@ -1,9 +1,9 @@
 # Arbeitsregeln für Agenten
 
 Dieses Repository entwickelt den **ChurchTools Infoscreen Designer**, ein ChurchTools Custom Module (CCM).
-**Stand 2026-09-24: Datenmodell, Player und Designer laufen gegen den Mock** (Vue 3, Vite, Vitest, Playwright, CI);
-was bis zum MVP fehlt, steht priorisiert in `Plan.md`, „Nächste Schritte". `npm run dev` läuft gegen die Testinstanz über den Vite-Proxy; `npm test` braucht keine Instanz,
-`npm run smoke` schon.
+**Das Modul ist veröffentlicht und läuft seit Oktober 2026 auf Fernsehern im Foyer.** Welche Version wo läuft und was offen
+ist, steht in `Plan.md`, „Auf einen Blick“. `npm run dev` läuft gegen die Testinstanz über den Vite-Proxy; `npm test`,
+`npm run flows` und `npm run crawl` brauchen keine Instanz, `npm run smoke` schon.
 Einrichten, Starten, Beenden und Testen beschreibt [`LocalTests.md`](LocalTests.md).
 
 ## Die vier Dokumente
@@ -11,11 +11,11 @@ Einrichten, Starten, Beenden und Testen beschreibt [`LocalTests.md`](LocalTests.
 | Datei | Rolle | Wann sie gilt |
 | --- | --- | --- |
 | [`Plan.md`](Plan.md) | **Gedächtnis** – was gebaut wird und warum | Bei jeder Frage nach Architektur, Zuschnitt, Reihenfolge |
-| [`Preparation.md`](Preparation.md) | **Arbeitsliste** – was als Nächstes zu tun ist | Beim Abhaken von Phase-0-Punkten |
-| [`Befunde.md`](Befunde.md) | **Messprotokoll** – worauf sich beides stützt | **Alle Verweise „G1" bis „G21" zeigen hierher** |
+| [`Preparation.md`](Preparation.md) | **Arbeitsliste der Vorbereitung** (Phase 0) | Zum Nachschlagen; Neues steht in `Plan.md` |
+| [`Befunde.md`](Befunde.md) | **Messprotokoll** – worauf sich beides stützt | **Alle Verweise „G“ mit Nummer zeigen hierher** |
 | [`README.md`](README.md) | Außendarstellung, Abgrenzung zum Hersteller | Bei allem, was nach außen geht |
 
-Ein Befund gehört nach `Befunde.md`, eine Festlegung nach `Plan.md`, ein Handgriff nach `Preparation.md`.
+Ein Befund gehört nach `Befunde.md`, eine Festlegung und ein offener Handgriff nach `Plan.md`.
 Wer eine Messung in den Plan schreibt, bläht ihn auf – genau das ist am 2026-09-23 korrigiert worden.
 
 **Was offen ist, steht vollständig in `Plan.md`, „Auf einen Blick"** – mehr muss dafür niemand lesen. Erledigte
@@ -96,9 +96,7 @@ und Iststand in `docs/Plan-Archiv.md`, Punkt 88; was offen ist, in `Plan.md`, Pu
 
 ## Planen und Umsetzen
 
-*Versuch seit 2026-09-25: Spart die Aufteilung Token, ohne dass die Qualität leidet?*
-
-- **Geplant und entschieden wird mit Opus 5.5, umgesetzt mit Sonnet 5** – über den Agenten
+- **Geplant und entschieden wird mit Opus, Größeres umgesetzt mit Sonnet** – über den Agenten
   [`umsetzer`](.claude/agents/umsetzer.md) oder von Hand mit `/model`.
 - **Vor der Umsetzung steht der Plan fest,** in `Plan.md` oder im Auftrag selbst: welche Dateien, welche
   Entscheidungen, welche Tests, woran „fertig" zu erkennen ist. Der Umsetzer kennt das Gespräch nicht – was nicht
@@ -205,9 +203,9 @@ veröffentlichen“.*
 - **Versionsdateien:** `npm version X.Y.Z --no-git-tag-version` (schreibt `package.json` und `package-lock.json`).
 - **Changelog:** `## [X.Y.Z] – JJJJ-MM-TT` (Gedankenstrich), Abschnitte „Neu“, „Geändert“, „Behoben“, je Eintrag die
   Plan-Nummer; Link-Definition `[X.Y.Z]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/vX.Y.Z` am Ende.
-- **Plan:** In „Auf einen Blick“ die Zeile „Veröffentlicht sind `v0.1.0` bis …“ und ihre Klammer (`vX.Y.Z`: Kurzbeschreibung,
-  Punkt N); beim Punkt „gebaut (unveröffentlicht)“ → „veröffentlicht mit `vX.Y.Z`“ samt dem, was offen bleibt. Die Prod-Zeile
-  („dort läuft …“) nicht – das ist der Nachtrag.
+- **Plan:** In „Auf einen Blick“ die Zeile „Veröffentlicht sind `v0.1.0` bis …“ (was die Version bringt, steht nur im Changelog); beim
+  Punkt „gebaut (unveröffentlicht)“ → „veröffentlicht mit `vX.Y.Z`“, dann wandert sein Text ins Archiv. Was offen bleibt, steht
+  als Zeile in „Auf einen Blick“. Die Prod-Zeile („dort läuft …“) nicht – das ist der Nachtrag.
 - **ChurchTools-Version in der README:** Badge „ChurchTools getestet …“ und der Satz im Abschnitt „Stand“ nennen die
   Version der Produktivinstanz, auf der die Erweiterung läuft. Beim Release den Nutzer fragen, ob Prod noch darauf läuft,
   und beide Stellen sonst nachziehen *(seit 2026-11-27, Nutzer)*.
@@ -223,7 +221,7 @@ veröffentlichen“.*
   in `Plan.md`, „Auf einen Blick“, die Prod-Zeile („dort läuft … (seit dem …; davor …)“) auf die neue Version und das heutige
   Datum setzen und die bisherige Version vorn in die Liste „davor“ stellen – die Liste
   bleibt vollständig; Commit und PR `Plan: Produktivinstanz auf vX.Y.Z`, Squash-Merge. Dann sagen, was an den
-  veröffentlichten Punkten offen ist; ins Archiv erst, wenn nichts mehr offen ist.
+  veröffentlichten Punkten offen ist, und erledigte Zeilen aus „Auf einen Blick“ nehmen.
 
 ## Geheimnisse und Fixtures
 

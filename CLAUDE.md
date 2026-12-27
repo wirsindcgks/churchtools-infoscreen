@@ -6,7 +6,7 @@ damit die Regeln nicht in zwei Fassungen auseinanderlaufen. **Bitte dort zuerst 
 Das Wichtigste in Kürze:
 
 - **Vier Dokumente, vier Rollen**: [`Plan.md`](Plan.md) ist das Gedächtnis, [`Preparation.md`](Preparation.md)
-  die Arbeitsliste, [`Befunde.md`](Befunde.md) das Messprotokoll (dorthin zeigen alle Verweise „G1"–„G21"),
+  die Arbeitsliste, [`Befunde.md`](Befunde.md) das Messprotokoll (dorthin zeigen alle Verweise „G“ mit Nummer),
   [`README.md`](README.md) die Außendarstellung.
 - **Der Pitch ist der Taktgeber**, nicht das gerade Messbare.
 - **Zu ChurchTools-Verhalten vorab in der [Academy](https://churchtools.academy/de/) recherchieren** – die API
