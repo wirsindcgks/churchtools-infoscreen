@@ -27,6 +27,8 @@ export interface AliveState {
     software?: AliveDetail;
     /** Only while the clock of the device is wrong (Plan.md 149, C3): then no schedule applies and the clock block stays empty. */
     clock?: AliveDetail;
+    /** Only while blocks fail on the screen (Plan.md 149, C6). */
+    faults?: AliveDetail;
     content?: AliveDetail;
 }
 
@@ -53,6 +55,17 @@ function clockDetail(heartbeat: HeartbeatDoc, notice: string): AliveDetail | und
         minutes < 120 ? t.common.alive.minutes(minutes) : minutes < 48 * 60 ? t.common.alive.hours(Math.round(minutes / 60)) : t.common.alive.days(Math.round(minutes / (24 * 60)));
     const title = notice ? `${t.common.alive.clockTitle} ${notice}` : t.common.alive.clockTitle;
     return { text: skew > 0 ? t.common.alive.clockSlow(by) : t.common.alive.clockFast(by), title, notice: true };
+}
+
+/** Which blocks failed on the screen, or nothing while all draw. */
+function faultsDetail(heartbeat: HeartbeatDoc, notice: string): AliveDetail | undefined {
+    const faults = heartbeat.faults ?? [];
+    if (!faults.length) return undefined;
+    const names: Record<string, unknown> = t.blocks;
+    const nameOf = (type: string) => (Object.hasOwn(names, type) ? String(names[type]) : type);
+    const where = faults.map((f) => t.common.alive.faultWhere(nameOf(f.block), f.slide)).join(', ');
+    const title = `${where}. ${t.common.alive.faultTitle}${notice ? ` ${notice}` : ''}`;
+    return { text: faults.length === 1 ? t.common.alive.fault(nameOf(faults[0]!.block)) : t.common.alive.faultsIn(faults.length), title, notice: true };
 }
 
 /**
@@ -91,6 +104,7 @@ export function aliveState(
     const details = {
         software: softwareDetail(heartbeat.version, installed, notice),
         clock: clockDetail(heartbeat, notice),
+        faults: faultsDetail(heartbeat, notice),
         content: contentDetail(heartbeat, publishedAt, timeZone, notice),
     };
     if (online) return { kind: 'online', text: t.common.alive.online, title, ...details };

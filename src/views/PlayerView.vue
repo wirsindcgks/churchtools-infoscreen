@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, watchEffect } from 'vue';
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 import { enableTokenLogin } from '../ct/client';
 import type { ClickAction } from '../agenda/control';
@@ -73,6 +73,8 @@ const context = reactive<StageContext>({
     pages: {},
     turns: {},
     songsheetEvents: {},
+    // Raw: the log is no state to draw from – writing to it while drawing must not draw again.
+    faults: player ? markRaw(player.faults) : undefined,
     paging: true,
 });
 provideStageContext(context);

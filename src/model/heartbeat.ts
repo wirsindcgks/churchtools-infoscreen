@@ -18,6 +18,8 @@ export interface HeartbeatDoc {
     clockSkewMs?: number;
     /** The state of the playlist as the player loaded it (`playlistStand`, Plan.md 111); missing from older players. */
     contentAt?: string;
+    /** The blocks that failed while they were drawn (Plan.md 149): name of the slide and type of the block; missing = none, or an older player. */
+    faults?: { slide: string; block: string }[];
 }
 
 /** Reads one value tolerantly: `null` for anything that is not a usable sign of life; never throws. */
@@ -36,6 +38,11 @@ export function readHeartbeat(raw: unknown): HeartbeatDoc | null {
     };
     if (typeof r.clockSkewMs === 'number' && Number.isFinite(r.clockSkewMs) && !doc.clockConfirmed) doc.clockSkewMs = r.clockSkewMs;
     if (typeof r.contentAt === 'string' && r.contentAt) doc.contentAt = r.contentAt;
+    const faults = (Array.isArray(r.faults) ? r.faults : []).flatMap((f: unknown) => {
+        const { slide, block } = (f ?? {}) as Record<string, unknown>;
+        return typeof slide === 'string' && typeof block === 'string' ? [{ slide, block }] : [];
+    });
+    if (faults.length) doc.faults = faults;
     return doc;
 }
 

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onErrorCaptured } from 'vue';
 import { isVideo, type SlideDoc, type TemplateDoc } from '../model/schema';
 import { expandTemplates } from '../model/templates';
 import BlockView from './blocks/BlockView.vue';
 import { imageSource, themeOf, useStageContext } from './context';
+import { blockOf } from './faults';
 import { fillStyle } from './fill';
 import { backgroundImageUrl } from './images';
 import { themeVars } from './theme';
@@ -11,6 +12,14 @@ import { themeVars } from './theme';
 /** `hiddenBlockId`: see `BlockView` – only the editor sets it. `bare`: without the background – the editor lays this slide over another while it edits a template. */
 const props = defineProps<{ slide: SlideDoc; width: number; height: number; hiddenBlockId?: string; bare?: boolean }>();
 const context = useStageContext();
+// Only the player collects faults (Plan.md 149): the block that failed is left out, the rest of the slide stays, and the sign of life tells.
+context.faults?.begin(props.slide.id);
+onErrorCaptured((error, instance) => {
+    const block = blockOf(instance);
+    if (!context.faults || !block) return true;
+    context.faults.add(props.slide, block, error);
+    return false;
+});
 const NO_TEMPLATES: ReadonlyMap<string, TemplateDoc> = new Map();
 const shown = computed(() => expandTemplates(props.slide, context.templates ?? NO_TEMPLATES));
 

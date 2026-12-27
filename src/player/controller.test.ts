@@ -1279,6 +1279,23 @@ describe('the sign of life (Plan.md 59)', () => {
         player.stop();
     });
 
+    it('reports the failing blocks and forgets them with new content (Plan.md 149)', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        let revision = 1;
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        const player = createPlayer('demo', fakeData({ reportAlive, loadScreen: vi.fn(async () => loaded(revision)) }), fakeDeps());
+        await player.start();
+        expect(reportAlive.mock.calls[0]![0]).not.toHaveProperty('faults');
+        player.faults.add({ id: 's', name: 'Sonntag' }, { id: 'b', type: 'clock' }, new Error('kaputt'));
+        await vi.advanceTimersByTimeAsync(INTERVALS.aliveMs);
+        expect(reportAlive.mock.calls.at(-1)![0].faults).toEqual([{ slide: 'Sonntag', block: 'clock' }]);
+        revision = 2;
+        await vi.advanceTimersByTimeAsync(INTERVALS.configMs);
+        expect(reportAlive.mock.calls.at(-1)![0]).not.toHaveProperty('faults');
+        player.stop();
+    });
+
     it('reports the state of the loaded playlist as contentAt – the latest of playlist and slides, no more', async () => {
         const base = loaded();
         const slideId = base.playlists[0]!.slideIds[0]!;

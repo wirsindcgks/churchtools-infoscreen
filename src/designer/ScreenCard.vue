@@ -130,6 +130,11 @@ const scheduleLabel = computed(() => {
                     <Icon name="clock" :size="16" />
                     <span>{{ alive.clock.text }}</span>
                 </li>
+                <!-- Only while blocks fail on the screen (Plan.md 149). -->
+                <li v-if="alive.faults" v-tip="alive.faults.title" class="alive-detail is-notice" data-testid="screen-alive-faults">
+                    <Icon name="info" :size="16" />
+                    <span>{{ alive.faults.text }}</span>
+                </li>
             </ul>
         </section>
         <section class="d-tile-section">
