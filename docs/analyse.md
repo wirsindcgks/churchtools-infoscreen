@@ -10,7 +10,7 @@ mit anderen Digital-Signage-Werkzeugen. Außer diesem Bericht wurde im Repositor
 - **Schwere:** kritisch, hoch, mittel, niedrig. Kritische Befunde gibt es keine.
 - **Aufwand:** S = eine Stelle samt Test, M = mehrere Dateien oder eine neue Einstellung, L = eigenes Vorhaben.
 - **Nachtrag vom selben Tag:** C1 ist behoben, für C2 steht der Lösungsweg, zu B1 empfiehlt die Anleitung jetzt Mini-PC
-  oder Raspberry Pi. Der Stand steht in [Plan.md](../Plan.md), Punkte 147 bis 149. Der Text unten zeigt die Lage davor.
+  oder Raspberry Pi. Der Stand steht im [Plan-Archiv](Plan-Archiv.md), Punkte 147 bis 149. Der Text unten zeigt die Lage davor.
 - Kürzel: C = Code, B = Bedienung, T = Toolset, D = Digital Signage.
 
 ## 1. Gesamturteil
