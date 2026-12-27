@@ -5,6 +5,7 @@ import type { Appointment } from '../appointments/normalize';
 import { DEFAULT_THEME, type MediaDoc, type TemplateDoc, type ThemeDoc } from '../model/schema';
 import type { PeopleGroup } from '../groups/members';
 import type { HomepageGroups } from '../groups/normalize';
+import type { FaultLog } from './faults';
 import type { Post } from '../posts/normalize';
 import type { RoomBookings } from '../rooms/normalize';
 
@@ -60,6 +61,8 @@ export interface StageContext {
     handPaging?: boolean;
     /** The presentation shows its own progress on this slide, so the blocks show none (Plan.md 109); missing = they do. */
     slideProgress?: boolean;
+    /** Collects the blocks that fail while they are drawn (Plan.md 149); only the player sets it. */
+    faults?: FaultLog;
     /** Videos stay mute whatever their block says – the designer preview, which offers a button for the sound (Plan.md 52). */
     silent?: boolean;
     /** The look of all screens (schema 1.9); missing or null means the defaults. */

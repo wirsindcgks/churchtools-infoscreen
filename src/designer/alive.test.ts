@@ -118,6 +118,16 @@ describe('aliveState – software and presentation (Plan.md 111)', () => {
         expect(state(beat()).clock).toBeUndefined();
     });
 
+    it('names the blocks that fail on the screen (Plan.md 149)', () => {
+        const one = state(beat({ faults: [{ slide: 'Sonntag', block: 'appointment-list' }] })).faults;
+        expect(one).toMatchObject({ text: 'Fehler im Baustein „Terminliste“', notice: true });
+        expect(one?.title).toContain('auf der Folie „Sonntag“');
+        const two = state(beat({ faults: [{ slide: 'A', block: 'clock' }, { slide: 'B', block: 'hologram' }] })).faults;
+        expect(two?.text).toBe('Fehler in 2 Bausteinen');
+        expect(two?.title).toContain('„Uhr“ auf der Folie „A“, „hologram“ auf der Folie „B“');
+        expect(state(beat()).faults).toBeUndefined();
+    });
+
     it('has no lines for a screen that never reported', () => {
         const never = aliveState(undefined, after(0), 'Europe/Berlin');
         expect(never.software).toBeUndefined();

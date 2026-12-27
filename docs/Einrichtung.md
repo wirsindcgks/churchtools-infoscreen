@@ -234,6 +234,7 @@ Player deshalb in einem **Inkognito-Fenster** oder eigenen Browserprofil öffnen
 - Er **meldet sich alle fünf Minuten**; die Kachel auf der Startseite zeigt dann „online" oder „nicht online seit …".
 - **Geht seine Uhr falsch,** steht das auf der Kachel. Dann Datum und Uhrzeit am Gerät stellen: Bis dahin läuft nur die
   Standard-Präsentation.
+- **Hat ein Baustein einen Fehler,** bleibt nur er leer, und die Kachel nennt ihn.
 
 ## Updates
 

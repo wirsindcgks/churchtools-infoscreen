@@ -24,6 +24,7 @@ import { ScreenNotFoundError, type ContentRevisions, type LoadedScreen } from '.
 import { loadCached, reviveAppointments, saveCached, type CachedState } from './cache';
 import { checkClock } from './clock';
 import { agendaNeeds, agendaRuleBufferMs, agendaRuleCalendars, appointmentNeeds, appointmentWindow, groupNeeds, mergePosts, peopleAny, peopleNeeds, postNeeds, readPeopleGroups, roomNeeds, sheetsNeeded, type PlayerData } from './data';
+import { createFaultLog } from './faults';
 import { activeOverride, activePlaylistId, type ScheduleContext } from './schedule';
 import { askServiceWorkerHasPage } from './service-worker';
 import { backoffDelay, INTERVALS, msUntilNightlyReload, withJitter, withTimeout } from './timing';
@@ -186,6 +187,8 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
     let blocked = false;
     /** Server time minus device time from the last clock check; 0 while none is known. */
     let clockSkewMs = 0;
+    /** The blocks that fail while they are drawn (Plan.md 149), for the sign of life. */
+    const faults = createFaultLog();
     let aliveStarted = false;
     let aliveTimer: ReturnType<typeof setTimeout> | undefined;
     /** True while a sign of life is on its way, and during the pause after a 403 – no extra one then. */
@@ -504,6 +507,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 const playlistId = activePlaylistId(loaded.screen, scheduleContext(loaded, now, state.agenda ?? { events: [], positions: {} }));
                 const playlist = loaded.playlists.find((p) => p.id === playlistId);
                 const contentAt = playlist ? shownStand(playlist, loaded.playlists, loaded.slides) : null;
+                const broken = faults.list();
                 await data.reportAlive({
                     kind: 'heartbeat',
                     screen: slug,
@@ -514,6 +518,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                     // Without a measured deviation (no answer yet) nothing is known to be wrong.
                     ...(!state.clockConfirmed && clockSkewMs ? { clockSkewMs } : {}),
                     ...(contentAt ? { contentAt } : {}),
+                    ...(broken.length ? { faults: broken } : {}),
                 });
             }
         } catch (error) {
@@ -850,5 +855,5 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         timers.clear();
     }
 
-    return { state, start, stop, refreshNow, newVersion, reportPosition };
+    return { state, start, stop, refreshNow, newVersion, reportPosition, faults };
 }

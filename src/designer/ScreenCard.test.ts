@@ -86,6 +86,12 @@ describe('ScreenCard – software and state', () => {
         expect(card(detailed).find('[data-testid="screen-alive-clock"]').exists()).toBe(false);
     });
 
+    it('shows failing blocks as a hint (Plan.md 149)', () => {
+        const line = card({ ...detailed, faults: { text: 'Fehler im Baustein „Uhr“', title: 'Baustein prüfen', notice: true } }).get('[data-testid="screen-alive-faults"]');
+        expect(line.text()).toBe('Fehler im Baustein „Uhr“');
+        expect(card(detailed).find('[data-testid="screen-alive-faults"]').exists()).toBe(false);
+    });
+
     it('dims them while the screen is offline, with the tooltip', () => {
         const wrapper = card({
             ...detailed,

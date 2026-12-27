@@ -22,6 +22,12 @@ describe('readHeartbeat (Plan.md 59, 111)', () => {
         }
     });
 
+    it('reads the failing blocks and skips what it does not understand', () => {
+        const faults = [{ slide: 'Sonntag', block: 'clock' }];
+        expect(readHeartbeat({ ...raw, faults: [...faults, null, 5, { slide: 1, block: 'x' }] })?.faults).toEqual(faults);
+        for (const bad of [undefined, 'x', [], [null]]) expect(readHeartbeat({ ...raw, faults: bad })).not.toHaveProperty('faults');
+    });
+
     it('still reads a sign of life of an older player', () => {
         expect(readHeartbeat(raw)).toMatchObject({ screen: 'foyer', version: '0.48.2' });
     });
