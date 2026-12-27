@@ -8,18 +8,19 @@ import { useRotation } from './rotation';
 
 function setup(initial: SlideDoc[]) {
     const slides = ref(initial);
+    const playlistId = ref('p');
     const pages = reactive<Record<string, number>>({});
     let rotation!: ReturnType<typeof useRotation>;
     mount(
         defineComponent({
             setup() {
-                rotation = useRotation(slides, () => pages);
+                rotation = useRotation(slides, () => pages, () => playlistId.value);
                 return () => null;
             },
         }),
     );
     rotation.scheduleNext();
-    return { rotation, pages, slides };
+    return { rotation, pages, slides, playlistId };
 }
 
 describe('useRotation – what a progress bar counts from (Plan.md 86)', () => {
@@ -191,18 +192,35 @@ describe('useRotation – a slide leaves while it is on show (Plan.md 149, D1)',
         expect(rotation.current.value?.id).toBe('a');
     });
 
-    it('begins another playlist from the beginning, even where both share a slide', async () => {
-        const { rotation, slides } = setup([a, b]);
-        slides.value = [c, d, b];
+    it('goes on with the next one where a new slide comes at the same moment', async () => {
+        const { rotation, slides } = setup([a, b, c]);
+        rotation.step(1);
+        slides.value = [a, c, d];
         await nextTick();
         expect(rotation.current.value?.id).toBe('c');
     });
 
-    it('stays on the slide it shows where another playlist has it too', async () => {
-        const { rotation, slides } = setup([a, b]);
-        slides.value = [c, d, a];
+    it.each([
+        ['shares a slide', [c, d, b], 'c'],
+        ['has only slides of the one before', [d, b], 'd'],
+        ['has the slide on show too, which stays', [c, d, a], 'a'],
+    ])('begins another playlist from the beginning: it %s', async (_, next, shown) => {
+        const { rotation, slides, playlistId } = setup([a, b, d]);
+        slides.value = next;
+        playlistId.value = 'q';
         await nextTick();
-        expect(rotation.current.value?.id).toBe('a');
+        expect(rotation.current.value?.id).toBe(shown);
+    });
+
+    it('knows the playlist after a change between two with the same slides', async () => {
+        const { rotation, slides, playlistId } = setup([a, b, c]);
+        rotation.step(1);
+        playlistId.value = 'q';
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('b');
+        slides.value = [a, c];
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('c');
     });
 
     it('shows nothing once none is left, and starts with the first one that comes', async () => {
