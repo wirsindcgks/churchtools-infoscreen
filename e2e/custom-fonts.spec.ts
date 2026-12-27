@@ -140,14 +140,16 @@ test('own fonts: upload, add a cut, save, choose in a block, delete with the pla
 });
 
 test('own fonts: a font from a link goes to ChurchTools with its cuts (Plan.md 151)', async ({ page, baseURL }) => {
-    const { uploads } = await fakeWiki(page, baseURL);
+    const { uploads, deleted } = await fakeWiki(page, baseURL);
     const cors = { 'access-control-allow-origin': '*' };
     await page.route('https://fonts.cdnfonts.com/**', (route) => {
         const path = new URL(route.request().url()).pathname;
-        if (path === '/css/haus') {
+        if (path === '/css/haus' || path === '/css/halb') {
+            const bold = path === '/css/halb' ? 'Halb-kaputt.woff2' : 'Haus-Bold.woff2';
             const face = (weight: number, file: string) => `@font-face { font-family: 'Haus'; font-weight: ${weight}; src: url('https://fonts.cdnfonts.com/s/${file}'); }`;
-            return route.fulfill({ contentType: 'text/css', headers: cors, body: face(400, 'Haus-Regular.woff2') + face(700, 'Haus-Bold.woff2') });
+            return route.fulfill({ contentType: 'text/css', headers: cors, body: face(400, 'Haus-Regular.woff2') + face(700, bold) });
         }
+        if (path.includes('kaputt')) return route.fulfill({ contentType: 'font/woff2', headers: cors, body: 'keine Schrift' });
         return route.fulfill({ contentType: 'font/woff2', headers: cors, body: path.includes('Bold') ? LATO_700 : LATO_400 });
     });
     await page.goto('design');
@@ -158,12 +160,22 @@ test('own fonts: a font from a link goes to ChurchTools with its cuts (Plan.md 1
     await fonts.getByTestId('custom-font-link-submit').click();
     await expect(fonts.getByTestId('custom-font-problem')).toContainText('https://');
     await fonts.getByTestId('custom-font-link-url').fill('https://www.cdnfonts.com/haus.font');
+    await expect(fonts.getByTestId('custom-font-problem')).toHaveCount(0);
     await page.screenshot({ path: 'test-results/custom-fonts-link.png' });
+
+    // Its bold cut is no font: nothing comes into the list, and the normal cut already sent goes away again.
+    await fonts.getByTestId('custom-font-link-url').fill('https://www.cdnfonts.com/halb.font');
+    await fonts.getByTestId('custom-font-link-submit').click();
+    await expect(fonts.getByTestId('custom-font-problem')).toBeVisible();
+    await expect(fonts.getByTestId('custom-fonts-empty')).toBeVisible();
+    await expect.poll(() => deleted).toEqual([901]);
+
+    await fonts.getByTestId('custom-font-link-url').fill('https://www.cdnfonts.com/haus.font');
     await fonts.getByTestId('custom-font-link-submit').click();
     const entry = fonts.getByTestId('custom-font');
     await expect(entry.getByTestId('custom-font-name')).toHaveValue('Haus');
     await expect(entry.getByTestId('custom-font-cut-700')).toContainText('Haus-Bold.woff2');
     await expect(entry.getByTestId('custom-font-cut-600')).toContainText('–');
     await expect(fonts.getByTestId('custom-font-link-url')).toHaveCount(0);
-    expect(uploads).toEqual(['Haus-Regular.woff2', 'Haus-Bold.woff2']);
+    expect(uploads).toEqual(['Haus-Regular.woff2', 'Haus-Regular.woff2', 'Haus-Bold.woff2']);
 });

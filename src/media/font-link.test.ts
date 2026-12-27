@@ -36,6 +36,15 @@ describe('facesOf', () => {
         expect(latinOnly).toBe(true);
     });
 
+    it('reads old stylesheets that name src twice, and other ways to write the Latin range', () => {
+        const old = "@font-face { font-family: Haus; src: url('/a.eot'); src: url('/a.eot?#iefix') format('embedded-opentype'), url('/a.woff2') format('woff2'); }";
+        expect(facesOf(old, BASE).faces[400]?.url).toBe('https://fonts.example.org/a.woff2');
+        for (const range of ['U+0020-00FF', 'U+20-7E, U+A0-FF', 'U+00??']) {
+            expect(facesOf(face('400', '/a.woff2', `unicode-range: ${range};`), BASE)).toMatchObject({ faces: { 400: { family: 'Haus' } }, latinOnly: false });
+        }
+        expect(facesOf(face('400', '/a.woff2', 'unicode-range: U+20-7E;'), BASE).faces).toEqual({});
+    });
+
     it('passes over what is no font file over https', () => {
         expect(facesOf(face('400', 'http://x.example/a.woff') + face('400', 'data:font/woff;base64,AA') + face('400', '/a.eot'), BASE).faces).toEqual({});
     });
@@ -61,15 +70,24 @@ describe('fetchLinkedFont', () => {
         for (const { init } of asked) expect(init).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer' });
     });
 
-    it('fetches one file for several weights once', async () => {
+    it('takes a variable font for every weight and fetches it once', async () => {
         const { asked, fetcher } = server({ [BASE.href]: face('100 900', '/v.woff2'), 'https://fonts.example.org/v.woff2': 'v' });
-        expect(Object.keys((await fetchLinkedFont(BASE.href, fetcher)).files)).toEqual(['400']);
+        const { files } = await fetchLinkedFont(BASE.href, fetcher);
+        expect(Object.keys(files)).toEqual(['400', '600', '700']);
+        expect(files[700]).toBe(files[400]);
         expect(asked).toHaveLength(2);
     });
 
     it('takes a font file as it is', async () => {
         const { fetcher } = server({ 'https://x.example/Haus-Regular.woff2': 'x' });
         expect(await fetchLinkedFont('https://x.example/Haus-Regular.woff2', fetcher)).toMatchObject({ name: 'Haus-Regular.woff2', latinOnly: false });
+    });
+
+    it('says so in its own words when a download breaks off, and takes a name that is no UTF-8', async () => {
+        const broken = () => Promise.resolve({ ok: true, headers: new Headers(), arrayBuffer: () => Promise.reject(new DOMException('signal timed out', 'TimeoutError')) } as unknown as Response);
+        await expect(fetchLinkedFont('https://x.example/a.woff2', broken)).rejects.toThrow('nicht holen');
+        const { fetcher } = server({ 'https://x.example/Gr%E4n.woff2': 'x' });
+        expect((await fetchLinkedFont('https://x.example/Gr%E4n.woff2', fetcher)).name).toBe('Gr%E4n.woff2');
     });
 
     it('says what is wrong: nothing there, a page without a font, no normal cut, a site that forbids it', async () => {

@@ -23,6 +23,8 @@ const props = defineProps<{
     modelValue: CustomFont[];
     /** Uploads a file (checked before it is sent) and returns where it lies. */
     upload: (file: File) => Promise<FontFile>;
+    /** Takes an uploaded file away again that no font came to hold. */
+    discard: (fileId: number) => Promise<void>;
     /** Where the font is used, one line each; empty when nowhere. */
     usage: (key: string) => Promise<string[]>;
 }>();
@@ -56,23 +58,30 @@ function toggleLink(): void {
 
 /** Fetches the font once and uploads its cuts like picked files; the screens only ever read the church's copy. */
 async function takeLink(): Promise<void> {
-    if (busy.value !== null || !link.value?.trim()) return;
+    if (busy.value !== null || !link.value?.trim() || props.modelValue.length >= MAX) return;
     problem.value = null;
     note.value = null;
     busy.value = 'link';
+    // A variable font is one file for several cuts; it goes up once.
+    const uploaded = new Map<File, FontFile>();
     try {
         const font = await fetchLinkedFont(link.value);
-        const files = { 400: await props.upload(font.files[400]) } as CustomFont['files'];
-        for (const cut of [600, 700] as const) {
+        const files: Partial<CustomFont['files']> = {};
+        for (const cut of CUTS) {
             const file = font.files[cut];
-            if (file) files[cut] = await props.upload(file);
+            if (!file) continue;
+            const stored = uploaded.get(file) ?? (await props.upload(file));
+            uploaded.set(file, stored);
+            files[cut] = stored;
         }
         const name = suggestFontName(font.name);
-        emit('update:modelValue', [...props.modelValue, { key: `${CUSTOM_FONT_PREFIX}${crypto.randomUUID()}`, name, files }]);
+        emit('update:modelValue', [...props.modelValue, { key: `${CUSTOM_FONT_PREFIX}${crypto.randomUUID()}`, name, files: files as CustomFont['files'] }]);
         if (font.latinOnly) note.value = text.link.latinOnly(name);
         link.value = null;
     } catch (e) {
         problem.value = errorText(e);
+        // Half a font does not come into the list, so nothing else would ever delete its files.
+        for (const { fileId } of uploaded.values()) await props.discard(fileId).catch((error: unknown) => console.warn('Schriftdatei nicht gelöscht:', error));
     } finally {
         busy.value = null;
     }
@@ -207,7 +216,7 @@ async function remove(font: CustomFont): Promise<void> {
                 <Icon name="link" /> {{ text.link.add }}
             </button>
         </div>
-        <form v-if="link !== null" class="link" @submit.prevent="takeLink">
+        <form v-if="link !== null && modelValue.length < MAX" class="link" @submit.prevent="takeLink">
             <label class="d-field">
                 <span>{{ text.link.label }}</span>
                 <input
@@ -218,6 +227,7 @@ async function remove(font: CustomFont): Promise<void> {
                     :placeholder="text.link.placeholder"
                     :disabled="busy !== null"
                     data-testid="custom-font-link-url"
+                    @input="problem = null"
                 >
             </label>
             <p class="hint">{{ text.link.hint }}</p>
