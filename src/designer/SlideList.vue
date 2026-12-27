@@ -13,7 +13,7 @@ import { useEditorStore } from './editor-store';
 import EmbedPlaylistDialog from './EmbedPlaylistDialog.vue';
 import Icon from './Icon.vue';
 import SlideImportDialog from './SlideImportDialog.vue';
-import { slideTimeText } from './slide-time';
+import { slideTimeNote } from './slide-time';
 import { useConfirm } from './useConfirm';
 import { useSortable } from './useSortable';
 import { vTip } from './tip';
@@ -37,9 +37,9 @@ function runs(slide: SlideDoc): { seconds: number; longer: boolean } {
     return { seconds, longer: seconds > slide.durationSeconds };
 }
 
-/** Behind the seconds: switched off, or the time the slide is meant for (Plan.md 149 D1). */
+/** Behind the seconds: switched off, over or still to come (Plan.md 149 D1). */
 function note(slide: SlideDoc): string {
-    const text = slide.enabled ? slideTimeText(slide, stage.now, stage.timeZone) : t.editor.slideList.off;
+    const text = slide.enabled ? slideTimeNote(slide, stage.now, stage.timeZone) : t.editor.slideList.off;
     return text ? ` · ${text}` : '';
 }
 
