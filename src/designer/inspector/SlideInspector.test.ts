@@ -51,6 +51,27 @@ describe('the inspector of the slide (Plan.md 79, B2)', () => {
         expect(editor.slide!.enabled).toBe(false);
     });
 
+    it('takes a start and an end, says so folded, and hints at an end that is over or comes first (Plan.md 149 D1)', async () => {
+        const { editor, wrapper } = await setup();
+        const summary = () => wrapper.get('[data-testid="slide-inspector"]').text();
+        const until = wrapper.get<HTMLInputElement>('[data-testid="slide-until"]');
+        await until.setValue('2099-07-04T18:00');
+        await until.trigger('change');
+        expect(editor.slide!.showUntil).toBe('2099-07-04T18:00');
+        expect(summary()).toContain('bis 04.07.2099, 18:00');
+        expect(wrapper.find('[data-testid="slide-time-hint"]').exists()).toBe(false);
+        const from = wrapper.get<HTMLInputElement>('[data-testid="slide-from"]');
+        await from.setValue('2099-08-01T00:00');
+        await from.trigger('change');
+        expect(wrapper.get('[data-testid="slide-time-hint"]').text()).toContain('erscheint die Folie nie');
+        editor.updateSlide({ showFrom: undefined, showUntil: '2020-01-01T00:00' });
+        await flushPromises();
+        expect(summary()).toContain('abgelaufen');
+        await until.setValue('');
+        await until.trigger('change');
+        expect(editor.slide!.showUntil).toBeUndefined();
+    });
+
     it('offers the background as one segment, "Farbe · Verlauf · Bild"', async () => {
         const { wrapper } = await setup();
         const group = wrapper.get('[data-testid="background-kind"]');

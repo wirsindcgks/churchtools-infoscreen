@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 73 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 74 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -768,6 +768,12 @@ export const SlideDoc = v.object({
     name: v.pipe(v.string(), v.maxLength(100)),
     durationSeconds: v.pipe(v.number(), v.minValue(1), v.maxValue(3600)),
     enabled: v.optional(v.boolean(), true),
+    /**
+     * Since 1.74 (Plan.md 149 D1): the church's wall time from which and until which the slide shows, `YYYY-MM-DDTHH:mm` like the
+     * band's `until`. Missing or empty = no limit. Older players do not know them and show the slide all the time.
+     */
+    showFrom: v.optional(v.pipe(v.string(), v.maxLength(40))),
+    showUntil: v.optional(v.pipe(v.string(), v.maxLength(40))),
     background: Background,
     /** Since 1.42 (Plan.md 87 B); the player ignores it. */
     layout: v.optional(SlideLayout),

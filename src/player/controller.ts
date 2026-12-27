@@ -26,6 +26,7 @@ import { checkClock } from './clock';
 import { agendaNeeds, agendaRuleBufferMs, agendaRuleCalendars, appointmentNeeds, appointmentWindow, groupNeeds, mergePosts, peopleAny, peopleNeeds, postNeeds, readPeopleGroups, roomNeeds, sheetsNeeded, type PlayerData } from './data';
 import { createFaultLog } from './faults';
 import { activeOverride, activePlaylistId, type ScheduleContext } from './schedule';
+import { slideShown } from './slide-time';
 import { askServiceWorkerHasPage } from './service-worker';
 import { backoffDelay, INTERVALS, msUntilNightlyReload, withJitter, withTimeout } from './timing';
 import { tp } from '../i18n/player';
@@ -584,7 +585,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 const playlistId = activePlaylistId(loaded.screen, scheduleContext(loaded, now, feed));
                 const playlist = loaded.playlists.find((p) => p.id === playlistId);
                 const shown = new Set(playlist ? shownSlideIds(playlist, loaded.playlists) : []);
-                const calendars = new Set([...agendaNeeds(loaded.slides.filter((s) => shown.has(s.id) && s.enabled)), ...agendaRuleCalendars(loaded.screen)]);
+                const calendars = new Set([...agendaNeeds(loaded.slides.filter((s) => shown.has(s.id) && slideShown(s, now, state.timeZone))), ...agendaRuleCalendars(loaded.screen)]);
                 const due = pollableEvents(
                     feed.events.filter((e) => calendars.has(e.calendarId)),
                     now.getTime() + clockSkewMs,
@@ -607,12 +608,12 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         later(wait, agendaCycle);
     }
 
-    /** The enabled slides of the presentation that runs now. */
+    /** The slides the presentation that runs now shows: switched on and within their time. */
     function shownSlides(loaded: LoadedScreen, now: Date): SlideDoc[] {
         const playlistId = activePlaylistId(loaded.screen, scheduleContext(loaded, now, state.agenda ?? { events: [], positions: {} }));
         const playlist = loaded.playlists.find((p) => p.id === playlistId);
         const shown = new Set(playlist ? shownSlideIds(playlist, loaded.playlists) : []);
-        return loaded.slides.filter((s) => shown.has(s.id) && s.enabled);
+        return loaded.slides.filter((s) => shown.has(s.id) && slideShown(s, now, state.timeZone));
     }
 
     /**

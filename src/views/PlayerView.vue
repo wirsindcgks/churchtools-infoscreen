@@ -22,6 +22,7 @@ import { placeInRotation, useRotation } from '../player/rotation';
 import { activeOverride, activePlaylistId, type ScheduleContext } from '../player/schedule';
 import { keepPlayerStorage, registerPlayerServiceWorker, watchForNewVersion } from '../player/service-worker';
 import { INTERVALS } from '../player/timing';
+import { slideShown } from '../player/slide-time';
 import { fitStage } from '../player/stage';
 import { loadingVars } from '../player/theme';
 import { bandInset, bannerShown } from '../player/banner';
@@ -202,7 +203,7 @@ const slides = computed<SlideDoc[]>(() => {
     const loaded = state?.screen;
     if (!loaded || !playlist.value) return [];
     const byId = new Map(loaded.slides.map((s) => [s.id, s]));
-    return shownSlideIds(playlist.value, loaded.playlists).map((id) => byId.get(id)).filter((s): s is SlideDoc => !!s && s.enabled);
+    return shownSlideIds(playlist.value, loaded.playlists).map((id) => byId.get(id)).filter((s): s is SlideDoc => !!s && slideShown(s, context.now, context.timeZone));
 });
 
 /** The playlist's band (Plan.md 32), until its time is up. */
@@ -376,7 +377,7 @@ watch(
             return;
         }
         if (!slide) return;
-        const place = placeInRotation(slides.value, slide.id);
+        const place = placeInRotation(slides.value, slide.id, new Date(), context.timeZone);
         player.reportPosition({
             ...common,
             slideId: slide.id,

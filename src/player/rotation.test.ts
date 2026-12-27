@@ -19,7 +19,7 @@ function setup(initial: SlideDoc[]) {
         }),
     );
     rotation.scheduleNext();
-    return { rotation, pages };
+    return { rotation, pages, slides };
 }
 
 describe('useRotation – what a progress bar counts from (Plan.md 86)', () => {
@@ -164,5 +164,43 @@ describe('useRotation – a minimum time after paging (Plan.md 127 A)', () => {
         expect(rotation.current.value?.id).toBe('a');
         vi.advanceTimersByTime(1_000);
         expect(rotation.current.value?.id).toBe('b');
+    });
+});
+
+describe('useRotation – a slide leaves while it is on show (Plan.md 149, D1)', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => makeSlide({ id, durationSeconds: 5 })) as [SlideDoc, SlideDoc, SlideDoc, SlideDoc];
+
+    it('goes on with the next one, not from the beginning', async () => {
+        const { rotation, slides } = setup([a, b, c, d]);
+        rotation.step(2);
+        slides.value = [a, b, d];
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('d');
+        vi.advanceTimersByTime(5000);
+        expect(rotation.current.value?.id).toBe('a');
+    });
+
+    it('begins again after the last one', async () => {
+        const { rotation, slides } = setup([a, b, c]);
+        rotation.step(2);
+        slides.value = [a, b];
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('a');
+    });
+
+    it('shows nothing once none is left, and starts with the first one that comes', async () => {
+        const { rotation, slides } = setup([a, b]);
+        rotation.step(1);
+        slides.value = [];
+        await nextTick();
+        expect(rotation.current.value).toBeNull();
+        slides.value = [c, d];
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('c');
+        vi.advanceTimersByTime(5000);
+        expect(rotation.current.value?.id).toBe('d');
     });
 });

@@ -48,7 +48,7 @@ const progress = computed(() => {
     // Only by click (Plan.md 124 B) there is no time to show, like in the preview.
     if (!barShown.value || !slide) return null;
     // Counted over what the screen shows: the slides of an embedded presentation in their place (Plan.md 120).
-    const place = placeInRotation(editor.shownSlides, slide.id);
+    const place = placeInRotation(editor.shownSlides, slide.id, stage.now, stage.timeZone);
     return { textColor: progressTextColor(slide.background), seconds: slideSeconds(slide, stage.pages ?? {}), number: place.number, total: place.number ? place.total : 0 };
 });
 // The same on the stage: with the presentation's bar on the slide, the blocks leave theirs out (Plan.md 109).

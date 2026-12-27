@@ -256,6 +256,15 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(73);
     });
 
+    it('reads the time of a slide as it is written (schema 1.74, Plan.md 149): optional, old slides stay without', () => {
+        const slide = readSlide({ ...makeSlide(), showFrom: '2026-12-24T18:00', showUntil: '2026-12-26T23:59' }).doc;
+        expect(slide).toMatchObject({ showFrom: '2026-12-24T18:00', showUntil: '2026-12-26T23:59' });
+        const old = readSlide(makeSlide()).doc;
+        expect(old.showFrom).toBeUndefined();
+        expect(old.showUntil).toBeUndefined();
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(74);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;
