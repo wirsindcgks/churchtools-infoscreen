@@ -4,7 +4,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 
 ## Auf einen Blick
 
-**Stand 2026-12-27.** Veröffentlicht sind `v0.1.0` bis `v0.81.0`; was jede Version brachte, steht im [`CHANGELOG.md`](CHANGELOG.md); das Modul läuft im echten ChurchTools der Testinstanz. **Auf der Produktivinstanz ist es seit dem 2026-10-05 installiert** (der erste Versuch scheiterte am Kürzel, Befunde.md G52); **dort läuft `v0.81.0` (seit dem 2026-12-23; davor `v0.80.0`, `v0.79.0`, `v0.78.1`, `v0.78.0`, `v0.77.1`, `v0.77.0`, `v0.76.2`, `v0.76.1`, `v0.75.1`, `v0.75.0`, `v0.74.1`, `v0.74.0`, `v0.73.1`, `v0.72.0`, `v0.71.0`, `v0.70.3`, `v0.70.2`, `v0.70.1`, `v0.69.0`, `v0.68.0`, `v0.67.0`, `v0.66.0`, `v0.65.1`, `v0.65.0`, `v0.64.1`, `v0.64.0`, `v0.63.0`, `v0.62.1`, `v0.62.0`, `v0.58.0`, `v0.52.0`, `v0.49.0`, `v0.48.2`, `v0.48.1`, `v0.48.0`, `v0.46.1`, `v0.45.1`, `v0.45.0`, `v0.43.0`, `v0.41.0`, `v0.39.0`, `v0.38.0`, `v0.36.0`, `v0.35.0`, `v0.33.0` und `v0.31.0`), beide Screens „online“. Der erste Nutzer von außen ist über `v0.22.0` informiert (2026-10-15). Der Gerätetest P4 ist bestanden (2026-10-14), der Feature-Stopp ist aufgehoben.** Die Fernseher melden sich über ihre Adresse selbst an (Weg B, Abschnitt D). Das Repository ist seit dem 2026-09-25 öffentlich.
+**Stand 2026-12-27.** Veröffentlicht sind `v0.1.0` bis `v0.82.0`; was jede Version brachte, steht im [`CHANGELOG.md`](CHANGELOG.md); das Modul läuft im echten ChurchTools der Testinstanz. **Auf der Produktivinstanz ist es seit dem 2026-10-05 installiert** (der erste Versuch scheiterte am Kürzel, Befunde.md G52); **dort läuft `v0.82.0` (seit dem 2026-12-27; davor `v0.81.0`, `v0.80.0`, `v0.79.0`, `v0.78.1`, `v0.78.0`, `v0.77.1`, `v0.77.0`, `v0.76.2`, `v0.76.1`, `v0.75.1`, `v0.75.0`, `v0.74.1`, `v0.74.0`, `v0.73.1`, `v0.72.0`, `v0.71.0`, `v0.70.3`, `v0.70.2`, `v0.70.1`, `v0.69.0`, `v0.68.0`, `v0.67.0`, `v0.66.0`, `v0.65.1`, `v0.65.0`, `v0.64.1`, `v0.64.0`, `v0.63.0`, `v0.62.1`, `v0.62.0`, `v0.58.0`, `v0.52.0`, `v0.49.0`, `v0.48.2`, `v0.48.1`, `v0.48.0`, `v0.46.1`, `v0.45.1`, `v0.45.0`, `v0.43.0`, `v0.41.0`, `v0.39.0`, `v0.38.0`, `v0.36.0`, `v0.35.0`, `v0.33.0` und `v0.31.0`), beide Screens „online“. Der erste Nutzer von außen ist über `v0.22.0` informiert (2026-10-15). Der Gerätetest P4 ist bestanden (2026-10-14), der Feature-Stopp ist aufgehoben.** Die Fernseher melden sich über ihre Adresse selbst an (Weg B, Abschnitt D). Das Repository ist seit dem 2026-09-25 öffentlich.
 
 **Dieser Abschnitt ist die vollständige Liste dessen, was offen ist.** Wer wissen will, was als Nächstes kommt, liest ihn und sonst nichts. Erledigtes steht mit seiner Nummer in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md) und wird nur nachgeschlagen, wenn jemand die Begründung einer alten Entscheidung braucht.
 
@@ -38,7 +38,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 22. **Zeitregeln über Mitternacht** (Archiv Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
 23. **Texte in Plugin und Anleitungen gekürzt** (Archiv Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen veröffentlicht mit `v0.78.1`. Offen: Durchsicht des Nutzers.
 24. **Handyseite: weniger Anfragen** (Archiv Punkt 148) – veröffentlicht mit `v0.80.0`, vorher auf der Testinstanz getestet (Nutzer, 2026-12-23): rund 20 statt sieben Handys im selben WLAN, Vorrang für steuernde Geräte, Liedtext bei den Kacheln auf Tablet und Computer. Offen: nach dem Release am Fernseher und mit vielen Handys zugleich.
-25. **Aus der Analyse** (Punkt 149) – die Befunde aus [`docs/analyse.md`](docs/analyse.md); alles außer „Später“ gebaut am 2026-12-27, **unveröffentlicht**. Offen: das Release, danach am Fernseher ansehen (Folie mit Anfang und Ende, Hinweise auf der Kachel zu Uhr und Bausteinen).
+25. **Aus der Analyse** (Archiv Punkt 149) – die Befunde aus [`docs/analyse.md`](docs/analyse.md), veröffentlicht mit `v0.82.0`. Offen: am Fernseher ansehen (Folie mit Anfang und Ende, Hinweise auf der Kachel zu Uhr und Bausteinen); TypeScript 7 (T4; die übrigen Updates sind seit dem 2026-12-27 drin); alte lokale Zweige durchsehen (T8). Später: letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -564,18 +564,6 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - **Live-Agenda bleibt unabhängig:** Wer sie weiterschaltet, regelt ChurchTools über den Dienst am Termin (`allowControlLiveAgenda`, G83); wir lesen sie nur.
       - **Warum geparkt:** Die Ankündigungen sind ein Punkt im Ablauf, den die Leitung über die Live-Agenda schaltet; während des Gottesdienstes läuft per Terminregel die Gottesdienst-Präsentation, und ein Agendapunkt holt keine andere Präsentation auf den Bildschirm. Folien zum Klicken gibt es für die Leitung also nicht – die eigentliche Lücke wäre „Agendapunkt holt Präsentation“ (unter „Ideen, nicht gewählt“). Ohne Bau geht es schon heute: die Leitungsgruppe zusätzlich als Bandgruppe wählen (dann sieht sie auch Liedteile und „Probe starten“).
 
-149. **Aus der Analyse** *(2026-12-23, [`docs/analyse.md`](docs/analyse.md) mit Belegen; Nutzer: „Den Rest mitnehmen“)*. Kürzel wie im Bericht. **Gebaut am 2026-12-27, unveröffentlicht.**
-    - **Ältere Fernseher (B1) – entschieden (Nutzer, 2026-12-23):** Empfohlen werden Mini-PC oder Raspberry Pi; Einrichtungsanleitung und README sagen es und nennen Chrome 111 als Mindeststand. Kein Umbau für alte Fernseh-Browser.
-    - **Uhr des Geräts (C3, PR 516):** Die Kachel sagt, wenn sie falsch geht.
-    - **Fehler in einem Baustein (C6, PR 517):** Der Rest der Folie bleibt stehen, die Kachel nennt Folie und Baustein. Der Player versucht es jede Minute neu.
-    - **Kleine Korrekturen (PR 518):** Der jüngste Datenabruf gewinnt (C4); der Editor nennt Folien mit nicht lesbaren Bausteinen (C5); „Folie ist zu voll“ mit Namen statt Kennung (B4); Schriften nur von der eigenen Instanz (C8). Hinnehmbar: Eine Schrift mit fremder Adresse verschwindet beim nächsten Speichern der Seite „Design“ ohne Meldung.
-    - **Zeitraum je Folie (D1, PR 519 und 520):** „Zeigen ab“ und „Zeigen bis“, Schema 1.74, Ortszeit der Gemeinde. Wie beim Band gilt die Uhr des Geräts, auch unbestätigt. Bekannte Grenze: Laufen bei „per Klick“ alle Folien ab, behält die Handyseite die letzte Liste.
-    - **Tests bei jedem PR (T1, PR 521):** fünf feste Abläufe, keine Pflichtprüfung. Der Klicktest bleibt auch in Kurzform nächtlich, damit ein Zufallsfund keine fremde Änderung aufhält.
-    - **Werkzeuge (T3, T5 bis T7):** Hinweise auf Updates monatlich, Node-Version in `.nvmrc`, CI einmal je Stand, Abhängigkeiten bereinigt.
-    - **Dokumente (T2):** `AGENTS.md` auf dem heutigen Stand, zwölf veröffentlichte Punkte im Archiv. `Befunde.md` und das Archiv bleiben, weil der Code auf ihre Nummern verweist.
-    - **Offen:** nach dem Release am Fernseher ansehen; kleine Updates und TypeScript 7 (T4); alte lokale Zweige durchsehen (T8).
-    - **Später:** letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
-
 ### Verzeichnis der erledigten Punkte
 
 Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der ersten Liste (Fixtures, Testinstanz, Entwicklungsumgebung, Phasen 1 bis 3) stehen dort davor.
@@ -718,6 +706,7 @@ Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der
 | 146 | Hinweis, wenn „Rechte aktualisieren“ nötig ist: Karte unten rechts für Administratoren, „Später“ bis Mitternacht |
 | 147 | Veröffentlichen ohne Verlust: Änderungen während des Schreibens bleiben als Entwurf erhalten |
 | 150 | Einstellungen: alle Unterseiten gleich aufgebaut (`SettingsCard`), „Musiker“ in drei Karten, rote Hinweise im Dunkelmodus lesbar |
+| 149 | Aus der Analyse: Folien mit Anfang und Ende (Schema 1.74), Hinweise auf falsche Uhr und Fehler im Baustein, feste Abläufe bei jedem PR |
 
 ## Quellen
 

@@ -1458,3 +1458,15 @@ In ungefährer Reihenfolge des Nutzens:
     - **Verworfen:** nur seltener fragen (für 20 Handys bräuchte es rund 7 Sekunden Abstand, zu träge zum Mitspielen); Handys teilen sich die Antworten (ginge nur mit eigenem Server).
     - **Nicht gedeckt:** Ohne freigegebenen Bildschirm bleibt es bei zwei Abfragen (48). Die Anleitung empfiehlt dann, den Bühnenmonitor freizugeben.
     - **Tests:** Anfragen je Minute zählen wie oben und als Grenze festhalten; `429`; verdeckt; Bildschirm ohne die neuen Felder; Tipp, den der Bildschirm noch nicht bestätigt hat. Danach mit mehreren Handys auf der Testinstanz.
+
+149. **Aus der Analyse** *(2026-12-23, [`docs/analyse.md`](analyse.md) mit Belegen; Nutzer: „Den Rest mitnehmen“)*. Kürzel wie im Bericht. **Veröffentlicht mit `v0.82.0`.**
+    - **Ältere Fernseher (B1) – entschieden (Nutzer, 2026-12-23):** Empfohlen werden Mini-PC oder Raspberry Pi; Einrichtungsanleitung und README sagen es und nennen Chrome 111 als Mindeststand. Kein Umbau für alte Fernseh-Browser.
+    - **Uhr des Geräts (C3, PR 516):** Die Kachel sagt, wenn sie falsch geht.
+    - **Fehler in einem Baustein (C6, PR 517):** Der Rest der Folie bleibt stehen, die Kachel nennt Folie und Baustein. Der Player versucht es jede Minute neu.
+    - **Kleine Korrekturen (PR 518):** Der jüngste Datenabruf gewinnt (C4); der Editor nennt Folien mit nicht lesbaren Bausteinen (C5); „Folie ist zu voll“ mit Namen statt Kennung (B4); Schriften nur von der eigenen Instanz (C8). Hinnehmbar: Eine Schrift mit fremder Adresse verschwindet beim nächsten Speichern der Seite „Design“ ohne Meldung.
+    - **Zeitraum je Folie (D1, PR 519 und 520):** „Zeigen ab“ und „Zeigen bis“, Schema 1.74, Ortszeit der Gemeinde. Wie beim Band gilt die Uhr des Geräts, auch unbestätigt. Bekannte Grenze: Laufen bei „per Klick“ alle Folien ab, behält die Handyseite die letzte Liste.
+    - **Tests bei jedem PR (T1, PR 521):** fünf feste Abläufe, keine Pflichtprüfung. Der Klicktest bleibt auch in Kurzform nächtlich, damit ein Zufallsfund keine fremde Änderung aufhält.
+    - **Werkzeuge (T3, T5 bis T7):** Hinweise auf Updates monatlich, Node-Version in `.nvmrc`, CI einmal je Stand, Abhängigkeiten bereinigt.
+    - **Dokumente (T2):** `AGENTS.md` auf dem heutigen Stand, zwölf veröffentlichte Punkte im Archiv. `Befunde.md` und das Archiv bleiben, weil der Code auf ihre Nummern verweist.
+    - **Offen:** nach dem Release am Fernseher ansehen; kleine Updates und TypeScript 7 (T4); alte lokale Zweige durchsehen (T8).
+    - **Später:** letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).

@@ -28,8 +28,8 @@ describe('calendar colours on badge and date tile', () => {
     it('frames the badge in the colour itself, the name keeps the text colour (Plan.md 79)', () => {
         const wrapper = withContext(CalendarBadge, { name: 'Gottesdienst', color: 'black' });
         const style = wrapper.find('.badge').attributes('style');
-        expect(style).toContain('border-color: color-mix(in srgb, black 60%, transparent)');
-        expect(style).toContain('color-mix(in srgb, black 14%, transparent)');
+        expect(style).toContain('border-color: color-mix(in srgb, black 60%, transparent 40%)');
+        expect(style).toContain('color-mix(in srgb, black 14%, transparent 86%)');
         expect(style).not.toMatch(/(^|;)\s*color:/);
         expect(wrapper.find('.dot').exists()).toBe(false);
         expect(wrapper.find('.name').text()).toBe('Gottesdienst');
@@ -37,7 +37,7 @@ describe('calendar colours on badge and date tile', () => {
 
     it('tints the date tile with the colour itself, also when ChurchTools sends a name', () => {
         const tile = withContext(DateTile, { start: new Date('2026-10-04T08:00:00Z'), timeZone: 'Europe/Berlin', color: 'black' }).find('.tile');
-        expect(tile.attributes('style')).toContain('color-mix(in srgb, black 28%, transparent)');
+        expect(tile.attributes('style')).toContain('color-mix(in srgb, black 28%, transparent 72%)');
         expect(tile.attributes('style')).not.toContain('rgba');
     });
 });
