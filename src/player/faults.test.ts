@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, reactive } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeSlide, textBlock } from '../model/testing';
+import { makeSlide, makeTemplate, templateBlock, textBlock } from '../model/testing';
 import type { Block, SlideDoc } from '../model/schema';
 import { provideStageContext, type StageContext } from './context';
-import { createFaultLog } from './faults';
+import { createFaultLog, FAULT_AGE_MS, FAULT_RETRY_MS } from './faults';
 import SlideView from './SlideView.vue';
 
 const clock = { id: 'c', type: 'clock', x: 0, y: 0, width: 400, height: 100, format: 'time', style: { fontFamily: 'sans', fontSize: 40, fontWeight: 400, color: '#fff', align: 'left' } } as Block;
@@ -33,8 +33,12 @@ describe('a block that fails while it is drawn (Plan.md 149)', () => {
     beforeEach(() => {
         logged = vi.spyOn(console, 'error').mockImplementation(() => {});
         vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.useFakeTimers();
     });
-    afterEach(() => vi.restoreAllMocks());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
 
     const slide = makeSlide({ name: 'Sonntag', blocks: [textBlock('a', 'Davor'), clock, textBlock('b', 'Danach')] });
 
@@ -53,7 +57,31 @@ describe('a block that fails while it is drawn (Plan.md 149)', () => {
         context.timeZone = 'Europe/Berlin';
         await nextTick();
         expect(wrapper.text()).toContain('10:00');
+        // The slide stays on show: the next retry finds it healed.
+        await vi.advanceTimersByTimeAsync(FAULT_RETRY_MS);
+        expect(faults.list()).toEqual([]);
+        expect(wrapper.text()).toContain('10:00');
         wrapper.unmount();
+    });
+
+    it('stays noted while it fails, however long the slide is on show, and the retries end with the slide', async () => {
+        const faults = createFaultLog();
+        const { wrapper } = stage(slide, { faults, timeZone: 'Kein/Ort' });
+        await vi.advanceTimersByTimeAsync(FAULT_AGE_MS + 3 * FAULT_RETRY_MS);
+        expect(faults.list()).toHaveLength(1);
+        expect(logged).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+        expect(vi.getTimerCount()).toBe(0);
+        await vi.advanceTimersByTimeAsync(FAULT_AGE_MS + 1);
+        expect(faults.list()).toEqual([]);
+    });
+
+    it('is noted for a block inside a template, too', () => {
+        const faults = createFaultLog();
+        const template = makeTemplate({ blocks: [clock as never] });
+        const templated = makeSlide({ name: 'Mit Vorlage', blocks: [templateBlock('v', template.id)] });
+        stage(templated, { faults, timeZone: 'Kein/Ort', templates: new Map([[template.id, template]]) }).wrapper.unmount();
+        expect(faults.list()).toEqual([{ slide: 'Mit Vorlage', block: 'clock' }]);
     });
 
     it('is forgotten when the slide comes on show again without failing', () => {

@@ -338,8 +338,6 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         await data.assertSignedIn();
         const screen = await data.loadScreen(slug);
         if (screen.issues.length) console.warn('Beim Lesen übersprungen:', screen.issues);
-        // New content is drawn afresh: what still fails is noted again, before the sign of life that follows.
-        if (configVersion(screen) !== configVersion(state.screen)) faults.clear();
         state.screen = screen;
         // The screen is there: show it, even if the calendar data fails afterwards –
         // a black TV with "Lade …" helps nobody (seen on the test instance, 2026-09-24).
