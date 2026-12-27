@@ -109,9 +109,18 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 | `npm run typecheck` | TypeScript, auch in `.vue`-Dateien | nein |
 | `npm run build` | Release-Bündel plus `scripts/check-dist.js`: ein JS-Bündel, kein Inline-Skript, keine Instanz-URL, keine fremde Schriftquelle, Lizenztexte der Schriften, kein Demo-Code | nein |
 | `npm run smoke` | e2e-Tests (Playwright) in **Chromium und WebKit** | **ja** – über die `.env` |
+| `npm run flows` | Feste Abläufe: die Wege, die nie brechen dürfen (rund 10 Sekunden) | nein |
 | `npm run crawl` | Klicktest: klickt sich ohne festen Weg durch alle Bereiche | nein |
 
-Das CI auf GitHub führt die ersten vier bei jedem Push aus, den Klicktest jede Nacht; die e2e-Tests laufen nur lokal.
+Das CI auf GitHub führt die ersten vier und die festen Abläufe bei jedem Push aus, den Klicktest jede Nacht; die e2e-Tests
+laufen nur lokal.
+
+### Feste Abläufe
+
+`npm run flows` geht in der erfundenen Gemeinde des Klicktests fünf Wege: Präsentation anlegen und veröffentlichen, Entwurf
+erst nach dem Veröffentlichen auf dem Bildschirm, abgelaufene Folie, Neustart ohne ChurchTools, fehlerhafter Baustein. Die
+Liste bleibt kurz: Hierher gehört nur, was einen Bildschirm oder eine Präsentation unbrauchbar machen würde; alles Feinere
+ist ein Unit-Test. Der Job `flows` ist keine Pflichtprüfung. Ist er rot, vor dem Mergen den Grund ansehen.
 
 ### Klicktest
 
