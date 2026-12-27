@@ -40,7 +40,7 @@ jobs:
         with:
           name: release
           path: |
-            releases/churchtools-infoscreen-${{ github.ref_name }}.zip
+            releases/infoscreen-designer-${{ github.ref_name }}.zip
             releases/release-notes.md
           if-no-files-found: error
           retention-days: 1
@@ -59,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME"
-          "churchtools-infoscreen-${GITHUB_REF_NAME}.zip"
+          "infoscreen-designer-${GITHUB_REF_NAME}.zip"
           --repo "$GITHUB_REPOSITORY"
           --title "Infoscreen Designer ${GITHUB_REF_NAME#v}"
           --notes-file release-notes.md

@@ -47,7 +47,7 @@ flowchart LR
 
 ## 1. Extension installieren
 
-1. Das neueste `churchtools-infoscreen-vX.Y.Z.zip` von der
+1. Das neueste `infoscreen-designer-vX.Y.Z.zip` von der
    [Release-Seite](https://github.com/wirsindcgks/churchtools-infoscreen/releases) herunterladen. **Nicht entpacken.**
 2. In ChurchTools die Extension-Verwaltung öffnen: `https://<eure-instanz>.church.tools/custom/modules/overview`.
 3. **„Erweiterung hinzufügen"** und ausfüllen:
@@ -55,7 +55,7 @@ flowchart LR
    | Feld | Eintrag |
    | --- | --- |
    | Name | `Infoscreen Designer` |
-   | Kürzel | **exakt** `infoscreen-designer` – mit Bindestrich, alles klein |
+   | Kürzel | **exakt** `infoscreen-designer` – mit Bindestrich, alles klein, wie der Anfang des ZIP-Namens |
    | Beschreibung | frei, etwa `Gestaltung und Ausspielung der Infoscreens` (Pflichtfeld) |
    | Im Menü anzeigen | Haken lassen |
    | ZIP-Datei | das heruntergeladene ZIP |
