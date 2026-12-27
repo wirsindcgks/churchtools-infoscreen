@@ -191,6 +191,20 @@ describe('useRotation – a slide leaves while it is on show (Plan.md 149, D1)',
         expect(rotation.current.value?.id).toBe('a');
     });
 
+    it('begins another playlist from the beginning, even where both share a slide', async () => {
+        const { rotation, slides } = setup([a, b]);
+        slides.value = [c, d, b];
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('c');
+    });
+
+    it('stays on the slide it shows where another playlist has it too', async () => {
+        const { rotation, slides } = setup([a, b]);
+        slides.value = [c, d, a];
+        await nextTick();
+        expect(rotation.current.value?.id).toBe('a');
+    });
+
     it('shows nothing once none is left, and starts with the first one that comes', async () => {
         const { rotation, slides } = setup([a, b]);
         rotation.step(1);
