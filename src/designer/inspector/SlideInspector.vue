@@ -11,6 +11,7 @@ import { bannerShown } from '../../player/banner';
 import { useStageContext } from '../../player/context';
 import { sizedImageUrl } from '../../player/format';
 import { slideSeconds } from '../../player/paging';
+import { slidePhase } from '../../player/slide-time';
 import { useEditorStore } from '../editor-store';
 import { fillOfKind } from '../fill-kind';
 import FillEditor from '../FillEditor.vue';
@@ -18,8 +19,10 @@ import { useGeneralHelp } from '../help/register';
 import Icon from '../Icon.vue';
 import InspectorDivider from '../InspectorDivider.vue';
 import InspectorSection from '../InspectorSection.vue';
+import { slideTimeText } from '../slide-time';
 import { useInspectorContext } from './context';
 import { useEdit } from './edit';
+import DateTimeField from './fields/DateTimeField.vue';
 import MediaField from './fields/MediaField.vue';
 import NumberField from './fields/NumberField.vue';
 import SegmentField from './fields/SegmentField.vue';
@@ -135,14 +138,22 @@ const progressPlacementOptions = [
     { value: 'inset', label: t.inspector.progressPlacements.inset },
     { value: 'edge', label: t.inspector.progressPlacements.edge },
 ];
+/** The time the slide is meant for (Plan.md 149 D1), and what is wrong with it. */
+const timeText = computed(() => (slide.value ? slideTimeText(slide.value, stage.now, stage.timeZone) : null));
+const timeHint = computed(() => {
+    const { showFrom, showUntil } = slide.value ?? {};
+    if (showFrom && showUntil && showUntil <= showFrom) return t.inspector.slideEndFirst;
+    return slide.value && slidePhase(slide.value, stage.now, stage.timeZone) === 'over' ? t.inspector.slideOverHint : '';
+});
 /** The folded "Folie" (Plan.md 132 B): how long it stands, and whether it is left out. */
 const slideSummary = computed(() =>
-    slide.value ? [`${slide.value.durationSeconds} ${t.inspector.unitSeconds}`, ...(slide.value.enabled ? [] : [t.inspector.hiddenShort])].join(' · ') : '',
+    slide.value ? [`${slide.value.durationSeconds} ${t.inspector.unitSeconds}`, ...(slide.value.enabled ? [timeText.value].filter((x) => x !== null) : [t.inspector.hiddenShort])].join(' · ') : '',
 );
 const slideHelp = {
     items: [
         { term: t.inspector.displaySeconds, text: t.inspector.displaySecondsInfo },
         { term: t.inspector.enabled, text: t.inspector.enabledInfo },
+        { term: `${t.inspector.showFrom} · ${t.inspector.showUntil}`, text: t.inspector.showTimeInfo },
     ],
 };
 /** The bar in the folded summary of "Präsentation" (Plan.md 132 A): only while it is on, with its form and placement. */
@@ -216,6 +227,11 @@ const backgroundColors = computed(() => {
                 @update:model-value="editor.updateSlide({ durationSeconds: $event })"
             />
             <ToggleField :model-value="slide.enabled" :label="t.inspector.enabled" testid="slide-enabled" @update:model-value="editor.updateSlide({ enabled: $event })" />
+            <DateTimeField :model-value="slide.showFrom" :label="t.inspector.showFrom" testid="slide-from" @update:model-value="editor.updateSlide({ showFrom: $event })" />
+            <DateTimeField :model-value="slide.showUntil" :label="t.inspector.showUntil" testid="slide-until" @update:model-value="editor.updateSlide({ showUntil: $event })" />
+            <p v-if="timeHint" class="hint" data-testid="slide-time-hint">
+                {{ timeHint }}
+            </p>
             <p v-if="clickOnly" class="hint" data-testid="duration-click-hint">
                 {{ t.inspector.advanceNoDuration }}
             </p>

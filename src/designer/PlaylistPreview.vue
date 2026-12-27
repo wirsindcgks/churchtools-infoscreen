@@ -11,6 +11,7 @@ import { bandInset, bannerShown } from '../player/banner';
 import BannerView from '../player/BannerView.vue';
 import { provideStageContext, themeOf, useStageContext, type StageContext } from '../player/context';
 import { useRotation } from '../player/rotation';
+import { slideShown } from '../player/slide-time';
 import { fontStack } from '../player/fonts';
 import { progressTextColor } from '../player/progress-color';
 import ProgressBar from '../player/ProgressBar.vue';
@@ -100,8 +101,8 @@ const context = reactive<StageContext>({
 });
 provideStageContext(context);
 
-/** Only what the TV shows: switched-off slides are left out, as there. */
-const shown = computed(() => props.slides.filter((s) => s.enabled));
+/** Only what the TV shows: slides switched off or not within their time are left out, as there. */
+const shown = computed(() => props.slides.filter((s) => slideShown(s, context.now, context.timeZone)));
 const rotation = useRotation(shown, () => context.pages ?? {});
 const { current, index, startedAt, heldAt } = rotation;
 watch(holding, (value) => rotation.setPaused(value), { immediate: true });

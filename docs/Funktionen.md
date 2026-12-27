@@ -184,6 +184,9 @@ Präsentation, nicht der Person: Wer sie als Nächstes öffnet, arbeitet daran w
 
 **Ist ein Baustein beschädigt,** sagt es der Editor beim Öffnen und nennt die Folie. Legt den Baustein dann neu an.
 
+**Folien mit Anfang und Ende:** Unter **Folie → „Zeigen ab“ und „Zeigen bis“** legt ihr fest, wann eine Folie läuft. Die
+Einladung zum Sommerfest verschwindet dann von selbst; in der Folienleiste steht sie blass als „abgelaufen“.
+
 **Entfernte Folien** werden beim Veröffentlichen gelöscht, wenn keine andere Präsentation und kein Entwurf sie enthält; eben
 erst gespeicherte bei einem späteren Veröffentlichen. Solange der Editor offen ist, holt „Rückgängig“ sie zurück.
 

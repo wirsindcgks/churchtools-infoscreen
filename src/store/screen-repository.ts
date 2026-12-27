@@ -826,8 +826,9 @@ export class ScreenRepository {
      * Every screen with what the start page shows of it: the first slide the
      * TV would show and how many there are. Reads each category once, however
      * many screens there are – `loadScreen` per screen would read them all again.
+     * `shows`: whether a screen shows a slide now – the caller knows the time and its zone (Plan.md 149 D1).
      */
-    async listScreenOverviews(): Promise<ScreenOverview[]> {
+    async listScreenOverviews(shows: (slide: SlideDoc) => boolean = (s) => s.enabled): Promise<ScreenOverview[]> {
         const running = await this.readRunningScreens();
         const screens = running.screens.map((s) => s.doc).sort((a, b) => a.name.localeCompare(b.name, LOCALE));
         if (!screens.length) return [];
@@ -853,7 +854,7 @@ export class ScreenRepository {
                 own[id] = {
                     id,
                     name: withPlaylistDefaults(playlist, screens).name,
-                    firstSlide: shown.find((s) => s.enabled) ?? shown[0] ?? null,
+                    firstSlide: shown.find(shows) ?? shown[0] ?? null,
                     slideCount: shown.length,
                     editedAt: shownStand(playlist, all, shown),
                 };
@@ -1153,7 +1154,7 @@ export class ScreenRepository {
     }
 
     /** Every playlist with what the playlists page shows of it, sorted by name. */
-    async listPlaylists(): Promise<PlaylistOverview[]> {
+    async listPlaylists(shows: (slide: SlideDoc) => boolean = (s) => s.enabled): Promise<PlaylistOverview[]> {
         const running = await this.readRunningScreens();
         const screens = running.screens.map((s) => s.doc);
         const slides = new Map((await this.readSlides()).docs.map((s) => [s.doc.id, s.doc]));
@@ -1163,7 +1164,7 @@ export class ScreenRepository {
             const editedAt = playlistStand(doc, own) ?? '';
             return {
                 playlist: withPlaylistDefaults(doc, screens),
-                firstSlide: own.find((s) => s.enabled) ?? own[0] ?? null,
+                firstSlide: own.find(shows) ?? own[0] ?? null,
                 slideCount: own.length,
                 media: [] as MediaDoc[],
                 screens: screensShowing(doc.id, screens),

@@ -27,6 +27,7 @@ import ScheduleDialog from '../designer/ScheduleDialog.vue';
 import ScreenSettingsDialog from '../designer/ScreenSettingsDialog.vue';
 import { blockCalendarIds, type ScreenDoc, type TemplateDoc, type ThemeDoc } from '../model/schema';
 import { agendaNeeds, groupNeeds, peopleNeeds, postNeeds, roomNeeds, sheetsNeeded } from '../player/data';
+import { slideShown } from '../player/slide-time';
 import { ruleCalendarIds, runningNow } from '../designer/running';
 import { screenCounts, setScreenCounts } from '../designer/section-counts';
 import { stageAccess } from '../designer/stage-access';
@@ -157,7 +158,7 @@ useTemplatesIn(context, templates);
 async function refresh(): Promise<void> {
     if (!repository.value) return;
     const [list, stored, storedTemplates] = await Promise.all([
-        repository.value.listScreenOverviews(),
+        repository.value.listScreenOverviews((slide) => slideShown(slide, new Date(), context.timeZone)),
         // The tiles show the theme; without it they show the defaults.
         repository.value.loadTheme().catch(() => null),
         repository.value.listTemplates().catch(() => []),

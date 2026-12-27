@@ -5,6 +5,7 @@ import { t } from '../i18n/designer';
 import type { SlideDoc } from '../model/schema';
 import { useStageContext } from '../player/context';
 import { slideSeconds } from '../player/paging';
+import { slideShown } from '../player/slide-time';
 import SlideView from '../player/SlideView.vue';
 import StageView from '../player/StageView.vue';
 import { fitStage } from '../player/stage';
@@ -12,6 +13,7 @@ import { useEditorStore } from './editor-store';
 import EmbedPlaylistDialog from './EmbedPlaylistDialog.vue';
 import Icon from './Icon.vue';
 import SlideImportDialog from './SlideImportDialog.vue';
+import { slideTimeText } from './slide-time';
 import { useConfirm } from './useConfirm';
 import { useSortable } from './useSortable';
 import { vTip } from './tip';
@@ -33,6 +35,12 @@ const THUMB_WIDTH = 176;
 function runs(slide: SlideDoc): { seconds: number; longer: boolean } {
     const seconds = slideSeconds(slide, stage.pages ?? {});
     return { seconds, longer: seconds > slide.durationSeconds };
+}
+
+/** Behind the seconds: switched off, or the time the slide is meant for (Plan.md 149 D1). */
+function note(slide: SlideDoc): string {
+    const text = slide.enabled ? slideTimeText(slide, stage.now, stage.timeZone) : t.editor.slideList.off;
+    return text ? ` · ${text}` : '';
 }
 
 /**
@@ -177,7 +185,7 @@ async function remove(id: string, name: string): Promise<void> {
                     v-tip="`${entry.number}. ${entry.slide.name}`"
                     :class="{
                         active: entry.slide.id === editor.slide?.id,
-                        disabled: !entry.slide.enabled,
+                        disabled: !slideShown(entry.slide, stage.now, stage.timeZone),
                     }"
                     :aria-label="`${entry.number}. ${entry.slide.name}`"
                     data-sort-item
@@ -212,7 +220,7 @@ async function remove(id: string, name: string): Promise<void> {
                             :class="{ longer: runs(entry.slide).longer }"
                             data-testid="slide-duration"
                         >
-                            <template v-if="runs(entry.slide).longer">{{ entry.slide.durationSeconds }} → </template>{{ runs(entry.slide).seconds }} s{{ entry.slide.enabled ? '' : t.editor.slideList.off }}
+                            <template v-if="runs(entry.slide).longer">{{ entry.slide.durationSeconds }} → </template>{{ runs(entry.slide).seconds }} s{{ note(entry.slide) }}
                         </span>
                     </div>
                     <div v-if="!sheet && entry.slide.id === editor.slide?.id" class="actions" @click.stop>

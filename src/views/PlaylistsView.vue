@@ -23,6 +23,7 @@ import { usePreview, useTemplatesIn } from '../designer/usePreview';
 import { expandTemplates } from '../model/templates';
 import { blockCalendarIds, type TemplateDoc, type ThemeDoc } from '../model/schema';
 import { agendaNeeds, groupNeeds, peopleNeeds, postNeeds, roomNeeds, sheetsNeeded } from '../player/data';
+import { slideShown } from '../player/slide-time';
 import { getRepository } from '../store/backend';
 import type { PlaylistOverview, ScreenRepository } from '../store/screen-repository';
 import { t } from '../i18n/designer';
@@ -95,7 +96,7 @@ useTemplatesIn(context, templates);
 async function refresh(): Promise<void> {
     if (!repository.value) return;
     const [list, stored, storedTemplates, drafted] = await Promise.all([
-        repository.value.listPlaylists(),
+        repository.value.listPlaylists((slide) => slideShown(slide, new Date(), context.timeZone)),
         // The tiles show the theme; without it they show the defaults.
         repository.value.loadTheme().catch(() => null),
         repository.value.listTemplates().catch(() => []),

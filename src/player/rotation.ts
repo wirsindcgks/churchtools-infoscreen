@@ -9,10 +9,11 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue';
 import type { SlideDoc } from '../model/schema';
 import { slideSeconds } from './paging';
+import { slideShown } from './slide-time';
 
-/** A slide's place among the slides the rotation shows (the enabled ones), from 1; 0 where it is not among them. */
-export function placeInRotation(slides: readonly SlideDoc[], slideId: string): { number: number; total: number } {
-    const shown = slides.filter((s) => s.enabled);
+/** A slide's place among the slides the rotation shows (switched on and within their time), from 1; 0 where it is not among them. */
+export function placeInRotation(slides: readonly SlideDoc[], slideId: string, now: Date, timeZone: string): { number: number; total: number } {
+    const shown = slides.filter((s) => slideShown(s, now, timeZone));
     return { number: shown.findIndex((s) => s.id === slideId) + 1, total: shown.length };
 }
 

@@ -27,6 +27,7 @@ import { expandTemplates } from '../model/templates';
 import WeekTimeline, { type TimelineDay } from '../designer/WeekTimeline.vue';
 import { blockCalendarIds, type ScreenDoc, type TemplateDoc, type ThemeDoc } from '../model/schema';
 import { groupNeeds, peopleNeeds, postNeeds, roomNeeds } from '../player/data';
+import { slideShown } from '../player/slide-time';
 import { getRepository } from '../store/backend';
 import type { PlaylistOverview, ScreenRepository } from '../store/screen-repository';
 import { setScreenCounts } from '../designer/section-counts';
@@ -184,7 +185,7 @@ async function refresh(): Promise<void> {
     if (!repository.value) return;
     const [list, overviews, stored, storedTemplates] = await Promise.all([
         repository.value.listScreens(),
-        repository.value.listPlaylists(),
+        repository.value.listPlaylists((slide) => slideShown(slide, new Date(), context.timeZone)),
         repository.value.loadTheme().catch(() => null),
         repository.value.listTemplates().catch(() => []),
     ]);
