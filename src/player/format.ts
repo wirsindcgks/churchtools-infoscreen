@@ -15,6 +15,15 @@ export const TEXT_SHADOWS = {
 const LINE_HEIGHTS = { tight: '1.05', loose: '1.6' } as const;
 const LETTER_SPACINGS = { tight: '-0.02em', wide: '0.08em' } as const;
 
+/**
+ * What `style.details` does to the sizes beside a title (schema 1.75, Plan.md 151 B). The blocks read it as `--isd-details` in
+ * `min(1em, calc(0.7em * var(--isd-details, 1)))`: never larger than the block's font size.
+ */
+const DETAILS = { small: 0.85, large: 1.25 } as const;
+export function detailsFactor(style: TextStyle): number {
+    return style.details ? DETAILS[style.details] : 1;
+}
+
 export function textStyle(style: TextStyle): Record<string, string> {
     return {
         fontFamily: fontStack(style.fontFamily),
@@ -26,6 +35,7 @@ export function textStyle(style: TextStyle): Record<string, string> {
         ...(style.lineHeight && style.lineHeight !== 'normal' && { lineHeight: LINE_HEIGHTS[style.lineHeight] }),
         ...(style.letterSpacing && style.letterSpacing !== 'normal' && { letterSpacing: LETTER_SPACINGS[style.letterSpacing] }),
         ...(style.shadow && style.shadow !== 'none' && { textShadow: TEXT_SHADOWS[style.shadow] }),
+        ...(style.details && { '--isd-details': String(detailsFactor(style)) }),
     };
 }
 

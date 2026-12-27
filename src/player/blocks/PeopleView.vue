@@ -113,6 +113,7 @@ watch(
     [
         () => props.block.style.fontFamily,
         () => props.block.style.fontSize,
+        () => props.block.style.details,
         () => props.block.width,
         () => props.block.height,
         () => props.block.layout,
@@ -207,7 +208,7 @@ function fitCards(): void {
     });
 }
 watch(cards, () => void nextTick(fitCards));
-watch(() => [props.block.style.fontFamily, props.block.style.fontSize, props.block.width, props.block.height, props.block.columns, props.block.rows], () => void nextTick(fitCards));
+watch(() => [props.block.style.fontFamily, props.block.style.fontSize, props.block.style.details, props.block.width, props.block.height, props.block.columns, props.block.rows], () => void nextTick(fitCards));
 // --- list rows: the picture is a small circle of 2.2 em, the line under the name holds the entries ---
 
 const rowPicture = computed(() => Math.round(props.block.style.fontSize * 2.2));
@@ -382,7 +383,7 @@ const rowsMeasured = computed(() => (isList.value ? items.value.map((p, i) => ro
     flex: none;
     max-width: 50%;
     overflow: hidden;
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     line-height: 1.35;
     text-align: right;
     text-overflow: ellipsis;
@@ -402,7 +403,7 @@ const rowsMeasured = computed(() => (isList.value ? items.value.map((p, i) => ro
 }
 .person-field {
     overflow: hidden;
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -442,7 +443,7 @@ const rowsMeasured = computed(() => (isList.value ? items.value.map((p, i) => ro
     justify-self: end;
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.62em;
+    font-size: min(1em, calc(0.62em * var(--isd-details, 1)));
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.8;
@@ -481,7 +482,7 @@ const rowsMeasured = computed(() => (isList.value ? items.value.map((p, i) => ro
 .summary {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.62em;
+    font-size: min(1em, calc(0.62em * var(--isd-details, 1)));
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.8;

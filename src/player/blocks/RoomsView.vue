@@ -106,6 +106,7 @@ watch(
     [
         () => props.block.style.fontFamily,
         () => props.block.style.fontSize,
+        () => props.block.style.details,
         () => props.block.width,
         () => props.block.height,
         () => props.block.layout,
@@ -231,7 +232,7 @@ onBeforeUnmount(() => {
     line-height: 1.1;
 }
 .door-hint {
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     opacity: 0.75;
 }
 .door-state {
@@ -246,7 +247,7 @@ onBeforeUnmount(() => {
     background: color-mix(in srgb, var(--isd-accent, currentColor) 22%, transparent);
 }
 .door-label {
-    font-size: 0.55em;
+    font-size: min(1em, calc(0.55em * var(--isd-details, 1)));
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -259,7 +260,7 @@ onBeforeUnmount(() => {
     overflow-wrap: anywhere;
 }
 .door-until {
-    font-size: 0.75em;
+    font-size: min(1em, calc(0.75em * var(--isd-details, 1)));
     opacity: 0.85;
 }
 .door-next {
@@ -276,7 +277,7 @@ onBeforeUnmount(() => {
     align-items: baseline;
     gap: 0.6em;
     padding: 0.2em 0;
-    font-size: 0.8em;
+    font-size: min(1em, calc(0.8em * var(--isd-details, 1)));
     border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 .door-gone {

@@ -11,7 +11,7 @@ import { markdownText } from '../../ct/markdown';
 import { homepageGroups, placesText, selectGroups, whenText, type Group } from '../../groups/normalize';
 import { IMAGE_RATIOS, type Block } from '../../model/schema';
 import { imageSource, themeOf, useStageContext } from '../context';
-import { sizedImageUrl, textStyle } from '../format';
+import { detailsFactor, sizedImageUrl, textStyle } from '../format';
 import { GROUP_SECONDS, pageInterval, pageProgressEdge, pageProgressSegments, pageProgressShown, paginateByHeight, movePage, reportTurn } from '../paging';
 import { progressReserve } from '../progress-size';
 import { qrShape } from '../qr';
@@ -109,6 +109,7 @@ watch(
     [
         () => props.block.style.fontFamily,
         () => props.block.style.fontSize,
+        () => props.block.style.details,
         () => props.block.width,
         () => props.block.height,
         () => props.block.layout,
@@ -310,7 +311,7 @@ function fitCards(): void {
         note.style.maxHeight = `${room}px`;
         note.classList.toggle('group-note--cut', note.scrollHeight > room + 1);
         // Less than two lines (0.72em at line height 1.4): left out rather than half a line fading away.
-        note.classList.toggle('group-note--none', room < 2 * 0.72 * 1.4 * em.value && note.scrollHeight > room + 1);
+        note.classList.toggle('group-note--none', room < 2 * Math.min(1, 0.72 * detailsFactor(props.block.style)) * 1.4 * em.value && note.scrollHeight > room + 1);
     });
 }
 watch(cards, () => void nextTick(fitCards));
@@ -556,7 +557,7 @@ onMounted(() => {
     align-items: center;
     gap: 0.45em;
     margin-bottom: 0.4em;
-    font-size: 0.62em;
+    font-size: min(1em, calc(0.62em * var(--isd-details, 1)));
     opacity: 0.85;
 }
 .fact-icon {
@@ -574,7 +575,7 @@ onMounted(() => {
 .group-note {
     overflow: clip;
     margin-top: 0.3em;
-    font-size: 0.72em;
+    font-size: min(1em, calc(0.72em * var(--isd-details, 1)));
     line-height: 1.4;
     white-space: pre-line;
 }
@@ -600,7 +601,7 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     gap: 0.25em;
-    font-size: 0.6em;
+    font-size: min(1em, calc(0.6em * var(--isd-details, 1)));
     opacity: 0.85;
 }
 .leader-list {
@@ -686,7 +687,7 @@ onMounted(() => {
 .summary {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.62em;
+    font-size: min(1em, calc(0.62em * var(--isd-details, 1)));
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.8;

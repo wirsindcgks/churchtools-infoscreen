@@ -339,7 +339,7 @@ const appearanceHelp = computed(() => ({
         <PageProgressOptions :block="block" />
         <PageProgressHint />
     </InspectorSection>
-    <FontSection :block="block" effects="shadow" />
+    <FontSection :block="block" effects="shadow" details />
 </template>
 
 <style scoped>

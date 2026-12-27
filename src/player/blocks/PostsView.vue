@@ -155,6 +155,7 @@ watch(
     [
         () => props.block.style.fontFamily,
         () => props.block.style.fontSize,
+        () => props.block.style.details,
         () => props.block.width,
         () => props.block.height,
         () => props.block.layout,
@@ -303,11 +304,11 @@ onMounted(() => {
     min-width: 0;
 }
 .hero-group {
-    font-size: 0.62em;
+    font-size: min(1em, calc(0.62em * var(--isd-details, 1)));
     font-weight: 700;
 }
 .hero-age {
-    font-size: 0.5em;
+    font-size: min(1em, calc(0.5em * var(--isd-details, 1)));
     opacity: 0.75;
 }
 .hero-title {
@@ -332,7 +333,7 @@ onMounted(() => {
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    font-size: 0.72em;
+    font-size: min(1em, calc(0.72em * var(--isd-details, 1)));
     line-height: 1.4;
     opacity: 0.9;
     -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
@@ -343,7 +344,7 @@ onMounted(() => {
     font-size: 1.3em;
 }
 .hero-text--plain .hero-body {
-    font-size: 0.85em;
+    font-size: min(1em, calc(0.85em * var(--isd-details, 1)));
 }
 /* List, after AppointmentRow's .card rows. */
 .posts-list {
@@ -375,7 +376,7 @@ onMounted(() => {
 .summary {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.68em;
+    font-size: min(1em, calc(0.68em * var(--isd-details, 1)));
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.8;

@@ -71,6 +71,9 @@ Zwanzig Bausteine stehen unter „+ Baustein" zur Wahl, jeder mit einem Satz, wa
 | Mehr aus ChurchTools | Gruppen, Personen, Beiträge, Raumbelegung, Gemeindekopf mit Logo |
 | Medien und mehr | Galerie, Video, Webseite, Social Media |
 
+In Listen lässt sich unter „Schrift“ neben der Größe auch die der **Nebenangaben** wählen: Uhrzeit, Ort und Untertitel
+klein, normal oder groß.
+
 Bausteine mit mehreren Seiten – etwa eine lange Terminliste – wechseln von selbst; ein dünner **Fortschritt** zeigt, wann
 die nächste Seite kommt.
 

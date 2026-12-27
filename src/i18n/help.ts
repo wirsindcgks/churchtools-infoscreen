@@ -140,6 +140,12 @@ export const th = {
             term: i.vertical,
             text: 'Wo der Text im Rahmen steht: oben, mittig oder unten. Wirkt nur, wenn der Rahmen höher ist als der Text.',
         },
+        details: {
+            term: i.textDetails,
+            text:
+                'Wie groß alles neben dem Titel ist, etwa Uhrzeit, Ort, Untertitel und Beschreibung. Bei „Groß“ passen je nach Darstellung weniger Einträge auf ' +
+                'eine Seite.',
+        },
     },
 
     /** "Drehung und Deckkraft" – every block. */

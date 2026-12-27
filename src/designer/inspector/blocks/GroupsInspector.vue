@@ -230,7 +230,7 @@ const fieldsSummary = computed(() => t.common.countOf(GROUP_SHOW_KEYS.filter((ke
         <PageProgressHint />
     </InspectorSection>
 
-    <FontSection :block="block" effects="shadow" />
+    <FontSection :block="block" effects="shadow" details />
 </template>
 
 <style scoped>

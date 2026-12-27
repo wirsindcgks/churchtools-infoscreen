@@ -156,7 +156,7 @@ function toggleGroup(id: number, on: boolean): void {
             />
         </template>
     </InspectorSection>
-    <FontSection :block="block" effects="shadow" />
+    <FontSection :block="block" effects="shadow" details />
 </template>
 
 <style scoped>

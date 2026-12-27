@@ -48,3 +48,23 @@ test('the line height in the inspector changes the drawn text', async ({ page })
     await choose(inspector, 'text-line-height', 'normal');
     await expect(text).not.toHaveCSS('line-height', /^153\.6/);
 });
+
+test('the details beside a title get a size of their own, not in the rows (Plan.md 151)', async ({ page }) => {
+    await newText(page);
+    await addBlock(page, 'next-appointment');
+    await openSection(page, 'font');
+    const inspector = page.getByTestId('block-inspector');
+    const block = page.locator('.editor-stage .block--next-appointment > div').first();
+    await expect(block).not.toHaveAttribute('style', /--isd-details/);
+    await choose(inspector, 'text-details', 'large');
+    await expect(block).toHaveAttribute('style', /--isd-details: ?1\.25/);
+    await choose(inspector, 'text-details', 'normal');
+    await expect(block).not.toHaveAttribute('style', /--isd-details/);
+
+    await addBlock(page, 'appointment-list');
+    await openSection(page, 'appearance');
+    await choose(inspector, 'list-layout', 'rows');
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('font-size')).toBeVisible();
+    await expect(inspector.getByTestId('text-details')).toHaveCount(0);
+});
