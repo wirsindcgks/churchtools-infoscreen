@@ -212,7 +212,11 @@ const banner = computed(() => {
     return bannerShown(band, context.now, context.timeZone) ? band : null;
 });
 
-const { index, current, scheduleNext, startedAt, heldAt, seconds, step, setPaused } = useRotation(slides, () => context.pages ?? {});
+const { index, current, scheduleNext, startedAt, heldAt, seconds, step, setPaused } = useRotation(
+    slides,
+    () => context.pages ?? {},
+    () => playlist.value?.id,
+);
 // "Per click" the rotation holds the slide, like a paused preview; only a click moves on.
 watch(() => advance.value === 'click', (held) => setPaused(held), { immediate: true });
 

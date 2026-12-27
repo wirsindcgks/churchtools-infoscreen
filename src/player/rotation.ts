@@ -17,7 +17,8 @@ export function placeInRotation(slides: readonly SlideDoc[], slideId: string, no
     return { number: shown.findIndex((s) => s.id === slideId) + 1, total: shown.length };
 }
 
-export function useRotation(slides: Readonly<Ref<SlideDoc[]>>, pages: () => Readonly<Record<string, number>>) {
+/** `playlistId` tells a slide that left the presentation on show from a change to another presentation; without it there is only one. */
+export function useRotation(slides: Readonly<Ref<SlideDoc[]>>, pages: () => Readonly<Record<string, number>>, playlistId: () => string | undefined = () => undefined) {
     const index = ref(0);
     /** The preview can hold a slide; the player never pauses. */
     const paused = ref(false);
@@ -84,17 +85,19 @@ export function useRotation(slides: Readonly<Ref<SlideDoc[]>>, pages: () => Read
         () => begin(current.value?.id === steppedTo ? minimum.value : 0),
     );
     // After a change the rotation stays on the slide it shows. If that slide is gone – its time is up, or it was
-    // removed – the next one that is left follows; from the beginning only where none is (another playlist took over).
+    // removed – the next one that is left follows; another presentation starts from the beginning.
     // Compared as a string: the list may be recomputed every second (it depends on the clock),
     // and a new array each time must not count as a change – that would stall the rotation.
     watch(
-        () => slides.value.map((s) => s.id).join(','),
-        (joined, previousJoined) => {
+        [() => slides.value.map((s) => s.id).join(','), playlistId] as const,
+        ([joined, playlist], [previousJoined, previousPlaylist]) => {
+            if (joined === previousJoined) return;
             const ids = joined ? joined.split(',') : [];
             const previous = previousJoined ? previousJoined.split(',') : [];
             const at = index.value % Math.max(previous.length, 1);
-            const left = [...previous.slice(at), ...previous.slice(0, at)].find((id) => ids.includes(id));
-            index.value = left ? ids.indexOf(left) : 0;
+            const candidates = playlist === previousPlaylist ? [...previous.slice(at), ...previous.slice(0, at)] : previous.slice(at, at + 1);
+            const next = candidates.find((id) => ids.includes(id));
+            index.value = next ? ids.indexOf(next) : 0;
             scheduleNext();
         },
     );
