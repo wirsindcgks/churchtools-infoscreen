@@ -119,6 +119,7 @@ watch(
     [
         () => props.block.style.fontFamily,
         () => props.block.style.fontSize,
+        () => props.block.style.details,
         () => props.block.style.fontWeight,
         () => props.block.width,
         () => props.block.height,

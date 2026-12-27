@@ -21,8 +21,9 @@ import { useBlockEdit, type StyledBlock } from './use-block';
 /**
  * `effects`: `'shadow'` adds the shadow of the text (every block with a font since Plan.md 83), `'all'` the shadow and the
  * band behind the lines (the text block, where both go to the short menu); without it neither shows (Plan.md F3).
+ * `details`: the block has smaller text beside its title, whose size can be set apart (Plan.md 151 B).
  */
-const props = defineProps<{ block: StyledBlock; alignQuick?: boolean; effects?: 'shadow' | 'all' }>();
+const props = defineProps<{ block: StyledBlock; alignQuick?: boolean; effects?: 'shadow' | 'all'; details?: boolean }>();
 const edit = useEdit();
 const { editor, setStyle } = useBlockEdit(() => props.block);
 
@@ -43,6 +44,11 @@ const verticals = [
     { value: 'bottom', label: t.inspector.verticals.bottom, icon: 'valign-bottom' },
 ] as const;
 
+const detailSizes = [
+    { value: 'small', label: t.inspector.detailsSmall },
+    { value: 'normal', label: t.inspector.detailsNormal },
+    { value: 'large', label: t.inspector.detailsLarge },
+];
 const lineHeights = [
     { value: 'tight', label: t.inspector.spacingTight },
     { value: 'normal', label: t.inspector.spacingNormal },
@@ -68,6 +74,7 @@ const help = computed(() => {
         ...(props.block.type === 'text' ? [f.level] : []),
         f.family,
         f.size,
+        ...(props.details ? [f.details] : []),
         f.weight,
         f.uppercase,
         f.color,
@@ -82,7 +89,7 @@ const help = computed(() => {
 /** Folded sections say what is set inside (Plan.md 47). */
 const summary = computed(() => {
     const base = t.inspector.fontSummary(fontDef(style.value.fontFamily).label, style.value.fontSize, !!style.value.uppercase);
-    const effects = [hasShadow.value && t.inspector.shadowSummary, props.effects === 'all' && style.value.highlight && t.inspector.highlight];
+    const effects = [props.details && style.value.details && t.inspector.detailsSummary[style.value.details], hasShadow.value && t.inspector.shadowSummary, props.effects === 'all' && style.value.highlight && t.inspector.highlight];
     return [base, ...effects].filter(Boolean).join(' · ');
 });
 </script>
@@ -95,6 +102,14 @@ const summary = computed(() => {
         <slot name="first" />
         <FontField :model-value="style.fontFamily" :label="t.inspector.fontFamily" testid="font-family" @update:model-value="setStyle({ fontFamily: $event })" />
         <NumberField :model-value="style.fontSize" :label="t.inspector.fontSize" unit="px" :min="8" testid="font-size" @update:model-value="setStyle({ fontSize: $event })" />
+        <SegmentField
+            v-if="details"
+            :model-value="style.details ?? 'normal'"
+            :options="detailSizes"
+            :label="t.inspector.textDetails"
+            testid="text-details"
+            @update:model-value="setStyle({ details: $event === 'normal' ? undefined : ($event as 'small') })"
+        />
         <SegmentField
             :model-value="style.fontWeight"
             :options="weights"

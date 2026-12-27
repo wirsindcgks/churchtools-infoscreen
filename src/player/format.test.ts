@@ -127,6 +127,12 @@ describe('textStyle', () => {
         for (const key of ['lineHeight', 'letterSpacing', 'textShadow']) expect(normal).not.toHaveProperty(key);
     });
 
+    it('hands the blocks the size of the details only when it is set (Plan.md 151)', () => {
+        expect(textStyle(style)).not.toHaveProperty('--isd-details');
+        expect(textStyle({ ...style, details: 'small' })).toHaveProperty('--isd-details', '0.85');
+        expect(textStyle({ ...style, details: 'large' })).toHaveProperty('--isd-details', '1.25');
+    });
+
     it('sets line height and letter spacing', () => {
         expect(textStyle({ ...style, lineHeight: 'tight' }).lineHeight).toBe('1.05');
         expect(textStyle({ ...style, lineHeight: 'loose' }).lineHeight).toBe('1.6');

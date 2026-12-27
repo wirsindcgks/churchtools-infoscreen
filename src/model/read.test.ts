@@ -265,6 +265,15 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(74);
     });
 
+    it('reads the size of the details beside a title (schema 1.75, Plan.md 151): optional, old blocks stay without', () => {
+        const block = textBlock('t');
+        const styled = { ...block, style: { ...(block as { style: object }).style, details: 'large' } };
+        expect(readSlide({ ...makeSlide(), blocks: [styled] }).doc.blocks[0]).toMatchObject({ style: { details: 'large' } });
+        const old = readSlide(makeSlide({ blocks: [block] })).doc.blocks[0];
+        expect((old as { style: { details?: string } }).style.details).toBeUndefined();
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(75);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;

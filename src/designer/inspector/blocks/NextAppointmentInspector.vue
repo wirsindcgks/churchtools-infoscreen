@@ -67,5 +67,5 @@ const summary = computed(() => (card.value ? t.inspector.layoutCard : t.inspecto
         <AppointmentExtras :block="block" part="toggle" />
     </InspectorSection>
     <AppointmentExtras :block="block" part="sections" />
-    <FontSection :block="block" effects="shadow" />
+    <FontSection :block="block" effects="shadow" details />
 </template>
