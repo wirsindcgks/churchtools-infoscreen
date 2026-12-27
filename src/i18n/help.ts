@@ -143,7 +143,7 @@ export const th = {
         details: {
             term: i.textDetails,
             text:
-                'Wie groß alles neben dem Titel ist, etwa Uhrzeit, Ort, Untertitel und Beschreibung. Bei „Groß“ passen je nach Darstellung weniger Einträge auf ' +
+                'Wie groß die Angaben neben dem Titel sind: Uhrzeit, Ort, Untertitel und Beschreibung. Bei „Groß“ passen je nach Darstellung weniger Einträge auf ' +
                 'eine Seite.',
         },
     },

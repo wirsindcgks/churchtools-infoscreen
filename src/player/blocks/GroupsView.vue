@@ -315,6 +315,8 @@ function fitCards(): void {
     });
 }
 watch(cards, () => void nextTick(fitCards));
+// Not part of `cards`: only the stylesheet reads it, and the facts grow with it.
+watch(() => props.block.style.details, () => void nextTick(fitCards));
 onMounted(() => {
     void nextTick(fitCards);
     void document.fonts?.ready.then(fitCards);
