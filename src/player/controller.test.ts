@@ -1137,6 +1137,27 @@ describe('player controller', () => {
         player.stop();
     });
 
+    it('keeps the younger of two data refreshes that overtake each other (Plan.md 149)', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+        let revision = 1;
+        const slow = deferred<string>();
+        const churchName = vi.fn(async () => 'Anfang');
+        const player = createPlayer('demo', fakeData({ churchName, loadScreen: vi.fn(async () => loaded(revision)) }), fakeDeps());
+        await player.start();
+        // The regular refresh hangs …
+        churchName.mockImplementationOnce(() => slow.promise);
+        churchName.mockImplementation(async () => 'neu');
+        await vi.advanceTimersByTimeAsync(INTERVALS.dataMs);
+        // … while a new revision brings its own data.
+        revision = 2;
+        await vi.advanceTimersByTimeAsync(INTERVALS.configMs * 1.5);
+        expect(player.state.churchName).toBe('neu');
+        slow.resolve('alt');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(player.state.churchName).toBe('neu');
+        player.stop();
+    });
+
     it('treats a device clock far from the server time as unconfirmed', async () => {
         const player = createPlayer(
             'demo',

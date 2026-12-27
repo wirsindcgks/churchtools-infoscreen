@@ -33,6 +33,8 @@ export const tr = {
     draftSuffix: (name: string) => `${name} (Entwurf)`,
     playlistMissing: 'Präsentation fehlt.',
     slideMissing: 'Folie fehlt.',
+    slideTooFull: (name: string) => `Die Folie „${name}“ ist zu voll. Verteile die Bausteine auf zwei Folien.`,
+    tooLarge: (name: string) => `„${name}“ ist zu groß zum Speichern. Entferne etwas daraus.`,
     templateMissing: 'Vorlage fehlt.',
     mediaMissing: 'Medium fehlt.',
     slideMissingInStore: (id: string) => `Folie ${id} fehlt im Speicherstand.`,

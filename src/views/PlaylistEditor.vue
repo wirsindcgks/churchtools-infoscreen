@@ -1043,6 +1043,9 @@ function onKey(event: KeyboardEvent): void {
         <p v-if="!templatePage && !editor.draftsOn && !demo && editor.draft" class="d-banner d-banner--warning banner" data-testid="drafts-off">
             {{ t.editor.draftsOff }}
         </p>
+        <p v-if="editor.unreadable.length" class="d-banner d-banner--warning banner" data-testid="unreadable-blocks">
+            {{ t.editor.unreadableBlocks(editor.unreadable) }}
+        </p>
         <p v-if="editor.error && !editor.templateNaming" class="d-banner d-banner--error banner" role="alert">{{ editor.error }}</p>
         <p v-if="editor.draftError" class="d-banner d-banner--error banner" role="alert">{{ editor.draftError }}</p>
         <p v-if="problem" class="d-banner d-banner--error banner" role="alert">{{ t.editor.previewData(problem) }}</p>

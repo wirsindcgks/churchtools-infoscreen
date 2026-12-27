@@ -61,8 +61,10 @@ export class ValueTooLargeError extends Error {
     constructor(
         readonly documentId: string,
         readonly length: number,
+        /** What the user calls it; a slide gets its own sentence, since splitting it is the way out. */
+        what: { slide?: string; name?: string } = {},
     ) {
-        super(`„${documentId}" ist mit ${length} Zeichen zu groß (höchstens ${MAX_VALUE_LENGTH}).`);
+        super(what.slide !== undefined ? tr.slideTooFull(what.slide) : tr.tooLarge(what.name || documentId));
         this.name = 'ValueTooLargeError';
     }
 }
@@ -71,6 +73,8 @@ export class ValueTooLargeError extends Error {
 export interface ReadIssue {
     documentId: string;
     message: string;
+    /** Set when a block of the document was skipped: its type, as far as it could be read. */
+    block?: string;
 }
 
 export interface ReadResult<T> {
@@ -105,6 +109,14 @@ export function readMedia(raw: unknown): MediaDoc {
     return parseStrict(MediaDoc, raw, 'media');
 }
 
+function isOwnAddress(address: string, origins: readonly string[]): boolean {
+    try {
+        return origins.includes(new URL(address, origins[0]).origin);
+    } catch {
+        return false;
+    }
+}
+
 /**
  * A media document with only addresses of the own instance: one that points elsewhere is emptied, and
  * the player shows its calm placeholder. Whoever may write media documents could otherwise make every
@@ -112,19 +124,34 @@ export function readMedia(raw: unknown): MediaDoc {
  * addresses count as its own, anything unreadable or without an origin (`data:`) does not.
  */
 export function withOwnAddresses(doc: MediaDoc, origins: readonly string[]): MediaDoc {
-    const own = (address: string): boolean => {
-        try {
-            return origins.includes(new URL(address, origins[0]).origin);
-        } catch {
-            return false;
-        }
-    };
+    const own = (address: string) => isOwnAddress(address, origins);
     const { fileUrl, ...rest } = doc;
     return {
         ...rest,
         imageUrl: doc.imageUrl === '' || own(doc.imageUrl) ? doc.imageUrl : '',
         ...(fileUrl !== undefined && own(fileUrl) ? { fileUrl } : {}),
     };
+}
+
+/**
+ * A theme with only fonts of the own instance, for the same reason as {@link withOwnAddresses}: a cut that points elsewhere is
+ * left out, and without its normal cut the whole font – text in it then draws in the default font.
+ */
+export function withOwnFonts(theme: ThemeDoc, origins: readonly string[]): ThemeDoc {
+    if (!theme.customFonts) return theme;
+    const customFonts = theme.customFonts.flatMap((font) => {
+        const { 400: normal, 600: semibold, 700: bold } = font.files;
+        if (!isOwnAddress(normal.fileUrl, origins)) return [];
+        return [{
+            ...font,
+            files: {
+                400: normal,
+                ...(semibold && isOwnAddress(semibold.fileUrl, origins) ? { 600: semibold } : {}),
+                ...(bold && isOwnAddress(bold.fileUrl, origins) ? { 700: bold } : {}),
+            },
+        }];
+    });
+    return { ...theme, customFonts };
 }
 
 export function readSettings(raw: unknown): SettingsDoc {
@@ -164,6 +191,7 @@ function readBlocks<S extends v.GenericSchema>(
         const type = (rawBlock as { type?: unknown })?.type;
         issues.push({
             documentId,
+            block: typeof type === 'string' ? type : '',
             message: `Block ${index + 1} (${String(type)}) übersprungen: ${describe(result.issues)}`,
         });
     });
@@ -243,6 +271,13 @@ export function readChange(raw: unknown): ChangeDoc {
     return parseStrict(ChangeDoc, raw, 'change');
 }
 
+/** The name a user knows a document by, for {@link ValueTooLargeError}. */
+function nameOf(doc: AnyDoc | ChangeDoc): { slide?: string; name?: string } {
+    if (doc.kind === 'slide') return { slide: doc.name };
+    if (doc.kind === 'slide-draft') return { slide: doc.slide.name };
+    return 'name' in doc && typeof doc.name === 'string' ? { name: doc.name } : {};
+}
+
 /**
  * Serializes a document for storage. Strict: what the designer writes must be
  * fully valid, and the size limit is checked here – before any write – so it
@@ -265,6 +300,6 @@ export function serialize(doc: AnyDoc | ChangeDoc): string {
     const schema = schemas[doc.kind];
     const valid = parseStrict(schema, doc, doc.kind);
     const text = JSON.stringify(valid);
-    if (text.length > MAX_VALUE_LENGTH) throw new ValueTooLargeError(doc.id, text.length);
+    if (text.length > MAX_VALUE_LENGTH) throw new ValueTooLargeError(doc.id, text.length, nameOf(doc));
     return text;
 }

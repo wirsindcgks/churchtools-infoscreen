@@ -14,6 +14,7 @@ import {
     serialize,
     ValueTooLargeError,
     withOwnAddresses,
+    withOwnFonts,
 } from './read';
 import { DEFAULT_FONT } from '../player/fonts';
 import { Block, isVideo, MediaDoc, PlaylistDoc, PlaylistDraftDoc, SCHEMA_VERSION, SettingsDoc, THEME_ID, type SlideDoc } from './schema';
@@ -444,6 +445,27 @@ describe('withOwnAddresses – media only from the own instance', () => {
     });
 });
 
+describe('withOwnFonts – fonts only from the own instance (Plan.md 149)', () => {
+    const own = ['https://gemeinde.example'];
+    const file = (fileUrl: string) => ({ fileId: 1, fileUrl, name: 'Schrift.woff2' });
+    const theme = (files: object) =>
+        readTheme({ schema: { ...SCHEMA_VERSION }, kind: 'theme', id: THEME_ID, customFonts: [{ key: 'custom-a', name: 'Hausschrift', files }] });
+    const mine = file('https://gemeinde.example/?q=public/filedownload&id=1');
+    const foreign = file('https://fremd.example/a.woff2');
+
+    it('keeps own and relative addresses, and a theme without fonts as it is', () => {
+        const doc = theme({ 400: mine, 700: file('/?q=public/filedownload&id=2') });
+        expect(withOwnFonts(doc, own)).toEqual(doc);
+        const bare = readTheme({ schema: { ...SCHEMA_VERSION }, kind: 'theme', id: THEME_ID });
+        expect(withOwnFonts(bare, own)).toBe(bare);
+    });
+
+    it('leaves out a foreign cut, and the whole font without its normal one', () => {
+        expect(withOwnFonts(theme({ 400: mine, 600: foreign, 700: foreign }), own).customFonts?.[0]?.files).toEqual({ 400: mine });
+        expect(withOwnFonts(theme({ 400: foreign, 700: mine }), own).customFonts).toEqual([]);
+    });
+});
+
 describe('readTheme – the font new blocks start with (schema 1.13, Plan.md 40)', () => {
     const theme = { schema: { major: 1, minor: 12 }, kind: 'theme', id: THEME_ID };
 
@@ -525,6 +547,8 @@ describe('serialize – strict towards what we write', () => {
     it('rejects a document over the 10,000 character limit before anything is written', () => {
         const slide = makeSlide({ blocks: [textBlock('a', 'x'.repeat(MAX_VALUE_LENGTH))] });
         expect(() => serialize(slide)).toThrow(ValueTooLargeError);
+        // The name and the way out, no id and no count (Plan.md 149).
+        expect(() => serialize({ ...slide, name: 'Sonntag' })).toThrow('Die Folie „Sonntag“ ist zu voll. Verteile die Bausteine auf zwei Folien.');
     });
 
     it('round-trips a valid document', () => {

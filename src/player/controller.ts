@@ -189,6 +189,9 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
     let clockSkewMs = 0;
     /** The blocks that fail while they are drawn (Plan.md 149), for the sign of life. */
     const faults = createFaultLog();
+    /** Number of the last data refresh started, and of the one shown. */
+    let dataRun = 0;
+    let dataShown = 0;
     let aliveStarted = false;
     let aliveTimer: ReturnType<typeof setTimeout> | undefined;
     /** True while a sign of life is on its way, and during the pause after a 403 – no extra one then. */
@@ -347,6 +350,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
 
     async function refreshData(): Promise<void> {
         if (!state.screen || blocked) return;
+        const run = ++dataRun;
         const [timeZone, churchName, serverDate, churchLogo] = await Promise.all([
             data.timeZone(),
             data.churchName(),
@@ -434,6 +438,9 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
               })
             : [];
 
+        // Two cycles call this: a run that a younger one overtook brings old calendars, and one that ends after a fatal error must not hide it.
+        if (run < dataShown || blocked) return;
+        dataShown = run;
         Object.assign(state, {
             timeZone,
             churchName,

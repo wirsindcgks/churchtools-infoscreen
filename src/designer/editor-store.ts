@@ -141,6 +141,8 @@ export const useEditorStore = defineStore('editor', () => {
     const draftError = ref<string | null>(null);
     /** What is open was stored by a newer build and is shown without what this one does not know: nothing may be saved over it. */
     const outdated = ref(false);
+    /** Blocks of the opened playlist that could not be read (Plan.md 149): publishing their slide loses them for good. */
+    const unreadable = ref<{ slide: string; count: number }[]>([]);
     /** The time of a publish that broke off (see `PartialPublishError`), for the next try. */
     let attemptAt: string | undefined;
     /** Counts what was opened: a publishing that ends after another playlist was opened leaves that one alone. */
@@ -356,6 +358,7 @@ export const useEditorStore = defineStore('editor', () => {
         conflict.value = null;
         slideConflict.value = null;
         error.value = null;
+        unreadable.value = [];
         // Without a draft: the draft state is the published one. `open()` puts a draft over it.
         clearDraftTimer();
         draftJson.value = savedJson.value;
@@ -406,6 +409,13 @@ export const useEditorStore = defineStore('editor', () => {
         attemptAt = undefined;
         outdated.value = [loaded.playlist, ...loaded.slides, ...(stored ? [stored.playlist, ...stored.slides] : [])].some(isNewer);
         if (outdated.value) error.value = tr.newerData;
+        // Newer data is protected on its own and says so; what is left is damaged.
+        unreadable.value = outdated.value
+            ? []
+            : loaded.slides.flatMap((s) => {
+                  const count = loaded.issues.filter((i) => i.documentId === s.id && i.block !== undefined).length;
+                  return count ? [{ slide: s.name, count }] : [];
+              });
         embedded.value = Object.fromEntries(loaded.embedded.map((e) => [e.playlist.id, { playlist: e.playlist, slides: e.slides }]));
         embeddedIn.value = loaded.embeddedIn;
         if (!stored || !draft.value) return;
@@ -1818,6 +1828,7 @@ export const useEditorStore = defineStore('editor', () => {
         linkedIn,
         linkPending,
         error,
+        unreadable,
         canUndo,
         canRedo,
         attach,
