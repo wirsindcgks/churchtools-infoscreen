@@ -16,6 +16,7 @@
     "test": "vitest run",
     "smoke": "playwright test",
     "crawl": "playwright test --config playwright.crawl.config.ts",
+    "flows": "playwright test --config playwright.flows.config.ts",
     "docs:screenshots": "DOCS_SCREENSHOTS=1 playwright test e2e/docs-screenshots.spec.ts --project=chromium"
   },
   "dependencies": {
