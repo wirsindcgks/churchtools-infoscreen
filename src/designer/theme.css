@@ -631,3 +631,11 @@
     box-shadow: var(--d-shadow);
     cursor: grabbing;
 }
+
+/*
+ * The hint in index.html for a wrong key ("Kürzel", Befunde.md G52 and G87): ChurchTools passes our body on, but under
+ * another key neither script nor stylesheet is found. So this very rule hides it – where the hint shows, the rule is missing.
+ */
+.isd-not-loaded {
+    display: none;
+}

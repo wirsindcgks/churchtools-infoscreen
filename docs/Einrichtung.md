@@ -60,7 +60,7 @@ flowchart LR
    | Im Menü anzeigen | Haken lassen |
    | ZIP-Datei | das heruntergeladene ZIP |
 
-   **Das Kürzel muss stimmen** – sonst öffnet der Menüpunkt nur eine weiße Seite.
+   **Das Kürzel muss stimmen** – sonst öffnet der Menüpunkt nur einen Hinweis, dass der Designer nicht geladen wurde.
 
 Danach ist die Extension installiert, aber **noch für niemanden sichtbar, auch nicht für dich**. Das ist richtig so:
 Administratorrechte schließen die Rechte an einer Extension nicht ein.
@@ -310,7 +310,7 @@ Inhalte ändern konnte das Gerät nie, nur die Statusmeldungen der Bildschirme.
 | Was du siehst | Was hilft |
 | --- | --- |
 | Kein Menüpunkt „Infoscreen Designer" | Modulrechte aus [Schritt 2](#2-dir-selbst-die-modulrechte-geben); die Gruppe muss „aktiv" sein |
-| Menüpunkt öffnet eine weiße Seite | Das Kürzel ist nicht `infoscreen-designer`: Extension löschen und mit richtigem Kürzel neu anlegen ([Schritt 1](#1-extension-installieren)) |
+| Menüpunkt öffnet eine weiße Seite oder „Der Infoscreen Designer wurde nicht geladen“ | Das Kürzel ist nicht `infoscreen-designer`: Extension löschen und mit richtigem Kürzel neu anlegen ([Schritt 1](#1-extension-installieren)) |
 | Startseite: „Dir fehlen Rechte …" | Person (aktiv) in „Infoscreen-Designer" aufnehmen; die Liste nennt das fehlende Recht |
 | Kein „Einstellungen" im Designer | Einstellungen sind Administratoren vorbehalten |
 | Kein „+ Bildschirm erstellen" | auch Administratoren brauchen die „Daten in Kategorie …"-Rechte aus Schritt 2 |
