@@ -4,6 +4,30 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.82.0] – 2026-12-27
+
+### Neu
+
+- **Folien mit Anfang und Ende** (Plan.md 149). Unter „Folie“ legst du mit „Zeigen ab“ und „Zeigen bis“ fest, wann eine
+  Folie läuft. Die Einladung zum Sommerfest verschwindet dann von selbst. In der Folienleiste stehen Folien außerhalb ihrer
+  Zeit blass.
+- **Hinweis bei falscher Uhr** (Plan.md 149). Geht die Uhr eines Fernsehers falsch, stimmen auch die Zeitpläne nicht. Das
+  steht jetzt auf der Kachel des Bildschirms, etwa „Uhr des Geräts geht 3 Stunden nach“.
+- **Hinweis bei einem Fehler im Baustein** (Plan.md 149). Kann ein Baustein nicht gezeigt werden, läuft der Rest der Folie
+  weiter. Die Kachel nennt Baustein und Folie, und der Bildschirm versucht es jede Minute neu.
+
+### Geändert
+
+- **Klarere Meldungen im Editor** (Plan.md 149). Ist ein Baustein beschädigt, nennt der Editor beim Öffnen die Folie. Ist
+  eine Folie zu voll, steht ihr Name dabei und was du tun kannst.
+- **Eigene Schriften nur aus eurem ChurchTools** (Plan.md 149). Schriften von fremden Adressen lädt der Bildschirm nicht
+  mehr.
+
+### Behoben
+
+- **Bildschirm zeigt immer den neuesten Stand** (Plan.md 149). Kam eine ältere Antwort von ChurchTools verspätet an, konnte
+  sie neuere Daten überschreiben.
+
 ## [0.81.0] – 2026-12-23
 
 ### Geändert
@@ -2540,6 +2564,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.82.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.82.0
 [0.81.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.81.0
 [0.80.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.80.0
 [0.79.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.79.0
