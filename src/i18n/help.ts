@@ -94,7 +94,9 @@ export const th = {
         },
         size: {
             term: i.fontSize,
-            text: 'Die Schriftgröße in Bildpunkten der Folie. Die Stufe „Text“ hat 44 px; kleiner ist aus einigen Metern Abstand schnell mühsam.',
+            text:
+                'Die Schriftgröße in Bildpunkten der Folie, nicht in Punkt (pt). Werte aus einer üblichen PowerPoint-Folie (16:9) einfach verdoppeln: ' +
+                '24 pt sind hier 48 px. Die Stufe „Text“ hat 44 px; kleiner ist aus einigen Metern Abstand schnell mühsam.',
         },
         weight: {
             term: i.fontWeight,
