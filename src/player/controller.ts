@@ -353,7 +353,10 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         ]);
         const now = deps.now();
         const clock = checkClock(serverDate, now);
+        // Compared as the sign of life tells it: after a start from the offline copy the clock is not measured yet, which is not "wrong".
+        const wasWrong = !state.clockConfirmed && clockSkewMs !== 0;
         clockSkewMs = clock.skewMs ?? 0;
+        const clockTurned = wasWrong !== (!clock.confirmed && clockSkewMs !== 0);
         const needs = appointmentNeeds(state.screen.screen, state.screen.slides, state.screen.allowedServiceIds ?? []);
         const window = appointmentWindow(now, timeZone, needs.days, 1);
         const appointments = needs.calendarIds.length
@@ -443,6 +446,8 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             staleSince: null,
             error: null,
         } satisfies Partial<PlayerState>);
+        // The tile says at once that the clock went wrong or is right again; before the first beat this does nothing.
+        if (clockTurned) beatNow();
         await deps.saveCached(slug, {
             screen: state.screen,
             appointments,
@@ -506,6 +511,8 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                     version: __APP_VERSION__,
                     playlistId,
                     clockConfirmed: state.clockConfirmed,
+                    // Without a measured deviation (no answer yet) nothing is known to be wrong.
+                    ...(!state.clockConfirmed && clockSkewMs ? { clockSkewMs } : {}),
                     ...(contentAt ? { contentAt } : {}),
                 });
             }

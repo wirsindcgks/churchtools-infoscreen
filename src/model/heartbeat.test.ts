@@ -14,6 +14,14 @@ describe('readHeartbeat (Plan.md 59, 111)', () => {
         }
     });
 
+    it('reads the deviation of the clock only as a number and only while the clock is wrong', () => {
+        expect(readHeartbeat({ ...raw, clockConfirmed: false, clockSkewMs: 3_600_000 })?.clockSkewMs).toBe(3_600_000);
+        expect(readHeartbeat({ ...raw, clockSkewMs: 3_600_000 })).not.toHaveProperty('clockSkewMs');
+        for (const clockSkewMs of ['5', null, Number.NaN, {}]) {
+            expect(readHeartbeat({ ...raw, clockConfirmed: false, clockSkewMs })).not.toHaveProperty('clockSkewMs');
+        }
+    });
+
     it('still reads a sign of life of an older player', () => {
         expect(readHeartbeat(raw)).toMatchObject({ screen: 'foyer', version: '0.48.2' });
     });

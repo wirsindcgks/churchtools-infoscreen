@@ -79,6 +79,13 @@ describe('ScreenCard – software and state', () => {
         expect(card({ ...detailed, software: undefined }).find('[data-testid="screen-alive-software"]').exists()).toBe(false);
     });
 
+    it('shows a wrong clock as a hint, and no line while it is right (Plan.md 149)', () => {
+        const line = card({ ...detailed, clock: { text: 'Uhr des Geräts geht 5 Minuten nach', title: 'Uhrzeit prüfen', notice: true } }).get('[data-testid="screen-alive-clock"]');
+        expect(line.text()).toBe('Uhr des Geräts geht 5 Minuten nach');
+        expect(line.classes()).toContain('is-notice');
+        expect(card(detailed).find('[data-testid="screen-alive-clock"]').exists()).toBe(false);
+    });
+
     it('dims them while the screen is offline, with the tooltip', () => {
         const wrapper = card({
             ...detailed,

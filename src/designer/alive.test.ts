@@ -106,6 +106,18 @@ describe('aliveState – software and presentation (Plan.md 111)', () => {
         expect(state(beat({ contentAt: CONTENT })).content?.title).not.toContain('Zuletzt gemeldet');
     });
 
+    it('says how far the clock of the device is off, and in which direction (Plan.md 149)', () => {
+        const clock = (clockSkewMs?: number, now = after(0)) => state(beat({ clockConfirmed: false, clockSkewMs }), null, now).clock;
+        expect(clock(5 * 60_000)).toMatchObject({ text: 'Uhr des Geräts geht 5 Minuten nach', notice: true });
+        expect(clock(-3 * 3_600_000)?.text).toBe('Uhr des Geräts geht 3 Stunden vor');
+        expect(clock(20 * 24 * 3_600_000)?.text).toBe('Uhr des Geräts geht 20 Tage nach');
+        expect(clock(5 * 60_000)?.title).toContain('Standard-Präsentation');
+        expect(clock(5 * 60_000, after(ALIVE_WINDOW_MS + 1))?.title).toContain('Zuletzt gemeldet');
+        // An older player, or one that has not measured yet, claims nothing.
+        expect(clock()).toBeUndefined();
+        expect(state(beat()).clock).toBeUndefined();
+    });
+
     it('has no lines for a screen that never reported', () => {
         const never = aliveState(undefined, after(0), 'Europe/Berlin');
         expect(never.software).toBeUndefined();

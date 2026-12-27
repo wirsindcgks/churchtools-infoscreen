@@ -125,6 +125,11 @@ const scheduleLabel = computed(() => {
                     <Icon name="tv" :size="16" />
                     <span>{{ alive.software.text }}</span>
                 </li>
+                <!-- Only while the clock of the device is wrong (Plan.md 149). -->
+                <li v-if="alive.clock" v-tip="alive.clock.title" class="alive-detail is-notice" data-testid="screen-alive-clock">
+                    <Icon name="clock" :size="16" />
+                    <span>{{ alive.clock.text }}</span>
+                </li>
             </ul>
         </section>
         <section class="d-tile-section">
