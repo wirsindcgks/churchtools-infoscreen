@@ -69,6 +69,8 @@ describe('ControlView (Plan.md 135 C)', () => {
         vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
         vi.setSystemTime(NOW);
         localStorage.clear();
+        // A phone: jsdom's own window is 1024 × 768, wide enough for the text beside the tiles.
+        vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
         Object.assign(controlMemory, { monitors: null, monitorId: null, events: null, eventId: null, timeZone: null });
         limitedUntil.value = 0;
         vi.spyOn(churchToolsPlayerData, 'agendaEvents').mockResolvedValue([event]);
@@ -77,6 +79,7 @@ describe('ControlView (Plan.md 135 C)', () => {
     afterEach(() => {
         vi.useRealTimers();
         vi.restoreAllMocks();
+        vi.unstubAllGlobals();
     });
 
     it('shows the service alone without a released screen: no card, the song with "Danach", the buttons', async () => {

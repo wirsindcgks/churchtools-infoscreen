@@ -91,7 +91,7 @@ describe('rendering a slide', () => {
         it('draws an ellipse with 50 % rounding whatever the corners say, and an edge as an inner shadow', () => {
             expect(style(shape(), '.fill')).toContain('border-radius: 12px');
             expect(style(shape({ shape: 'ellipse' }), '.fill')).toContain('border-radius: 50%');
-            expect(style(shape({ border: { color: '#ffffff', width: 6 } }), '.fill')).toMatch(/box-shadow: .*inset 0px 0px 0px 6px|inset 0 0 0 6px/);
+            expect(style(shape({ border: { color: '#ffffff', width: 6 } }), '.fill')).toMatch(/box-shadow: .*0px 0px 0px 6px inset/);
             expect(style(shape({ border: { color: '#ffffff', width: 0 } }), '.fill')).not.toContain('box-shadow');
         });
 
@@ -225,7 +225,7 @@ describe('pictures: crop, tone, corners and shadow (Plan.md F2)', () => {
     it('rounds and shades the frame only at "Füllen", for picture, video and gallery', () => {
         const frame = (block: Block) => drawn(block).get('.block').attributes('style');
         expect(frame(image({ cornerRadius: 24, shadow: 'soft' }))).toMatch(/border-radius: 24px.*box-shadow: .*rgba\(0, 0, 0, 0\.35\)/);
-        expect(frame(image({ shadow: 'strong' }))).toContain('0 16px 48px');
+        expect(frame(image({ shadow: 'strong' }))).toContain('0px 16px 48px');
         expect(frame(image({ fit: 'contain', cornerRadius: 24, shadow: 'soft' }))).not.toMatch(/border-radius|box-shadow/);
         expect(frame(image({ shadow: 'none' }))).not.toContain('box-shadow');
         const video = { id: 'v', type: 'video', x: 0, y: 0, width: 400, height: 300, fit: 'cover', cornerRadius: 12, shadow: 'soft' } as Block;
@@ -415,8 +415,8 @@ describe('rendering posts (Plan.md 33)', () => {
         expect(row({ showTitle: false }).find('.title').exists()).toBe(false);
         expect(row({ showTitle: false, showText: false }).find('.body').exists()).toBe(false);
         const bare = row({ showGroup: false, showDate: false });
-        expect(bare.attributes('style')).toContain('grid-template-columns: minmax(0, 1fr)');
-        expect(row({}).attributes('style')).toContain('grid-template-columns: auto minmax(0, 1fr) auto');
+        expect(bare.attributes('style')).toContain('grid-template-columns: minmax(0px, 1fr)');
+        expect(row({}).attributes('style')).toContain('grid-template-columns: auto minmax(0px, 1fr) auto');
     });
 
     it('never renders a <p>, whose font size a ChurchTools host page would otherwise override', () => {

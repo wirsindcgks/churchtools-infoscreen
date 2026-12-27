@@ -152,9 +152,9 @@ describe('useSortable (Plan.md 79, D7)', () => {
             pointer('pointermove', window, 30, 'mouse', 90);
             pointer('pointermove', window, 55, 'mouse', 140);
             // A's centre is at (140, 55) now: nearest to D's centre (150, 60); B and C rise into the places of A and B.
-            expect((wrapper.get('[data-testid="tile-B"]').element as HTMLElement).style.transform).toBe('translate(-100px, 0px)');
+            expect((wrapper.get('[data-testid="tile-B"]').element as HTMLElement).style.transform).toBe('translate(-100px)');
             expect((wrapper.get('[data-testid="tile-C"]').element as HTMLElement).style.transform).toBe('translate(100px, -40px)');
-            expect((wrapper.get('[data-testid="tile-D"]').element as HTMLElement).style.transform).toBe('translate(-100px, 0px)');
+            expect((wrapper.get('[data-testid="tile-D"]').element as HTMLElement).style.transform).toBe('translate(-100px)');
             pointer('pointerup', window, 55, 'mouse', 140);
             expect(moves).toEqual([[0, 3]]);
         });
