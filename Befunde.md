@@ -1092,6 +1092,17 @@ Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
 - **Folge:** keine Änderung am Code.
 - **Korrektur des Skripts (2026-12-16).** `ct:check` hatte drei Lücken, die G85 und die erste Fassung von G86 verzerrt haben: (1) Aufrufe über `getAllPages` und `deleteApi` fehlten ganz (`/persons`, `/groups/{id}/members`, `/files/{id}`, `/permissions/group_role/{id}`, ein KV-Pfad); (2) ein Platzhalter von uns fiel auf einen festen Pfad der Spezifikation – `/groups/{}` auf `/groups/hierarchies` –, deshalb galten `GET`/`PATCH /groups/{id}` und `PUT …/members/{personId}` als „nicht beschrieben“, obwohl die Spezifikation sie führt; (3) die Zuordnung sah nicht auf die Methode, `DELETE /files/{id}` landete bei `/files/{domainType}` (nur `GET`). Dazu meldete ein fehlendes gegen ein `false` gesetztes `deprecated` eine Änderung. **Nachgerechnet 3.138 → 3.139.1:** 56 Aufrufe, 19 geändert statt 13. Hinzu kommen `GET`/`PATCH /groups/{id}` (Koordinaten der Orte nur noch `null`, wie in G85 schon für Adressen notiert) und `GET /persons`: Personenfelder wie `city` oder `job` dürfen `null` sein. Die Personenfelder der Blöcke lesen wir so, dass `null` ein leerer Text wird (`src/groups/members.ts`). Auch rückwirkend nichts zu ändern.
 
+**G87 – Beantwortet: ChurchTools übernimmt aus unserer `index.html` nur die Adressen von Skript und Stylesheet.** *(2026-12-27, Testinstanz, nur lesend mit dem Entwicklungskonto; Anlass: Issue #531, Plan.md 151 C)* `GET /ccm/infoscreen-designer/` liefert die Seite von ChurchTools mit dessen Titel und dessen `<div id="app">`; aus unserem Dokument stehen darin nur `<script src='/ccm/infoscreen-designer/assets/app-….js' type='module'>` und der `<link>` auf das Stylesheet. Unterseiten (`/playlists/abc`) und die Adresse ohne Schrägstrich am Ende bekommen dieselbe Seite; ein unbekanntes Kürzel antwortet mit `404`.
+
+- **Fester Text in `index.html` erreicht niemanden.** Ein Hinweis auf ein falsches Kürzel lässt sich so nicht zeigen.
+- **Die Seite trägt `<base href="https://<instanz>/">`.** Eine relative Adresse, die ChurchTools unverändert übernimmt, zeigt damit auf die Wurzel der Instanz statt auf `/ccm/<kürzel>/`. Ob ChurchTools relative Adressen beim Einhängen umschreibt, ist **offen**; nur dann könnte das Paket unter jedem Kürzel starten. Probe: ein Wegwerf-Modul mit relativen Adressen.
+
+**G88 – Beantwortet: Der Designer kann Schriften von einem Link holen – vom Stylesheet und von der Datei, nicht von der Vorstellungsseite.** *(2026-12-27, Chromium am lokalen Prüfstand mit der `font-src` und `connect-src` aus G15; Anlass: Issue #532, Plan.md 151 A)*
+
+- **Stylesheet und Schriftdatei** von `fonts.cdnfonts.com` und von Google Fonts lassen sich per `fetch` lesen und als `FontFace` laden (Sarabun in 400, 600 und 700; `.woff` mit 60 KB, `.woff2` mit 11 KB).
+- **Die Vorstellungsseiten** (`www.cdnfonts.com/….font`, `fonts.google.com/specimen/…`) sperrt der Browser (kein CORS).
+- **Google teilt jeden Schnitt nach Zeichenbereichen auf** (`latin`, `latin-ext` …). Eine Datei je Schnitt, wie wir sie speichern, enthält nur einen Bereich: Mit `latin` sind Umlaute dabei, Zeichen wie „ł“ oder „č“ fehlen.
+
 ## Der Betriebsbenutzer – wie er eingerichtet wird und wie nicht
 
 
