@@ -138,3 +138,32 @@ test('own fonts: upload, add a cut, save, choose in a block, delete with the pla
     await expect(page.getByTestId('theme-saved')).toBeVisible();
     await expect.poll(() => deleted.sort()).toEqual([901, 902]);
 });
+
+test('own fonts: a font from a link goes to ChurchTools with its cuts (Plan.md 151)', async ({ page, baseURL }) => {
+    const { uploads } = await fakeWiki(page, baseURL);
+    const cors = { 'access-control-allow-origin': '*' };
+    await page.route('https://fonts.cdnfonts.com/**', (route) => {
+        const path = new URL(route.request().url()).pathname;
+        if (path === '/css/haus') {
+            const face = (weight: number, file: string) => `@font-face { font-family: 'Haus'; font-weight: ${weight}; src: url('https://fonts.cdnfonts.com/s/${file}'); }`;
+            return route.fulfill({ contentType: 'text/css', headers: cors, body: face(400, 'Haus-Regular.woff2') + face(700, 'Haus-Bold.woff2') });
+        }
+        return route.fulfill({ contentType: 'font/woff2', headers: cors, body: path.includes('Bold') ? LATO_700 : LATO_400 });
+    });
+    await page.goto('design');
+    await openSection(page, 'design-font');
+    const fonts = page.getByTestId('custom-fonts');
+    await fonts.getByTestId('custom-font-link').click();
+    await fonts.getByTestId('custom-font-link-url').fill('http://example.org/a.woff');
+    await fonts.getByTestId('custom-font-link-submit').click();
+    await expect(fonts.getByTestId('custom-font-problem')).toContainText('https://');
+    await fonts.getByTestId('custom-font-link-url').fill('https://www.cdnfonts.com/haus.font');
+    await page.screenshot({ path: 'test-results/custom-fonts-link.png' });
+    await fonts.getByTestId('custom-font-link-submit').click();
+    const entry = fonts.getByTestId('custom-font');
+    await expect(entry.getByTestId('custom-font-name')).toHaveValue('Haus');
+    await expect(entry.getByTestId('custom-font-cut-700')).toContainText('Haus-Bold.woff2');
+    await expect(entry.getByTestId('custom-font-cut-600')).toContainText('–');
+    await expect(fonts.getByTestId('custom-font-link-url')).toHaveCount(0);
+    expect(uploads).toEqual(['Haus-Regular.woff2', 'Haus-Bold.woff2']);
+});

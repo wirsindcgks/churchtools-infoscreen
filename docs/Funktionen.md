@@ -263,7 +263,7 @@ oder einer Vorlage.
 ## Design
 
 Einmal für alle Bildschirme: Farben, Ecken, Schrift und die Darstellung der Termine, mit Vorschau. Dazu eine
-**Farbpalette** mit den Farben der Gemeinde und **eigene Schriften** – etwa die Hausschrift.
+**Farbpalette** mit den Farben der Gemeinde und **eigene Schriften** – etwa die Hausschrift, als Datei oder aus einem Link.
 
 ![Design: Einstellungen links, Vorschau rechts](bilder/design.png)
 
