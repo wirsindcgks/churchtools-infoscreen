@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 74 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 75 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -54,6 +54,11 @@ export const TextStyle = v.object({
     ),
     lineHeight: v.optional(v.picklist(['tight', 'normal', 'loose'])),
     letterSpacing: v.optional(v.picklist(['tight', 'normal', 'wide'])),
+    /**
+     * Since 1.75 (Plan.md 151 B): how large everything beside the title is – time, place, subtitle, text – in the blocks that
+     * list something. Missing = as before, in fixed proportion to `fontSize`; the other blocks and older players ignore it.
+     */
+    details: v.optional(v.picklist(['small', 'large'])),
 });
 
 /** Since 1.31: the soft or strong shadow of a picture, video or gallery (Plan.md F2). */

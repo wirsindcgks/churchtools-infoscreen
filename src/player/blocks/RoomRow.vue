@@ -53,7 +53,7 @@ defineProps<{ row: RoomRow; measuring?: boolean }>();
 .hint {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.62em;
+    font-size: min(1em, calc(0.62em * var(--isd-details, 1)));
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.75;
@@ -72,7 +72,7 @@ defineProps<{ row: RoomRow; measuring?: boolean }>();
     gap: 0.6em;
     min-width: 0;
     padding: 0.05em 0.4em;
-    font-size: 0.8em;
+    font-size: min(1em, calc(0.8em * var(--isd-details, 1)));
     border-left: 0.2em solid transparent;
 }
 /* The running booking: a tint of the accent behind the text, which keeps the slide's colour – readable on light and dark. */

@@ -166,7 +166,7 @@ function remove(index: number): void {
             {{ t.inspector.doorHint }}
         </p>
     </InspectorSection>
-    <FontSection :block="block" effects="shadow" />
+    <FontSection :block="block" effects="shadow" details />
 </template>
 
 <style scoped>

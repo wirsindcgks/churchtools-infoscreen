@@ -142,7 +142,8 @@ const pageHint = computed(() => {
         <AppointmentExtras :block="block" part="toggle" />
     </InspectorSection>
     <AppointmentExtras :block="block" part="sections" />
-    <FontSection :block="block" effects="shadow" />
+    <!-- In the rows everything has the size of the title: nothing there to set apart. -->
+    <FontSection :block="block" effects="shadow" :details="layout !== 'rows'" />
 </template>
 
 <style scoped>

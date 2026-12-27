@@ -35,6 +35,21 @@ export function changelogSection(changelog, version) {
     return section.filter((l) => !/^\[[^\]]+\]:\s*\S/.test(l)).join('\n').trim();
 }
 
+/**
+ * What stands above every version's notes: a new installation needs exactly this key ("Kürzel"), and a wrong one
+ * shows a blank page without a word (Befunde.md, G52 and G87) – so it is said where the ZIP is downloaded.
+ */
+export const INSTALL_NOTE =
+    '> **Neu installieren?** Trage als Kürzel genau `infoscreen-designer` ein, sonst bleibt die Seite weiß. Alle Schritte: ' +
+    '[Einrichtung](https://github.com/wirsindcgks/churchtools-infoscreen/blob/main/docs/Einrichtung.md). ' +
+    'Beim Aktualisieren bleibt das Kürzel, wie es ist.';
+
+/** The text of a release on GitHub; null without a section for the version. */
+export function releaseNotes(changelog, version) {
+    const section = changelogSection(changelog, version);
+    return section === null ? null : `${INSTALL_NOTE}\n\n${section}`;
+}
+
 /** Every reason this tag cannot be released; empty when it can. */
 export function releaseProblems({ tag, packageVersion, lockVersion, changelog }) {
     const version = versionOfTag(tag);
@@ -65,7 +80,7 @@ function main() {
         for (const p of problems) console.error(`✗ ${p}`);
         process.exit(1);
     }
-    if (flag === '--notes') console.log(changelogSection(changelog, versionOfTag(tag)));
+    if (flag === '--notes') console.log(releaseNotes(changelog, versionOfTag(tag)));
     else console.log(`✓ ${tag}: package.json, package-lock.json und CHANGELOG.md stimmen überein.`);
 }
 

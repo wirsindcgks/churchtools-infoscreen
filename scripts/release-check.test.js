@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changelogSection, releaseProblems, versionOfTag } from './release-check.js';
+import { changelogSection, releaseNotes, releaseProblems, versionOfTag } from './release-check.js';
 
 const changelog = `# Changelog
 
@@ -43,6 +43,15 @@ describe('changelogSection', () => {
         const section = changelogSection(changelog, '0.1.0');
         expect(section).not.toContain('[0.1.0]:');
         expect(section).toContain('- Erste Fassung.');
+    });
+});
+
+describe('releaseNotes', () => {
+    it('names the key above the section of the version', () => {
+        const notes = releaseNotes(changelog, '0.2.0');
+        expect(notes).toMatch(/^> .*`infoscreen-designer`/);
+        expect(notes).toContain('- Mediathek auf der Startseite.');
+        expect(releaseNotes(changelog, '9.9.9')).toBeNull();
     });
 });
 

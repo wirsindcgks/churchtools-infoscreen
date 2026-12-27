@@ -182,7 +182,7 @@ npm run release
 ```
 
 Baut `dist/` und packt es als ZIP nach `releases/` (nicht versioniert), benannt nach Version und Commit, etwa
-`churchtools-infoscreen-v0.1.0-8c241d9.zip`. Zum Ausprobieren in ChurchTools hochladen: **Extension-Verwaltung → Infoscreen
+`infoscreen-designer-v0.1.0-8c241d9.zip`. Zum Ausprobieren in ChurchTools hochladen: **Extension-Verwaltung → Infoscreen
 Designer → Bearbeiten → ZIP wählen**. Die installierte Fassung steht unten auf der Seite „Einstellungen" des Designers, bei
 lokalem ZIP mit Commit (etwa „0.32.0+798980c“). **Nach dem Hochladen etwas warten:** ChurchTools liefert noch einige Zeit
 die alte Fassung aus, auch nach neu geladener Seite (beobachtet am 2026-10-17); erst danach zeigt „Einstellungen“ den
@@ -238,7 +238,7 @@ holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter 
    git push origin vX.Y.Z
    ```
 
-5. Der Workflow prüft, testet, baut und veröffentlicht `churchtools-infoscreen-vX.Y.Z.zip` mit dem CHANGELOG-Abschnitt als
+5. Der Workflow prüft, testet, baut und veröffentlicht `infoscreen-designer-vX.Y.Z.zip` mit dem CHANGELOG-Abschnitt als
    Beschreibung. Passt eine Version nicht, bricht er vor dem Bauen ab: Tag löschen (`git push origin :vX.Y.Z`,
    `git tag -d vX.Y.Z`), korrigieren, neu taggen.
 

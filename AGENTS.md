@@ -214,7 +214,7 @@ veröffentlichen“.*
   Aufzeichnung davor; Ausgang 2 heißt „etwas geändert“. Dann die gemeldeten Felder im Code nachsehen und das Ergebnis
   als Befund eintragen (wie G85) *(seit 2026-11-27, Nutzer)*.
 - **Prüfen:** `npm run release:check -- vX.Y.Z`.
-- **Tag:** leichtgewichtig, `git tag vX.Y.Z`. Workflow `release.yml`, Asset `churchtools-infoscreen-vX.Y.Z.zip`.
+- **Tag:** leichtgewichtig, `git tag vX.Y.Z`. Workflow `release.yml`, Asset `infoscreen-designer-vX.Y.Z.zip`.
 - **Danach meldet der Agent:** Link aufs Release; **das ZIP lädt der Nutzer** in der Extension-Verwaltung hoch (Test- und
   Produktivinstanz), nie der Agent. Fernseher hängen an Prod – geprüft wird dort erst nach dem Release.
 - **Nach der Auslieferung** (`/release nachtrag`, wenn der Nutzer „Prod läuft auf vX.Y.Z“ meldet): Zweig `plan-prod-X.Y.Z`;

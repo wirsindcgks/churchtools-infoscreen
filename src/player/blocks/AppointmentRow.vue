@@ -138,7 +138,7 @@ const visitorDate = computed(() => {
     display: flex;
     flex-direction: column;
     gap: 0.5em;
-    font-size: 0.85em;
+    font-size: min(1em, calc(0.85em * var(--isd-details, 1)));
     font-weight: 400;
     opacity: 0.75;
 }
@@ -159,14 +159,14 @@ const visitorDate = computed(() => {
 }
 .visitor-subtitle {
     margin-top: 0.3em;
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     font-weight: 400;
     opacity: 0.7;
     overflow-wrap: anywhere;
 }
 .visitor-room {
     text-align: right;
-    font-size: 0.75em;
+    font-size: min(1em, calc(0.75em * var(--isd-details, 1)));
     font-weight: 400;
     opacity: 0.8;
     overflow-wrap: anywhere;
@@ -189,7 +189,7 @@ const visitorDate = computed(() => {
     display: grid;
     gap: 0.15em;
     min-width: 0;
-    font-size: 0.68em;
+    font-size: min(1em, calc(0.68em * var(--isd-details, 1)));
     font-weight: 400;
 }
 .card-measure {
@@ -225,7 +225,7 @@ const visitorDate = computed(() => {
 .subtitle,
 .place {
     max-width: 100%;
-    font-size: 0.68em;
+    font-size: min(1em, calc(0.68em * var(--isd-details, 1)));
     opacity: 0.8;
 }
 .subtitle {

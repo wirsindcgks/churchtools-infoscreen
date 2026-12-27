@@ -94,7 +94,9 @@ export const th = {
         },
         size: {
             term: i.fontSize,
-            text: 'Die Schriftgröße in Bildpunkten der Folie. Die Stufe „Text“ hat 44 px; kleiner ist aus einigen Metern Abstand schnell mühsam.',
+            text:
+                'Die Schriftgröße in Bildpunkten der Folie, nicht in Punkt (pt). Werte aus einer üblichen PowerPoint-Folie (16:9) einfach verdoppeln: ' +
+                '24 pt sind hier 48 px. Die Stufe „Text“ hat 44 px; kleiner ist aus einigen Metern Abstand schnell mühsam.',
         },
         weight: {
             term: i.fontWeight,
@@ -139,6 +141,12 @@ export const th = {
         vertical: {
             term: i.vertical,
             text: 'Wo der Text im Rahmen steht: oben, mittig oder unten. Wirkt nur, wenn der Rahmen höher ist als der Text.',
+        },
+        details: {
+            term: i.textDetails,
+            text:
+                'Wie groß die Angaben neben dem Titel sind: Uhrzeit, Ort, Untertitel und Beschreibung. Bei „Groß“ passen je nach Darstellung weniger Einträge auf ' +
+                'eine Seite.',
         },
     },
 

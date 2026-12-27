@@ -137,7 +137,7 @@ const imageStyle = computed(() =>
     min-width: 0;
 }
 .label {
-    font-size: 0.5em;
+    font-size: min(1em, calc(0.5em * var(--isd-details, 1)));
     text-transform: uppercase;
     letter-spacing: 0.1em;
     opacity: 0.7;
@@ -148,7 +148,7 @@ const imageStyle = computed(() =>
     margin: 0.2em 0 0.4em;
 }
 .meta {
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     opacity: 0.9;
 }
 .place {
@@ -221,7 +221,7 @@ const imageStyle = computed(() =>
 .hero-subtitle {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 0.75em;
+    font-size: min(1em, calc(0.75em * var(--isd-details, 1)));
     opacity: 0.8;
     overflow-wrap: anywhere;
     hyphens: auto;
@@ -233,7 +233,7 @@ const imageStyle = computed(() =>
     display: -webkit-box;
     margin: 0;
     overflow: hidden;
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     line-height: 1.45;
     opacity: 0.85;
     -webkit-box-orient: vertical;
@@ -244,7 +244,7 @@ const imageStyle = computed(() =>
     display: grid;
     justify-items: start;
     gap: 0.3em;
-    font-size: 0.7em;
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     font-weight: 600;
 }
 /* Title, date, time and place keep their room; the description gives way when the block is small. */
