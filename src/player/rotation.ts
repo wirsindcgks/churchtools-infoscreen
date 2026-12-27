@@ -83,8 +83,8 @@ export function useRotation(slides: Readonly<Ref<SlideDoc[]>>, pages: () => Read
         () => current.value?.durationSeconds,
         () => begin(current.value?.id === steppedTo ? minimum.value : 0),
     );
-    // After a change the rotation stays on the slide it shows; only if that slide is gone
-    // (or another playlist took over) does it start from the beginning.
+    // After a change the rotation stays on the slide it shows. If that slide is gone – its time is up, or it was
+    // removed – the next one that is left follows; from the beginning only where none is (another playlist took over).
     // Compared as a string: the list may be recomputed every second (it depends on the clock),
     // and a new array each time must not count as a change – that would stall the rotation.
     watch(
@@ -92,9 +92,9 @@ export function useRotation(slides: Readonly<Ref<SlideDoc[]>>, pages: () => Read
         (joined, previousJoined) => {
             const ids = joined ? joined.split(',') : [];
             const previous = previousJoined ? previousJoined.split(',') : [];
-            const shown = previous[index.value % Math.max(previous.length, 1)];
-            const position = shown ? ids.indexOf(shown) : -1;
-            index.value = position >= 0 ? position : 0;
+            const at = index.value % Math.max(previous.length, 1);
+            const left = [...previous.slice(at), ...previous.slice(0, at)].find((id) => ids.includes(id));
+            index.value = left ? ids.indexOf(left) : 0;
             scheduleNext();
         },
     );
