@@ -35,7 +35,7 @@ Browser ──► Vite-Dev-Server (localhost:5173) ──► Testinstanz <instan
 
 ## Einmalig einrichten
 
-**Voraussetzungen:** Node.js (aktuelle LTS oder neuer; das CI nutzt `lts/*`), npm, Git, Zugang zur Testinstanz.
+**Voraussetzungen:** Node.js (die Version aus [`.nvmrc`](.nvmrc), wie im CI), npm, Git, Zugang zur Testinstanz.
 
 1. **Abhängigkeiten installieren**
 
@@ -112,7 +112,7 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 | `npm run flows` | Feste Abläufe: die Wege, die nie brechen dürfen (rund 10 Sekunden) | nein |
 | `npm run crawl` | Klicktest: klickt sich ohne festen Weg durch alle Bereiche | nein |
 
-Das CI auf GitHub führt die ersten vier und die festen Abläufe bei jedem Push aus, den Klicktest jede Nacht; die e2e-Tests
+Das CI auf GitHub führt die ersten vier und die festen Abläufe bei jedem Pull Request aus, den Klicktest jede Nacht; die e2e-Tests
 laufen nur lokal.
 
 ### Feste Abläufe
