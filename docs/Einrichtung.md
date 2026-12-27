@@ -232,6 +232,8 @@ Player deshalb in einem **Inkognito-Fenster** oder eigenen Browserprofil öffnen
   Neustart ([mehr dazu](Ausfall.md)).
 - Er **lädt jede Nacht zwischen 3 und 4 Uhr neu** und erneuert dabei seine Anmeldung.
 - Er **meldet sich alle fünf Minuten**; die Kachel auf der Startseite zeigt dann „online" oder „nicht online seit …".
+- **Geht seine Uhr falsch,** steht das auf der Kachel. Dann Datum und Uhrzeit am Gerät stellen: Bis dahin läuft nur die
+  Standard-Präsentation.
 
 ## Updates
 

@@ -1249,6 +1249,25 @@ describe('the sign of life (Plan.md 59)', () => {
         expect(reportAlive).toHaveBeenCalledTimes(3);
     });
 
+    it('reports how far a wrong clock is off, and at once when it is right again (Plan.md 149)', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+        const deps = fakeDeps();
+        let off = 3 * 3_600_000;
+        const serverDate = async () => new Date(deps.now().getTime() + off).toUTCString();
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        const player = createPlayer('demo', fakeData({ reportAlive, serverDate }), deps);
+        await player.start();
+        const wrong = reportAlive.mock.calls.at(-1)![0];
+        expect(wrong.clockConfirmed).toBe(false);
+        expect(Math.round(wrong.clockSkewMs! / 3_600_000)).toBe(3);
+        off = 0;
+        await vi.advanceTimersByTimeAsync(INTERVALS.dataMs + 1_000);
+        const right = reportAlive.mock.calls.at(-1)![0];
+        expect(right.clockConfirmed).toBe(true);
+        expect(right).not.toHaveProperty('clockSkewMs');
+        player.stop();
+    });
+
     it('reports the state of the loaded playlist as contentAt – the latest of playlist and slides, no more', async () => {
         const base = loaded();
         const slideId = base.playlists[0]!.slideIds[0]!;

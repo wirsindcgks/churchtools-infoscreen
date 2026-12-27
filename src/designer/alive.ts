@@ -25,6 +25,8 @@ export interface AliveState {
     title: string;
     /** Only while the screen has reported at all; both are the state of its last sign of life. Software only when it is not the installed one. */
     software?: AliveDetail;
+    /** Only while the clock of the device is wrong (Plan.md 149, C3): then no schedule applies and the clock block stays empty. */
+    clock?: AliveDetail;
     content?: AliveDetail;
 }
 
@@ -40,6 +42,17 @@ function softwareDetail(version: string, installed: string, notice: string): Ali
     if (!version) return { text: t.common.alive.playerUnknown, title: notice, notice: false };
     if (version === installed) return undefined;
     return { text: t.common.alive.playerDiffers(version, installed), title: notice, notice: true };
+}
+
+/** How far the clock of the device is off, or nothing while it is right or was not measured. */
+function clockDetail(heartbeat: HeartbeatDoc, notice: string): AliveDetail | undefined {
+    const skew = heartbeat.clockSkewMs;
+    if (heartbeat.clockConfirmed || !skew) return undefined;
+    const minutes = Math.round(Math.abs(skew) / 60_000);
+    const by =
+        minutes < 120 ? t.common.alive.minutes(minutes) : minutes < 48 * 60 ? t.common.alive.hours(Math.round(minutes / 60)) : t.common.alive.days(Math.round(minutes / (24 * 60)));
+    const title = notice ? `${t.common.alive.clockTitle} ${notice}` : t.common.alive.clockTitle;
+    return { text: skew > 0 ? t.common.alive.clockSlow(by) : t.common.alive.clockFast(by), title, notice: true };
 }
 
 /**
@@ -77,6 +90,7 @@ export function aliveState(
     const notice = online ? '' : t.common.alive.lastReported;
     const details = {
         software: softwareDetail(heartbeat.version, installed, notice),
+        clock: clockDetail(heartbeat, notice),
         content: contentDetail(heartbeat, publishedAt, timeZone, notice),
     };
     if (online) return { kind: 'online', text: t.common.alive.online, title, ...details };

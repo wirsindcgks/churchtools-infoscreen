@@ -14,6 +14,8 @@ export interface HeartbeatDoc {
     /** The playlist running at that moment. */
     playlistId: string | null;
     clockConfirmed: boolean;
+    /** Server time minus device time in milliseconds, only while the clock is measurably wrong; missing = right, not measured or an older player. */
+    clockSkewMs?: number;
     /** The state of the playlist as the player loaded it (`playlistStand`, Plan.md 111); missing from older players. */
     contentAt?: string;
 }
@@ -32,6 +34,7 @@ export function readHeartbeat(raw: unknown): HeartbeatDoc | null {
         playlistId: typeof r.playlistId === 'string' ? r.playlistId : null,
         clockConfirmed: r.clockConfirmed === true,
     };
+    if (typeof r.clockSkewMs === 'number' && Number.isFinite(r.clockSkewMs) && !doc.clockConfirmed) doc.clockSkewMs = r.clockSkewMs;
     if (typeof r.contentAt === 'string' && r.contentAt) doc.contentAt = r.contentAt;
     return doc;
 }

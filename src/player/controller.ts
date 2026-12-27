@@ -354,6 +354,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         const now = deps.now();
         const clock = checkClock(serverDate, now);
         clockSkewMs = clock.skewMs ?? 0;
+        const clockTurned = clock.confirmed !== state.clockConfirmed;
         const needs = appointmentNeeds(state.screen.screen, state.screen.slides, state.screen.allowedServiceIds ?? []);
         const window = appointmentWindow(now, timeZone, needs.days, 1);
         const appointments = needs.calendarIds.length
@@ -443,6 +444,8 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             staleSince: null,
             error: null,
         } satisfies Partial<PlayerState>);
+        // The tile says at once that the clock went wrong or is right again; before the first beat this does nothing.
+        if (clockTurned) beatNow();
         await deps.saveCached(slug, {
             screen: state.screen,
             appointments,
@@ -506,6 +509,8 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                     version: __APP_VERSION__,
                     playlistId,
                     clockConfirmed: state.clockConfirmed,
+                    // Without a measured deviation (no answer yet) nothing is known to be wrong.
+                    ...(!state.clockConfirmed && clockSkewMs ? { clockSkewMs } : {}),
                     ...(contentAt ? { contentAt } : {}),
                 });
             }
