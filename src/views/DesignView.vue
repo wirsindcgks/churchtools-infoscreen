@@ -240,7 +240,7 @@ async function fontUsage(key: string): Promise<string[]> {
 async function removeFiles(before: Look, after: Look): Promise<void> {
     const ids = (look: Look) => look.customFonts.flatMap((f) => Object.values(f.files).map((file) => file.fileId));
     const kept = new Set(ids(after));
-    for (const id of ids(before).filter((i) => !kept.has(i))) {
+    for (const id of new Set(ids(before).filter((i) => !kept.has(i)))) {
         await mediaLibrary()
             .removeFont(id)
             .catch((e: unknown) => console.warn('Schriftdatei nicht gelöscht:', e));
@@ -446,7 +446,7 @@ function observe(el: unknown): void {
                     <InspectorSection id="design-font" group="design" :title="t.design.font.title" :summary="fontSummary(look)" :help="{ intro: t.design.font.hint }">
                         <!-- An unknown key stays stored until someone picks a font; it draws as Lato meanwhile. -->
                         <FontField :model-value="look.font" :label="t.inspector.fontFamily" testid="theme-font" @update:model-value="look.font = $event" />
-                        <CustomFontsField v-model="look.customFonts" :upload="(file) => mediaLibrary().uploadFont(file)" :usage="fontUsage" />
+                        <CustomFontsField v-model="look.customFonts" :upload="(file) => mediaLibrary().uploadFont(file)" :discard="(id) => mediaLibrary().removeFont(id)" :usage="fontUsage" />
                     </InspectorSection>
 
                     <InspectorSection id="design-appointments" group="design" :title="t.design.appointments.title" :summary="appointmentsSummary(look)" :help="{ intro: t.design.images.hint }">

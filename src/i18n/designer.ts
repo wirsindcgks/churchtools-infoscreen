@@ -1615,6 +1615,22 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
                     'Schriftauswahl und läuft auch ohne Netz.',
                 license: 'Lade nur Schriften hoch, deren Lizenz das Zeigen auf Bildschirmen erlaubt.',
                 add: 'Schrift hochladen',
+                link: {
+                    add: 'Aus Link',
+                    label: 'Link zur Schrift',
+                    placeholder: 'https://…',
+                    submit: 'Übernehmen',
+                    loading: 'Hole Schrift …',
+                    hint:
+                        'Die Adresse einer Schriftdatei, eines Stylesheets oder einer Seite von cdnfonts.com. Dein Browser ruft den Anbieter ' +
+                        'dafür einmal auf; danach liegt die Schrift in eurem ChurchTools.',
+                    invalid: 'Gib eine vollständige Adresse ein, die mit https:// beginnt.',
+                    blocked: 'Die Schrift lässt sich von dieser Adresse nicht holen. Lade die Datei herunter und nimm „Schrift hochladen“.',
+                    notFound: 'Unter dieser Adresse gibt es keine Schrift.',
+                    noFont: 'Unter dieser Adresse steht keine passende Schrift. Nimm die Adresse der Schriftdatei oder des Stylesheets.',
+                    noNormal: 'Dieser Schrift fehlt der Schnitt „Normal“.',
+                    latinOnly: (name: string) => `„${name}“ ist übernommen, aber nur mit den üblichen Buchstaben und Umlauten. Zeichen wie „ł“ oder „č“ zeigt eine andere Schrift.`,
+                },
                 empty: 'Noch keine eigene Schrift.',
                 max: (n: number) => `Höchstens ${n} Schriften.`,
                 name: 'Name',
