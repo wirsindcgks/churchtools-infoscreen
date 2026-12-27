@@ -549,6 +549,8 @@ describe('serialize – strict towards what we write', () => {
         expect(() => serialize(slide)).toThrow(ValueTooLargeError);
         // The name and the way out, no id and no count (Plan.md 149).
         expect(() => serialize({ ...slide, name: 'Sonntag' })).toThrow('Die Folie „Sonntag“ ist zu voll. Verteile die Bausteine auf zwei Folien.');
+        const fonts = Array.from({ length: 10 }, (_, i) => ({ key: `custom-${i}`, name: 'S', files: { 400: { fileId: 1, fileUrl: 'x'.repeat(300), name: 'n'.repeat(120) }, 600: { fileId: 1, fileUrl: 'x'.repeat(300), name: 'n'.repeat(120) }, 700: { fileId: 1, fileUrl: 'x'.repeat(300), name: 'n'.repeat(120) } } }));
+        expect(() => serialize(readTheme({ schema: { ...SCHEMA_VERSION }, kind: 'theme', id: THEME_ID, customFonts: fonts }))).toThrow('„Design“ ist zu groß');
     });
 
     it('round-trips a valid document', () => {

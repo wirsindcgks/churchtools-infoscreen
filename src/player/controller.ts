@@ -351,19 +351,15 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
     async function refreshData(): Promise<void> {
         if (!state.screen || blocked) return;
         const run = ++dataRun;
-        const [timeZone, churchName, serverDate, churchLogo] = await Promise.all([
+        const [timeZone, churchName, clock, churchLogo] = await Promise.all([
             data.timeZone(),
             data.churchName(),
-            data.serverDate(),
+            // Measured as the answer comes: a slow neighbour must not count as a deviation.
+            data.serverDate().then((serverDate) => checkClock(serverDate, deps.now())),
             // A logo is decoration: its failure keeps the last one and fails nothing else.
             data.churchLogo().catch(() => state.churchLogo),
         ]);
         const now = deps.now();
-        const clock = checkClock(serverDate, now);
-        // Compared as the sign of life tells it: after a start from the offline copy the clock is not measured yet, which is not "wrong".
-        const wasWrong = !state.clockConfirmed && clockSkewMs !== 0;
-        clockSkewMs = clock.skewMs ?? 0;
-        const clockTurned = wasWrong !== (!clock.confirmed && clockSkewMs !== 0);
         const needs = appointmentNeeds(state.screen.screen, state.screen.slides, state.screen.allowedServiceIds ?? []);
         const window = appointmentWindow(now, timeZone, needs.days, 1);
         const appointments = needs.calendarIds.length
@@ -441,6 +437,10 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         // Two cycles call this: a run that a younger one overtook brings old calendars, and one that ends after a fatal error must not hide it.
         if (run < dataShown || blocked) return;
         dataShown = run;
+        // Compared as the sign of life tells it: after a start from the offline copy the clock is not measured yet, which is not "wrong".
+        const wasWrong = !state.clockConfirmed && clockSkewMs !== 0;
+        clockSkewMs = clock.skewMs ?? 0;
+        const clockTurned = wasWrong !== (!clock.confirmed && clockSkewMs !== 0);
         Object.assign(state, {
             timeZone,
             churchName,

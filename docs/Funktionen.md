@@ -182,6 +182,8 @@ Präsentation, nicht der Person: Wer sie als Nächstes öffnet, arbeitet daran w
 
 ![Vollbild-Vorschau: zwei Gruppen-Karten mit QR-Code, unten ein Hinweisband](bilder/vorschau.png)
 
+**Ist ein Baustein beschädigt,** sagt es der Editor beim Öffnen und nennt die Folie. Legt den Baustein dann neu an.
+
 **Entfernte Folien** werden beim Veröffentlichen gelöscht, wenn keine andere Präsentation und kein Entwurf sie enthält; eben
 erst gespeicherte bei einem späteren Veröffentlichen. Solange der Editor offen ist, holt „Rückgängig“ sie zurück.
 

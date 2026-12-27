@@ -142,7 +142,7 @@ export const useEditorStore = defineStore('editor', () => {
     /** What is open was stored by a newer build and is shown without what this one does not know: nothing may be saved over it. */
     const outdated = ref(false);
     /** Blocks of the opened playlist that could not be read (Plan.md 149): publishing their slide loses them for good. */
-    const unreadable = ref<{ slide: string; count: number }[]>([]);
+    const unreadable = ref<{ id: string; slide: string; count: number }[]>([]);
     /** The time of a publish that broke off (see `PartialPublishError`), for the next try. */
     let attemptAt: string | undefined;
     /** Counts what was opened: a publishing that ends after another playlist was opened leaves that one alone. */
@@ -414,7 +414,7 @@ export const useEditorStore = defineStore('editor', () => {
             ? []
             : loaded.slides.flatMap((s) => {
                   const count = loaded.issues.filter((i) => i.documentId === s.id && i.block !== undefined).length;
-                  return count ? [{ slide: s.name, count }] : [];
+                  return count ? [{ id: s.id, slide: s.name, count }] : [];
               });
         embedded.value = Object.fromEntries(loaded.embedded.map((e) => [e.playlist.id, { playlist: e.playlist, slides: e.slides }]));
         embeddedIn.value = loaded.embeddedIn;
@@ -1678,6 +1678,8 @@ export const useEditorStore = defineStore('editor', () => {
                 for (const s of bundle.slides) if (changedSlideIds.includes(s.id)) s.updatedAt = saved.updatedAt;
             }
             // Linked slides taken over meanwhile count as unchanged, too.
+            // Written without the block: it is gone now, the warning too.
+            unreadable.value = unreadable.value.filter((u) => !changedSlideIds.includes(u.id));
             const linkedMeanwhile = [...baseline].filter(([id]) => !known.has(id));
             markSaved(written);
             for (const [id, json] of linkedMeanwhile) baseline.set(id, json);

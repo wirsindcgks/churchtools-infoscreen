@@ -275,7 +275,9 @@ export function readChange(raw: unknown): ChangeDoc {
 function nameOf(doc: AnyDoc | ChangeDoc): { slide?: string; name?: string } {
     if (doc.kind === 'slide') return { slide: doc.name };
     if (doc.kind === 'slide-draft') return { slide: doc.slide.name };
-    return 'name' in doc && typeof doc.name === 'string' ? { name: doc.name } : {};
+    if ('name' in doc && typeof doc.name === 'string') return { name: doc.name };
+    const kinds: Partial<Record<string, string>> = tr.kinds;
+    return { name: kinds[doc.kind] };
 }
 
 /**

@@ -51,7 +51,10 @@ describe('editor store', () => {
         const stored = JSON.parse(value.value);
         await kv.updateValue(category.id, value.id, JSON.stringify({ ...stored, blocks: [{ id: 'x', type: 'text', width: 'breit' }] }));
         await editor.open(playlistId);
-        expect(editor.unreadable).toEqual([{ slide: stored.name, count: 1 }]);
+        expect(editor.unreadable).toEqual([{ id: slideId, slide: stored.name, count: 1 }]);
+        editor.updateSlide({ name: 'Geändert' });
+        await editor.publish();
+        expect(editor.unreadable).toEqual([]);
         await kv.updateValue(category.id, value.id, value.value);
         await editor.open(playlistId);
         expect(editor.unreadable).toEqual([]);

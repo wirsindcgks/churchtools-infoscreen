@@ -34,6 +34,8 @@ export const tr = {
     playlistMissing: 'Präsentation fehlt.',
     slideMissing: 'Folie fehlt.',
     slideTooFull: (name: string) => `Die Folie „${name}“ ist zu voll. Verteile die Bausteine auf zwei Folien.`,
+    /** Documents without a name of their own. */
+    kinds: { theme: 'Design', settings: 'Einstellungen', schedule: 'Zeitplan' },
     tooLarge: (name: string) => `„${name}“ ist zu groß zum Speichern. Entferne etwas daraus.`,
     templateMissing: 'Vorlage fehlt.',
     mediaMissing: 'Medium fehlt.',
