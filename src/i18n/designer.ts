@@ -245,6 +245,9 @@ export const t = {
             draftRetry: 'Nicht gesichert – erneut versuchen',
             saving: 'Speichert …',
         },
+        unreadableBlocks: (slides: { slide: string; count: number }[]) =>
+            slides.map((s) => (s.count === 1 ? `Auf der Folie „${s.slide}“ ist ein Baustein beschädigt und fehlt hier.` : `Auf der Folie „${s.slide}“ sind ${s.count} Bausteine beschädigt und fehlen hier.`)).join(' ') +
+            ' Änderst und veröffentlichst du die Folie, sind sie endgültig weg. Lege sie bei Bedarf neu an.',
         draftsOff:
             'Entwürfe gibt es erst, wenn ein Administrator unter Einstellungen ‚Rechte aktualisieren‘ klickt. Bis dahin geht ' +
             '„Veröffentlichen“ direkt auf die Fernseher.',

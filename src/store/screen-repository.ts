@@ -25,6 +25,7 @@ import {
     ValueTooLargeError,
     readMedia,
     withOwnAddresses,
+    withOwnFonts,
     readPlaylistOrSchedule,
     readScreen,
     readSettings,
@@ -1901,7 +1902,7 @@ export class ScreenRepository {
         let theme: Stored<ThemeDoc> | null = null;
         for (const stored of read.docs) {
             if (stored.doc.kind === 'schedule') schedules.push(stored as Stored<ScheduleDoc>);
-            else if (stored.doc.kind === 'theme') theme = stored as Stored<ThemeDoc>;
+            else if (stored.doc.kind === 'theme') theme = { ...stored, doc: this.mediaOrigins.length ? withOwnFonts(stored.doc, this.mediaOrigins) : stored.doc };
             else if (stored.doc.kind === 'template') templates.push(stored as Stored<TemplateDoc>);
             else playlists.push(stored as Stored<PlaylistDoc>);
         }

@@ -42,6 +42,24 @@ describe('editor store', () => {
         expect(editor.slide!.blocks.map((x) => x.rotation)).toEqual([30, 30, 30]);
     });
 
+    it('says which blocks of the opened presentation could not be read, until it is opened without (Plan.md 149)', async () => {
+        const { editor, playlistId, kv } = await setup();
+        expect(editor.unreadable).toEqual([]);
+        const slideId = editor.slide!.id;
+        const category = (await kv.listCategories()).find((c) => c.shorty === 'slides')!;
+        const value = (await kv.listValues(category.id)).find((v) => JSON.parse(v.value).id === slideId)!;
+        const stored = JSON.parse(value.value);
+        await kv.updateValue(category.id, value.id, JSON.stringify({ ...stored, blocks: [{ id: 'x', type: 'text', width: 'breit' }] }));
+        await editor.open(playlistId);
+        expect(editor.unreadable).toEqual([{ id: slideId, slide: stored.name, count: 1 }]);
+        editor.updateSlide({ name: 'Geändert' });
+        await editor.publish();
+        expect(editor.unreadable).toEqual([]);
+        await kv.updateValue(category.id, value.id, value.value);
+        await editor.open(playlistId);
+        expect(editor.unreadable).toEqual([]);
+    });
+
     it('startCrop sets a picture shown whole to "Füllen" in one step, and ends with another choice or undo (Plan.md F2)', async () => {
         const { editor } = await setup();
         editor.addBlock('image');
