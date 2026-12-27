@@ -1,0 +1,30 @@
+# Updates once a month, small ones in one pull request; a new major version comes on its own. Nothing merges by itself.
+# Its titles are English: give the squash commit a German one (AGENTS.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # A fresh release waits a week: a bad or hijacked version is usually found by then.
+    cooldown:
+      default-days: 7
+    groups:
+      kleine-updates:
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 is a step of its own (docs/analyse.md, T4).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # The types follow the Node version in .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        update-types: [minor, patch]
