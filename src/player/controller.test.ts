@@ -1268,6 +1268,17 @@ describe('the sign of life (Plan.md 59)', () => {
         player.stop();
     });
 
+    it('reports a wrong clock at once after a start from the offline copy, too (Plan.md 149)', async () => {
+        const deps = fakeDeps({ screen: loaded(), appointments: [], timeZone: 'Europe/Berlin', churchName: '', churchLogo: null, savedAt: NOW.toISOString() });
+        const serverDate = async () => new Date(deps.now().getTime() + 3 * 3_600_000).toUTCString();
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        const player = createPlayer('demo', fakeData({ reportAlive, serverDate }), deps);
+        await player.start();
+        expect(reportAlive.mock.calls[0]![0]).not.toHaveProperty('clockSkewMs');
+        expect(reportAlive.mock.calls.at(-1)![0].clockSkewMs).toBeGreaterThan(3_600_000);
+        player.stop();
+    });
+
     it('reports the state of the loaded playlist as contentAt – the latest of playlist and slides, no more', async () => {
         const base = loaded();
         const slideId = base.playlists[0]!.slideIds[0]!;
