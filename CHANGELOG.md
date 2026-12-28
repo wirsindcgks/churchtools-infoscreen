@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.84.0] – 2026-12-28
+
+Danke an [@bensteUEM](https://github.com/bensteUEM) für die Rückmeldung, dass der Ort eine eigene Größe braucht
+([#533](https://github.com/wirsindcgks/churchtools-infoscreen/issues/533))!
+
+### Neu
+
+- **Eigene Größe für den Ort** (Plan.md 152). Unter „Schrift“ stellst du den Ort klein, normal oder groß, unabhängig von
+  Uhrzeit und Untertitel. In der Besucherübersicht wird er bis so groß wie der Titel, so findet man den Raum auch aus der
+  Ferne. Das Feld gibt es dort und bei „Nächster Termin“.
+
 ## [0.83.0] – 2026-12-28
 
 Danke an [@bensteUEM](https://github.com/bensteUEM) für die Wünsche aus dem
@@ -2588,6 +2599,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.84.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.84.0
 [0.83.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.83.0
 [0.82.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.82.0
 [0.81.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.81.0
