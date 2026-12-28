@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packs dist/ into releases/infoscreen-designer-v<version>[-<commit>].zip for upload to ChurchTools.
-// The file is named like the key ("Kürzel") an administrator types when installing it: a different one ends in a
-// blank page without a word (Befunde.md, G52 and G87).
+// The file is named like the key ("Kürzel") an administrator types when installing it: a different one ends in
+// nothing but a hint (Befunde.md, G52 and G87).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

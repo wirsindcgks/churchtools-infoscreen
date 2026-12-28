@@ -37,10 +37,10 @@ export function changelogSection(changelog, version) {
 
 /**
  * What stands above every version's notes: a new installation needs exactly this key ("Kürzel"), and a wrong one
- * shows a blank page without a word (Befunde.md, G52 and G87) – so it is said where the ZIP is downloaded.
+ * shows nothing but a hint (Befunde.md, G52 and G87) – so it is said where the ZIP is downloaded.
  */
 export const INSTALL_NOTE =
-    '> **Neu installieren?** Trage als Kürzel genau `infoscreen-designer` ein, sonst bleibt die Seite weiß. Alle Schritte: ' +
+    '> **Neu installieren?** Trage als Kürzel genau `infoscreen-designer` ein, sonst startet der Designer nicht. Alle Schritte: ' +
     '[Einrichtung](https://github.com/wirsindcgks/churchtools-infoscreen/blob/main/docs/Einrichtung.md). ' +
     'Beim Aktualisieren bleibt das Kürzel, wie es ist.';
 
