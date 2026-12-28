@@ -4,6 +4,30 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.83.0] – 2026-12-28
+
+Danke an [@bensteUEM](https://github.com/bensteUEM) für die Wünsche aus dem
+[ChurchTools-Forum](https://forum.church.tools/post/55217) und in
+[#530](https://github.com/wirsindcgks/churchtools-infoscreen/issues/530) und
+[#531](https://github.com/wirsindcgks/churchtools-infoscreen/issues/531), aus denen diese Version entstanden ist!
+
+### Neu
+
+- **Schrift aus einem Link** (Plan.md 151). Unter „Design“ holst du mit „Aus Link“ eine Schrift aus dem Netz, zum Beispiel
+  von cdnfonts.com. Sie liegt danach in eurem ChurchTools, die Bildschirme rufen keine fremde Seite auf. Prüfe vorher, ob
+  die Lizenz das Zeigen auf Bildschirmen erlaubt.
+- **Größe der Nebenangaben** (Plan.md 151). Uhrzeit, Ort und Beschreibung lassen sich unter „Schrift“ kleiner oder größer
+  stellen, ohne den Titel zu ändern. Das geht bei Terminen, Gruppen, Personen, Beiträgen und Räumen.
+- **Hinweis bei falschem Kürzel** (Plan.md 151). Stimmt das Kürzel der Erweiterung nicht, blieb die Seite bisher weiß. Jetzt
+  steht dort, wie es heißen muss.
+
+### Geändert
+
+- **Schriftgröße besser erklärt** (Plan.md 151). Die Hilfe zur „Größe“ zeigt, wie du Werte aus Präsentationsprogrammen
+  umrechnest: 24 pt sind hier 48 px.
+- **ZIP heißt wie das Kürzel** (Plan.md 151). Die Datei zum Installieren heißt jetzt `infoscreen-designer-v….zip`. Den
+  Anfang des Namens trägst du bei einer neuen Installation als Kürzel ein.
+
 ## [0.82.0] – 2026-12-27
 
 ### Neu
@@ -2564,6 +2588,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.83.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.83.0
 [0.82.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.82.0
 [0.81.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.81.0
 [0.80.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.80.0
