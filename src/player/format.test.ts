@@ -133,6 +133,13 @@ describe('textStyle', () => {
         expect(textStyle({ ...style, details: 'large' })).toHaveProperty('--isd-details', '1.25');
     });
 
+    it('hands the place a size of its own, normal beside large details included (Plan.md 152)', () => {
+        expect(textStyle({ ...style, details: 'large' })).not.toHaveProperty('--isd-place');
+        expect(textStyle({ ...style, details: 'large', place: 'normal' })).toMatchObject({ '--isd-details': '1.25', '--isd-place': '1' });
+        expect(textStyle({ ...style, place: 'large' })).toMatchObject({ '--isd-place': '4', '--isd-place-column': '0.6fr' });
+        expect(textStyle({ ...style, place: 'normal' })).not.toHaveProperty('--isd-place-column');
+    });
+
     it('sets line height and letter spacing', () => {
         expect(textStyle({ ...style, lineHeight: 'tight' }).lineHeight).toBe('1.05');
         expect(textStyle({ ...style, lineHeight: 'loose' }).lineHeight).toBe('1.6');

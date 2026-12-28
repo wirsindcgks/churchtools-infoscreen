@@ -274,6 +274,15 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(75);
     });
 
+    it('reads the size of the place (schema 1.76, Plan.md 152): optional, old blocks stay without', () => {
+        const block = textBlock('t');
+        const styled = { ...block, style: { ...(block as { style: object }).style, place: 'large' } };
+        expect(readSlide({ ...makeSlide(), blocks: [styled] }).doc.blocks[0]).toMatchObject({ style: { place: 'large' } });
+        const old = readSlide(makeSlide({ blocks: [block] })).doc.blocks[0];
+        expect((old as { style: { place?: string } }).style.place).toBeUndefined();
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(76);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;

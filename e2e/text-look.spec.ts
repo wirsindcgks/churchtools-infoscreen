@@ -69,6 +69,44 @@ test('the details beside a title get a size of their own, not in the rows (Plan.
     await expect(inspector.getByTestId('text-details')).toHaveCount(0);
 });
 
+test('the place gets a size of its own in the visitor overview and the next appointment, not as cards (Plan.md 152)', async ({ page }) => {
+    await newText(page);
+    await addBlock(page, 'next-appointment');
+    await openSection(page, 'appearance');
+    const inspector = page.getByTestId('block-inspector');
+    await choose(inspector, 'next-layout', 'card');
+    await openSection(page, 'font');
+    const block = page.locator('.editor-stage .block--next-appointment > div').first();
+    await choose(inspector, 'text-place', 'large');
+    await expect(block).toHaveAttribute('style', /--isd-place: ?4/);
+    await expect(block).not.toHaveAttribute('style', /--isd-details/);
+    // The step of the details again: the place follows them as before.
+    await choose(inspector, 'text-place', 'normal');
+    await expect(block).not.toHaveAttribute('style', /--isd-place/);
+
+    // The plain look names the place only together with the rooms.
+    await openSection(page, 'appearance');
+    await choose(inspector, 'next-layout', 'classic');
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('text-place')).toBeVisible();
+    await openSection(page, 'appearance');
+    await inspector.getByTestId('show-rooms').uncheck();
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('text-details')).toBeVisible();
+    await expect(inspector.getByTestId('text-place')).toHaveCount(0);
+
+    await addBlock(page, 'appointment-list');
+    await openSection(page, 'appearance');
+    await choose(inspector, 'list-layout', 'visitor');
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('text-place')).toBeVisible();
+    await openSection(page, 'appearance');
+    await choose(inspector, 'list-layout', 'cards');
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('text-details')).toBeVisible();
+    await expect(inspector.getByTestId('text-place')).toHaveCount(0);
+});
+
 test('a group card measures its description again when the details grow (Plan.md 151)', async ({ page }) => {
     await page.route('**/api/**', (route) => {
         const path = new URL(route.request().url()).pathname.replace(/^.*?\/api/, '');

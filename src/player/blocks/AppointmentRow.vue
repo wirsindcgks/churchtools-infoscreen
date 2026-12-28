@@ -127,7 +127,7 @@ const visitorDate = computed(() => {
     text-overflow: ellipsis;
 }
 .visitor {
-    grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, 0.4fr);
+    grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, var(--isd-place-column, 0.4fr));
     gap: 0.7em;
     box-sizing: border-box;
     min-height: 4.4em;
@@ -166,7 +166,7 @@ const visitorDate = computed(() => {
 }
 .visitor-room {
     text-align: right;
-    font-size: min(1em, calc(0.75em * var(--isd-details, 1)));
+    font-size: min(1em, calc(0.75em * var(--isd-place, var(--isd-details, 1))));
     font-weight: 400;
     opacity: 0.8;
     overflow-wrap: anywhere;

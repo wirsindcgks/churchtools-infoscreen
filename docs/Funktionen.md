@@ -72,7 +72,7 @@ Zwanzig Bausteine stehen unter „+ Baustein" zur Wahl, jeder mit einem Satz, wa
 | Medien und mehr | Galerie, Video, Webseite, Social Media |
 
 In Listen lässt sich unter „Schrift“ neben der Größe auch die der **Nebenangaben** wählen: Uhrzeit, Ort und Untertitel
-klein, normal oder groß.
+klein, normal oder groß. In der Besucherübersicht und bei „Nächster Termin“ hat der **Ort** eine eigene Größe.
 
 Bausteine mit mehreren Seiten – etwa eine lange Terminliste – wechseln von selbst; ein dünner **Fortschritt** zeigt, wann
 die nächste Seite kommt.

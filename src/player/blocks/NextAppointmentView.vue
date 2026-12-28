@@ -83,7 +83,7 @@ const imageStyle = computed(() =>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
                         {{ timeRange(next) }}
                     </span>
-                    <span v-if="place" data-testid="next-place">
+                    <span v-if="place" class="hero-place" data-testid="next-place">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
                         {{ place }}
                     </span>
@@ -105,7 +105,7 @@ const imageStyle = computed(() =>
             <div class="meta">{{ formatDate(next.start, context.timeZone) }}</div>
             <div v-if="!next.allDay" class="meta">{{ tp.time.clock(next.startTime) }}</div>
             <div v-if="next.subtitle" class="meta">{{ next.subtitle }}</div>
-            <div v-if="classicPlace" class="meta place" data-testid="next-place">
+            <div v-if="classicPlace" class="meta place meta--place" data-testid="next-place">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
                 {{ classicPlace }}
             </div>
@@ -150,6 +150,9 @@ const imageStyle = computed(() =>
 .meta {
     font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
     opacity: 0.9;
+}
+.meta--place {
+    font-size: min(1em, calc(0.7em * var(--isd-place, var(--isd-details, 1))));
 }
 .place {
     display: flex;
@@ -243,9 +246,15 @@ const imageStyle = computed(() =>
 .hero-meta {
     display: grid;
     justify-items: start;
-    gap: 0.3em;
-    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
+    gap: calc(0.3 * min(1em, calc(0.7em * var(--isd-details, 1))));
     font-weight: 600;
+}
+/* The size stands on each line, not on all of them together: the place may have its own. */
+.hero-meta > span {
+    font-size: min(1em, calc(0.7em * var(--isd-details, 1)));
+}
+.hero-meta > .hero-place {
+    font-size: min(1em, calc(0.7em * var(--isd-place, var(--isd-details, 1))));
 }
 /* Title, date, time and place keep their room; the description gives way when the block is small. */
 .hero-head,
