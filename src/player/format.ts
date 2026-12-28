@@ -23,6 +23,11 @@ const DETAILS = { small: 0.85, large: 1.25 } as const;
 export function detailsFactor(style: TextStyle): number {
     return style.details ? DETAILS[style.details] : 1;
 }
+/**
+ * The same for `style.place` (schema 1.76, Plan.md 152), read as `--isd-place`. Large is the block's font size: a smaller step is
+ * hardly seen on a single line. The factor is more than any share needs, `min(1em, …)` cuts it.
+ */
+const PLACE = { small: 0.85, normal: 1, large: 4 } as const;
 
 export function textStyle(style: TextStyle): Record<string, string> {
     return {
@@ -36,6 +41,7 @@ export function textStyle(style: TextStyle): Record<string, string> {
         ...(style.letterSpacing && style.letterSpacing !== 'normal' && { letterSpacing: LETTER_SPACINGS[style.letterSpacing] }),
         ...(style.shadow && style.shadow !== 'none' && { textShadow: TEXT_SHADOWS[style.shadow] }),
         ...(style.details && { '--isd-details': String(detailsFactor(style)) }),
+        ...(style.place && { '--isd-place': String(PLACE[style.place]) }),
     };
 }
 

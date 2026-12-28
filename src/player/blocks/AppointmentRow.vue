@@ -166,7 +166,7 @@ const visitorDate = computed(() => {
 }
 .visitor-room {
     text-align: right;
-    font-size: min(1em, calc(0.75em * var(--isd-details, 1)));
+    font-size: min(1em, calc(0.75em * var(--isd-place, var(--isd-details, 1))));
     font-weight: 400;
     opacity: 0.8;
     overflow-wrap: anywhere;

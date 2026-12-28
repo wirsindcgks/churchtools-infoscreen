@@ -148,6 +148,10 @@ export const th = {
                 'Wie groß die Angaben neben dem Titel sind: Uhrzeit, Ort, Untertitel und Beschreibung. Bei „Groß“ passen je nach Darstellung weniger Einträge auf ' +
                 'eine Seite.',
         },
+        place: {
+            term: i.textPlace,
+            text: 'Wie groß der Ort ist, unabhängig von Uhrzeit und Untertitel. Solange du nichts wählst, ist er so groß wie die Nebenangaben.',
+        },
     },
 
     /** "Drehung und Deckkraft" – every block. */

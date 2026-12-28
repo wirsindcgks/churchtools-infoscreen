@@ -22,8 +22,9 @@ import { useBlockEdit, type StyledBlock } from './use-block';
  * `effects`: `'shadow'` adds the shadow of the text (every block with a font since Plan.md 83), `'all'` the shadow and the
  * band behind the lines (the text block, where both go to the short menu); without it neither shows (Plan.md F3).
  * `details`: the block has smaller text beside its title, whose size can be set apart (Plan.md 151 B).
+ * `place`: the place of an appointment stands free there and may have a size of its own (Plan.md 152).
  */
-const props = defineProps<{ block: StyledBlock; alignQuick?: boolean; effects?: 'shadow' | 'all'; details?: boolean }>();
+const props = defineProps<{ block: StyledBlock; alignQuick?: boolean; effects?: 'shadow' | 'all'; details?: boolean; place?: boolean }>();
 const edit = useEdit();
 const { editor, setStyle } = useBlockEdit(() => props.block);
 
@@ -75,6 +76,7 @@ const help = computed(() => {
         f.family,
         f.size,
         ...(props.details ? [f.details] : []),
+        ...(props.place ? [f.place] : []),
         f.weight,
         f.uppercase,
         f.color,
@@ -89,7 +91,7 @@ const help = computed(() => {
 /** Folded sections say what is set inside (Plan.md 47). */
 const summary = computed(() => {
     const base = t.inspector.fontSummary(fontDef(style.value.fontFamily).label, style.value.fontSize, !!style.value.uppercase);
-    const effects = [props.details && style.value.details && t.inspector.detailsSummary[style.value.details], hasShadow.value && t.inspector.shadowSummary, props.effects === 'all' && style.value.highlight && t.inspector.highlight];
+    const effects = [props.details && style.value.details && t.inspector.detailsSummary[style.value.details], props.place && style.value.place && t.inspector.placeSummary[style.value.place], hasShadow.value && t.inspector.shadowSummary, props.effects === 'all' && style.value.highlight && t.inspector.highlight];
     return [base, ...effects].filter(Boolean).join(' · ');
 });
 </script>
@@ -109,6 +111,14 @@ const summary = computed(() => {
             :label="t.inspector.textDetails"
             testid="text-details"
             @update:model-value="setStyle({ details: $event === 'normal' ? undefined : ($event as 'small') })"
+        />
+        <SegmentField
+            v-if="place"
+            :model-value="style.place ?? style.details ?? 'normal'"
+            :options="detailSizes"
+            :label="t.inspector.textPlace"
+            testid="text-place"
+            @update:model-value="setStyle({ place: $event as 'small' })"
         />
         <SegmentField
             :model-value="style.fontWeight"

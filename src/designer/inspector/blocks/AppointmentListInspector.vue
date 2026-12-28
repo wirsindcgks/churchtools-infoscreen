@@ -143,7 +143,8 @@ const pageHint = computed(() => {
     </InspectorSection>
     <AppointmentExtras :block="block" part="sections" />
     <!-- In the rows everything has the size of the title: nothing there to set apart. -->
-    <FontSection :block="block" effects="shadow" :details="layout !== 'rows'" />
+    <!-- As cards the place lies in a narrow column under the time: larger, it would only be cut off. -->
+    <FontSection :block="block" effects="shadow" :details="layout !== 'rows'" :place="layout === 'visitor'" />
 </template>
 
 <style scoped>

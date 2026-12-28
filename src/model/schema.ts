@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 75 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 76 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -59,6 +59,11 @@ export const TextStyle = v.object({
      * list something. Missing = as before, in fixed proportion to `fontSize`; the other blocks and older players ignore it.
      */
     details: v.optional(v.picklist(['small', 'large'])),
+    /**
+     * Since 1.76 (Plan.md 152): the place of an appointment apart from the other details – in the visitor overview and the next
+     * appointment. `large` is the block's font size. Missing = like `details`; the other blocks and older players ignore it.
+     */
+    place: v.optional(v.picklist(['small', 'normal', 'large'])),
 });
 
 /** Since 1.31: the soft or strong shadow of a picture, video or gallery (Plan.md F2). */

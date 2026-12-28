@@ -901,6 +901,8 @@ export const t = {
         detailsNormal: 'Normal',
         detailsLarge: 'Groß',
         detailsSummary: { small: 'Nebenangaben klein', large: 'Nebenangaben groß' },
+        textPlace: 'Ort',
+        placeSummary: { small: 'Ort klein', normal: 'Ort normal', large: 'Ort groß' },
         fontWeight: 'Stärke',
         textLevel: 'Textstufe',
         textLevels: { heading: 'Überschrift', subtitle: 'Untertitel', body: 'Text' },
