@@ -4,7 +4,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 
 ## Auf einen Blick
 
-**Stand 2026-12-28.** Veröffentlicht sind `v0.1.0` bis `v0.83.0`; was jede Version brachte, steht im [`CHANGELOG.md`](CHANGELOG.md); das Modul läuft im echten ChurchTools der Testinstanz. **Auf der Produktivinstanz ist es seit dem 2026-10-05 installiert** (der erste Versuch scheiterte am Kürzel, Befunde.md G52); **dort läuft `v0.83.0` (seit dem 2026-12-28; davor `v0.82.0`, `v0.81.0`, `v0.80.0`, `v0.79.0`, `v0.78.1`, `v0.78.0`, `v0.77.1`, `v0.77.0`, `v0.76.2`, `v0.76.1`, `v0.75.1`, `v0.75.0`, `v0.74.1`, `v0.74.0`, `v0.73.1`, `v0.72.0`, `v0.71.0`, `v0.70.3`, `v0.70.2`, `v0.70.1`, `v0.69.0`, `v0.68.0`, `v0.67.0`, `v0.66.0`, `v0.65.1`, `v0.65.0`, `v0.64.1`, `v0.64.0`, `v0.63.0`, `v0.62.1`, `v0.62.0`, `v0.58.0`, `v0.52.0`, `v0.49.0`, `v0.48.2`, `v0.48.1`, `v0.48.0`, `v0.46.1`, `v0.45.1`, `v0.45.0`, `v0.43.0`, `v0.41.0`, `v0.39.0`, `v0.38.0`, `v0.36.0`, `v0.35.0`, `v0.33.0` und `v0.31.0`), beide Screens „online“. Der erste Nutzer von außen ist über `v0.22.0` informiert (2026-10-15). Der Gerätetest P4 ist bestanden (2026-10-14), der Feature-Stopp ist aufgehoben.** Die Fernseher melden sich über ihre Adresse selbst an (Weg B, Abschnitt D). Das Repository ist seit dem 2026-09-25 öffentlich.
+**Stand 2026-12-28.** Veröffentlicht sind `v0.1.0` bis `v0.84.0`; was jede Version brachte, steht im [`CHANGELOG.md`](CHANGELOG.md); das Modul läuft im echten ChurchTools der Testinstanz. **Auf der Produktivinstanz ist es seit dem 2026-10-05 installiert** (der erste Versuch scheiterte am Kürzel, Befunde.md G52); **dort läuft `v0.83.0` (seit dem 2026-12-28; davor `v0.82.0`, `v0.81.0`, `v0.80.0`, `v0.79.0`, `v0.78.1`, `v0.78.0`, `v0.77.1`, `v0.77.0`, `v0.76.2`, `v0.76.1`, `v0.75.1`, `v0.75.0`, `v0.74.1`, `v0.74.0`, `v0.73.1`, `v0.72.0`, `v0.71.0`, `v0.70.3`, `v0.70.2`, `v0.70.1`, `v0.69.0`, `v0.68.0`, `v0.67.0`, `v0.66.0`, `v0.65.1`, `v0.65.0`, `v0.64.1`, `v0.64.0`, `v0.63.0`, `v0.62.1`, `v0.62.0`, `v0.58.0`, `v0.52.0`, `v0.49.0`, `v0.48.2`, `v0.48.1`, `v0.48.0`, `v0.46.1`, `v0.45.1`, `v0.45.0`, `v0.43.0`, `v0.41.0`, `v0.39.0`, `v0.38.0`, `v0.36.0`, `v0.35.0`, `v0.33.0` und `v0.31.0`), beide Screens „online“. Der erste Nutzer von außen ist über `v0.22.0` informiert (2026-10-15). Der Gerätetest P4 ist bestanden (2026-10-14), der Feature-Stopp ist aufgehoben.** Die Fernseher melden sich über ihre Adresse selbst an (Weg B, Abschnitt D). Das Repository ist seit dem 2026-09-25 öffentlich.
 
 **Dieser Abschnitt ist die vollständige Liste dessen, was offen ist.** Wer wissen will, was als Nächstes kommt, liest ihn und sonst nichts. Erledigtes steht mit seiner Nummer in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md) und wird nur nachgeschlagen, wenn jemand die Begründung einer alten Entscheidung braucht.
 
@@ -40,7 +40,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 24. **Handyseite: weniger Anfragen** (Archiv Punkt 148) – veröffentlicht mit `v0.80.0`, vorher auf der Testinstanz getestet (Nutzer, 2026-12-23): rund 20 statt sieben Handys im selben WLAN, Vorrang für steuernde Geräte, Liedtext bei den Kacheln auf Tablet und Computer. Offen: nach dem Release am Fernseher und mit vielen Handys zugleich.
 25. **Aus der Analyse** (Archiv Punkt 149) – die Befunde aus [`docs/analyse.md`](docs/analyse.md), veröffentlicht mit `v0.82.0`. Offen: am Fernseher ansehen (Folie mit Anfang und Ende, Hinweise auf der Kachel zu Uhr und Bausteinen); TypeScript 7 (T4; die übrigen Updates sind seit dem 2026-12-27 drin). Später: letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
 26. **Wünsche aus dem Forum: Schrift, Größen, Kürzel** (Archiv Punkt 151) – Wünsche von bensteUEM, veröffentlicht mit `v0.83.0`. Offen: Antworten in #529 (fehlt am Gemeindekopf noch etwas?) und #530 (aus welchem Programm kommen die pt-Werte?); am Fernseher eine Schrift aus einem Link und „Groß“ bei den Nebenangaben ansehen. Zurückgestellt: mehrere Designs, eigenes CSS.
-27. **Eigene Größe für den Ort** (Punkt 152, #533) – Antwort von bensteUEM auf die Rückfrage zu den Nebenangaben (2026-12-28). Gebaut, unveröffentlicht. Offen: Bilder ansehen und Release *(Nutzer)*.
+27. **Eigene Größe für den Ort** (Archiv Punkt 152, #533) – Wunsch von bensteUEM, veröffentlicht mit `v0.84.0`. Offen: am Fernseher die Besucherübersicht mit „Ort: Groß“ ansehen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -566,11 +566,6 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - **Live-Agenda bleibt unabhängig:** Wer sie weiterschaltet, regelt ChurchTools über den Dienst am Termin (`allowControlLiveAgenda`, G83); wir lesen sie nur.
       - **Warum geparkt:** Die Ankündigungen sind ein Punkt im Ablauf, den die Leitung über die Live-Agenda schaltet; während des Gottesdienstes läuft per Terminregel die Gottesdienst-Präsentation, und ein Agendapunkt holt keine andere Präsentation auf den Bildschirm. Folien zum Klicken gibt es für die Leitung also nicht – die eigentliche Lücke wäre „Agendapunkt holt Präsentation“ (unter „Ideen, nicht gewählt“). Ohne Bau geht es schon heute: die Leitungsgruppe zusätzlich als Bandgruppe wählen (dann sieht sie auch Liedteile und „Probe starten“).
 
-152. **Eigene Größe für den Ort** *(#533; Wunsch von [bensteUEM](https://github.com/bensteUEM) im ChurchTools-Forum, 2026-12-28: „Wir würden den Ort getrennt bevorzugen“)*. **Gebaut am 2026-12-28, unveröffentlicht.** Feld „Ort“ (Klein, Normal, Groß) unter „Nebenangaben“; `TextStyle.place`, fehlend = wie die Nebenangaben, Schema 1.76.
-    - **Wo:** in der Besucherübersicht und bei „Nächster Termin“ (schlicht nur mit „Raum zeigen“, sonst steht dort kein Ort). **Nicht in den Terminkarten:** Der Ort liegt dort in einer schmalen Spalte unter der Uhrzeit und würde größer nur abgeschnitten.
-    - **Drei Stufen, „Groß“ ist die volle Schriftgröße** des Bausteins, in der Besucherübersicht also Titelgröße. Eine vierte Stufe dazwischen war gerendert kaum zu unterscheiden. In der Besucherübersicht bekommt ein großer Ort mehr Breite, sonst bricht „Gemeindezentrum“ mitten im Wort. Wer wieder die Stufe der Nebenangaben wählt, koppelt den Ort an sie zurück.
-    - **Geprüft:** ohne Auswahl Bild für Bild gleich wie vorher (WebKit).
-
 ### Verzeichnis der erledigten Punkte
 
 Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der ersten Liste (Fixtures, Testinstanz, Entwicklungsumgebung, Phasen 1 bis 3) stehen dort davor.
@@ -715,6 +710,7 @@ Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der
 | 150 | Einstellungen: alle Unterseiten gleich aufgebaut (`SettingsCard`), „Musiker“ in drei Karten, rote Hinweise im Dunkelmodus lesbar |
 | 149 | Aus der Analyse: Folien mit Anfang und Ende (Schema 1.74), Hinweise auf falsche Uhr und Fehler im Baustein, feste Abläufe bei jedem PR |
 | 151 | Wünsche aus dem Forum: Schrift aus einem Link, Größe der Nebenangaben (Schema 1.75), Hinweis bei falschem Kürzel, ZIP heißt wie das Kürzel |
+| 152 | Eigene Größe für den Ort in der Besucherübersicht und bei „Nächster Termin“ (Schema 1.76) |
 
 ## Quellen
 
