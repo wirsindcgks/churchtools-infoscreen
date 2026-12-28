@@ -87,6 +87,12 @@ if (!fs.existsSync(notices)) {
     }
 }
 
+// 7. The hint for a wrong key (G87) stands in the page, and the stylesheet hides it – else it would flash at every start.
+if (!html.includes('class="isd-not-loaded"')) failures.push('index.html lacks the hint for a wrong key');
+if (!files.some((f) => f.endsWith('.css') && /\.isd-not-loaded\s*{\s*display:\s*none/.test(fs.readFileSync(f, 'utf8')))) {
+    failures.push('no stylesheet hides .isd-not-loaded');
+}
+
 if (failures.length) {
     console.error('dist check failed:\n  - ' + failures.join('\n  - '));
     process.exit(1);

@@ -122,7 +122,7 @@ function inspect(page: Page, width: number): Promise<string[]> {
         const text = document.body.innerText;
         const bad = /\b(undefined|NaN|Invalid Date)\b|\[object Object\]/.exec(text);
         if (bad) out.push(`Rohtext auf der Seite: ${text.slice(Math.max(0, bad.index - 30), bad.index + 40).replace(/\s+/g, ' ')}`);
-        if (!document.querySelector('#app')?.childElementCount) out.push('Leere Seite');
+        if (!document.querySelector('#app')?.childElementCount || document.querySelector('.isd-not-loaded')) out.push('Leere Seite');
         /** Whether a finger on this spot reaches the control – its hit area may be larger than its box (`::after`). */
         const reaches = (e: Element, x: number, y: number) => {
             const hit = document.elementFromPoint(x, y);
