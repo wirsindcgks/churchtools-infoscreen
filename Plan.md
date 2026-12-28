@@ -568,7 +568,7 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
 
 152. **Eigene Größe für den Ort** *(#533; Wunsch von [bensteUEM](https://github.com/bensteUEM) im ChurchTools-Forum, 2026-12-28: „Wir würden den Ort getrennt bevorzugen“)*. **Gebaut am 2026-12-28, unveröffentlicht.** Feld „Ort“ (Klein, Normal, Groß) unter „Nebenangaben“; `TextStyle.place`, fehlend = wie die Nebenangaben, Schema 1.76.
     - **Wo:** in der Besucherübersicht und bei „Nächster Termin“ (schlicht nur mit „Raum zeigen“, sonst steht dort kein Ort). **Nicht in den Terminkarten:** Der Ort liegt dort in einer schmalen Spalte unter der Uhrzeit und würde größer nur abgeschnitten.
-    - **Drei Stufen, „Groß“ ist die volle Schriftgröße** des Bausteins, in der Besucherübersicht also Titelgröße. Eine vierte Stufe dazwischen war gerendert kaum zu unterscheiden.
+    - **Drei Stufen, „Groß“ ist die volle Schriftgröße** des Bausteins, in der Besucherübersicht also Titelgröße. Eine vierte Stufe dazwischen war gerendert kaum zu unterscheiden. In der Besucherübersicht bekommt ein großer Ort mehr Breite, sonst bricht „Gemeindezentrum“ mitten im Wort. Wer wieder die Stufe der Nebenangaben wählt, koppelt den Ort an sie zurück.
     - **Geprüft:** ohne Auswahl Bild für Bild gleich wie vorher (WebKit).
 
 ### Verzeichnis der erledigten Punkte

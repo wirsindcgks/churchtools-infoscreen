@@ -127,7 +127,7 @@ const visitorDate = computed(() => {
     text-overflow: ellipsis;
 }
 .visitor {
-    grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, 0.4fr);
+    grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, var(--isd-place-column, 0.4fr));
     gap: 0.7em;
     box-sizing: border-box;
     min-height: 4.4em;

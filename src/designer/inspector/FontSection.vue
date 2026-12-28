@@ -50,6 +50,10 @@ const detailSizes = [
     { value: 'normal', label: t.inspector.detailsNormal },
     { value: 'large', label: t.inspector.detailsLarge },
 ];
+/** The step the details have as well means "like them" again. Not so for large, which is a little more for the place. */
+function setPlace(size: 'small' | 'normal' | 'large'): void {
+    setStyle({ place: size !== 'large' && size === (style.value.details ?? 'normal') ? undefined : size });
+}
 const lineHeights = [
     { value: 'tight', label: t.inspector.spacingTight },
     { value: 'normal', label: t.inspector.spacingNormal },
@@ -118,7 +122,7 @@ const summary = computed(() => {
             :options="detailSizes"
             :label="t.inspector.textPlace"
             testid="text-place"
-            @update:model-value="setStyle({ place: $event as 'small' })"
+            @update:model-value="setPlace($event as 'small')"
         />
         <SegmentField
             :model-value="style.fontWeight"

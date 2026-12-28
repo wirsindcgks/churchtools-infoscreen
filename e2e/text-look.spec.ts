@@ -80,6 +80,20 @@ test('the place gets a size of its own in the visitor overview and the next appo
     await choose(inspector, 'text-place', 'large');
     await expect(block).toHaveAttribute('style', /--isd-place: ?4/);
     await expect(block).not.toHaveAttribute('style', /--isd-details/);
+    // The step of the details again: the place follows them as before.
+    await choose(inspector, 'text-place', 'normal');
+    await expect(block).not.toHaveAttribute('style', /--isd-place/);
+
+    // The plain look names the place only together with the rooms.
+    await openSection(page, 'appearance');
+    await choose(inspector, 'next-layout', 'classic');
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('text-place')).toBeVisible();
+    await openSection(page, 'appearance');
+    await inspector.getByTestId('show-rooms').uncheck();
+    await openSection(page, 'font');
+    await expect(inspector.getByTestId('text-details')).toBeVisible();
+    await expect(inspector.getByTestId('text-place')).toHaveCount(0);
 
     await addBlock(page, 'appointment-list');
     await openSection(page, 'appearance');

@@ -42,6 +42,8 @@ export function textStyle(style: TextStyle): Record<string, string> {
         ...(style.shadow && style.shadow !== 'none' && { textShadow: TEXT_SHADOWS[style.shadow] }),
         ...(style.details && { '--isd-details': String(detailsFactor(style)) }),
         ...(style.place && { '--isd-place': String(PLACE[style.place]) }),
+        // The visitor overview gives a large place a wider column, or "Gemeindezentrum" breaks within the word.
+        ...(style.place === 'large' && { '--isd-place-column': '0.6fr' }),
     };
 }
 
