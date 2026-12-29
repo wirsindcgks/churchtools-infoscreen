@@ -350,7 +350,7 @@ export const th = {
         },
         clock: {
             term: i.agendaClock,
-            text: 'Zeigt groß die Uhrzeit, wenn kein Ablauf ansteht. Darunter steht immer der nächste Termin mit Ablaufplan.',
+            text: 'Zeigt groß die Uhrzeit, wenn gerade kein Ablauf läuft. Darunter steht immer das nächste Event.',
         },
         delay: {
             term: i.showDelay,

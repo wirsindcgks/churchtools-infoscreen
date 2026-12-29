@@ -159,7 +159,7 @@ function fakeData(overrides: Partial<PlayerData> = {}): PlayerData {
         groupHomepages: vi.fn(async () => []),
         people: vi.fn(async (groupId: number) => ({ groupId, denied: false, people: [], roles: [], fields: [] })),
         agendaEvents: vi.fn(async () => []),
-        upcomingAgendas: vi.fn(async () => []),
+        upcomingEvents: vi.fn(async () => []),
         agendaPosition: vi.fn(async () => null),
         controls: vi.fn(async () => ({})),
         rehearsal: vi.fn(async () => null),
@@ -595,25 +595,26 @@ describe('player controller', () => {
         player.stop();
     });
 
-    it('asks for the next agenda from tomorrow on, also where today has one, and survives a failure (Plan.md 123)', async () => {
-        const next = [{ calendarId: 2, startMs: NOW.getTime() + 3 * 86_400_000, title: 'Gottesdienst' }];
-        const upcomingAgendas = vi.fn<PlayerData['upcomingAgendas']>(async () => next);
+    it('asks for the events of the next eight weeks from today on, also where today has an agenda, and survives a failure (Plan.md 123, 154)', async () => {
+        const next = [{ calendarId: 2, startMs: NOW.getTime() + 3 * 86_400_000, endMs: NOW.getTime() + 3 * 86_400_000 + 3_600_000, title: 'Gottesdienst' }];
+        const upcomingEvents = vi.fn<PlayerData['upcomingEvents']>(async () => next);
         // Today's event may be over long before the next reading of the data (first test, 2026-11-11): the next one is asked all the same.
-        const busy = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [agendaEvent(0)], upcomingAgendas }), fakeDeps());
+        const busy = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [agendaEvent(0)], upcomingEvents }), fakeDeps());
         await busy.start();
-        expect(upcomingAgendas).toHaveBeenCalledTimes(1);
+        expect(upcomingEvents).toHaveBeenCalledTimes(1);
         busy.stop();
-        upcomingAgendas.mockClear();
+        upcomingEvents.mockClear();
 
-        const idle = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [], upcomingAgendas }), fakeDeps());
+        const idle = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [], upcomingEvents }), fakeDeps());
         await idle.start();
-        expect(upcomingAgendas).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin');
-        const [, from, to] = upcomingAgendas.mock.calls[0]!;
-        expect(to.getTime() - from.getTime()).toBeGreaterThanOrEqual(13 * 86_400_000);
+        expect(upcomingEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin');
+        const [, from, to] = upcomingEvents.mock.calls[0]!;
+        expect(from.getTime()).toBeLessThanOrEqual(NOW.getTime());
+        expect(to.getTime() - from.getTime()).toBeGreaterThanOrEqual(55 * 86_400_000);
         expect(idle.state.agenda?.upcoming).toEqual(next);
         idle.stop();
 
-        const broken = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [], upcomingAgendas: async () => Promise.reject(new Error('Netz')) }), fakeDeps());
+        const broken = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [], upcomingEvents: async () => Promise.reject(new Error('Netz')) }), fakeDeps());
         await broken.start();
         expect(broken.state.phase).toBe('running');
         expect(broken.state.agenda?.upcoming).toEqual([]);

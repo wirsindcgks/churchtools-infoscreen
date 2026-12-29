@@ -99,10 +99,11 @@ export interface LivePosition {
 /** The last readings of the positions by event id; `null` = the account may not read this one (no right, G81). */
 export type LivePositions = Record<number, LivePosition | null>;
 
-/** The next event with an agenda of a calendar that has none today (Plan.md 123); shown by the empty block "Ablauf". */
-export interface UpcomingAgenda {
+/** An event of the calendars from today on, with or without an agenda (Plan.md 123, 154); the empty block "Ablauf" names the next one. */
+export interface UpcomingEvent {
     calendarId: number;
     startMs: number;
+    endMs: number;
     title: string;
 }
 
@@ -112,8 +113,8 @@ export interface AgendaFeed {
     positions: LivePositions;
     /** The choice of the musicians per event (Plan.md 121 E); never in the offline copy: it is old after a few seconds. */
     controls?: Record<number, ControlDoc>;
-    /** The next agenda per calendar without one today (Plan.md 123); never in the offline copy. */
-    upcoming?: UpcomingAgenda[];
+    /** The events from today on (Plan.md 123, 154); never in the offline copy. */
+    upcoming?: UpcomingEvent[];
 }
 
 /** What the live view of ChurchTools shows: the current point, the next, the countdown and the delay. */
