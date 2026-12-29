@@ -4,6 +4,27 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.85.0] – 2026-12-30
+
+### Neu
+
+- **Liedblatt aus PDF** (Plan.md 121 D). Hängt an einem Lied nur ein PDF, holt sich das Liedblatt Text und Akkorde daraus,
+  auf dem Bildschirm und am Handy. Das klappt mit Textblättern. Noten und eingescannte Blätter lassen sich nicht lesen, dann
+  steht ein Hinweis da. Liegt eine ChordPro-, SNG- oder Textdatei dabei, gilt weiter diese.
+- **Feste Schriftgröße im Liedblatt** (Plan.md 153). Unter „Schrift“ wählst du bei „Anpassung“ zwischen „Automatisch“ und
+  „Feste Größe“. Fest heißt: Die Schrift bleibt im ganzen Lied gleich groß. Passt ein Teil nicht, wird das ganze Lied
+  kleiner. „Kein Lied gewählt“ mit dem QR-Code folgt der Einstellung.
+
+### Geändert
+
+- **„Ablauf“ nennt das nächste Event** (Plan.md 154). Läuft gerade nichts, steht dort, wann das nächste Event ist, auch wenn
+  es noch keinen Ablaufplan hat. Der Name fehlt bei internen Terminen und bei Kalendern, die weder öffentlich noch
+  für Bildschirme freigegeben sind.
+
+### Behoben
+
+- **Große Schrift in flachen Liedblättern** (Plan.md 153) wird nicht mehr abgeschnitten.
+
 ## [0.84.0] – 2026-12-28
 
 Danke an [@bensteUEM](https://github.com/bensteUEM) für die Rückmeldung, dass der Ort eine eigene Größe braucht
@@ -2599,6 +2620,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.85.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.0
 [0.84.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.84.0
 [0.83.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.83.0
 [0.82.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.82.0
