@@ -386,8 +386,9 @@ export const th = {
             term: i.sizing,
             text:
                 '„Automatisch“ macht den Text so groß wie möglich, höchstens doppelt so groß wie unter „Größe“. Alle Teile eines Liedes sind ' +
-                'dann gleich groß, der längste bestimmt die Größe. Bei „Feste Größe“ gilt dein Wert; lange Zeilen brechen um, und nur ein ' +
-                'Teil, der sonst nicht passt, wird kleiner. Beides gilt auch für die Anzeige „Kein Lied gewählt“.',
+                'dann gleich groß, der längste bestimmt die Größe. Bei „Feste Größe“ gilt dein Wert ' +
+                'im ganzen Lied; lange Zeilen brechen um. Passt ein Teil damit nicht auf den Bildschirm, wird das ganze Lied kleiner. ' +
+                'Beides gilt auch für die Anzeige „Kein Lied gewählt“.',
         },
         lead: {
             term: i.songsheetLead,

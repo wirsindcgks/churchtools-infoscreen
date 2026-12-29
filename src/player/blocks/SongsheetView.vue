@@ -8,7 +8,7 @@
  * The block shows one part (Plan.md 121 E): the one the musicians chose (`context.agenda.controls`), without a choice part 1 – also under
  * "Als Nächstes" – one size for the whole song: as large as its largest part fits, up to twice the font size, down to 10 % (user,
  * 2026-11-11: the text filled too little of the block); no columns and no pages; below it, faint, the heading and first line of the next part. Only with `pageByTime` and without a choice the whole text stands in columns.
- * With `sizing: 'fixed'` (Plan.md 153) the set size counts: lines break, and only a part that does not fit gets smaller, for itself.
+ * With `sizing: 'fixed'` (Plan.md 153) the set size counts and stays the same through the song (user, 2026-12-29): lines break, and where a part does not fit, the whole song gets smaller.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, rehearsalPick, sheetOf, sheetPage, songsheetPick } from '../../agenda/songsheet';
@@ -106,8 +106,6 @@ const preview = computed(() => {
     return next && !next.extra ? { label: next.label, text: next.lines.find((line) => line.text.trim() !== '')?.text ?? '' } : null;
 });
 const shown = computed(() => (part.value ? [part.value] : sections.value));
-/** What sets the size: every part of the song, or with a fixed size only the one shown – else the longest part would shrink them all. */
-const sized = computed(() => (fixed.value && part.value ? [part.value] : allSections.value));
 const showText = computed(() => (part.value ? true : !!sheet.value && hasLines.value));
 /** The factor on the font size: smaller where the text does not fit; a chosen part also larger, up to {@link MAX_SCALE}. */
 const scale = ref(1);
@@ -253,8 +251,7 @@ watch(
     [
         songId,
         sheet,
-        // With a fixed size every part is measured for itself.
-        () => (fixed.value ? section.value : section.value === undefined),
+        () => section.value === undefined,
         fixed,
         showChords,
         () => props.block.style.fontFamily,
@@ -331,7 +328,7 @@ const headStyle = computed(() => ({
                 </section>
             </div>
             <div v-if="part" ref="sizer" class="sizer" :style="columnsStyle" aria-hidden="true">
-                <section v-for="(entry, s) in sized" :key="s" class="section">
+                <section v-for="(entry, s) in allSections" :key="s" class="section">
                     <div v-if="entry.label" class="label">{{ entry.label }}</div>
                     <div v-for="(line, l) in entry.lines" :key="l" class="line">
                         <template v-if="line.plain">{{ line.text }}</template>
@@ -345,8 +342,9 @@ const headStyle = computed(() => ({
         </div>
         <div v-else class="none" data-testid="songsheet-none">{{ tp.songsheet.none }}</div>
         <div v-if="preview" class="preview" :style="{ fontSize: `${0.6 * scale}em` }" data-testid="songsheet-preview">
-            <div v-if="preview.label" class="label">{{ preview.label }}</div>
-            <div class="line">{{ preview.text }}</div>
+            <!-- Always a heading and one line, or the room for the text, and with it the size, changed from part to part. -->
+            <div class="label">{{ preview.label || '\u00a0' }}</div>
+            <div class="line">{{ preview.text || '\u00a0' }}</div>
         </div>
         <!-- The last part keeps the room of a preview: the block measures the same for every part, the size does not change. -->
         <div v-else-if="part" class="preview preview--room" :style="{ fontSize: `${0.6 * scale}em` }" aria-hidden="true">
@@ -501,6 +499,12 @@ const headStyle = computed(() => ({
     flex: none;
     margin-top: 0.4em;
     opacity: 0.5;
+}
+.preview .label,
+.preview .line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .preview--room {
     visibility: hidden;

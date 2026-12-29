@@ -1358,10 +1358,10 @@ describe('the block "Liedblatt" (schema 1.63, Plan.md 121 B)', () => {
         expect(chosen.get('[data-testid="songsheet-part"]').text()).toContain('Refrain');
     });
 
-    it('measures every part for the automatic size, only the shown one for a fixed size, and marks the QR code (schema 1.77, Plan.md 153)', () => {
+    it('measures every part for the automatic and the fixed size, so that neither changes from part to part, and marks the QR code (schema 1.77, Plan.md 153)', () => {
         const parts = (extra: Record<string, unknown>) => draw(songsheet(extra), { agenda: feed() }).findAll('.sizer .section').length;
         expect(parts({})).toBeGreaterThan(1);
-        expect(parts({ sizing: 'fixed' })).toBe(1);
+        expect(parts({ sizing: 'fixed' })).toBe(parts({}));
         const empty = (extra: Record<string, unknown>) => draw(songsheet({ source: 'rehearsal', ...extra }), { rehearsal: null }).get('[data-testid="songsheet-rehearsal-empty"]').classes();
         expect(empty({})).not.toContain('rehearsal-empty--fixed');
         expect(empty({ sizing: 'fixed' })).toContain('rehearsal-empty--fixed');

@@ -569,7 +569,8 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
 153. **Liedblatt: automatische oder feste Schriftgröße** *(Nutzer, 2026-12-29: „skaliert die Schrift nicht wirklich gut. Ich kann sie so am TV nicht einstellen“)*. **Gebaut am 2026-12-29, unveröffentlicht.** Feld „Anpassung“ (Automatisch, Feste Größe) über „Größe“ unter „Schrift“; `SongsheetBlock.sizing`, fehlend = automatisch, Schema 1.77.
     - **Ursache, gemessen:** Der Player sucht eine Größe fürs ganze Lied; die eingestellte war nur der Ausgangswert. Mit einem erfundenen Lied auf 1920 × 1080 kamen bei 40 bis 180 px immer rund 60 px heraus.
     - **Entschieden:** „Automatisch“ bleibt eine Größe je Lied. Eine eigene Größe je Teil war gerendert größer (Refrain 83 statt 61 px), aber der Wechsel mitten im Lied wirkt komisch (Nutzer).
-    - **Bei fester Größe** wird nur der Teil kleiner, der selbst nicht passt; sonst bremste wieder der längste alle anderen. „Kein Lied gewählt“ mit dem QR-Code folgt derselben Einstellung.
+    - **Feste Größe bleibt im ganzen Lied gleich** (Nutzer, 2026-12-29, nach dem Test auf der Testinstanz: „interpretiere ich als gleichbleibende Schriftgröße“). Passt ein Teil nicht, wird das ganze Lied kleiner; zuerst schrumpfte nur dieser Teil, und die Schrift sprang zwischen vier und drei Zeilen. Die Vorschau des nächsten Teils hat dafür immer eine Zeile. „Kein Lied gewählt“ mit dem QR-Code folgt derselben Einstellung.
+    - **Offen:** Der Bühnenmonitor (85 Zoll, 20 m Abstand) bräuchte etwa 140 px, vier Zeilen mit Akkorden lassen höchstens rund 80 zu. Vorschlag: „Zeilen je Teil“ mit 4 oder 2, von Handy und Bildschirm gleich gezählt; noch nicht entschieden.
 
 ### Verzeichnis der erledigten Punkte
 

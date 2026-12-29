@@ -244,9 +244,9 @@ Der Text kommt aus einer Datei am **Arrangement** des Liedes in ChurchTools:
 - **Lange Teile** mit mehr als vier Zeilen werden aufgeteilt („Refrain (1/2)“).
 - **Schriftgröße „Automatisch“:** für das ganze Lied gleich, so groß, dass der größte Teil passt, höchstens doppelt so groß
   wie die „Größe“ unter „Schrift“. Ein Teil mit langen Zeilen macht deshalb das ganze Lied kleiner.
-- **Schriftgröße „Feste Größe“:** Die „Größe“ gilt, lange Zeilen brechen um. Nur ein Teil, der sonst nicht passt, wird
-  kleiner; die übrigen behalten ihre Größe. Bei „Nach Zeit blättern“ steht das ganze Lied in Spalten und wird gemeinsam
-  kleiner. „Kein Lied gewählt“ mit dem QR-Code folgt derselben Einstellung.
+- **Schriftgröße „Feste Größe“:** Die „Größe“ gilt im ganzen Lied, lange Zeilen brechen um. Passt ein Teil damit nicht, wird
+  das ganze Lied kleiner, damit die Schrift beim Weiterschalten gleich bleibt.
+  „Kein Lied gewählt“ mit dem QR-Code folgt derselben Einstellung.
 
 ## Bedienung am Gerät
 
