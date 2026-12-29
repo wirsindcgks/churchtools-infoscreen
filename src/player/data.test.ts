@@ -761,25 +761,56 @@ describe('the live agenda (schema 1.61, Plan.md 118)', () => {
         });
     });
 
-    it('lists the coming events of the calendars by start, with or without an agenda, not the cancelled ones (Plan.md 154)', async () => {
-        const at = (id: number, hour: number, calendar: number, extra: object = {}) => ({ id, name: `Termin ${id}`, startDate: `2026-11-15T${String(hour).padStart(2, '0')}:00:00Z`, endDate: `2026-11-15T${String(hour + 1).padStart(2, '0')}:00:00Z`, calendar: { domainIdentifier: String(calendar) }, ...extra });
+    describe('the coming events (Plan.md 154)', () => {
+        const at = (id: number, hour: number, calendar: number, extra: object = {}) => ({ id, appointmentId: id, name: `Termin ${id}`, startDate: `2026-11-15T${String(hour).padStart(2, '0')}:00:00Z`, endDate: `2026-11-15T${String(hour + 1).padStart(2, '0')}:00:00Z`, calendar: { domainIdentifier: String(calendar) }, ...extra });
         const ms = (hour: number) => Date.UTC(2026, 10, 15, hour);
         const range = [new Date('2026-11-12T00:00:00Z'), new Date('2027-01-07T00:00:00Z')] as const;
-        vi.mocked(api.fetchEventList).mockResolvedValue([at(3, 12, 2), at(1, 8, 2, { isCanceled: true }), at(4, 10, 7), at(6, 7, 9, { name: null, endDate: null })]);
-        vi.mocked(api.fetchAgenda).mockClear();
-        expect(await churchToolsPlayerData.upcomingEvents([2, 9], ...range, 'UTC')).toEqual([
-            { calendarId: 9, startMs: ms(7), endMs: ms(7), title: '' },
-            { calendarId: 2, startMs: ms(12), endMs: ms(13), title: 'Termin 3' },
-        ]);
-        // One request, however many events there are.
-        expect(api.fetchAgenda).not.toHaveBeenCalled();
+        const appointment = (id: number, isInternal = false) => ({ appointment: { base: { id, isInternal } } }) as never;
+        const titles = async (...rest: [number[], number[]?]) => (await churchToolsPlayerData.upcomingEvents(rest[0], ...range, 'UTC', rest[1])).map((e) => e.title);
 
-        vi.mocked(api.fetchEventList).mockResolvedValue([...Array.from({ length: 40 }, (_, i) => at(100 + i, 8, 2)), at(200, 20, 9)]);
-        const many = await churchToolsPlayerData.upcomingEvents([2, 9], ...range, 'UTC');
-        expect(many.map((e) => e.calendarId)).toEqual([...Array<number>(20).fill(2), 9]);
+        // In braces: a function that is returned here would be called again as the clean-up.
+        beforeEach(() => {
+            vi.mocked(api.fetchAppointments).mockReset().mockResolvedValue([]);
+        });
 
-        vi.mocked(api.fetchEventList).mockRejectedValueOnce(new Error('Netz'));
-        await expect(churchToolsPlayerData.upcomingEvents([2], ...range, 'UTC')).rejects.toThrow('Netz');
+        it('lists them by start, with or without an agenda, not the cancelled ones', async () => {
+            vi.mocked(api.fetchAppointments).mockResolvedValue([appointment(3), appointment(6)]);
+            vi.mocked(api.fetchEventList).mockResolvedValue([at(3, 12, 2), at(1, 8, 2, { isCanceled: true }), at(4, 10, 7), at(6, 7, 3, { name: null, endDate: null })]);
+            vi.mocked(api.fetchAgenda).mockClear();
+            expect(await churchToolsPlayerData.upcomingEvents([2, 3], ...range, 'UTC')).toEqual([
+                { calendarId: 3, startMs: ms(7), endMs: ms(7), title: '' },
+                { calendarId: 2, startMs: ms(12), endMs: ms(13), title: 'Termin 3' },
+            ]);
+            expect(api.fetchAgenda).not.toHaveBeenCalled();
+
+            vi.mocked(api.fetchEventList).mockResolvedValue([...Array.from({ length: 40 }, (_, i) => at(100 + i, 8, 2)), at(200, 20, 3)]);
+            const many = await churchToolsPlayerData.upcomingEvents([2, 3], ...range, 'UTC');
+            expect(many.map((e) => e.calendarId)).toEqual([...Array<number>(20).fill(2), 3]);
+
+            vi.mocked(api.fetchEventList).mockRejectedValueOnce(new Error('Netz'));
+            await expect(churchToolsPlayerData.upcomingEvents([2], ...range, 'UTC')).rejects.toThrow('Netz');
+        });
+
+        it('finds one that began days ago and still runs, and leaves out what is over', async () => {
+            const freizeit = at(1, 8, 2, { startDate: '2026-11-10T08:00:00Z', endDate: '2026-11-14T08:00:00Z' });
+            vi.mocked(api.fetchEventList).mockResolvedValue([freizeit, at(2, 8, 2, { startDate: '2026-11-10T08:00:00Z', endDate: '2026-11-10T09:00:00Z' })]);
+            const found = await churchToolsPlayerData.upcomingEvents([2], ...range, 'UTC');
+            expect(found.map((e) => e.startMs)).toEqual([Date.parse('2026-11-10T08:00:00Z')]);
+            expect(vi.mocked(api.fetchEventList).mock.lastCall![0].getTime()).toBeLessThan(range[0].getTime());
+        });
+
+        it('names only what the public may see: no internal appointment, no calendar that is neither public nor released', async () => {
+            vi.mocked(api.fetchEventList).mockResolvedValue([at(1, 8, 2), at(2, 9, 2), at(3, 10, 9)]);
+            vi.mocked(api.fetchAppointments).mockImplementation(async (ids) => [...(ids.includes(2) ? [appointment(1), appointment(2, true)] : []), ...(ids.includes(9) ? [appointment(3)] : [])]);
+            expect(await titles([2, 9])).toEqual(['Termin 1', '', '']);
+            expect(vi.mocked(api.fetchAppointments).mock.lastCall![0]).toEqual([2]);
+            expect(await titles([2, 9], [9])).toEqual(['Termin 1', '', 'Termin 3']);
+            // The date still helps where the names cannot be checked.
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+            vi.mocked(api.fetchAppointments).mockRejectedValue(new Error('Netz'));
+            expect(await titles([2])).toEqual(['', '']);
+            warn.mockRestore();
+        });
     });
 
     it('reads the position with the offset to the server clock; without the right it is null, other errors fail', async () => {

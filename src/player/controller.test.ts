@@ -607,17 +607,32 @@ describe('player controller', () => {
 
         const idle = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [], upcomingEvents }), fakeDeps());
         await idle.start();
-        expect(upcomingEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin');
+        expect(upcomingEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', undefined);
         const [, from, to] = upcomingEvents.mock.calls[0]!;
         expect(from.getTime()).toBeLessThanOrEqual(NOW.getTime());
         expect(to.getTime() - from.getTime()).toBeGreaterThanOrEqual(55 * 86_400_000);
         expect(idle.state.agenda?.upcoming).toEqual(next);
         idle.stop();
 
+        // The released calendars go along: the names depend on them. And the list survives a restart without network.
+        const released: LoadedScreen = { ...withAgenda(), screenCalendarIds: [2] };
+        const deps = fakeDeps();
+        const online = createPlayer('demo', fakeData({ loadScreen: async () => released, agendaEvents: async () => [], upcomingEvents }), deps);
+        await online.start();
+        expect(upcomingEvents.mock.lastCall![4]).toEqual([2]);
+        online.stop();
+        const saved = deps.saved.at(-1)!;
+        expect(saved.upcomingEvents).toEqual(next);
+        const gone = async () => Promise.reject(new Error('Netz'));
+        const offline = createPlayer('demo', fakeData({ loadScreen: gone, agendaEvents: gone, upcomingEvents: gone }), fakeDeps(saved));
+        await offline.start();
+        expect(offline.state.agenda?.upcoming).toEqual(next);
+        offline.stop();
+
         const broken = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents: async () => [], upcomingEvents: async () => Promise.reject(new Error('Netz')) }), fakeDeps());
         await broken.start();
         expect(broken.state.phase).toBe('running');
-        expect(broken.state.agenda?.upcoming).toEqual([]);
+        expect(broken.state.agenda?.upcoming).toBeUndefined();
         broken.stop();
     });
 

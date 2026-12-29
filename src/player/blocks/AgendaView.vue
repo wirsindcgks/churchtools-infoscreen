@@ -28,6 +28,8 @@ const events = computed(() => (context.agenda?.upcoming ?? []).filter((u) => pro
 const next = computed(() =>
     events.value.filter((u) => u.startMs > nowMs.value).reduce<(typeof events.value)[number] | null>((first, u) => (first === null || u.startMs < first.startMs ? u : first), null),
 );
+/** Without the list – it did not load yet – nothing is said about other events. */
+const known = computed(() => context.agenda?.upcoming !== undefined);
 const running = computed(() => events.value.some((u) => u.startMs <= nowMs.value && nowMs.value < u.endMs));
 /** The clock of the empty block runs with the stage's time. */
 const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone));
@@ -56,13 +58,13 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
     </div>
     <div v-else-if="context.agenda" class="empty" :style="textStyle(block.style)" data-testid="agenda-empty">
         <div v-if="block.showClock" class="clock" :style="{ color: themeOf(context).accent }" data-testid="agenda-empty-clock">{{ clock }}</div>
-        <div class="state" data-testid="agenda-empty-state">{{ running ? tp.agenda.noAgenda : tp.agenda.noEvent }}</div>
+        <div class="state" data-testid="agenda-empty-state">{{ running || !known ? tp.agenda.noAgenda : tp.agenda.noEvent }}</div>
         <div v-if="next" class="upcoming" data-testid="agenda-empty-next">
             <div class="label">{{ tp.agenda.nextEvent }}</div>
             <div class="when">{{ formatWhen(new Date(next.startMs), context.timeZone) }}</div>
             <div v-if="next.title" class="name">{{ next.title }}</div>
         </div>
-        <div v-else-if="!running" class="soon" data-testid="agenda-empty-next">{{ tp.agenda.noneSoon }}</div>
+        <div v-else-if="known && !running" class="soon" data-testid="agenda-empty-next">{{ tp.agenda.noneSoon }}</div>
     </div>
 </template>
 

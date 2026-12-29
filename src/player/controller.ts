@@ -415,17 +415,17 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         // data, and the block names the next one then. One request. Decoration too: a failure keeps the last ones.
         const idle = agendaEvents ? agendaCalendars : [];
         const upcoming = idle.length
-            ? await data.upcomingEvents(idle, agendaWindow.from, appointmentWindow(now, timeZone, UPCOMING_DAYS).to, timeZone).catch((error: unknown) => {
+            ? await data.upcomingEvents(idle, agendaWindow.from, appointmentWindow(now, timeZone, UPCOMING_DAYS).to, timeZone, state.screen.screenCalendarIds).catch((error: unknown) => {
                   console.warn('Kommende Events konnten nicht geladen werden:', error);
-                  return state.agenda?.upcoming ?? [];
+                  return state.agenda?.upcoming;
               })
-            : [];
+            : undefined;
         const agenda: AgendaFeed | undefined = agendaEvents
             ? {
                   events: agendaEvents,
                   positions: state.agenda?.positions ?? {},
                   ...(state.agenda?.controls ? { controls: state.agenda.controls } : {}),
-                  upcoming,
+                  ...(upcoming ? { upcoming } : {}),
               }
             : undefined;
         const roomWants = roomNeeds(state.screen.slides);
@@ -469,6 +469,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             groupHomepages,
             people,
             ...(agendaEvents ? { agendaEvents } : {}),
+            ...(upcoming ? { upcomingEvents: upcoming } : {}),
             rooms,
             timeZone,
             churchName,
@@ -832,7 +833,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 groupHomepages: cached.groupHomepages ?? [],
                 // A state saved before 1.53 holds one group, not a list.
                 people: Array.isArray(cached.people) ? cached.people : undefined,
-                agenda: cached.agendaEvents ? { events: cached.agendaEvents, positions: {} } : undefined,
+                agenda: cached.agendaEvents ? { events: cached.agendaEvents, positions: {}, ...(cached.upcomingEvents ? { upcoming: cached.upcomingEvents } : {}) } : undefined,
                 rooms: cached.rooms ? reviveRooms(cached.rooms) : [],
                 timeZone: cached.timeZone,
                 churchName: cached.churchName,

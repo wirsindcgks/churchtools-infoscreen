@@ -213,7 +213,8 @@ flowchart LR
 - **Welcher Termin?** Der heutige Termin der gewählten Kalender, dessen Ablaufplan gerade läuft, sonst der nächste. Vor dem
   Beginn steht der erste Punkt als „Gleich“.
 - **Kein Ablauf gerade?** Dann steht dort „Aktuell kein Event geplant“ und darunter das nächste Event der gewählten Kalender mit
-  Datum, Uhrzeit und Name, auch wenn es noch keinen Ablaufplan hat. Gesucht wird acht Wochen voraus.
+  Datum, Uhrzeit und Name, auch wenn es noch keinen Ablaufplan hat. Gesucht wird acht Wochen voraus. Der Name fehlt bei
+  internen Terminen und bei Kalendern, die weder öffentlich noch für Bildschirme freigegeben sind.
 - **Weitergeschaltet** wird in ChurchTools oder von außen, etwa aus der Präsentationssoftware. Der Baustein liest nur, und
   zwar von einer halben Stunde vor Beginn bis eine Stunde nach dem Ende.
 - **Ansicht „Kacheln“:** Der Rahmen um „Jetzt“ ist grün, ab „Gelb ab“ gelb, überzogen rot. Ist der Baustein schmaler als

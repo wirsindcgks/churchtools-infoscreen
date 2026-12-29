@@ -104,6 +104,7 @@ export interface UpcomingEvent {
     calendarId: number;
     startMs: number;
     endMs: number;
+    /** Empty where the name is not for the public: an internal appointment, or a calendar not released for screens. */
     title: string;
 }
 
@@ -113,7 +114,7 @@ export interface AgendaFeed {
     positions: LivePositions;
     /** The choice of the musicians per event (Plan.md 121 E); never in the offline copy: it is old after a few seconds. */
     controls?: Record<number, ControlDoc>;
-    /** The events from today on (Plan.md 123, 154); never in the offline copy. */
+    /** The events from today on (Plan.md 123, 154); missing = not known, which is not the same as none. */
     upcoming?: UpcomingEvent[];
 }
 

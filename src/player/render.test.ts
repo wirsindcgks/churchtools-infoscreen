@@ -1107,7 +1107,11 @@ describe('the agenda block (schema 1.61, Plan.md 118)', () => {
 
     it('says that no event is on and names the next one, with or without an agenda, the clock only on request (Plan.md 123, 154)', () => {
         expect(draw(agenda()).find('[data-testid="agenda-empty"]').exists()).toBe(false);
-        const none = draw(agenda(), { agenda: { events: [], positions: {} }, timeZone: 'UTC' });
+        // The list did not load: nothing is claimed about other events.
+        const unknown = draw(agenda(), { agenda: { events: [], positions: {} }, timeZone: 'UTC' });
+        expect(unknown.get('[data-testid="agenda-empty-state"]').text()).toBe('Gerade läuft kein Ablauf');
+        expect(unknown.find('[data-testid="agenda-empty-next"]').exists()).toBe(false);
+        const none = draw(agenda(), { agenda: { events: [], positions: {}, upcoming: [] }, timeZone: 'UTC' });
         // A clock often hangs above the stage TV (user, 2026-11-11): off unless switched on.
         expect(none.find('[data-testid="agenda-empty-clock"]').exists()).toBe(false);
         const clock = draw(agenda({ showClock: true }), { agenda: { events: [], positions: {} }, timeZone: 'UTC' });
