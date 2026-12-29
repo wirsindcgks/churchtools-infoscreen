@@ -406,7 +406,8 @@ export const th = {
             term: i.songs,
             text:
                 'Zeigt, welche Lieder der nächsten vier Wochen Akkorde haben, also eine ChordPro-Datei am Arrangement. „Nur Text“: nur ' +
-                'eine .sng- oder .txt-Datei, also ohne Akkorde. „Nur PDF“ und „Keine Datei“: Es stehen nur die Liedangaben da. ' +
+                'eine .sng- oder .txt-Datei, also ohne Akkorde. „Nur PDF“: Text und Akkorde kommen aus dem PDF, wenn es ein Textblatt ist; bei Noten und Scans geht das nicht. ' +
+                '„Keine Datei“: Es stehen nur die Liedangaben da. ' +
                 'ChordPro-Dateien gibt es etwa bei SongSelect; leg sie in ChurchTools am Arrangement ab.',
         },
     },

@@ -1410,6 +1410,12 @@ describe('the block "Liedblatt" (schema 1.63, Plan.md 121 B)', () => {
         expect(wrapper.find('[data-testid="songsheet-text"]').exists()).toBe(false);
     });
 
+    it('says that there is only a PDF where it holds no text (Plan.md 121 D)', () => {
+        const agenda = feed(undefined, false);
+        for (const item of agenda.events.flatMap((event) => event.items)) if (item.song) item.pdfOnly = true;
+        expect(draw(songsheet(), { agenda }).get('[data-testid="songsheet-none"]').text()).toBe('Nur PDF ohne lesbaren Text hinterlegt');
+    });
+
     it('stays empty when no song is left, and takes only the events of its calendars', () => {
         expect(draw(songsheet(), { agenda: feed(6) }).find('[data-testid="songsheet"]').exists()).toBe(false);
         expect(draw(songsheet({ calendarIds: [5] }), { agenda: feed() }).find('[data-testid="songsheet"]').exists()).toBe(false);

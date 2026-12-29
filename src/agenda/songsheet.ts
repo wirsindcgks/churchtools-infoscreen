@@ -59,7 +59,7 @@ export function pickSheetFile<T extends { name?: string | null }>(files: readonl
     return null;
 }
 
-/** What the files of an arrangement give the block: chords, only the lyrics, a PDF the block cannot read, or nothing (Plan.md 121). */
+/** What the files of an arrangement give the block: chords, only the lyrics, only a PDF (whose text is read where it can be, `pdf-sheet.ts`), or nothing (Plan.md 121). */
 export type SongFileStatus = 'chords' | 'lyrics' | 'pdf' | 'none';
 
 export function songFileStatus(files: readonly { name?: string | null }[]): SongFileStatus {
@@ -89,7 +89,7 @@ const HEADINGS: [RegExp, (number: string) => string][] = [
 const HEADING = /^(verse?|strophe|pre-?\s?chorus|chorus|refrain|bridge|intro|vorspiel|interlude|zwischenspiel|ending|outro|schluss|nachspiel|tag|instrumental|misc)\s*(?:(\d+[a-z]?)\s*)?:?$/i;
 
 /** Whether the line is the heading of a section: as SongSelect writes it ("Verse 1", "Chorus 2", "Misc 1") or in German ("Vers 1:", "Schluss"). */
-function isHeading(line: string): boolean {
+export function isHeading(line: string): boolean {
     return HEADING.test(line.trim());
 }
 

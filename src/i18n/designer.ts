@@ -1717,7 +1717,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         stepEndRehearsal: 'Letzter Teil.',
         /** The reading mode (Plan.md 138): the sheet to read along. */
         reading: 'Lesemodus',
-        readerNone: 'Für dieses Lied gibt es keinen Text zum Mitlesen – vielleicht nur als PDF.',
+        readerNone: 'Für dieses Lied gibt es keinen Text zum Mitlesen – vielleicht nur Noten oder einen Scan als PDF.',
         readerNoSong: 'Gerade läuft kein Lied.',
         readerText: 'Liedtext',
         readerFollow: 'Zum laufenden Teil',

@@ -15,7 +15,7 @@ function walk(dir) {
 
 const files = walk(dist);
 
-// 1. One bundle under assets/, plus one sw.js in dist's root: a kiosk tab must never request a chunk an
+// 1. One bundle under assets/, plus sw.js and pdf-reader.js in dist's root: a kiosk tab must never request a chunk an
 // update has deleted, and the service worker (Plan.md, 37; G10) must sit in the ZIP's root to control the
 // whole module – one under assets/ would only be allowed to control assets/ itself.
 const scripts = files.filter((f) => f.endsWith('.js'));
@@ -32,7 +32,14 @@ if (!fs.existsSync(swScript)) {
     const { version } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'package.json'), 'utf8'));
     if (!sw.includes(version)) failures.push(`sw.js does not contain the version (${version}) – a new build would reuse an old cache`);
 }
-const stray = scripts.filter((f) => f !== swScript && !assetScripts.includes(f));
+// The PDF reader (Plan.md, 121 D) is loaded later, so its name must not change with a build, and it must not ask for a further file.
+const pdfScript = path.join(dist, 'pdf-reader.js');
+if (!fs.existsSync(pdfScript)) {
+    failures.push('expected pdf-reader.js in dist’s root, found none');
+} else if (/(^|[;}])\s*import\s*["'{*\w]/.test(fs.readFileSync(pdfScript, 'utf8').slice(0, 5000))) {
+    failures.push('pdf-reader.js imports another file');
+}
+const stray = scripts.filter((f) => f !== swScript && f !== pdfScript && !assetScripts.includes(f));
 if (stray.length) failures.push(`unexpected script location: ${stray.join(', ')}`);
 
 // 2. No inline script: the ChurchTools CSP has no 'unsafe-inline' in script-src (G15).
@@ -82,7 +89,7 @@ if (!fs.existsSync(notices)) {
     failures.push('licenses/THIRD-PARTY-NOTICES.txt missing');
 } else {
     const text = fs.readFileSync(notices, 'utf8');
-    for (const name of ['vue', '@churchtools/churchtools-client']) {
+    for (const name of ['vue', '@churchtools/churchtools-client', 'pdfjs-dist']) {
         if (!new RegExp(`^${name} \\d`, 'm').test(text)) failures.push(`licenses/THIRD-PARTY-NOTICES.txt does not name ${name}`);
     }
 }
@@ -98,6 +105,6 @@ if (failures.length) {
     process.exit(1);
 }
 console.log(
-    `dist check passed (${files.length} files, one bundle plus sw.js, no inline script, no instance address, ` +
+    `dist check passed (${files.length} files, one bundle plus sw.js and pdf-reader.js, no inline script, no instance address, ` +
         `${fontFiles.length} local font files with licences, no demo, licence texts of the own and the bundled packages)`,
 );

@@ -5,11 +5,14 @@ import type { Post } from '../posts/normalize';
 import * as api from '../ct/api';
 import * as client from '../ct/client';
 import { sheetOf } from '../agenda/songsheet';
+import type { PdfPage } from '../agenda/pdf-sheet';
+import { pdfReader } from '../pdf/load';
 import { agendaNeeds, appointmentNeeds, churchToolsPlayerData, loadArrangementSheet, groupNeeds, mergePosts, peopleAny, peopleNeeds, postNeeds, readableAppointments, readPeopleGroups, sheetsNeeded } from './data';
 
 vi.mock('../ct/api', () => ({
     fetchAgenda: vi.fn(),
     fetchAgendaSongs: vi.fn(),
+    fetchSheetFile: vi.fn(async () => new ArrayBuffer(0)),
     fetchSheetText: vi.fn(),
     fetchSong: vi.fn(),
     fetchEventList: vi.fn(),
@@ -31,6 +34,9 @@ vi.mock('../ct/api', () => ({
     fetchPosts: vi.fn(),
     fetchTimeZone: vi.fn(),
 }));
+
+const readPdfPages = vi.hoisted(() => vi.fn(async (): Promise<PdfPage[]> => []));
+vi.mock('../pdf/load', () => ({ pdfReader: vi.fn(async () => readPdfPages) }));
 
 vi.mock('../ct/client', async (importOriginal) => ({ ...(await importOriginal<typeof import('../ct/client')>()), currentPerson: vi.fn() }));
 
@@ -631,6 +637,95 @@ describe('the live agenda (schema 1.61, Plan.md 118)', () => {
             expect(vi.mocked(api.fetchSheetText).mock.calls[0]![0]).toContain('filename=two');
             await ofFirstPoint();
             expect(api.fetchSheetText).toHaveBeenCalledTimes(1);
+        });
+
+        describe('from a PDF (Plan.md 121 D)', () => {
+            const line = (y: number, text: string) => ({ x: 40, y, width: text.length * 7, height: 12, text });
+            const readable = [{ width: 595, items: [line(700, 'Verse 1'), ...[680, 660, 640, 620].map((y) => line(y, 'Eine erfundene Zeile'))] }];
+
+            it('reads it only where there is no other file, and remembers it', async () => {
+                withSong(24);
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(24, [file('noten.pdf', 'notes24'), file('lied-chords.pdf', 'chords24')]));
+                vi.mocked(readPdfPages).mockClear().mockResolvedValueOnce(readable);
+                const item = await ofFirstPoint();
+                expect(vi.mocked(api.fetchSheetFile).mock.lastCall![0]).toContain('filename=chords24');
+                expect(item.sheet?.sections[0]?.label).toBe('Strophe 1');
+                expect(item.pdfOnly).toBeUndefined();
+                await ofFirstPoint();
+                expect(readPdfPages).toHaveBeenCalledTimes(1);
+            });
+
+            it('says that there is only a PDF where none holds a text', async () => {
+                withSong(25);
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(25, [file('scan.pdf', 'scan25')]));
+                const item = await ofFirstPoint();
+                expect(item.sheet).toBeUndefined();
+                expect(item.pdfOnly).toBe(true);
+            });
+
+            it('tries again where the reader did not load, and does not call the PDF unreadable', async () => {
+                withSong(26);
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(26, [file('lied.pdf', 'lied26')]));
+                vi.mocked(pdfReader).mockRejectedValueOnce(new Error('404'));
+                expect((await ofFirstPoint()).pdfOnly).toBeUndefined();
+                vi.mocked(readPdfPages).mockResolvedValueOnce(readable);
+                expect((await ofFirstPoint()).sheet).toBeDefined();
+            });
+
+            it('reads a broken one once and no more, and opens none that is too large', async () => {
+                withSong(27);
+                const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(27, [file('kaputt.pdf', 'broken27')]));
+                readPdfPages.mockClear().mockRejectedValueOnce(new Error('InvalidPDF'));
+                expect((await ofFirstPoint()).pdfOnly).toBe(true);
+                await ofFirstPoint();
+                expect(readPdfPages).toHaveBeenCalledTimes(1);
+
+                withSong(28);
+                readPdfPages.mockClear();
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(28, [file('riesig.pdf', 'huge28')]));
+                vi.mocked(api.fetchSheetFile).mockResolvedValueOnce(new ArrayBuffer(10_000_001));
+                expect((await ofFirstPoint()).pdfOnly).toBe(true);
+                expect(readPdfPages).not.toHaveBeenCalled();
+                warn.mockRestore();
+            });
+
+            it('reads one after the other, and tries one that took too long again, three times in all', async () => {
+                withSong(31);
+                const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+                const late = () => Object.assign(new Error('spät'), { name: 'TimeoutError' });
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(31, [file('lied.pdf', 'slow31')]));
+                readPdfPages.mockClear().mockRejectedValueOnce(late()).mockResolvedValueOnce(readable);
+                expect((await ofFirstPoint()).pdfOnly).toBeUndefined();
+                expect((await ofFirstPoint()).sheet).toBeDefined();
+
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(31, [file('lied.pdf', 'hopeless31')]));
+                readPdfPages.mockClear().mockImplementation(async () => Promise.reject(late()));
+                for (let i = 0; i < 5; i++) await ofFirstPoint();
+                expect(readPdfPages).toHaveBeenCalledTimes(3);
+
+                let open = 0;
+                let most = 0;
+                readPdfPages.mockImplementation(async () => {
+                    most = Math.max(most, ++open);
+                    await new Promise((resolve) => setTimeout(resolve, 5));
+                    open--;
+                    return readable;
+                });
+                const arrangement = (name: string) => ({ files: [file(`${name}.pdf`, name)] }) as never;
+                await Promise.all(['a31', 'b31', 'c31'].map((name) => loadArrangementSheet(arrangement(name))));
+                expect(most).toBe(1);
+                readPdfPages.mockReset().mockResolvedValue([]);
+                warn.mockRestore();
+            });
+        });
+
+        it('downloads only the arrangements the agenda plays, not the others of the song', async () => {
+            withSong(29);
+            vi.mocked(api.fetchSheetText).mockClear().mockResolvedValue('{comment: Verse 1}\n[D]Erfunden');
+            vi.mocked(api.fetchAgendaSongs).mockResolvedValue([{ id: 1, arrangements: [30, 29].map((id) => ({ id, files: [file(`${id}.cho`, `only${id}`)] })) }]);
+            expect((await ofFirstPoint()).sheet).toBeDefined();
+            expect(vi.mocked(api.fetchSheetText).mock.calls.map(([url]) => /filename=(\w+)/.exec(url)?.[1])).toEqual(['only29']);
         });
 
         it('leaves the points without a sheet where the device may not read the songs: 403, an empty list, no file', async () => {

@@ -33,9 +33,11 @@ export default defineConfig(({ mode }) => {
                 input: {
                     app: path.resolve(import.meta.dirname, 'index.html'),
                     sw: path.resolve(import.meta.dirname, 'src/sw/sw.ts'),
+                    // Third entry: the PDF reader (Plan.md 121 D), fixed name for the same reason – see src/pdf/reader.ts.
+                    'pdf-reader': path.resolve(import.meta.dirname, 'src/pdf/reader.ts'),
                 },
                 output: {
-                    entryFileNames: (chunk) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
+                    entryFileNames: (chunk) => (chunk.name === 'sw' || chunk.name === 'pdf-reader' ? `${chunk.name}.js` : 'assets/[name]-[hash].js'),
                 },
             },
         },
@@ -157,6 +159,11 @@ function packageNotices(): Plugin {
                 sections.push(
                     [`${name} ${manifest.version}`, `Licence: ${manifest.license ?? 'unknown'}`, '', texts.join('\n\n')].join('\n'),
                 );
+            }
+
+            // The PDF library carries core-js inside its own files, so no module path names it (`pdf-reader.js`, Plan.md 121 D).
+            if (dirs.has('pdfjs-dist')) {
+                sections.push(['core-js (enthalten in pdfjs-dist)', 'Licence: MIT', '', fs.readFileSync('src/pdf/core-js-license.txt', 'utf8').trim()].join('\n'));
             }
 
             const rule = '='.repeat(72);

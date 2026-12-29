@@ -102,6 +102,8 @@ export const tp = {
         noRehearsal: 'Kein Lied gewählt',
         scanRehearsal: 'Code scannen und Lied auswählen',
         none: 'Kein Liedtext hinterlegt',
+        /** Sheet music or a scan: the PDF holds no text (Plan.md 121 D). */
+        pdfOnly: 'Nur PDF ohne lesbaren Text hinterlegt',
         /** Today's agenda has no song (left). */
     },
 

@@ -88,7 +88,8 @@ export function classify(request: RequestLike, base: string): Classification {
     if (!isVideoRequest && !SUBRESOURCE_DESTINATIONS.has(request.destination)) return 'pass';
     if (!request.clientUrl || !isPlayerNavigation(request.clientUrl, base)) return 'pass';
     if (isVideoRequest) return 'video';
-    return url.pathname.startsWith(`${base}assets/`) ? 'own-asset' : 'host-asset';
+    // The PDF reader stands in the root (`src/pdf/reader.ts`); its address carries the version.
+    return url.pathname.startsWith(`${base}assets/`) || url.pathname === `${base}pdf-reader.js` ? 'own-asset' : 'host-asset';
 }
 
 /** What matters of a response before deciding whether to keep it – no real `Response` needed in a test. */
