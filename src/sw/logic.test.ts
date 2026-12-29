@@ -118,6 +118,11 @@ describe('classify', () => {
         expect(classify(script, BASE)).toBe('own-asset');
     });
 
+    it('is an own asset for the PDF reader in the root, which a player page asks for later (Plan.md 121 D)', () => {
+        const script = request({ url: `${ORIGIN}${BASE}pdf-reader.js?v=1.0.0`, destination: 'script', clientUrl: PLAYER_URL });
+        expect(classify(script, BASE)).toBe('own-asset');
+    });
+
     it('is a host asset for a ChurchTools script requested by a player page', () => {
         const script = request({
             url: `${ORIGIN}/system/churchcore/base.js?32882`,

@@ -11,9 +11,12 @@ import type { PdfPage } from '../agenda/pdf-sheet';
 
 /** A song has two or three pages; a whole song book by mistake must not keep a TV busy. */
 const MAX_PAGES = 8;
+/** A broken file must not go on being read behind the back of a player that has given up on it. */
+const GIVE_UP_MS = 15_000;
 
 export async function readPdf(data: ArrayBuffer): Promise<PdfPage[]> {
     const task = getDocument({ data: new Uint8Array(data), verbosity: 0, disableFontFace: true, useSystemFonts: false });
+    const timer = setTimeout(() => void task.destroy(), GIVE_UP_MS);
     try {
         const pdf = await task.promise;
         const pages: PdfPage[] = [];
@@ -32,6 +35,7 @@ export async function readPdf(data: ArrayBuffer): Promise<PdfPage[]> {
         }
         return pages;
     } finally {
+        clearTimeout(timer);
         await task.destroy();
     }
 }

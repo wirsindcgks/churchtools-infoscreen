@@ -37,7 +37,9 @@ const NOISE = /^(?:page\s+\d+(?:\s*(?:of|\/)\s*\d+)?|seite\s+\d+(?:\s*(?:von|\/)
 const rowText = (row: Row): string => row.items.map((item) => item.text).join(' ');
 const right = (item: PdfText): number => item.x + item.width;
 /** "VERSE 2 (x2)" is a heading too. */
-const heading = (text: string): boolean => [text, text.replace(/\s*\(.*\)\s*$/, '')].some((t) => isHeading(t) || MORE_HEADINGS.test(t.trim()));
+const heading = (text: string): boolean => text.length <= 60 && [text, text.replace(/\s*\(.*\)\s*$/, '')].some((t) => isHeading(t) || MORE_HEADINGS.test(t.trim()));
+/** Page numbers and the like. Long pieces are none: the file is a foreign one, and the pattern must not be kept busy by it. */
+const isNoise = (text: string): boolean => text.length <= 200 && NOISE.test(text);
 const isChord = (text: string): boolean => CHORD.test(text);
 const isChordRow = (row: Row): boolean => row.items.every((item) => isChord(item.text) || BAR.test(item.text)) && row.items.some((item) => isChord(item.text));
 
@@ -74,15 +76,22 @@ function toRows(items: PdfText[]): Row[] {
     return rows;
 }
 
-/** Two columns are told by a heading in the right half with nothing running across its left edge; what stands above both is the head. */
+/** No line of a song is that long as one piece. */
+const MAX_PIECE = 400;
+
+/**
+ * Two columns are told by headings at the left and in the right half; what stands above both is the head. A long line of the left column
+ * may reach over the edge, it still belongs where it begins. Headings in the right half alone are centred ones, unless nothing crosses.
+ */
 function columnsOf(page: PdfPage): PdfText[][] {
-    const items = page.items.filter((item) => item.text.trim()).flatMap(pieces);
+    const items = page.items.filter((item) => item.text.length <= MAX_PIECE && item.text.trim()).flatMap(pieces);
     const inRightHalf = items.filter((item) => item.x > page.width * 0.4 && heading(item.text));
     if (!inRightHalf.length) return [items];
     const edge = Math.min(...inRightHalf.map((item) => item.x)) - 4;
     const top = Math.max(...items.filter((item) => heading(item.text)).map((item) => item.y)) + 4;
-    const body = items.filter((item) => item.y <= top && !FOOTER.test(item.text) && !NOISE.test(item.text));
-    if (body.some((item) => item.x < edge && right(item) > edge + 4)) return [items];
+    const body = items.filter((item) => item.y <= top && !FOOTER.test(item.text) && !isNoise(item.text));
+    const atLeft = body.some((item) => item.x < page.width * 0.3 && heading(item.text));
+    if (!atLeft && body.some((item) => item.x < edge && right(item) > edge + 4)) return [items];
     const inRight = (item: PdfText): boolean => body.includes(item) && item.x >= edge;
     return [items.filter((item) => !inRight(item)), items.filter(inRight)];
 }
@@ -144,7 +153,9 @@ export function readPdfSheet(pages: PdfPage[]): SongSheet | null {
     let words = 0;
     let joins = 0;
     let textLines = 0;
-    const title = rows[0] ? rowText(rows[0]) : '';
+    // Only what stands above the song is a title; many a song begins with its title as the first line, too.
+    const first = rows[0] ? rowText(rows[0]) : '';
+    const title = heading(first) ? null : first;
 
     for (const column of columns) {
         let inFooter = false;
@@ -152,16 +163,17 @@ export function readPdfSheet(pages: PdfPage[]): SongSheet | null {
             const row = column[i]!;
             const text = rowText(row);
             const gap = i > 0 ? column[i - 1]!.y - row.y : 0;
-            if (FOOTER.test(text) || (inFooter && !heading(text) && !isChordRow(row))) {
+            if (FOOTER.test(text) || (inFooter && started && !heading(text) && !isChordRow(row))) {
                 inFooter = true;
                 const number = /(\d{3,})/.exec(text)?.[1];
                 if (/^ccli\b.*(?:license|licence|lizenz)/i.test(text)) license ??= number;
                 else if (/^ccli\b/i.test(text)) song ??= number;
-                else if (!NOISE.test(text)) footer.push(text);
+                else if (!isNoise(text)) footer.push(text);
                 continue;
             }
             inFooter = false;
-            if (NOISE.test(text) || (started && text === title)) continue;
+            // The title comes again at the top of every further page.
+            if (isNoise(text) || (started && i === 0 && column !== columns[0] && text === title)) continue;
             if (heading(text)) {
                 started = true;
                 out.push('', `{comment: ${plain(text)}}`);

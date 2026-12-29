@@ -62,6 +62,42 @@ describe('readPdfSheet (Plan.md 121 D)', () => {
         ]);
     });
 
+    it('keeps two columns apart where a long line of the left one reaches over the edge', () => {
+        const long = at(40, 614, 'diese eine Zeile ist viel länger als alle anderen Zeilen');
+        const right = [at(320, 750, 'CHORUS'), at(320, 730, 'rechts steht der Refrain'), at(320, 704, 'rechts geht er weiter')];
+        const sheet = readPdfSheet([page(...head, ...verse(750), long, ...right)])!;
+        expect(sheet.sections.at(-1)).toMatchObject({ label: 'Refrain', lines: [{ text: 'rechts steht der Refrain' }, { text: 'rechts geht er weiter' }] });
+    });
+
+    it('takes centred headings for one column', () => {
+        const lines = [720, 694, 668, 642].map((y) => at(120, y, 'eine lange zentrierte Zeile quer über die Seite'));
+        const sheet = readPdfSheet([page(at(250, 800, 'Titel', 18), at(270, 745, 'Verse 1'), ...lines, at(270, 610, 'Chorus'), at(120, 584, 'und noch eine zentrierte Zeile'))])!;
+        expect(sheet.sections.map((s) => [s.label, s.lines.length])).toEqual([
+            ['Strophe 1', 4],
+            ['Refrain', 1],
+        ]);
+    });
+
+    it('keeps a line that reads like the title, and a heading that comes again without a title above', () => {
+        const titled = readPdfSheet([page(...head, ...verse(750), at(40, 614, 'Erfundenes Lied'))])!;
+        expect(titled.sections.flatMap((s) => s.lines).at(-1)!.text).toBe('Erfundenes Lied');
+        const chorus = (y: number) => [at(40, y, 'CHORUS'), at(40, y - 26, 'Refrain mit einer Zeile')];
+        const sheet = readPdfSheet([page(...chorus(800), ...verse(740), ...chorus(590))])!;
+        expect(sheet.sections.map((s) => s.label)).toEqual(['Refrain', 'Strophe 1', 'Refrain']);
+    });
+
+    it('finds the key below a CCLI number in the head', () => {
+        const sheet = readPdfSheet([page(at(40, 800, 'Titel', 18), at(40, 790, 'CCLI Song # 1234567', 8), at(40, 778, 'Key: G'), ...verse(750))])!;
+        expect(sheet.key).toBe('G');
+        expect(sheet.footer).toBe('CCLI-Liednummer 1234567');
+    });
+
+    it('is not kept busy by a piece of endless spaces', () => {
+        const start = performance.now();
+        readPdfSheet([page(...head, ...verse(750), { ...at(40, 610, ''), text: `Seite 1${' '.repeat(40_000)}(` })]);
+        expect(performance.now() - start).toBeLessThan(500);
+    });
+
     it('reads lyrics without headings and chords, apart by their wider gaps', () => {
         const lines = [700, 686, 672, 640, 626, 612].map((y, i) => at(40, y, `Zeile ${'abcdef'[i]} ohne Akkorde hier`));
         expect(readPdfSheet([page(at(40, 760, 'Titel', 18), ...lines)])!.sections.map((s) => s.lines.length)).toEqual([3, 3]);

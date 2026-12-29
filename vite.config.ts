@@ -161,6 +161,11 @@ function packageNotices(): Plugin {
                 );
             }
 
+            // The PDF library carries core-js inside its own files, so no module path names it (`pdf-reader.js`, Plan.md 121 D).
+            if (dirs.has('pdfjs-dist')) {
+                sections.push(['core-js (enthalten in pdfjs-dist)', 'Licence: MIT', '', fs.readFileSync('src/pdf/core-js-license.txt', 'utf8').trim()].join('\n'));
+            }
+
             const rule = '='.repeat(72);
             this.emitFile({
                 type: 'asset',

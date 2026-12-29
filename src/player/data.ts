@@ -7,7 +7,7 @@ import type { ClickDoc, ControlDoc, OverrideDoc, RehearsalDoc } from '../agenda/
 import { liveItems, parsePosition, type AgendaEvent, type UpcomingAgenda, type LiveItem, type LivePosition } from '../agenda/live';
 import { pdfFiles, readPdfSheet } from '../agenda/pdf-sheet';
 import { arrangementSheet, isRehearsalSheet, pickSheetFile, readSongSheet, type SheetKind, type SongSheet } from '../agenda/songsheet';
-import { readPdfPages } from '../pdf/load';
+import { pdfReader } from '../pdf/load';
 import { normalizeAppointments, type Appointment } from '../appointments/normalize';
 import { needsAppointmentRooms } from '../appointments/rooms';
 import { needsAppointmentTags } from '../appointments/tags';
@@ -580,7 +580,7 @@ export async function readPeopleGroups(
 /** At most this many agendas are read to find the next ones (Plan.md 123). */
 const MAX_UPCOMING_READS = 6;
 
-/** At most this many files are read in one load (Plan.md 121 B): a service has a dozen songs, a wrong setup must not read hundreds. */
+/** The files of at most this many arrangements are read in one load (Plan.md 121 B): a service has a dozen songs, a wrong setup must not read hundreds. */
 const MAX_SHEET_FILES = 40;
 /** By address: the file of a song does not change under its address (it carries a hash), and a reload of the agenda must not fetch all again. */
 const sheetMemo = new Map<string, Promise<SongSheet | null>>();
@@ -605,13 +605,18 @@ function loadSheet(fileUrl: string, kind: SheetKind | 'pdf'): Promise<SongSheet 
     return sheet;
 }
 
-/** A file that is no PDF, a broken or a locked one never becomes readable: `null`, remembered. A reader that did not load is an error, tried again. */
+/** A chord sheet has some 50 kB, a scan a few MB; what is larger holds no text worth the time of a TV. */
+const MAX_PDF_BYTES = 10_000_000;
+
+/** A file that is broken, locked, too large or takes too long never becomes readable: `null`, remembered. A reader that did not load is an error, tried again. */
 async function readPdf(data: ArrayBuffer): Promise<SongSheet | null> {
+    if (data.byteLength > MAX_PDF_BYTES) return null;
+    const read = await withTimeout(pdfReader());
     try {
-        return readPdfSheet(await withTimeout(readPdfPages(data)));
+        return readPdfSheet(await withTimeout(read(data)));
     } catch (error) {
-        if (/^(InvalidPDF|Password)Exception$/.test((error as Error | null)?.name ?? '')) return null;
-        throw error;
+        console.warn('Ein PDF am Lied ließ sich nicht lesen:', error);
+        return null;
     }
 }
 
@@ -660,10 +665,12 @@ async function withSheets(eventId: number, items: LiveItem[], budget: { left: nu
     } catch (error) {
         if (httpStatus(error) !== 403) throw error;
     }
+    // The answer lists every arrangement of the songs; only the ones the agenda plays are worth a download.
+    const played = new Set(items.map((item) => item.arrangementId));
     const files = new Map<number, { name?: string | null; fileUrl?: string | null }[]>();
     for (const arrangement of songs.flatMap((song) => song.arrangements ?? [])) {
         const own = (arrangement.files ?? []).filter((f) => !!f.fileUrl);
-        if (typeof arrangement.id === 'number' && (pickSheetFile(own) || pdfFiles(own).length)) files.set(arrangement.id, own);
+        if (typeof arrangement.id === 'number' && played.has(arrangement.id) && (pickSheetFile(own) || pdfFiles(own).length)) files.set(arrangement.id, own);
     }
     if (!files.size && !warnedEvents.has(eventId)) {
         warnedEvents.add(eventId);
