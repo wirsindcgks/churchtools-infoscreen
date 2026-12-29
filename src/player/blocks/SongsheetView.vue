@@ -340,7 +340,7 @@ const headStyle = computed(() => ({
                 </section>
             </div>
         </div>
-        <div v-else class="none" data-testid="songsheet-none">{{ tp.songsheet.none }}</div>
+        <div v-else class="none" data-testid="songsheet-none">{{ item.pdfOnly ? tp.songsheet.pdfOnly : tp.songsheet.none }}</div>
         <div v-if="preview" class="preview" :style="{ fontSize: `${0.6 * scale}em` }" data-testid="songsheet-preview">
             <!-- Always a heading and one line, or the room for the text, and with it the size, changed from part to part. -->
             <div class="label">{{ preview.label || '\u00a0' }}</div>

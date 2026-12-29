@@ -144,27 +144,33 @@ function isHtmlPage(contentType: string | null, text: string): boolean {
     return /text\/html/i.test(contentType ?? '') || /^\s*<(!doctype\s+html|html[\s>])/i.test(text.replace(/^\uFEFF/, ''));
 }
 
-async function downloadText(fileUrl: string): Promise<string> {
+async function downloadFile(fileUrl: string): Promise<ArrayBuffer> {
     const response = await fetch(ownFileUrl(fileUrl), { credentials: 'include' });
     if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { response: { status: response.status } });
-    const text = new TextDecoder('utf-8').decode(await response.arrayBuffer());
-    if (isHtmlPage(response.headers.get('content-type'), text)) throw new SheetNotSignedInError('Die Datei kam als Seite von ChurchTools, nicht als Text.');
-    return text;
+    const data = await response.arrayBuffer();
+    const start = new TextDecoder('utf-8').decode(data.slice(0, 200));
+    if (isHtmlPage(response.headers.get('content-type'), start)) throw new SheetNotSignedInError('Die Datei kam als Seite von ChurchTools, nicht als Datei.');
+    return data;
 }
 
 /**
- * The text of a file of an arrangement, over the session of the page (`302` with the cookie, then `200`, G82). Without a session the
+ * A file of an arrangement, over the session of the page (`302` with the cookie, then `200`, G82). Without a session the
  * download answers `200` with the page of ChurchTools – never read as lyrics. Then one call to `/whoami`, which answers `401` and lets
  * the client sign the device in again with its token, and the file once more.
  */
-export async function fetchSheetText(fileUrl: string): Promise<string> {
+export async function fetchSheetFile(fileUrl: string): Promise<ArrayBuffer> {
     try {
-        return await downloadText(fileUrl);
+        return await downloadFile(fileUrl);
     } catch (error) {
         if (!(error instanceof SheetNotSignedInError)) throw error;
         await churchtoolsClient.get('/whoami', { only_allow_authenticated: 'true' }).catch(() => undefined);
-        return downloadText(fileUrl);
+        return downloadFile(fileUrl);
     }
+}
+
+/** The same as text, always UTF-8 (G82). */
+export async function fetchSheetText(fileUrl: string): Promise<string> {
+    return new TextDecoder('utf-8').decode(await fetchSheetFile(fileUrl));
 }
 
 /** The live position cannot be read for lack of a right: `403`, or `200` with `status: "fail"` (G81). */

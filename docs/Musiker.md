@@ -109,7 +109,8 @@ Auf dem **Tablet** steht der Text größer und mit mehr Rand – so sieht es auf
 <img src="bilder/steuerung-tablet.png" alt="Der Lesemodus auf einem Tablet hochkant: das Lied mit Akkorden in großer Schrift, der laufende Refrain hell" width="420">
 
 Zum Mitlesen braucht das Lied in ChurchTools eine **Datei mit Text** – am besten mit Akkorden (ChordPro). Gibt es nur ein
-PDF, steht dort „Für dieses Lied gibt es keinen Text zum Mitlesen". Noten zeigt der Lesemodus nicht.
+PDF, kommt der Text daraus, wenn es ein Textblatt ist. Noten und Scans zeigt der Lesemodus nicht; dann steht dort „Für dieses
+Lied gibt es keinen Text zum Mitlesen".
 
 ## Präsentation per Klick
 
@@ -133,7 +134,7 @@ Seite offen lassen und das Handy entsperrt halten. Die Taste nach vorn wirkt wie
 | „ChurchTools ist gerade nicht erreichbar" | Internet am Handy prüfen (WLAN oder mobile Daten). |
 | Kein „Probe starten" im Band | Dieser Bildschirm ist nicht für Proben freigegeben – beim Admin fragen. |
 | Kein Auge oben rechts | Das Auge gibt es nur, während ein Lied läuft – im Gottesdienst oder in der Probe. |
-| „Für dieses Lied gibt es keinen Text zum Mitlesen" | Zum Lied liegt in ChurchTools nur ein PDF oder gar keine Datei. Wer die Lieder pflegt, kann eine Datei mit Text und Akkorden ergänzen. |
+| „Für dieses Lied gibt es keinen Text zum Mitlesen" | Zum Lied liegen in ChurchTools nur Noten oder ein Scan als PDF oder gar keine Datei. Wer die Lieder pflegt, kann eine Datei mit Text und Akkorden ergänzen. |
 | „Zu diesem Arrangement gibt es keinen Liedtext" | Zum Lied fehlt in ChurchTools die Datei mit dem Text. Wer die Lieder pflegt, kann sie ergänzen – oder ein anderes Arrangement wählen. |
 | „Die Steuerung ist nicht eingerichtet, oder dir fehlt das Recht dafür" | Du bist (noch) nicht in der Bandgruppe, oder der Abgleich steht noch aus – beim Admin melden. |
 

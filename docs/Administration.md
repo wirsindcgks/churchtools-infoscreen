@@ -228,8 +228,12 @@ Der Text kommt aus einer Datei am **Arrangement** des Liedes in ChurchTools:
 | --- | --- |
 | ChordPro (`.chordpro`, `.cho`, `.chopro`, `.crd`) | Text mit Akkorden, deutsche (H, B) oder englische Schreibweise |
 | `.sng`, `.txt` | Text ohne Akkorde |
-| nur PDF oder keine Datei | nur Titel, Tonart und Tempo |
+| nur PDF | Text und Akkorde aus dem PDF, wenn es ein Textblatt ist; bei Noten und Scans „Nur PDF ohne lesbaren Text hinterlegt“ |
+| keine Datei | nur Titel, Tonart und Tempo |
 
+- **PDF nur als Rückfall:** Es zählt erst, wenn keine der anderen Dateien da ist. Bei mehreren PDFs kommen die mit „Chord“ oder
+  „Akkord“ im Namen zuerst, Noten zuletzt; geöffnet werden höchstens drei. Abschnitte erkennt das Modul an Überschriften wie
+  „Verse 1“ oder „Refrain“. Sieht etwas falsch aus, hilft eine ChordPro-Datei am Arrangement.
 - **Tonart:** Weicht sie von der des Arrangements ab, werden die Akkorde umgerechnet, solange beide Dur oder beide Moll sind.
 - **Rechte:** Das Gerät braucht das Recht auf die Song-Kategorien
   ([Rechte](Rechte.md#lieder--für-den-baustein-liedblatt)), sonst steht nur der Kopf da.

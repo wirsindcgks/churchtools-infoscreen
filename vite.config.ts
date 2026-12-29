@@ -33,9 +33,11 @@ export default defineConfig(({ mode }) => {
                 input: {
                     app: path.resolve(import.meta.dirname, 'index.html'),
                     sw: path.resolve(import.meta.dirname, 'src/sw/sw.ts'),
+                    // Third entry: the PDF reader (Plan.md 121 D), fixed name for the same reason – see src/pdf/reader.ts.
+                    'pdf-reader': path.resolve(import.meta.dirname, 'src/pdf/reader.ts'),
                 },
                 output: {
-                    entryFileNames: (chunk) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
+                    entryFileNames: (chunk) => (chunk.name === 'sw' || chunk.name === 'pdf-reader' ? `${chunk.name}.js` : 'assets/[name]-[hash].js'),
                 },
             },
         },

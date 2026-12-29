@@ -182,7 +182,7 @@ nicht die Änderungen, sondern lange Sitzungen, Testläufe, Bilder und Berichte.
   sie für alle sichtbar auf dem Bildschirm stehen.
 - **Geheimnisse:** keine Instanz-URL, kein `*.church.tools` (ausgenommen das öffentliche Forum `forum.church.tools`), keine Tokens, keine Personendaten in Code, Tests, Doku,
   Kommentaren; `fixtures/` nicht versioniert; Datei- und Bild-Hashes sind Zugangsschlüssel.
-- **Bauregeln:** kein Inline-Skript (CSP), der Player lädt keine Chunks nach, Zeiten über `Intl`/Zeitzone der Instanz,
+- **Bauregeln:** kein Inline-Skript (CSP), der Player lädt keine Chunks nach (Ausnahme `pdf-reader.js`, fester Name), Zeiten über `Intl`/Zeitzone der Instanz,
   nie fester Offset; Timer und Listener werden beim Abbau entfernt (Kiosk-Tabs laufen wochenlang).
 - **Tests:** Unit-Tests für neue Logik; betroffene e2e-Tests per `grep` nach Testids und Texten in `e2e/` gefunden und
   angepasst – die Pflichtprüfung `check` fährt keine e2e.
@@ -265,7 +265,9 @@ Extension-Key `infoscreen-designer`, Auslieferungspfad `/ccm/infoscreen-designer
 - Der Build darf **kein Inline-Skript** ausliefern: Die Content-Security-Policy erlaubt `script-src` ohne
   `'unsafe-inline'`, auch auf `/ccm/`-Pfaden (G15). Externe Videos sind mangels `media-src` blockiert.
 - Der **Player-Build hat keine nachzuladenden Chunks**. Ein Update würde sonst laufende Kiosk-Tabs mit einem
-  `404` auf einen alten Chunk-Namen zerlegen – bemerkt sonntags, ausgelöst vormittags.
+  `404` auf einen alten Chunk-Namen zerlegen – bemerkt sonntags, ausgelöst vormittags. Einzige Ausnahme ist der PDF-Leser
+  `pdf-reader.js` (Punkt 121, „PDF als Rückfall“): Er liegt wie `sw.js` unter festem Namen im Wurzelverzeichnis, ist also
+  auch nach einem Update da, und `scripts/check-dist.js` prüft es.
 - **Zeiten kommen in UTC und werden in die Zeitzone der Instanz gerechnet – `timezone` aus `/api/config`, auch anonym
   und für den Geräte-Benutzer lesbar, bei uns `Europe/Berlin`. Gerechnet wird über `Intl` bzw. eine Zeitzonen-Bibliothek, nie über einen
   festen Offset.** ChurchTools hält die Ortszeit über die Zeitumstellung konstant (G19).

@@ -5,7 +5,9 @@
 import { churchtoolsClient } from '@churchtools/churchtools-client';
 import type { ClickDoc, ControlDoc, OverrideDoc, RehearsalDoc } from '../agenda/control';
 import { liveItems, parsePosition, type AgendaEvent, type UpcomingAgenda, type LiveItem, type LivePosition } from '../agenda/live';
+import { pdfFiles, readPdfSheet } from '../agenda/pdf-sheet';
 import { arrangementSheet, isRehearsalSheet, pickSheetFile, readSongSheet, type SheetKind, type SongSheet } from '../agenda/songsheet';
+import { readPdfPages } from '../pdf/load';
 import { normalizeAppointments, type Appointment } from '../appointments/normalize';
 import { needsAppointmentRooms } from '../appointments/rooms';
 import { needsAppointmentTags } from '../appointments/tags';
@@ -14,6 +16,7 @@ import { startOfZonedDay } from '../appointments/zoned';
 import {
     fetchAgenda,
     fetchAgendaSongs,
+    fetchSheetFile,
     fetchSheetText,
     fetchSong,
     fetchAppointments,
@@ -368,8 +371,7 @@ export const churchToolsPlayerData: PlayerData = {
         }
         const arrangement = (song.arrangements ?? []).find((a) => a.id === doc.arrangementId);
         if (!arrangement) return null;
-        const picked = pickSheetFile((arrangement.files ?? []).filter((f) => !!f.fileUrl));
-        const sheet = picked ? await loadSheet(picked.file.fileUrl!, picked.kind).catch(() => null) : null;
+        const { sheet, pdfOnly } = await sheetOfFiles(arrangement.files ?? []).catch((): FileSheet => ({ sheet: null }));
         const key = (arrangement.key ?? '').trim();
         const name = arrangement.isDefault === true ? '' : (arrangement.name ?? '').trim();
         const description = (arrangement.description ?? '').trim();
@@ -383,6 +385,7 @@ export const churchToolsPlayerData: PlayerData = {
             arrangementId: doc.arrangementId,
             ...(description ? { arrangementDescription: description } : {}),
             ...(sheet ? { sheet } : {}),
+            ...(pdfOnly ? { pdfOnly } : {}),
         };
         // Only a complete point is remembered: without its file the next change reads it again.
         if (sheet) rehearsalMemo.set(memoKey, Promise.resolve(item));
@@ -585,13 +588,16 @@ const warnedEvents = new Set<number>();
 /** The points of the rehearsal by song and arrangement: the controller asks again only when the musicians choose another. */
 const rehearsalMemo = new Map<string, Promise<LiveItem | null>>();
 
-export function loadSheet(fileUrl: string, kind: SheetKind): Promise<SongSheet | null> {
+function loadSheet(fileUrl: string, kind: SheetKind | 'pdf'): Promise<SongSheet | null> {
     let sheet = sheetMemo.get(fileUrl);
     if (!sheet) {
-        sheet = withTimeout(fetchSheetText(fileUrl)).then((text) => {
-            const read = readSongSheet(text, kind);
-            return read.sections.length ? read : null;
-        });
+        sheet =
+            kind === 'pdf'
+                ? withTimeout(fetchSheetFile(fileUrl)).then(readPdf)
+                : withTimeout(fetchSheetText(fileUrl)).then((text) => {
+                      const read = readSongSheet(text, kind);
+                      return read.sections.length ? read : null;
+                  });
         sheetMemo.set(fileUrl, sheet);
         // A failure is not remembered: the next load tries again.
         sheet.catch(() => sheetMemo.delete(fileUrl));
@@ -599,14 +605,46 @@ export function loadSheet(fileUrl: string, kind: SheetKind): Promise<SongSheet |
     return sheet;
 }
 
+/** A file that is no PDF, a broken or a locked one never becomes readable: `null`, remembered. A reader that did not load is an error, tried again. */
+async function readPdf(data: ArrayBuffer): Promise<SongSheet | null> {
+    try {
+        return readPdfSheet(await withTimeout(readPdfPages(data)));
+    } catch (error) {
+        if (/^(InvalidPDF|Password)Exception$/.test((error as Error | null)?.name ?? '')) return null;
+        throw error;
+    }
+}
+
+interface FileSheet {
+    sheet: SongSheet | null;
+    /** There are only PDFs, and none holds a text. */
+    pdfOnly?: boolean;
+}
+
+/** At most this many PDFs of one arrangement are opened: some have one per instrument. */
+const MAX_PDFS = 3;
+
+/** The sheet of an arrangement's files: ChordPro, `.sng` or `.txt`; where there is none of them, the first PDF with a readable text (Plan.md 121 D). */
+async function sheetOfFiles(all: readonly { name?: string | null; fileUrl?: string | null }[]): Promise<FileSheet> {
+    const files = all.filter((f) => !!f.fileUrl);
+    const picked = pickSheetFile(files);
+    if (picked) return { sheet: await loadSheet(picked.file.fileUrl!, picked.kind) };
+    const pdfs = pdfFiles(files).slice(0, MAX_PDFS);
+    for (const pdf of pdfs) {
+        const sheet = await loadSheet(pdf.fileUrl!, 'pdf');
+        if (sheet) return { sheet };
+    }
+    return pdfs.length ? { sheet: null, pdfOnly: true } : { sheet: null };
+}
+
 /**
  * The sheet of one arrangement as the rehearsal shows it (Plan.md 121, "Proben"): the file read like the player does, in the key of the
  * arrangement, with the flow from its description. `null` without a readable file or where reading fails.
  */
 export async function loadArrangementSheet(arrangement: SongArrangementResponse): Promise<SongSheet | null> {
-    const picked = pickSheetFile((arrangement.files ?? []).filter((f) => !!f.fileUrl));
-    if (!picked) return null;
-    const raw = await loadSheet(picked.file.fileUrl!, picked.kind).catch(() => null);
+    const raw = await sheetOfFiles(arrangement.files ?? [])
+        .then(({ sheet }) => sheet)
+        .catch(() => null);
     return raw ? arrangementSheet(raw, arrangement.key, [arrangement.description]) : null;
 }
 
@@ -622,21 +660,21 @@ async function withSheets(eventId: number, items: LiveItem[], budget: { left: nu
     } catch (error) {
         if (httpStatus(error) !== 403) throw error;
     }
-    const files = new Map<number, { file: { fileUrl?: string | null }; kind: SheetKind }>();
+    const files = new Map<number, { name?: string | null; fileUrl?: string | null }[]>();
     for (const arrangement of songs.flatMap((song) => song.arrangements ?? [])) {
-        const picked = pickSheetFile((arrangement.files ?? []).filter((f) => !!f.fileUrl));
-        if (typeof arrangement.id === 'number' && picked) files.set(arrangement.id, picked);
+        const own = (arrangement.files ?? []).filter((f) => !!f.fileUrl);
+        if (typeof arrangement.id === 'number' && (pickSheetFile(own) || pdfFiles(own).length)) files.set(arrangement.id, own);
     }
     if (!files.size && !warnedEvents.has(eventId)) {
         warnedEvents.add(eventId);
         console.warn(`Liedblatt von Termin ${eventId}: keine Dateien lesbar – es fehlt Datei oder Recht „Einzelne Song-Kategorien sehen“.`);
     }
-    const sheets = new Map<number, SongSheet | null>();
+    const sheets = new Map<number, FileSheet>();
     await Promise.all(
-        [...files].map(async ([arrangementId, { file, kind }]) => {
+        [...files].map(async ([arrangementId, own]) => {
             if (budget.left <= 0) return;
             budget.left--;
-            sheets.set(arrangementId, await loadSheet(file.fileUrl!, kind).catch(() => null));
+            sheets.set(arrangementId, await sheetOfFiles(own).catch((): FileSheet => ({ sheet: null })));
         }),
     );
     // The flow may stand in the description of the arrangement (Plan.md 121 H).
@@ -646,7 +684,8 @@ async function withSheets(eventId: number, items: LiveItem[], budget: { left: nu
         if (typeof arrangement.id === 'number' && description) descriptions.set(arrangement.id, description);
     }
     return items.map((item) => {
-        const sheet = item.arrangementId === undefined ? null : sheets.get(item.arrangementId);
+        const { sheet = null, pdfOnly } = (item.arrangementId === undefined ? undefined : sheets.get(item.arrangementId)) ?? {};
+        if (pdfOnly) return { ...item, pdfOnly };
         const description = item.arrangementId === undefined ? undefined : descriptions.get(item.arrangementId);
         return sheet ? { ...item, sheet, ...(description ? { arrangementDescription: description } : {}) } : item;
     });

@@ -48,6 +48,8 @@ export interface LiveItem {
     arrangementDescription?: string;
     /** Only a song with a text file at its arrangement and a device that may read it; travels with the offline copy. */
     sheet?: SongSheet;
+    /** Only a song whose arrangement has nothing but a PDF without readable text (sheet music, a scan; Plan.md 121 D). */
+    pdfOnly?: boolean;
 }
 
 /** The note of one service group at an agenda point. */
