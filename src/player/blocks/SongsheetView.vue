@@ -6,11 +6,12 @@
  * they are counted after the render (the width the columns take against the width of the block) and turn after the length of the
  * running song – by the time that passed since it began, or, without a duration, on a beat of its own. The agenda comes from `use-agenda.ts`, the choice of the song and the chords from `src/agenda/songsheet.ts`.
  * The block shows one part (Plan.md 121 E): the one the musicians chose (`context.agenda.controls`), without a choice part 1 – also under
- * "Als Nächstes" – one size for the whole song: as large as its largest part fits, up to twice the font size, down to 30 % (user,
+ * "Als Nächstes" – one size for the whole song: as large as its largest part fits, up to twice the font size, down to 10 % (user,
  * 2026-11-11: the text filled too little of the block); no columns and no pages; below it, faint, the heading and first line of the next part. Only with `pageByTime` and without a choice the whole text stands in columns.
+ * With `sizing: 'fixed'` (Plan.md 153) the set size counts: lines break, and only a part that does not fit gets smaller, for itself.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { UNTIMED_PAGE_SECONDS, isRehearsalSheet, lineSegments, rehearsalPick, sheetOf, sheetPage, songsheetPick } from '../../agenda/songsheet';
+import { UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, rehearsalPick, sheetOf, sheetPage, songsheetPick } from '../../agenda/songsheet';
 import type { Block } from '../../model/schema';
 import { themeOf } from '../context';
 import { textStyle } from '../format';
@@ -73,6 +74,7 @@ const sheet = computed(() => (item.value ? sheetOf(item.value) : null));
 /** The part the musicians chose, else part 1 of the song shown; `undefined` only with "Nach Zeit blättern" (columns, pages by time). */
 const section = computed(() => (example.value ? undefined : selected.value?.section) ?? (item.value && !byTime.value ? 0 : undefined));
 const showChords = computed(() => props.block.showChords);
+const fixed = computed(() => props.block.sizing === 'fixed');
 
 /** Title · key · tempo; the key of the sheet is the one after transposing, else the one of the arrangement. */
 const meta = computed(() => {
@@ -87,7 +89,7 @@ const allSections = computed(() =>
         extra: part.extra,
         lines: part.lines
             .filter((line) => showChords.value || line.text.trim() !== '')
-            .map((line) => ({ plain: !showChords.value || !line.chords.length, text: line.text, segments: lineSegments(line) })),
+            .map((line) => ({ plain: !showChords.value || !line.chords.length, text: line.text, segments: fixed.value ? breakableSegments(lineSegments(line)) : lineSegments(line) })),
     })),
 );
 const sections = computed(() => allSections.value.filter((part) => part.lines.length > 0));
@@ -104,12 +106,16 @@ const preview = computed(() => {
     return next && !next.extra ? { label: next.label, text: next.lines.find((line) => line.text.trim() !== '')?.text ?? '' } : null;
 });
 const shown = computed(() => (part.value ? [part.value] : sections.value));
+/** What sets the size: every part of the song, or with a fixed size only the one shown – else the longest part would shrink them all. */
+const sized = computed(() => (fixed.value && part.value ? [part.value] : allSections.value));
 const showText = computed(() => (part.value ? true : !!sheet.value && hasLines.value));
 /** The factor on the font size: smaller where the text does not fit; a chosen part also larger, up to {@link MAX_SCALE}. */
 const scale = ref(1);
 let fitRun = 0;
 /** Down to this share of the set size: a flat block with a large font needs it for four lines with chords (test, 2026-11-11: half was short). */
 const MIN_SCALE = 0.3;
+/** A chosen part goes lower: a large font in a flat block was cut off at 30 % (Plan.md 153). */
+const MIN_PART_SCALE = 0.1;
 /** Up to twice the set size: a part of four lines left most of a stage monitor empty (user, 2026-11-11). */
 const MAX_SCALE = 2;
 
@@ -143,7 +149,7 @@ function overflow(): number | null {
 }
 
 /**
- * Measured after the render. A chosen part: the largest size between {@link MIN_SCALE} and {@link MAX_SCALE} at which every part of
+ * Measured after the render. A chosen part: the largest size between {@link MIN_PART_SCALE} and {@link MAX_SCALE} at which every part of
  * the song fits, so that the text does not jump from part to part. The columns: back to full size, then smaller in steps until the
  * tallest part fits; then the pages counted.
  */
@@ -152,9 +158,10 @@ async function fit(): Promise<void> {
     scale.value = 1;
     await nextTick();
     if (part.value) {
-        if (overflow() !== null) {
-            let low = MIN_SCALE;
-            let high = MAX_SCALE;
+        const over = overflow();
+        if (over !== null && !(fixed.value && over <= 1.005)) {
+            let low = MIN_PART_SCALE;
+            let high = fixed.value ? 1 : MAX_SCALE;
             for (let i = 0; i < 10 && run === fitRun; i++) {
                 const mid = (low + high) / 2;
                 scale.value = mid;
@@ -246,7 +253,9 @@ watch(
     [
         songId,
         sheet,
-        () => section.value === undefined,
+        // With a fixed size every part is measured for itself.
+        () => (fixed.value ? section.value : section.value === undefined),
+        fixed,
         showChords,
         () => props.block.style.fontFamily,
         () => props.block.style.fontSize,
@@ -294,7 +303,9 @@ const chordColor = computed(() => themeOf(context).accent);
 const HEAD_SHARE = 0.5;
 const headStyle = computed(() => ({
     justifyContent: { left: 'flex-start', center: 'center', right: 'flex-end' }[props.block.style.align],
-    fontSize: `${HEAD_SHARE * Math.min(1, scale.value)}em`,
+    // With a fixed size the head stays as it is from part to part, and never so large that a larger setting made the text smaller.
+    // In a flat block it goes by the height, or it took the room of the text.
+    fontSize: fixed.value ? `min(${HEAD_SHARE}em, ${Math.min(45, props.block.height * 0.05)}px)` : `${HEAD_SHARE * Math.min(1, scale.value)}em`,
 }));
 </script>
 
@@ -320,7 +331,7 @@ const headStyle = computed(() => ({
                 </section>
             </div>
             <div v-if="part" ref="sizer" class="sizer" :style="columnsStyle" aria-hidden="true">
-                <section v-for="(entry, s) in allSections" :key="s" class="section">
+                <section v-for="(entry, s) in sized" :key="s" class="section">
                     <div v-if="entry.label" class="label">{{ entry.label }}</div>
                     <div v-for="(line, l) in entry.lines" :key="l" class="line">
                         <template v-if="line.plain">{{ line.text }}</template>
@@ -347,7 +358,7 @@ const headStyle = computed(() => ({
     </div>
     <!-- Source "Probe" before the first choice: the way to the phone page stands where the song will be – only once the choice was read,
          so that the code does not flash up while the player starts (user, 2026-11-13). -->
-    <div v-else-if="rehearsal && context.rehearsal !== undefined" class="rehearsal-empty" :style="textStyle(block.style)" data-testid="songsheet-rehearsal-empty">
+    <div v-else-if="rehearsal && context.rehearsal !== undefined" class="rehearsal-empty" :class="{ 'rehearsal-empty--fixed': fixed }" :style="textStyle(block.style)" data-testid="songsheet-rehearsal-empty">
         <div class="rehearsal-title">{{ tp.songsheet.noRehearsal }}</div>
         <QrCode class="rehearsal-qr" :value="controlUrl()" :size="200" :label="tp.songsheet.scanRehearsal" />
         <div class="rehearsal-hint">{{ tp.songsheet.scanRehearsal }}</div>
@@ -364,32 +375,39 @@ const headStyle = computed(() => ({
 </template>
 
 <style scoped>
-/* The size of the code follows the block: 40 % of the smaller side. */
+/* The size of the code follows the block: 40 % of the smaller side. The text fills the block up to twice the font size like a song, or
+   has the fixed one, as far as it fits (Plan.md 153). */
 .rehearsal-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.4em;
     width: 100%;
     height: 100%;
     box-sizing: border-box;
-    padding: 0.3em;
+    padding: min(0.3em, 32px);
     text-align: center;
     container-type: size;
 }
 .rehearsal-title {
-    font-size: 0.9em;
+    font-size: min(2em, 10cqh, 7cqw);
     font-weight: 700;
 }
 .rehearsal-qr {
     flex: none;
     width: min(40cqh, 40cqw);
     height: min(40cqh, 40cqw);
+    margin: 4cqh 0;
 }
 .rehearsal-hint {
-    font-size: 0.5em;
+    font-size: min(1.1em, 5.5cqh, 4cqw);
     opacity: 0.8;
+}
+.rehearsal-empty--fixed .rehearsal-title {
+    font-size: min(1em, 10cqh, 7cqw);
+}
+.rehearsal-empty--fixed .rehearsal-hint {
+    font-size: min(0.55em, 5.5cqh, 4cqw);
 }
 /* Like the block "Ablauf": a quiet line once the agenda is read and there is no song to show. */
 .empty {

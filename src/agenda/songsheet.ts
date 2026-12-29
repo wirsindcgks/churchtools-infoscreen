@@ -420,6 +420,21 @@ export function lineSegments(line: SheetLine): SheetSegment[] {
     return segments;
 }
 
+/**
+ * The segments cut between words, so that a long line breaks there too and not only at a chord (Plan.md 153). The first piece keeps the
+ * chord and as many words as it is wide, else the chord would tear a gap into the text.
+ */
+export function breakableSegments(segments: readonly SheetSegment[]): SheetSegment[] {
+    return segments.flatMap(({ chord, text }) => {
+        const pieces: string[] = [];
+        for (const word of text.match(/\s*\S+\s*|\s+/g) ?? [text]) {
+            if (pieces.length === 1 && chord && pieces[0]!.length <= chord.length) pieces[0] += word;
+            else pieces.push(word);
+        }
+        return pieces.map((piece, i) => (i === 0 && chord !== undefined ? { chord, text: piece } : { text: piece }));
+    });
+}
+
 // --- transposing ---
 
 const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

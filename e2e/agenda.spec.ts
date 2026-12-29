@@ -164,6 +164,29 @@ test('the block "Liedblatt" shows the next song of the example with chords, and 
     }
 });
 
+test('the font size of the block "Liedblatt" counts as set once it is fixed (Plan.md 153)', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('open-editor').first().click();
+    await expect(page.getByTestId('slide-item')).toHaveCount(3);
+    await page.getByTestId('add-slide').click();
+
+    await addBlock(page, 'songsheet');
+    const inspector = page.getByTestId('block-inspector');
+    const line = page.locator('.editor-stage .block--songsheet .columns .line').first();
+    const size = () => line.evaluate((el) => Math.round(parseFloat(getComputedStyle(el).fontSize)));
+    await openSection(page, 'font');
+    const field = inspector.getByTestId('font-size').locator('input').or(inspector.getByTestId('font-size'));
+    // Automatic: the text grows beyond the small size set here.
+    await field.fill('30');
+    await expect.poll(size).toBeGreaterThan(33);
+    await choose(inspector, 'songsheet-sizing', 'fixed');
+    await expect.poll(size).toBe(30);
+    await field.fill('36');
+    await expect.poll(size).toBe(36);
+    await choose(inspector, 'songsheet-sizing', 'auto');
+    await expect.poll(size).toBeGreaterThan(39);
+});
+
 test('the block "Liedblatt" switches its source to "Probe": no calendar, the example marked, "Probe" in the list (Plan.md 121, "Proben")', async ({ page }) => {
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();

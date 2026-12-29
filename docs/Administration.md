@@ -242,8 +242,11 @@ Der Text kommt aus einer Datei am **Arrangement** des Liedes in ChurchTools:
   **Beschreibung des Arrangements**. Möglich sind auch „Pre“, „Intro“, „Tag“ und „Schluss“. Derselbe Teil zweimal
   hintereinander ist ein Schritt („Bridge 2×“). Teile außerhalb des Ablaufs stehen auf dem Handy unter „Nicht im Ablauf“.
 - **Lange Teile** mit mehr als vier Zeilen werden aufgeteilt („Refrain (1/2)“).
-- **Schriftgröße:** für das ganze Lied gleich, so groß, dass der größte Teil passt, höchstens doppelt so groß wie unter
-  „Schrift“ eingestellt.
+- **Schriftgröße „Automatisch“:** für das ganze Lied gleich, so groß, dass der größte Teil passt, höchstens doppelt so groß
+  wie die „Größe“ unter „Schrift“. Ein Teil mit langen Zeilen macht deshalb das ganze Lied kleiner.
+- **Schriftgröße „Feste Größe“:** Die „Größe“ gilt, lange Zeilen brechen um. Nur ein Teil, der sonst nicht passt, wird
+  kleiner; die übrigen behalten ihre Größe. Bei „Nach Zeit blättern“ steht das ganze Lied in Spalten und wird gemeinsam
+  kleiner. „Kein Lied gewählt“ mit dem QR-Code folgt derselben Einstellung.
 
 ## Bedienung am Gerät
 
