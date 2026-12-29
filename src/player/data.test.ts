@@ -689,6 +689,35 @@ describe('the live agenda (schema 1.61, Plan.md 118)', () => {
                 expect(readPdfPages).not.toHaveBeenCalled();
                 warn.mockRestore();
             });
+
+            it('reads one after the other, and tries one that took too long again, three times in all', async () => {
+                withSong(31);
+                const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+                const late = () => Object.assign(new Error('spät'), { name: 'TimeoutError' });
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(31, [file('lied.pdf', 'slow31')]));
+                readPdfPages.mockClear().mockRejectedValueOnce(late()).mockResolvedValueOnce(readable);
+                expect((await ofFirstPoint()).pdfOnly).toBeUndefined();
+                expect((await ofFirstPoint()).sheet).toBeDefined();
+
+                vi.mocked(api.fetchAgendaSongs).mockResolvedValue(songs(31, [file('lied.pdf', 'hopeless31')]));
+                readPdfPages.mockClear().mockImplementation(async () => Promise.reject(late()));
+                for (let i = 0; i < 5; i++) await ofFirstPoint();
+                expect(readPdfPages).toHaveBeenCalledTimes(3);
+
+                let open = 0;
+                let most = 0;
+                readPdfPages.mockImplementation(async () => {
+                    most = Math.max(most, ++open);
+                    await new Promise((resolve) => setTimeout(resolve, 5));
+                    open--;
+                    return readable;
+                });
+                const arrangement = (name: string) => ({ files: [file(`${name}.pdf`, name)] }) as never;
+                await Promise.all(['a31', 'b31', 'c31'].map((name) => loadArrangementSheet(arrangement(name))));
+                expect(most).toBe(1);
+                readPdfPages.mockReset().mockResolvedValue([]);
+                warn.mockRestore();
+            });
         });
 
         it('downloads only the arrangements the agenda plays, not the others of the song', async () => {

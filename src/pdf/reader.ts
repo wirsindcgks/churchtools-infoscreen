@@ -16,7 +16,11 @@ const GIVE_UP_MS = 15_000;
 
 export async function readPdf(data: ArrayBuffer): Promise<PdfPage[]> {
     const task = getDocument({ data: new Uint8Array(data), verbosity: 0, disableFontFace: true, useSystemFonts: false });
-    const timer = setTimeout(() => void task.destroy(), GIVE_UP_MS);
+    let late = false;
+    const timer = setTimeout(() => {
+        late = true;
+        void task.destroy();
+    }, GIVE_UP_MS);
     try {
         const pdf = await task.promise;
         const pages: PdfPage[] = [];
@@ -34,6 +38,10 @@ export async function readPdf(data: ArrayBuffer): Promise<PdfPage[]> {
             });
         }
         return pages;
+    } catch (error) {
+        // Stopped by the timer: the player tells "too slow" from "broken" by the name.
+        if (late) throw Object.assign(new Error('Das PDF brauchte zu lange.'), { name: 'TimeoutError' });
+        throw error;
     } finally {
         clearTimeout(timer);
         await task.destroy();

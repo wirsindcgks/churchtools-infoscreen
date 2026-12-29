@@ -42,7 +42,7 @@ describe('readPdfSheet (Plan.md 121 D)', () => {
     });
 
     it('goes on over a page and does not take its repeated title and number for text', () => {
-        const more = page(at(40, 800, 'Erfundenes Lied', 18), at(500, 800, ''), at(40, 770, 'eine fünfte Zeile hier'), at(300, 20, 'Page 2 of 2'));
+        const more = page(at(40, 815, 'Seite 2'), at(40, 800, 'Erfundenes Lied', 18), at(40, 770, 'eine fünfte Zeile hier'), at(300, 20, 'Page 2 of 2'));
         const sheet = readPdfSheet([page(...head, ...verse(750), at(40, 30, '© Verlag', 8)), more])!;
         expect(sheet.sections.flatMap((s) => s.lines).map((l) => l.text)).toEqual([
             'Erfundene Zeile eins',
@@ -51,6 +51,12 @@ describe('readPdfSheet (Plan.md 121 D)', () => {
             'und auch eine vierte',
             'eine fünfte Zeile hier',
         ]);
+    });
+
+    it('keeps a line on the next page that only repeats the first line of a song without a printed title', () => {
+        const more = page(at(40, 800, 'noch etwas Neues hier'), at(40, 774, 'Erfundener Anfang'), at(40, 748, 'und noch ein Ende'));
+        const sheet = readPdfSheet([page(at(40, 800, 'Erfundener Anfang'), at(40, 774, 'eine weitere Zeile'), ...verse(750)), more])!;
+        expect(sheet.sections.flatMap((s) => s.lines).map((l) => l.text).slice(-3)).toEqual(['noch etwas Neues hier', 'Erfundener Anfang', 'und noch ein Ende']);
     });
 
     it('reads two columns one after the other', () => {

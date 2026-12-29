@@ -593,7 +593,7 @@ function loadSheet(fileUrl: string, kind: SheetKind | 'pdf'): Promise<SongSheet 
     if (!sheet) {
         sheet =
             kind === 'pdf'
-                ? withTimeout(fetchSheetFile(fileUrl)).then(readPdf)
+                ? withTimeout(fetchSheetFile(fileUrl)).then((data) => readPdf(fileUrl, data))
                 : withTimeout(fetchSheetText(fileUrl)).then((text) => {
                       const read = readSongSheet(text, kind);
                       return read.sections.length ? read : null;
@@ -608,15 +608,30 @@ function loadSheet(fileUrl: string, kind: SheetKind | 'pdf'): Promise<SongSheet 
 /** A chord sheet has some 50 kB, a scan a few MB; what is larger holds no text worth the time of a TV. */
 const MAX_PDF_BYTES = 10_000_000;
 
-/** A file that is broken, locked, too large or takes too long never becomes readable: `null`, remembered. A reader that did not load is an error, tried again. */
-async function readPdf(data: ArrayBuffer): Promise<SongSheet | null> {
+/** A PDF that took too long is tried this often in all: a busy TV may need another go, a hopeless file must not cost it every ten minutes. */
+const MAX_PDF_TRIES = 3;
+const pdfTries = new Map<string, number>();
+/** One PDF at a time: they share one thread, and the time limit of each would run while it waits for the others. */
+let pdfQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * A file that is broken, locked or too large never becomes readable: `null`, remembered. A reader that did not load and a run out of time
+ * are errors, tried again with the next reading of the data.
+ */
+async function readPdf(fileUrl: string, data: ArrayBuffer): Promise<SongSheet | null> {
     if (data.byteLength > MAX_PDF_BYTES) return null;
     const read = await withTimeout(pdfReader());
+    const pages = pdfQueue.then(() => withTimeout(read(data)));
+    pdfQueue = pages.catch(() => undefined);
     try {
-        return readPdfSheet(await withTimeout(read(data)));
+        return readPdfSheet(await pages);
     } catch (error) {
         console.warn('Ein PDF am Lied ließ sich nicht lesen:', error);
-        return null;
+        if ((error as Error | null)?.name !== 'TimeoutError') return null;
+        const tries = (pdfTries.get(fileUrl) ?? 0) + 1;
+        pdfTries.set(fileUrl, tries);
+        if (tries >= MAX_PDF_TRIES) return null;
+        throw error;
     }
 }
 

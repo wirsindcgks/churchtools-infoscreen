@@ -156,6 +156,10 @@ export function readPdfSheet(pages: PdfPage[]): SongSheet | null {
     // Only what stands above the song is a title; many a song begins with its title as the first line, too.
     const first = rows[0] ? rowText(rows[0]) : '';
     const title = heading(first) ? null : first;
+    const heightOf = (row: Row | undefined): number => Math.max(0, ...(row?.items.map((item) => item.height) ?? []));
+    const titleHeight = heightOf(rows[0]);
+    // Without a printed title the first row is a line of the song: larger than what follows is only a real one.
+    const titleRows = titleHeight > heightOf(rows[1]) + 1 ? 3 : 1;
 
     for (const column of columns) {
         let inFooter = false;
@@ -172,8 +176,9 @@ export function readPdfSheet(pages: PdfPage[]): SongSheet | null {
                 continue;
             }
             inFooter = false;
-            // The title comes again at the top of every further page.
-            if (isNoise(text) || (started && i === 0 && column !== columns[0] && text === title)) continue;
+            // The title comes again at the top of every further page, maybe below its number, in the size of a title.
+            const again = started && i < titleRows && column !== columns[0] && text === title && Math.abs(heightOf(row) - titleHeight) < 1;
+            if (isNoise(text) || again) continue;
             if (heading(text)) {
                 started = true;
                 out.push('', `{comment: ${plain(text)}}`);
