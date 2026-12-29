@@ -77,9 +77,11 @@ export const tp = {
         next: 'Dann',
         soon: 'Gleich',
         total: 'Gesamtzeit',
-        /** The label over the next agenda in the empty block (Plan.md 123), and the sentence where there is none within two weeks. */
-        nextAgenda: 'Nächster Ablauf',
-        noneSoon: 'In den nächsten zwei Wochen kein Ablaufplan',
+        /** The empty block (Plan.md 123, 154): no event now, or one without an agenda; then the next event, or that there is none within eight weeks. */
+        noEvent: 'Aktuell kein Event geplant',
+        noAgenda: 'Gerade läuft kein Ablauf',
+        nextEvent: 'Nächstes Event am',
+        noneSoon: 'Auch in den nächsten acht Wochen steht keines an',
         /** The badge of a song without a service, the unit under the planned time on the tile, and "3 of 5" under the position. */
         song: 'Lied',
         clock: 'Uhr',

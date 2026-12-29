@@ -4,7 +4,7 @@
  */
 import { churchtoolsClient } from '@churchtools/churchtools-client';
 import type { ClickDoc, ControlDoc, OverrideDoc, RehearsalDoc } from '../agenda/control';
-import { liveItems, parsePosition, type AgendaEvent, type UpcomingAgenda, type LiveItem, type LivePosition } from '../agenda/live';
+import { liveItems, parsePosition, type AgendaEvent, type UpcomingEvent, type LiveItem, type LivePosition } from '../agenda/live';
 import { pdfFiles, readPdfSheet } from '../agenda/pdf-sheet';
 import { arrangementSheet, isRehearsalSheet, pickSheetFile, readSongSheet, type SheetKind, type SongSheet } from '../agenda/songsheet';
 import { pdfReader } from '../pdf/load';
@@ -103,10 +103,12 @@ export interface PlayerData {
      */
     agendaEvents(calendarIds: number[], from: Date, to: Date, timeZone: string, options?: { sheets?: boolean; stillAt?: Date }): Promise<AgendaEvent[]>;
     /**
-     * Per calendar the first event within `[from, to)` that has an agenda (Plan.md 123): not cancelled, by start; a `404`/`403` of the
-     * agenda means none and the next event is tried; other errors fail. At most `MAX_UPCOMING_READS` agendas are read in all.
+     * The events of the calendars that begin before `to` and are not over by `from`, by start, without the cancelled ones (Plan.md 123,
+     * 154) – whether they have an agenda yet does not matter. At most `MAX_UPCOMING_EVENTS` per calendar: the block picks the next one
+     * itself, as time goes on. The name comes along only where the public may see it: a public or released calendar (`releasedCalendarIds`,
+     * as for the appointments) and an appointment that is not internal – the device reads those too (G49).
      */
-    upcomingAgendas(calendarIds: number[], from: Date, to: Date, timeZone: string): Promise<UpcomingAgenda[]>;
+    upcomingEvents(calendarIds: number[], from: Date, to: Date, timeZone: string, releasedCalendarIds?: readonly number[]): Promise<UpcomingEvent[]>;
     /** The live position of an event; `null` without the right (`403`, or `status: "fail"`) – the block then stays empty. Other errors fail. */
     agendaPosition(eventId: number): Promise<LivePosition | null>;
     /** The latest choice of the musicians per event (Plan.md 121 E); `{}` where the category is missing or not readable (`403`). Other errors fail. */
@@ -307,30 +309,34 @@ export const churchToolsPlayerData: PlayerData = {
         }
         return found;
     },
-    async upcomingAgendas(calendarIds, from, to, timeZone) {
+    async upcomingEvents(calendarIds, from, to, timeZone, releasedCalendarIds = []) {
         const wanted = new Set(calendarIds);
-        const events = (await withTimeout(fetchEventList(from, to, timeZone)))
-            .flatMap((e) => {
-                const startMs = Date.parse(e.startDate ?? '');
-                const calendarId = Number(e.calendar?.domainIdentifier);
-                return typeof e.id === 'number' && e.isCanceled !== true && !Number.isNaN(startMs) && wanted.has(calendarId) ? [{ id: e.id, calendarId, startMs, title: e.name ?? '' }] : [];
-            })
-            .sort((a, b) => a.startMs - b.startMs);
-        const found = new Map<number, UpcomingAgenda>();
-        let reads = 0;
-        for (const e of events) {
-            if (found.has(e.calendarId)) continue;
-            if (reads >= MAX_UPCOMING_READS) break;
-            reads++;
-            try {
-                await withTimeout(fetchAgenda(e.id));
-                found.set(e.calendarId, { calendarId: e.calendarId, startMs: e.startMs, title: e.title });
-            } catch (error) {
-                const status = httpStatus(error);
-                if (status !== 404 && status !== 403) throw error;
-            }
-        }
-        return [...found.values()];
+        // ChurchTools lists events by their start: one that began days ago and still runs is found by asking further back.
+        const since = startOfZonedDay(from, timeZone, -EVENT_DAYS_BACK);
+        const [list, open] = await Promise.all([
+            withTimeout(fetchEventList(since, to, timeZone)),
+            publicAppointmentIds(calendarIds, releasedCalendarIds, since, to, timeZone).catch((error: unknown) => {
+                console.warn('Kommende Events ohne Namen – ihre Termine konnten nicht gelesen werden:', error);
+                return new Set<number>();
+            }),
+        ]);
+        const events = list.flatMap((e): UpcomingEvent[] => {
+            const startMs = Date.parse(e.startDate ?? '');
+            const end = Date.parse(e.endDate ?? '');
+            const endMs = Number.isNaN(end) ? startMs : end;
+            const calendarId = Number(e.calendar?.domainIdentifier);
+            if (e.isCanceled === true || Number.isNaN(startMs) || endMs < from.getTime() || !wanted.has(calendarId)) return [];
+            return [{ calendarId, startMs, endMs, title: open.has(e.appointmentId ?? -1) ? (e.name ?? '').trim() : '' }];
+        });
+        // Several calendars share the list, so each keeps its own first ones: a full calendar must not push out a quiet one.
+        const kept = new Map<number, number>();
+        return events
+            .sort((a, b) => a.startMs - b.startMs)
+            .filter((e) => {
+                const count = kept.get(e.calendarId) ?? 0;
+                kept.set(e.calendarId, count + 1);
+                return count < MAX_UPCOMING_EVENTS;
+            });
     },
     async agendaPosition(eventId) {
         try {
@@ -577,8 +583,19 @@ export async function readPeopleGroups(
     );
 }
 
-/** At most this many agendas are read to find the next ones (Plan.md 123). */
-const MAX_UPCOMING_READS = 6;
+/** At most this many coming events per calendar are kept: more than one day has, so the next one is known until the next reading. */
+const MAX_UPCOMING_EVENTS = 20;
+/** An event that lasts longer than this is not told as running. */
+const EVENT_DAYS_BACK = 7;
+
+/** The appointments of these calendars whose name may stand on a screen for all to see. */
+async function publicAppointmentIds(calendarIds: number[], released: readonly number[], from: Date, to: Date, timeZone: string): Promise<Set<number>> {
+    const showable = new Set([...(await withTimeout(fetchPublicCalendars(instanceBaseUrl()))).map((c) => c.id), ...released]);
+    const wanted = calendarIds.filter((id) => showable.has(id));
+    if (!wanted.length) return new Set();
+    const found = await readableAppointments(wanted, (ids) => withTimeout(fetchAppointments(ids, from, to, timeZone)));
+    return new Set(found.filter(({ appointment }) => appointment.base.isInternal !== true).map(({ appointment }) => appointment.base.id));
+}
 
 /** The files of at most this many arrangements are read in one load (Plan.md 121 B): a service has a dozen songs, a wrong setup must not read hundreds. */
 const MAX_SHEET_FILES = 40;

@@ -3,7 +3,7 @@
  * The running order of the service in the layout of the live view of ChurchTools (schema 1.61, Plan.md 118): "JETZT" and the
  * current point above, "DANN" and the next below, the countdown in a circle at the right with the total time and the delay
  * under it. What is current comes from the position on the server (`src/agenda/live.ts`); this view counts the seconds itself,
- * like the countdown block. Before the agenda is read it shows nothing; read, but no event today, a short line. With `layout: 'card'` the cards of `AgendaCard.vue` take over.
+ * like the countdown block. Before the agenda is read it shows nothing; read, but nothing to follow, it says so and names the next event. With `layout: 'card'` the cards of `AgendaCard.vue` take over.
  */
 import { computed } from 'vue';
 import type { Block } from '../../model/schema';
@@ -23,11 +23,15 @@ const showDelay = computed(() => props.block.showDelay && lateMinutes.value !== 
 const tall = computed(() => props.block.width < props.block.height);
 const diameter = computed(() => (tall.value ? Math.min(props.block.height * 0.4, props.block.width * 0.75) : Math.min(props.block.height * 0.62, props.block.width * 0.34)));
 
-/** The first agenda to come in the calendars of the block; the clock of the empty block runs with the stage's time. */
-const next = computed(() => {
-    const entries = (context.agenda?.upcoming ?? []).filter((u) => props.block.calendarIds.includes(u.calendarId));
-    return entries.reduce<(typeof entries)[number] | null>((first, u) => (first === null || u.startMs < first.startMs ? u : first), null);
-});
+/** The events of the calendars of the block, for the empty view: the next one, and whether one is on that has no agenda to follow. */
+const events = computed(() => (context.agenda?.upcoming ?? []).filter((u) => props.block.calendarIds.includes(u.calendarId)));
+const next = computed(() =>
+    events.value.filter((u) => u.startMs > nowMs.value).reduce<(typeof events.value)[number] | null>((first, u) => (first === null || u.startMs < first.startMs ? u : first), null),
+);
+/** Without the list – it did not load yet – nothing is said about other events. */
+const known = computed(() => context.agenda?.upcoming !== undefined);
+const running = computed(() => events.value.some((u) => u.startMs <= nowMs.value && nowMs.value < u.endMs));
+/** The clock of the empty block runs with the stage's time. */
 const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone));
 </script>
 
@@ -54,20 +58,21 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
     </div>
     <div v-else-if="context.agenda" class="empty" :style="textStyle(block.style)" data-testid="agenda-empty">
         <div v-if="block.showClock" class="clock" :style="{ color: themeOf(context).accent }" data-testid="agenda-empty-clock">{{ clock }}</div>
+        <div class="state" data-testid="agenda-empty-state">{{ running || !known ? tp.agenda.noAgenda : tp.agenda.noEvent }}</div>
         <div v-if="next" class="upcoming" data-testid="agenda-empty-next">
-            <div class="label">{{ tp.agenda.nextAgenda }}</div>
+            <div class="label">{{ tp.agenda.nextEvent }}</div>
             <div class="when">{{ formatWhen(new Date(next.startMs), context.timeZone) }}</div>
             <div v-if="next.title" class="name">{{ next.title }}</div>
         </div>
-        <div v-else class="soon" data-testid="agenda-empty-next">{{ tp.agenda.noneSoon }}</div>
+        <div v-else-if="known && !running" class="soon" data-testid="agenda-empty-next">{{ tp.agenda.noneSoon }}</div>
     </div>
 </template>
 
 <style scoped>
-/* Quiet on purpose: it says the screen works, not that something is wrong. The clock runs, the next agenda is named under it (Plan.md 123). */
+/* Quiet on purpose: it says the screen works, not that something is wrong. The clock runs, the next event is named under it (Plan.md 123, 154). */
 /*
  * The empty view sizes itself by the block, not only by its font: the font of a card block is set for "Jetzt", and the clock with the
- * next agenda would run out of a flat block (test, 2026-11-11). `cqh` is the height of the block; where a browser lacks it, the first
+ * next event would run out of a flat block (test, 2026-11-11). `cqh` is the height of the block; where a browser lacks it, the first
  * declaration stands.
  */
 .empty {
@@ -86,6 +91,11 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
     font-size: 2.2em;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+.state {
+    max-width: 100%;
+    font-size: 0.7em;
+    font-weight: 600;
 }
 /* Centred under the clock whatever the alignment of the block says. */
 .upcoming,
@@ -109,11 +119,14 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
     font-variant-numeric: tabular-nums;
 }
 .name {
+    display: -webkit-box;
     max-width: 100%;
     overflow: hidden;
     font-size: 0.8em;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 .soon {
     margin-top: 0.5em;
@@ -122,24 +135,27 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
 }
 @supports (font-size: 1cqh) {
     .clock {
-        font-size: min(2.2em, 34cqh);
+        font-size: min(2.2em, 28cqh, 28cqw);
+    }
+    .state {
+        font-size: min(0.7em, 11cqh, 7cqw);
     }
     .upcoming,
     .soon {
         margin-top: min(0.5em, 5cqh);
     }
     .upcoming .label {
-        font-size: min(0.4em, 6cqh);
+        font-size: min(0.4em, 6cqh, 6cqw);
     }
     .when {
         margin-top: min(0.2em, 2cqh);
-        font-size: min(0.9em, 14cqh);
+        font-size: min(0.9em, 14cqh, 9cqw);
     }
     .name {
-        font-size: min(0.8em, 11cqh);
+        font-size: min(0.8em, 11cqh, 8cqw);
     }
     .soon {
-        font-size: min(0.4em, 7cqh);
+        font-size: min(0.4em, 7cqh, 6cqw);
     }
 }
 .agenda {

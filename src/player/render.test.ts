@@ -1105,21 +1105,33 @@ describe('the agenda block (schema 1.61, Plan.md 118)', () => {
         expect(draw(agenda()).find('[data-testid="agenda"]').exists()).toBe(false);
     });
 
-    it('shows the next agenda once the agenda is read and no event has one today, the clock only on request; without one a sentence (Plan.md 123)', () => {
+    it('says that no event is on and names the next one, with or without an agenda, the clock only on request (Plan.md 123, 154)', () => {
         expect(draw(agenda()).find('[data-testid="agenda-empty"]').exists()).toBe(false);
-        const none = draw(agenda(), { agenda: { events: [], positions: {} }, timeZone: 'UTC' });
+        // The list did not load: nothing is claimed about other events.
+        const unknown = draw(agenda(), { agenda: { events: [], positions: {} }, timeZone: 'UTC' });
+        expect(unknown.get('[data-testid="agenda-empty-state"]').text()).toBe('Gerade läuft kein Ablauf');
+        expect(unknown.find('[data-testid="agenda-empty-next"]').exists()).toBe(false);
+        const none = draw(agenda(), { agenda: { events: [], positions: {}, upcoming: [] }, timeZone: 'UTC' });
         // A clock often hangs above the stage TV (user, 2026-11-11): off unless switched on.
         expect(none.find('[data-testid="agenda-empty-clock"]').exists()).toBe(false);
         const clock = draw(agenda({ showClock: true }), { agenda: { events: [], positions: {} }, timeZone: 'UTC' });
         expect(clock.get('[data-testid="agenda-empty-clock"]').text()).toBe('08:00');
-        expect(none.get('[data-testid="agenda-empty-next"]').text()).toBe('In den nächsten zwei Wochen kein Ablaufplan');
+        expect(none.get('[data-testid="agenda-empty-next"]').text()).toBe('Auch in den nächsten acht Wochen steht keines an');
+        expect(none.get('[data-testid="agenda-empty-state"]').text()).toBe('Aktuell kein Event geplant');
+        const event = (calendarId: number, start: string, title: string) => ({ calendarId, startMs: Date.parse(start), endMs: Date.parse(start) + 3_600_000, title });
         const upcoming = [
-            { calendarId: 9, startMs: Date.parse('2026-10-05T08:00:00Z'), title: 'Fremd' },
-            { calendarId: 2, startMs: Date.parse('2026-10-11T08:00:00Z'), title: 'Gottesdienst' },
-            { calendarId: 2, startMs: Date.parse('2026-10-18T08:00:00Z'), title: 'Später' },
+            event(2, '2026-10-04T05:00:00Z', 'Schon vorbei'),
+            event(9, '2026-10-05T08:00:00Z', 'Fremd'),
+            event(2, '2026-10-11T08:00:00Z', 'Gottesdienst'),
+            event(2, '2026-10-18T08:00:00Z', 'Später'),
         ];
         const next = draw(agenda(), { agenda: { events: [], positions: {}, upcoming }, timeZone: 'UTC' });
-        expect(next.get('[data-testid="agenda-empty-next"]').text()).toBe('Nächster AblaufSo, 11.10. · 08:00Gottesdienst');
+        expect(next.get('[data-testid="agenda-empty-state"]').text()).toBe('Aktuell kein Event geplant');
+        expect(next.get('[data-testid="agenda-empty-next"]').text()).toBe('Nächstes Event amSo, 11.10. · 08:00Gottesdienst');
+        // One is on, only without an agenda: "kein Event" would be wrong.
+        const on = draw(agenda(), { agenda: { events: [], positions: {}, upcoming: [event(2, '2026-10-04T07:30:00Z', 'Taufe'), ...upcoming] }, timeZone: 'UTC' });
+        expect(on.get('[data-testid="agenda-empty-state"]').text()).toBe('Gerade läuft kein Ablauf');
+        expect(on.get('[data-testid="agenda-empty-next"]').text()).toContain('So, 11.10.');
         expect(draw(agenda(), { agenda: sampleAgenda(NOW.getTime(), [2]) }).find('[data-testid="agenda-empty"]').exists()).toBe(false);
     });
 

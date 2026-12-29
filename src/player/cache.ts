@@ -3,7 +3,7 @@
  * during a network outage still shows something (Plan.md, Player). Failures
  * here are never fatal: without storage the player just has no fallback.
  */
-import type { AgendaEvent } from '../agenda/live';
+import type { AgendaEvent, UpcomingEvent } from '../agenda/live';
 import type { Appointment } from '../appointments/normalize';
 import type { PeopleGroup } from '../groups/members';
 import type { HomepageGroups } from '../groups/normalize';
@@ -28,6 +28,8 @@ export interface CachedState {
     rooms?: RoomBookings[];
     /** Missing in states saved before the agenda came (schema 1.61). The agendas of today; the live position is never kept – it is old after seconds. */
     agendaEvents?: AgendaEvent[];
+    /** The coming events for the empty block "Ablauf" (Plan.md 154); missing in states saved before. */
+    upcomingEvents?: UpcomingEvent[];
     savedAt: string;
 }
 

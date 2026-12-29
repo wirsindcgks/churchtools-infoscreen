@@ -98,6 +98,8 @@ die Restzeit und auf Wunsch die Verspätung.
 - **„Nativ“** sieht aus wie die Live-Ansicht von ChurchTools.
 - **„Kacheln“** ist für die Bühne: große Restzeit und ein Rahmen, der von Grün über Gelb nach Rot wechselt.
 
+Ist gerade kein Event, nennt der Baustein das **nächste Event** aus deinen gewählten Kalendern.
+
 Notizen, Namen der Eingeteilten, Tonart und Tempo der Lieder lassen sich zuschalten. **Alles davon ist auf dem Bildschirm für
 alle sichtbar.** Mehr dazu: [Ablauf](Administration.md#ablauf).
 

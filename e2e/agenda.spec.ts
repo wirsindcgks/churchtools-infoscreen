@@ -38,6 +38,8 @@ test('the agenda block shows the current and the next point, and its inspector k
 });
 
 test('the own look of the agenda block shows cards, with tile, service, people and "Dann" to choose', async ({ page }) => {
+    // An event of today with an agenda on the instance takes the place of the example this test looks at.
+    await page.route(/\/api\/events\?/, (route) => route.fulfill({ json: { data: [] } }));
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
     await expect(page.getByTestId('slide-item')).toHaveCount(3);

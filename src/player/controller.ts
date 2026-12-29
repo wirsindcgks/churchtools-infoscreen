@@ -31,6 +31,9 @@ import { askServiceWorkerHasPage } from './service-worker';
 import { backoffDelay, INTERVALS, msUntilNightlyReload, withJitter, withTimeout } from './timing';
 import { tp } from '../i18n/player';
 
+/** How far the empty block "Ablauf" looks for the next event; its text says eight weeks. */
+const UPCOMING_DAYS = 56;
+
 export interface PlayerState {
     phase: 'loading' | 'running' | 'error';
     screen: LoadedScreen | null;
@@ -408,21 +411,21 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                   console.warn('Ablaufpläne konnten nicht geladen werden:', error);
                   return state.agenda?.events;
               });
-        // The next agenda from tomorrow on (Plan.md 123), for every calendar: one of today may be over long before the next reading of the
-        // data, and the block is empty then. At most six agendas are read, once per reading of the data. Decoration too: a failure keeps the last ones.
+        // The events from today on (Plan.md 123, 154), for every calendar: one of today may be over long before the next reading of the
+        // data, and the block names the next one then. One request. Decoration too: a failure keeps the last ones.
         const idle = agendaEvents ? agendaCalendars : [];
         const upcoming = idle.length
-            ? await data.upcomingAgendas(idle, agendaWindow.to, appointmentWindow(now, timeZone, 15).to, timeZone).catch((error: unknown) => {
-                  console.warn('Kommende Ablaufpläne konnten nicht geladen werden:', error);
-                  return state.agenda?.upcoming ?? [];
+            ? await data.upcomingEvents(idle, agendaWindow.from, appointmentWindow(now, timeZone, UPCOMING_DAYS).to, timeZone, state.screen.screenCalendarIds).catch((error: unknown) => {
+                  console.warn('Kommende Events konnten nicht geladen werden:', error);
+                  return state.agenda?.upcoming;
               })
-            : [];
+            : undefined;
         const agenda: AgendaFeed | undefined = agendaEvents
             ? {
                   events: agendaEvents,
                   positions: state.agenda?.positions ?? {},
                   ...(state.agenda?.controls ? { controls: state.agenda.controls } : {}),
-                  upcoming,
+                  ...(upcoming ? { upcoming } : {}),
               }
             : undefined;
         const roomWants = roomNeeds(state.screen.slides);
@@ -466,6 +469,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             groupHomepages,
             people,
             ...(agendaEvents ? { agendaEvents } : {}),
+            ...(upcoming ? { upcomingEvents: upcoming } : {}),
             rooms,
             timeZone,
             churchName,
@@ -829,7 +833,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 groupHomepages: cached.groupHomepages ?? [],
                 // A state saved before 1.53 holds one group, not a list.
                 people: Array.isArray(cached.people) ? cached.people : undefined,
-                agenda: cached.agendaEvents ? { events: cached.agendaEvents, positions: {} } : undefined,
+                agenda: cached.agendaEvents ? { events: cached.agendaEvents, positions: {}, ...(cached.upcomingEvents ? { upcoming: cached.upcomingEvents } : {}) } : undefined,
                 rooms: cached.rooms ? reviveRooms(cached.rooms) : [],
                 timeZone: cached.timeZone,
                 churchName: cached.churchName,
