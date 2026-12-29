@@ -901,6 +901,11 @@ export const t = {
         detailsNormal: 'Normal',
         detailsLarge: 'Groß',
         detailsSummary: { small: 'Nebenangaben klein', large: 'Nebenangaben groß' },
+        /** The song sheet: whether the font size is found by the player or counts as set (Plan.md 153). */
+        sizing: 'Anpassung',
+        sizingAuto: 'Automatisch',
+        sizingFixed: 'Feste Größe',
+        sizingSummary: { auto: 'Automatisch', fixed: 'Feste Größe' },
         textPlace: 'Ort',
         placeSummary: { small: 'Ort klein', normal: 'Ort normal', large: 'Ort groß' },
         fontWeight: 'Stärke',

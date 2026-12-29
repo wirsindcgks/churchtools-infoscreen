@@ -108,6 +108,8 @@ Probe, vom Handy der Musiker.
 
 - **Weiterschalten:** Die Musiker wählen den Liedteil am Handy ([Für Musiker](Musiker.md)); bis dahin steht der erste
   Teil da. Ohne Handysteuerung im Baustein „Nach Zeit blättern“ einschalten.
+- **Schriftgröße:** Unter „Schrift“ wählst du „Automatisch“ (so groß wie möglich, höchstens doppelt so groß wie die
+  „Größe“, im ganzen Lied gleich) oder „Feste Größe“ (dein Wert gilt).
 - **Es fehlt der Text oder es fehlen Akkorde?** Beides kommt aus einer Datei am Lied in ChurchTools. Welche es sein muss, steht in
   [Liedblatt: die Datei](Administration.md#liedblatt-die-datei).
 

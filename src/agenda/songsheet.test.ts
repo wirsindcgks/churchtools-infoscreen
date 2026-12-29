@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ControlDoc } from './control';
 import type { AgendaEvent, AgendaPick, LiveItem, LivePosition } from './live';
 import { liveItems } from './live';
-import { applyFlow, arrangementSheet, lineSegments, pickSheetFile, readChordPro, readFlow, readSng, readSongSheet, readTxt, sheetKind, sheetOf, sheetPage, songFileStatus, songsLeft, songsheetPick, rehearsalPick, isRehearsalSheet, rehearsalPlaylists, REHEARSAL_MAX_AGE_MS, transposeSheet, type SheetSection, type SongSheet } from './songsheet';
+import { breakableSegments, applyFlow, arrangementSheet, lineSegments, pickSheetFile, readChordPro, readFlow, readSng, readSongSheet, readTxt, sheetKind, sheetOf, sheetPage, songFileStatus, songsLeft, songsheetPick, rehearsalPick, isRehearsalSheet, rehearsalPlaylists, REHEARSAL_MAX_AGE_MS, transposeSheet, type SheetSection, type SongSheet } from './songsheet';
 
 // Own texts in the build of the files of SongSelect (G82): sections as `{comment: …}`, bar lines in brackets; `.sng` with byte order mark and `#` head;
 // `.txt` with title and authors above and the block with the CCLI numbers below.
@@ -514,5 +514,17 @@ describe('rehearsalPlaylists (Plan.md 125 A)', () => {
             { id: 'c', slideIds: ['s-rehearsal'] },
         ];
         expect(rehearsalPlaylists(playlists, slides).map((p) => p.id)).toEqual(['outer', 'c']);
+    });
+});
+
+describe('breakableSegments (Plan.md 153)', () => {
+    it('cuts a long segment between its words, the chord stays over the first, and no letter is lost', () => {
+        const pieces = breakableSegments([{ chord: 'A', text: 'There is a wonder ' }, { chord: 'B', text: 'calling' }]);
+        expect(pieces).toEqual([{ chord: 'A', text: 'There ' }, { text: 'is ' }, { text: 'a ' }, { text: 'wonder ' }, { chord: 'B', text: 'calling' }]);
+    });
+
+    it('keeps short words together under a wide chord, and a chord without text as it is', () => {
+        expect(breakableSegments([{ chord: 'C#m7', text: 'I am free' }])).toEqual([{ chord: 'C#m7', text: 'I am ' }, { text: 'free' }]);
+        expect(breakableSegments([{ chord: '|', text: '' }, { chord: 'E', text: ' ' }])).toEqual([{ chord: '|', text: '' }, { chord: 'E', text: ' ' }]);
     });
 });

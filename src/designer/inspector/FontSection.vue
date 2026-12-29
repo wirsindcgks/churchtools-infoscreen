@@ -23,10 +23,11 @@ import { useBlockEdit, type StyledBlock } from './use-block';
  * band behind the lines (the text block, where both go to the short menu); without it neither shows (Plan.md F3).
  * `details`: the block has smaller text beside its title, whose size can be set apart (Plan.md 151 B).
  * `place`: the place of an appointment stands free there and may have a size of its own (Plan.md 152).
+ * The song sheet chooses here whether its font size is automatic or fixed (Plan.md 153).
  */
 const props = defineProps<{ block: StyledBlock; alignQuick?: boolean; effects?: 'shadow' | 'all'; details?: boolean; place?: boolean }>();
 const edit = useEdit();
-const { editor, setStyle } = useBlockEdit(() => props.block);
+const { editor, setBlock, setStyle } = useBlockEdit(() => props.block);
 
 const style = computed(() => props.block.style);
 const weights = [
@@ -45,6 +46,12 @@ const verticals = [
     { value: 'bottom', label: t.inspector.verticals.bottom, icon: 'valign-bottom' },
 ] as const;
 
+/** `null` for every block whose font size simply counts. */
+const sizing = computed(() => (props.block.type === 'songsheet' ? (props.block.sizing ?? 'auto') : null));
+const sizings = [
+    { value: 'auto', label: t.inspector.sizingAuto },
+    { value: 'fixed', label: t.inspector.sizingFixed },
+];
 const detailSizes = [
     { value: 'small', label: t.inspector.detailsSmall },
     { value: 'normal', label: t.inspector.detailsNormal },
@@ -78,6 +85,7 @@ const help = computed(() => {
     const items = [
         ...(props.block.type === 'text' ? [f.level] : []),
         f.family,
+        ...(sizing.value ? [th.songsheet.sizing] : []),
         f.size,
         ...(props.details ? [f.details] : []),
         ...(props.place ? [f.place] : []),
@@ -95,7 +103,7 @@ const help = computed(() => {
 /** Folded sections say what is set inside (Plan.md 47). */
 const summary = computed(() => {
     const base = t.inspector.fontSummary(fontDef(style.value.fontFamily).label, style.value.fontSize, !!style.value.uppercase);
-    const effects = [props.details && style.value.details && t.inspector.detailsSummary[style.value.details], props.place && style.value.place && t.inspector.placeSummary[style.value.place], hasShadow.value && t.inspector.shadowSummary, props.effects === 'all' && style.value.highlight && t.inspector.highlight];
+    const effects = [sizing.value && t.inspector.sizingSummary[sizing.value], props.details && style.value.details && t.inspector.detailsSummary[style.value.details], props.place && style.value.place && t.inspector.placeSummary[style.value.place], hasShadow.value && t.inspector.shadowSummary, props.effects === 'all' && style.value.highlight && t.inspector.highlight];
     return [base, ...effects].filter(Boolean).join(' · ');
 });
 </script>
@@ -107,6 +115,14 @@ const summary = computed(() => {
         </template>
         <slot name="first" />
         <FontField :model-value="style.fontFamily" :label="t.inspector.fontFamily" testid="font-family" @update:model-value="setStyle({ fontFamily: $event })" />
+        <SegmentField
+            v-if="sizing"
+            :model-value="sizing"
+            :options="sizings"
+            :label="t.inspector.sizing"
+            testid="songsheet-sizing"
+            @update:model-value="setBlock({ sizing: $event === 'fixed' ? 'fixed' : undefined })"
+        />
         <NumberField :model-value="style.fontSize" :label="t.inspector.fontSize" unit="px" :min="8" testid="font-size" @update:model-value="setStyle({ fontSize: $event })" />
         <SegmentField
             v-if="details"

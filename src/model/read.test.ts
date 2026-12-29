@@ -283,6 +283,14 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(76);
     });
 
+    it('reads the fixed font size of a song sheet (schema 1.77, Plan.md 153): optional, old blocks stay automatic', () => {
+        const block = { id: 's', type: 'songsheet', x: 0, y: 0, width: 100, height: 100, calendarIds: [2], style: { fontFamily: 'sans', fontSize: 44, fontWeight: 400, color: '#fff', align: 'left' } };
+        expect(v.parse(Block, { ...block, sizing: 'fixed' })).toMatchObject({ sizing: 'fixed' });
+        expect((v.parse(Block, block) as { sizing?: string }).sizing).toBeUndefined();
+        expect(v.safeParse(Block, { ...block, sizing: 'x' }).success).toBe(false);
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(77);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;

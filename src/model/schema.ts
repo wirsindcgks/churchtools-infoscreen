@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 76 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 77 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -366,6 +366,11 @@ export const SongsheetBlock = v.object({
      * `rehearsal` is written. `calendarIds` stays and is kept while the source is changed.
      */
     source: v.optional(v.picklist(['agenda', 'rehearsal'])),
+    /**
+     * Since 1.77 (Plan.md 153): `fixed` = the font size counts as it is set, for the whole song; where a part does not fit, the song gets smaller. Missing =
+     * automatic: one size for the whole song, as large as its largest part fits. Older players show the automatic one.
+     */
+    sizing: v.optional(v.picklist(['fixed'])),
     style: TextStyle,
 });
 

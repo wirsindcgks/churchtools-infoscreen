@@ -380,7 +380,15 @@ export const th = {
             term: i.showChords,
             text:
                 'Zeigt die Akkorde über den Silben, wenn die Datei welche enthält. Sie werden in die Tonart des Arrangements übertragen, ' +
-                'wenn beide Dur oder beide Moll sind. Passt ein Liedteil nicht auf den Bildschirm, wird die Schrift kleiner.',
+                'wenn beide Dur oder beide Moll sind. Wie groß der Text ist, stellst du unter „Schrift“ ein.',
+        },
+        sizing: {
+            term: i.sizing,
+            text:
+                '„Automatisch“ macht den Text so groß wie möglich, höchstens doppelt so groß wie unter „Größe“. Alle Teile eines Liedes sind ' +
+                'dann gleich groß, der längste bestimmt die Größe. Bei „Feste Größe“ gilt dein Wert ' +
+                'im ganzen Lied; lange Zeilen brechen um. Passt ein Teil damit nicht auf den Bildschirm, wird das ganze Lied kleiner. ' +
+                'Beides gilt auch für die Anzeige „Kein Lied gewählt“.',
         },
         lead: {
             term: i.songsheetLead,
