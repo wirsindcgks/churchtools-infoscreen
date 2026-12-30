@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HeartbeatDoc } from '../model/heartbeat';
 import type { ScreenRef } from '../store/screen-repository';
-import { ALIVE_WINDOW_MS, aliveState, liveSaveTitle, liveScreens, liveTitle } from './alive';
+import { ALIVE_WINDOW_MS, aliveState, liveSaveTitle, liveScreens, liveTitle, type OwnEvents } from './alive';
 
 const AT = '2026-10-05T12:32:00Z';
 const beat = (overrides: Partial<HeartbeatDoc> = {}): HeartbeatDoc => ({
@@ -126,6 +126,22 @@ describe('aliveState – software and presentation (Plan.md 111)', () => {
         expect(two?.text).toBe('Fehler in 2 Bausteinen');
         expect(two?.title).toContain('„Uhr“ auf der Folie „A“, „hologram“ auf der Folie „B“');
         expect(state(beat()).faults).toBeUndefined();
+    });
+
+    it('names missing rights for the events and nothing else (Plan.md 156)', () => {
+        const rights = (agenda: HeartbeatDoc['agenda'], own: OwnEvents | null = null, now = after(0)) => aliveState(beat({ agenda }), now, 'Europe/Berlin', null, '0.17.0', own).rights;
+        const mine: OwnEvents = new Map([[2, { count: 4, name: 'Gottesdienste' }]]);
+        const later = after(ALIVE_WINDOW_MS + 1);
+        expect(rights(undefined)).toBeUndefined();
+        expect(rights({ calendars: [{ id: 2, events: 3 }] }, mine)).toBeUndefined();
+        expect(rights({ calendars: [{ id: 2, events: 0 }, { id: 3, events: 5 }] }, mine)).toMatchObject({ text: 'Rechte fehlen: sieht keine Events aus „Gottesdienste“', notice: true });
+        // Nobody sees any, or not known what this person sees: nothing is claimed. Neither from an old report of a screen that is off.
+        expect(rights({ calendars: [{ id: 2, events: 0 }] }, new Map())).toBeUndefined();
+        expect(rights({ calendars: [{ id: 2, events: 0 }] })).toBeUndefined();
+        expect(rights({ calendars: [{ id: 2, events: 0 }] }, mine, later)).toBeUndefined();
+        expect(rights({ calendars: [], denied: 'events' })?.text).toBe('Rechte fehlen: darf keine Events lesen');
+        expect(rights({ calendars: [{ id: 2, events: 3 }], denied: 'agendas' })?.text).toBe('Rechte fehlen: darf Ablaufpläne nicht lesen');
+        expect(rights({ calendars: [], denied: 'events' }, null, later)?.title).toContain('Zuletzt gemeldet');
     });
 
     it('has no lines for a screen that never reported', () => {

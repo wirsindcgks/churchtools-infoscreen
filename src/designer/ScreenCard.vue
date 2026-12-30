@@ -135,6 +135,11 @@ const scheduleLabel = computed(() => {
                     <Icon name="info" :size="16" />
                     <span>{{ alive.faults.text }}</span>
                 </li>
+                <!-- Only while it lacks the rights for the events of "Ablauf" and "Liedblatt" (Plan.md 156). -->
+                <li v-if="alive.rights" v-tip="alive.rights.title" class="alive-detail is-notice" data-testid="screen-alive-rights">
+                    <Icon name="calendar" :size="16" />
+                    <span>{{ alive.rights.text }}</span>
+                </li>
             </ul>
         </section>
         <section class="d-tile-section">

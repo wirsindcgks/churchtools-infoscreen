@@ -101,7 +101,7 @@ export interface PlayerData {
      * where the account may not read them (right 313, G82) the points stay without.
      * With `stillAt`, an event begun the day before `from` comes too if its end lies after that time – a service across midnight.
      */
-    agendaEvents(calendarIds: number[], from: Date, to: Date, timeZone: string, options?: { sheets?: boolean; stillAt?: Date }): Promise<AgendaEvent[]>;
+    agendaEvents(calendarIds: number[], from: Date, to: Date, timeZone: string, options?: { sheets?: boolean; stillAt?: Date; onDenied?: () => void }): Promise<AgendaEvent[]>;
     /**
      * The events of the calendars that begin before `to` and are not over by `from`, by start, without the cancelled ones (Plan.md 123,
      * 154) – whether they have an agenda yet does not matter. At most `MAX_UPCOMING_EVENTS` per calendar: the block picks the next one
@@ -293,6 +293,8 @@ export const churchToolsPlayerData: PlayerData = {
                 } catch (error) {
                     const status = httpStatus(error);
                     if (status !== 404 && status !== 403) throw error;
+                    // Left out like an event without an agenda, but the player reports the missing right (Plan.md 156).
+                    if (status === 403) options?.onDenied?.();
                     return null;
                 }
             }),

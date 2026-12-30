@@ -20,6 +20,34 @@ export interface HeartbeatDoc {
     contentAt?: string;
     /** The blocks that failed while they were drawn (Plan.md 149): name of the slide and type of the block; missing = none, or an older player. */
     faults?: { slide: string; block: string }[];
+    /**
+     * What the screen may read of the events for its blocks "Ablauf" and "Liedblatt" (Plan.md 156); missing = no such block, not read yet,
+     * or an older player. Only numbers, no names.
+     */
+    agenda?: AgendaReport;
+}
+
+export interface AgendaReport {
+    /** The events it sees per calendar in the next eight weeks, at most `MAX_UPCOMING_EVENTS` each; empty where the list did not load. */
+    calendars: { id: number; events: number }[];
+    /** ChurchTools refused the list of the events, or the agenda of one (its points or its live position); missing = neither. */
+    denied?: 'events' | 'agendas';
+}
+
+const count = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+function readAgendaReport(raw: unknown): AgendaReport | null {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const { calendars, denied } = raw as Record<string, unknown>;
+    if (!Array.isArray(calendars)) return null;
+    const report: AgendaReport = {
+        calendars: calendars.flatMap((c: unknown) => {
+            const { id, events } = (c ?? {}) as Record<string, unknown>;
+            return count(id) && count(events) ? [{ id, events }] : [];
+        }),
+    };
+    if (denied === 'events' || denied === 'agendas') report.denied = denied;
+    return report.calendars.length || report.denied ? report : null;
 }
 
 /** Reads one value tolerantly: `null` for anything that is not a usable sign of life; never throws. */
@@ -43,6 +71,8 @@ export function readHeartbeat(raw: unknown): HeartbeatDoc | null {
         return typeof slide === 'string' && typeof block === 'string' ? [{ slide, block }] : [];
     });
     if (faults.length) doc.faults = faults;
+    const agenda = readAgendaReport(r.agenda);
+    if (agenda) doc.agenda = agenda;
     return doc;
 }
 

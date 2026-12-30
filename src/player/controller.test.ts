@@ -201,6 +201,31 @@ function deferred<T>() {
     return { promise, resolve };
 }
 
+/** An `agenda` block on the first slide, reading calendar 2 (schema 1.61, Plan.md 118). */
+const withAgenda = (): LoadedScreen => {
+    const base = loaded();
+    const [first, ...rest] = base.slides;
+    const block: Block = {
+        id: 'ablauf',
+        type: 'agenda',
+        x: 0,
+        y: 0,
+        width: 1500,
+        height: 500,
+        calendarIds: [2],
+        showCountdown: true,
+        showDelay: true,
+        showNext: true,
+        showNote: false,
+        showResponsible: false,
+        showSong: true,
+        showSignal: true,
+        showClock: false,
+        style: { fontFamily: 'sans', fontSize: 96, fontWeight: 700, color: '#fff', align: 'left' },
+    };
+    return { ...base, slides: first ? [{ ...first, blocks: [...first.blocks, block] }, ...rest] : base.slides };
+};
+
 describe('player controller', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
@@ -421,30 +446,6 @@ describe('player controller', () => {
         player.stop();
     });
 
-    /** An `agenda` block on the first slide, reading calendar 2 (schema 1.61, Plan.md 118). */
-    const withAgenda = (): LoadedScreen => {
-        const base = loaded();
-        const [first, ...rest] = base.slides;
-        const block: Block = {
-            id: 'ablauf',
-            type: 'agenda',
-            x: 0,
-            y: 0,
-            width: 1500,
-            height: 500,
-            calendarIds: [2],
-            showCountdown: true,
-            showDelay: true,
-            showNext: true,
-            showNote: false,
-            showResponsible: false,
-            showSong: true,
-            showSignal: true,
-            showClock: false,
-            style: { fontFamily: 'sans', fontSize: 96, fontWeight: 700, color: '#fff', align: 'left' },
-        };
-        return { ...base, slides: first ? [{ ...first, blocks: [...first.blocks, block] }, ...rest] : base.slides };
-    };
     const agendaEvent = (startOffsetMs: number, eventId = 1): AgendaEvent => ({
         eventId,
         calendarId: 2,
@@ -466,7 +467,7 @@ describe('player controller', () => {
         const agendaPosition = vi.fn<PlayerData['agendaPosition']>(async () => samplePosition);
         const player = createPlayer('demo', fakeData({ loadScreen: async () => withAgenda(), agendaEvents, agendaPosition }), deps);
         await player.start();
-        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false, stillAt: expect.any(Date) });
+        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false, stillAt: expect.any(Date), onDenied: expect.any(Function) });
         expect(player.state.agenda?.events).toHaveLength(1);
         expect(deps.saved[0]?.agendaEvents).toHaveLength(1);
         // The position arrives with the fast loop and is not part of what is saved.
@@ -688,7 +689,7 @@ describe('player controller', () => {
         const agendaPosition = vi.fn<PlayerData['agendaPosition']>(async () => samplePosition);
         const player = createPlayer('demo', fakeData({ loadScreen: async () => withAgendaRule(), agendaEvents, agendaPosition }), fakeDeps());
         await player.start();
-        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false, stillAt: expect.any(Date) });
+        expect(agendaEvents).toHaveBeenCalledWith([2], expect.any(Date), expect.any(Date), 'Europe/Berlin', { sheets: false, stillAt: expect.any(Date), onDenied: expect.any(Function) });
         await vi.advanceTimersByTimeAsync(INTERVALS.agendaMs * 1.5);
         expect(agendaPosition).toHaveBeenCalledWith(1);
         expect(player.state.agenda?.positions[1]).toEqual(samplePosition);
@@ -1332,6 +1333,37 @@ describe('the sign of life (Plan.md 59)', () => {
         expect(reportAlive.mock.calls[0]![0]).not.toHaveProperty('clockSkewMs');
         expect(reportAlive.mock.calls.at(-1)![0].clockSkewMs).toBeGreaterThan(3_600_000);
         player.stop();
+    });
+
+    it('reports what it may read of the events, and names the next one although an agenda cannot be read (Plan.md 156)', async () => {
+        const event = { calendarId: 2, startMs: NOW.getTime() + 86_400_000, endMs: NOW.getTime() + 90_000_000, title: '' };
+        const today = { eventId: 1, calendarId: 2, startMs: NOW.getTime(), endMs: NOW.getTime() + 3_600_000, items: [] };
+        const failing = (status?: number) => async () => Promise.reject(Object.assign(new Error('nein'), status ? { response: { status } } : {}));
+        const report = async (overrides: Partial<PlayerData>) => {
+            const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+            const deps = fakeDeps();
+            const player = createPlayer('demo', fakeData({ reportAlive, loadScreen: async () => withAgenda(), upcomingEvents: async () => [event], ...overrides }), deps);
+            await player.start();
+            await vi.advanceTimersByTimeAsync(INTERVALS.aliveMs * 1.5);
+            player.stop();
+            return { agenda: reportAlive.mock.calls.at(-1)![0].agenda, feed: player.state.agenda, saved: deps.saved.at(-1)! };
+        };
+        const seen = { calendars: [{ id: 2, events: 1 }] };
+        expect((await report({})).agenda).toEqual(seen);
+        expect((await report({ upcomingEvents: async () => [] })).agenda).toEqual({ calendars: [{ id: 2, events: 0 }] });
+        expect((await report({ agendaEvents: failing(403), upcomingEvents: failing(403) })).agenda).toEqual({ calendars: [], denied: 'events' });
+        // The points of an agenda refused, or its live position (331).
+        expect((await report({ agendaEvents: async (_ids, _from, _to, _zone, options) => (options?.onDenied?.(), []) })).agenda).toEqual({ ...seen, denied: 'agendas' });
+        expect((await report({ agendaEvents: async () => [today], agendaPosition: async () => null })).agenda).toEqual({ ...seen, denied: 'agendas' });
+        // One agenda fails for another reason: no word about rights, and the block has something to show – also from the offline copy.
+        const partly = await report({ agendaEvents: failing() });
+        expect(partly.agenda).toEqual(seen);
+        expect(partly.feed).toMatchObject({ events: [], upcoming: [event] });
+        const offline = createPlayer('demo', fakeData({ loadScreen: failing(), agendaEvents: failing(), upcomingEvents: failing() }), fakeDeps(partly.saved));
+        await offline.start();
+        expect(offline.state.agenda?.upcoming).toEqual([event]);
+        offline.stop();
+        expect((await report({ loadScreen: async () => loaded() })).agenda).toBeUndefined();
     });
 
     it('reports the failing blocks (Plan.md 149)', async () => {

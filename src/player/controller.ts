@@ -20,6 +20,7 @@ import type { PeopleGroup } from '../groups/members';
 import type { HomepageGroups } from '../groups/normalize';
 import { revivePosts, type Post } from '../posts/normalize';
 import { reviveRooms, type RoomBookings } from '../rooms/normalize';
+import type { AgendaReport } from '../model/heartbeat';
 import { ScreenNotFoundError, type ContentRevisions, type LoadedScreen } from '../store/screen-repository';
 import { loadCached, reviveAppointments, saveCached, type CachedState } from './cache';
 import { checkClock } from './clock';
@@ -28,11 +29,8 @@ import { createFaultLog } from './faults';
 import { activeOverride, activePlaylistId, type ScheduleContext } from './schedule';
 import { slideShown } from './slide-time';
 import { askServiceWorkerHasPage } from './service-worker';
-import { backoffDelay, INTERVALS, msUntilNightlyReload, withJitter, withTimeout } from './timing';
+import { backoffDelay, INTERVALS, msUntilNightlyReload, UPCOMING_DAYS, withJitter, withTimeout } from './timing';
 import { tp } from '../i18n/player';
-
-/** How far the empty block "Ablauf" looks for the next event; its text says eight weeks. */
-const UPCOMING_DAYS = 56;
 
 export interface PlayerState {
     phase: 'loading' | 'running' | 'error';
@@ -352,6 +350,9 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         if (state.phase === 'loading' && !waitsForClock(screen)) state.phase = 'running';
     }
 
+    /** What the last reading brought for the blocks "Ablauf" and "Liedblatt" (Plan.md 156), for the sign of life; `null` = no such block or not read yet. */
+    let agendaReport: AgendaReport | null = null;
+
     async function refreshData(): Promise<void> {
         if (!state.screen || blocked) return;
         const run = ++dataRun;
@@ -402,24 +403,28 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
               });
         // The agendas are decoration too: a failure keeps the last ones. The positions are not asked here but by `agendaCycle`.
         const agendaCalendars = [...new Set([...agendaNeeds(state.screen.slides), ...agendaRuleCalendars(state.screen.screen)])].sort((a, b) => a - b);
+        let denied: AgendaReport['denied'];
         const agendaWindow = appointmentWindow(now, timeZone, 1);
         // One from last night stays as long as its position is read – not all day with its closing part.
         const stillAt = new Date(now.getTime() - Math.max(POLL_AFTER_MS, agendaRuleBufferMs(state.screen.screen)));
-        const agendaEvents = !agendaCalendars.length
+        const agendaRead = !agendaCalendars.length
             ? undefined
-            : await data.agendaEvents(agendaCalendars, agendaWindow.from, agendaWindow.to, timeZone, { sheets: sheetsNeeded(state.screen.slides), stillAt }).catch((error: unknown) => {
+            : await data.agendaEvents(agendaCalendars, agendaWindow.from, agendaWindow.to, timeZone, { sheets: sheetsNeeded(state.screen.slides), stillAt, onDenied: () => (denied ??= 'agendas') }).catch((error: unknown) => {
                   console.warn('Ablaufpläne konnten nicht geladen werden:', error);
+                  if (httpStatus(error) === 403) denied = 'events';
                   return state.agenda?.events;
               });
         // The events from today on (Plan.md 123, 154), for every calendar: one of today may be over long before the next reading of the
         // data, and the block names the next one then. One request. Decoration too: a failure keeps the last ones.
-        const idle = agendaEvents ? agendaCalendars : [];
-        const upcoming = idle.length
-            ? await data.upcomingEvents(idle, agendaWindow.from, appointmentWindow(now, timeZone, UPCOMING_DAYS).to, timeZone, state.screen.screenCalendarIds).catch((error: unknown) => {
+        const upcoming = agendaCalendars.length
+            ? await data.upcomingEvents(agendaCalendars, agendaWindow.from, appointmentWindow(now, timeZone, UPCOMING_DAYS).to, timeZone, state.screen.screenCalendarIds).catch((error: unknown) => {
                   console.warn('Kommende Events konnten nicht geladen werden:', error);
+                  if (httpStatus(error) === 403) denied = 'events';
                   return state.agenda?.upcoming;
               })
             : undefined;
+        // One agenda that cannot be read must not leave the block black (user, 2026-12-30): with the list alone it names the next event.
+        const agendaEvents = agendaRead ?? (upcoming ? [] : undefined);
         const agenda: AgendaFeed | undefined = agendaEvents
             ? {
                   events: agendaEvents,
@@ -441,6 +446,9 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         // Two cycles call this: a run that a younger one overtook brings old calendars, and one that ends after a fatal error must not hide it.
         if (run < dataShown || blocked) return;
         dataShown = run;
+        agendaReport = agendaCalendars.length
+            ? { calendars: agendaCalendars.flatMap((id) => (upcoming ? [{ id, events: upcoming.filter((e) => e.calendarId === id).length }] : [])), ...(denied ? { denied } : {}) }
+            : null;
         // Compared as the sign of life tells it: after a start from the offline copy the clock is not measured yet, which is not "wrong".
         const wasWrong = !state.clockConfirmed && clockSkewMs !== 0;
         clockSkewMs = clock.skewMs ?? 0;
@@ -468,7 +476,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             posts,
             groupHomepages,
             people,
-            ...(agendaEvents ? { agendaEvents } : {}),
+            ...(agendaRead ? { agendaEvents: agendaRead } : {}),
             ...(upcoming ? { upcomingEvents: upcoming } : {}),
             rooms,
             timeZone,
@@ -520,6 +528,9 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 const playlist = loaded.playlists.find((p) => p.id === playlistId);
                 const contentAt = playlist ? shownStand(playlist, loaded.playlists, loaded.slides) : null;
                 const broken = faults.list();
+                // The live position has a right of its own (331, G81); `null` = refused.
+                const noPosition = !!state.agenda?.events.some((e) => state.agenda?.positions[e.eventId] === null);
+                const agenda: AgendaReport | null = agendaReport && noPosition ? { denied: 'agendas', ...agendaReport } : agendaReport;
                 await data.reportAlive({
                     kind: 'heartbeat',
                     screen: slug,
@@ -531,6 +542,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                     ...(!state.clockConfirmed && clockSkewMs ? { clockSkewMs } : {}),
                     ...(contentAt ? { contentAt } : {}),
                     ...(broken.length ? { faults: broken } : {}),
+                    ...(agenda ? { agenda } : {}),
                 });
             }
         } catch (error) {
@@ -833,7 +845,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 groupHomepages: cached.groupHomepages ?? [],
                 // A state saved before 1.53 holds one group, not a list.
                 people: Array.isArray(cached.people) ? cached.people : undefined,
-                agenda: cached.agendaEvents ? { events: cached.agendaEvents, positions: {}, ...(cached.upcomingEvents ? { upcoming: cached.upcomingEvents } : {}) } : undefined,
+                agenda: cached.agendaEvents || cached.upcomingEvents ? { events: cached.agendaEvents ?? [], positions: {}, ...(cached.upcomingEvents ? { upcoming: cached.upcomingEvents } : {}) } : undefined,
                 rooms: cached.rooms ? reviveRooms(cached.rooms) : [],
                 timeZone: cached.timeZone,
                 churchName: cached.churchName,

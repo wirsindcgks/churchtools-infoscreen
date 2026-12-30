@@ -1498,3 +1498,10 @@ In ungefährer Reihenfolge des Nutzens:
     - **Suche oben:** Das Blatt von unten folgte dem sichtbaren Teil des Fensters (`visualViewport`, Archiv Punkt 135); auf dem Bild lag es trotzdem hinter der Tastatur. Vermutlich meldet iOS die Höhe nicht oder zu spät, nachgestellt ist es nicht. Jetzt hängt das Such-Blatt oben (`ControlSheet`, `top`), „Abbrechen“ steht neben dem Titel, das Suchfeld bleibt über der rollenden Liste stehen, und Wischen in den Treffern schließt die Tastatur. Die Blätter ohne Eingabe kommen weiter von unten.
     - **„Lied wechseln“** statt der bloßen Lupe neben dem Liedtitel. Lange Titel kürzen am Handy dadurch früher; gesehen und so gewollt (Nutzer, 2026-12-30).
     - **Offen:** am iPhone mit echter Tastatur prüfen; kein Browser im Test hat eine.
+
+156. **Kachel meldet fehlende Rechte für Events** *(Nutzer, 2026-12-30: „Agenda ist weiterhin schwarz“, „Können wir eine Prüfung bauen, die abfragt, ob der TV die konfigurierten Events sehen kann?“)*. **Gebaut am 2026-12-30, unveröffentlicht.**
+    - **Warum nicht nur die Rechteprüfung:** Sie vergleicht vergebene Rechte. Ob der Fernseher die Events bekommt, weiß nur er. Er meldet es jetzt mit dem Lebenszeichen (`HeartbeatDoc.agenda`): je Kalender die Zahl der Events der nächsten acht Wochen und ob ChurchTools ihm Events oder Ablaufpläne verweigert; keine Namen.
+    - **Nur fehlende Rechte** stehen auf der Kachel *(Nutzer, 2026-12-30)*, kein „alles in Ordnung“, keine Ladefehler.
+    - **Leere Liste ist kein Beweis:** Sieht der Fernseher in einem Kalender keine Events, fragt der Designer dieselbe Liste mit dem eigenen Konto ab. Nur wenn die angemeldete Person dort welche sieht, meldet die Kachel fehlende Rechte.
+    - **Nebenbei behoben:** Ließ sich ein einziger Ablaufplan von heute nicht laden, blieb „Ablauf“ ganz leer. Mit der Eventliste nennt er jetzt trotzdem das nächste Event.
+    - **Offen:** die Ursache auf der Produktivinstanz. Schwarz heißt, der Player hat keine Ablaufdaten; ein Baustein ohne Kalender lässt sich nicht speichern.

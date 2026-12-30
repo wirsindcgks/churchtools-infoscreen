@@ -82,3 +82,6 @@ export function msUntilNightlyReload(now: Date, random = Math.random): number {
     if (next <= now) next.setDate(next.getDate() + 1);
     return next.getTime() - now.getTime();
 }
+
+/** How far the player looks for the next event of the block "Ablauf"; its text says eight weeks. */
+export const UPCOMING_DAYS = 56;

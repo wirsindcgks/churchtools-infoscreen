@@ -12,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { currentPerson, displayName, NotAuthenticatedError } from '../ct/client';
 import { aliveState } from '../designer/alive';
 import { useHeartbeats } from '../designer/useHeartbeats';
+import { useOwnEvents } from '../designer/useOwnEvents';
 import CreateScreenDialog from '../designer/CreateScreenDialog.vue';
 import FilterChips from '../designer/FilterChips.vue';
 import { FILTERS, FORMAT_SEGMENTS, formatFilter, type FormatFilter } from '../designer/format-filter';
@@ -97,12 +98,14 @@ const firstSlides = computed(() =>
 
 /** The signs of life by screen slug (Plan.md 59); null while this person cannot see them or loading failed. */
 const { heartbeats, now, refreshHeartbeats } = useHeartbeats(repository);
+/** What this person sees where a screen sees no events (Plan.md 156). */
+const ownEvents = useOwnEvents(heartbeats, now, () => context.timeZone);
 
 const aliveOf = (o: ScreenOverview) => {
     if (!heartbeats.value) return null;
     const heartbeat = heartbeats.value.get(o.screen.slug);
     const published = heartbeat?.playlistId ? (o.playlists[heartbeat.playlistId]?.editedAt ?? null) : null;
-    return aliveState(heartbeat, now.value, context.timeZone, published);
+    return aliveState(heartbeat, now.value, context.timeZone, published, undefined, ownEvents.value);
 };
 
 /** The latest override per screen id by the musicians (Plan.md 125 D); read only while a screen is released for rehearsals. */
