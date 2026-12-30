@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import type { Block } from '../../model/schema';
 import { themeOf } from '../context';
 import { formatTime, formatWhen, textStyle } from '../format';
+import { darkTiles } from '../theme';
 import { tp } from '../../i18n/player';
 import AgendaCard from './AgendaCard.vue';
 import AgendaRing from './AgendaRing.vue';
@@ -31,6 +32,13 @@ const next = computed(() =>
 /** Without the list – it did not load yet – nothing is said about other events. */
 const known = computed(() => context.agenda?.upcoming !== undefined);
 const running = computed(() => events.value.some((u) => u.startMs <= nowMs.value && nowMs.value < u.endMs));
+/**
+ * The empty view of "Kacheln" stands on the surface of the cards and follows "Dunkle Kacheln": the text colour is chosen for the card,
+ * straight on a black slide it was black on black (user, 2026-12-30).
+ */
+const onCard = computed(() => props.block.layout === 'card');
+const emptyStyle = computed(() => ({ ...textStyle(props.block.style), ...darkTiles(props.block) }));
+const clockStyle = computed(() => (onCard.value && props.block.dark ? {} : { color: themeOf(context).accent }));
 /** The clock of the empty block runs with the stage's time. */
 const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone));
 </script>
@@ -56,8 +64,8 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
             </div>
         </div>
     </div>
-    <div v-else-if="context.agenda" class="empty" :style="textStyle(block.style)" data-testid="agenda-empty">
-        <div v-if="block.showClock" class="clock" :style="{ color: themeOf(context).accent }" data-testid="agenda-empty-clock">{{ clock }}</div>
+    <div v-else-if="context.agenda" class="empty" :class="{ 'empty--card': onCard }" :style="emptyStyle" data-testid="agenda-empty">
+        <div v-if="block.showClock" class="clock" :style="clockStyle" data-testid="agenda-empty-clock">{{ clock }}</div>
         <div class="state" data-testid="agenda-empty-state">{{ running || !known ? tp.agenda.noAgenda : tp.agenda.noEvent }}</div>
         <div v-if="next" class="upcoming" data-testid="agenda-empty-next">
             <div class="label">{{ tp.agenda.nextEvent }}</div>
@@ -86,6 +94,13 @@ const clock = computed(() => formatTime(new Date(nowMs.value), context.timeZone)
     overflow: hidden;
     line-height: 1.15;
     text-align: center;
+}
+.empty--card {
+    /* In a small block the text would touch the edge of the card. */
+    box-sizing: border-box;
+    padding: min(0.4em, 32px);
+    border-radius: var(--isd-radius, 0.4em);
+    background: var(--isd-card, transparent);
 }
 .clock {
     font-size: 2.2em;

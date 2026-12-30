@@ -1135,6 +1135,26 @@ describe('the agenda block (schema 1.61, Plan.md 118)', () => {
         expect(draw(agenda(), { agenda: sampleAgenda(NOW.getTime(), [2]) }).find('[data-testid="agenda-empty"]').exists()).toBe(false);
     });
 
+    it('puts the empty view of the cards on their surface, dark tiles white on black whatever "Schrift" says', () => {
+        const nothing = { agenda: { events: [], positions: {}, upcoming: [] } };
+        const empty = (extra: Record<string, unknown>) => draw(agenda({ showClock: true, style: { ...style, color: '#000000' }, ...extra }), nothing).get('[data-testid="agenda-empty"]');
+        const dark = empty({ layout: 'card', dark: true });
+        expect(dark.classes()).toContain('empty--card');
+        expect((dark.element as HTMLElement).style.color).toMatch(/^(#fff|rgb\(255, 255, 255\))$/);
+        expect((dark.element as HTMLElement).style.getPropertyValue('--isd-card')).toBe('#000');
+        // The clock too: the accent of a light design can be dark.
+        expect((dark.get('[data-testid="agenda-empty-clock"]').element as HTMLElement).style.color).toBe('');
+        const card = empty({ layout: 'card' });
+        expect(card.classes()).toContain('empty--card');
+        expect((card.element as HTMLElement).style.getPropertyValue('--isd-card')).toBe('');
+        expect((card.get('[data-testid="agenda-empty-clock"]').element as HTMLElement).style.color).not.toBe('');
+        // The other view has no tiles: a "dark" left over from the cards does nothing.
+        const plain = empty({ dark: true });
+        expect(plain.classes()).not.toContain('empty--card');
+        expect((plain.get('[data-testid="agenda-empty-clock"]').element as HTMLElement).style.color).not.toBe('');
+        expect((plain.element as HTMLElement).style.color).toMatch(/^(#000000|rgb\(0, 0, 0\))$/);
+    });
+
     it('shows the current and the next point, the countdown in the circle and the delay in red', () => {
         const wrapper = draw(agenda(), { agenda: sampleAgenda(NOW.getTime(), [2]) });
         expect(wrapper.get('[data-testid="agenda-now-label"]').text()).toBe('Jetzt');

@@ -43,7 +43,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 27. **Liedblatt: automatische oder feste Schriftgröße** (Archiv Punkt 153) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen; dann entscheiden, ob „Zeilen je Teil“ mit 4 oder 2 dazukommt *(Nutzer)*: Der Bühnenmonitor (85 Zoll, 20 m) bräuchte etwa 140 px, vier Zeilen mit Akkorden lassen rund 80 zu.
 28. **„Ablauf“ ohne laufendes Event: das nächste Event nennen** (Archiv Punkt 154) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen, auch mit einem Event an einem internen Termin (der Name darf nicht dastehen; auf der Testinstanz gibt es keins).
 29. **Handyseite: Liedsuche oben, „Lied wechseln“** (Archiv Punkt 155) – veröffentlicht mit `v0.85.1`. Offen: am iPhone mit echter Tastatur prüfen.
-30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Offen: Auf der Produktivinstanz bleibt „Ablauf“ am Fernseher schwarz, die Ursache ist nicht gefunden. „Gruppen und Rechte“ meldet dort für „Ablauf“ alles in Ordnung (Nutzer, 2026-12-30, Bild). Mit `v0.86.0` am Fernseher und auf der Kachel nachsehen *(Nutzer)*.
+30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; gebaut am 2026-12-30, unveröffentlicht). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
