@@ -26,7 +26,8 @@ Ein **Bildschirm** (ein Fernseher) zeigt eine **Präsentation** aus **Folien**, 
 Jeder Fernseher ist eine Kachel mit seinem aktuellen Bild und der Angabe **„online"**. Ein Klick öffnet die laufende
 Präsentation im Editor; Adresse und Zeitplan stecken im Menü „…". Läuft gerade eine
 Probe vom Handy, steht auch das auf der Kachel. Geht die Uhr des Geräts falsch oder hat
-ein Baustein einen Fehler, sagt sie es ebenfalls.
+ein Baustein einen Fehler, sagt sie es ebenfalls. Auch wenn
+ihm Rechte für die Events in „Ablauf“ oder „Liedblatt“ fehlen, steht es dort.
 
 Hat ein Bildschirm Touch, eine Maus oder einen Presenter, kann ein Administrator das Blättern von Hand einschalten
 ([Bedienung am Gerät](Administration.md#bedienung-am-gerät)).

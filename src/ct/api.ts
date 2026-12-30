@@ -81,7 +81,7 @@ export interface AgendaEventResponse {
     /** The name of the event (G-measured 2026-11-11). */
     name?: string | null;
     /** The calendar as a link object; its `domainIdentifier` is the calendar id as a string. */
-    calendar?: { domainIdentifier?: string | null } | null;
+    calendar?: { domainIdentifier?: string | null; title?: string | null } | null;
 }
 
 /** The events between two local dates, without their services (Plan.md 118); `to` counts up to its midnight (G68). */

@@ -29,6 +29,8 @@ export interface AliveState {
     clock?: AliveDetail;
     /** Only while blocks fail on the screen (Plan.md 149, C6). */
     faults?: AliveDetail;
+    /** Only while the screen lacks the rights for the events of "Ablauf" and "Liedblatt" (Plan.md 156). */
+    rights?: AliveDetail;
     content?: AliveDetail;
 }
 
@@ -55,6 +57,25 @@ function clockDetail(heartbeat: HeartbeatDoc, notice: string): AliveDetail | und
         minutes < 120 ? t.common.alive.minutes(minutes) : minutes < 48 * 60 ? t.common.alive.hours(Math.round(minutes / 60)) : t.common.alive.days(Math.round(minutes / (24 * 60)));
     const title = notice ? `${t.common.alive.clockTitle} ${notice}` : t.common.alive.clockTitle;
     return { text: skew > 0 ? t.common.alive.clockSlow(by) : t.common.alive.clockFast(by), title, notice: true };
+}
+
+/** The events this person sees per calendar id, with the name of the calendar; a calendar without events is missing. */
+export type OwnEvents = Map<number, { count: number; name: string }>;
+
+/**
+ * What the screen may not read of the events (Plan.md 156), or nothing (user, 2026-12-30: only missing rights are worth a line). No events
+ * alone is no fault: only where this person sees some in the same calendar the screen lacks the right. That compares with now, so only
+ * for a screen that is online.
+ */
+function rightsDetail(heartbeat: HeartbeatDoc, own: OwnEvents | null, notice: string): AliveDetail | undefined {
+    const report = heartbeat.agenda;
+    if (!report) return undefined;
+    const words = t.common.alive;
+    const detail = (text: string, title: string): AliveDetail => ({ text, title: notice ? `${title} ${notice}` : title, notice: true });
+    if (report.denied === 'events') return detail(words.eventsDenied, words.eventsRightsTitle);
+    const blind = notice ? [] : report.calendars.filter((c) => c.events === 0 && own?.has(c.id)).map((c) => own!.get(c.id)!.name || String(c.id));
+    if (blind.length) return detail(words.eventsBlind(blind), `${words.eventsBlindTitle} ${words.eventsRightsTitle}`);
+    return report.denied === 'agendas' ? detail(words.agendasDenied, words.eventsRightsTitle) : undefined;
 }
 
 /** Which blocks failed on the screen, or nothing while all draw. */
@@ -93,6 +114,8 @@ export function aliveState(
     /** The published state of the playlist the screen reported (`ScreenPlaylist.editedAt`), if known. */
     publishedAt: string | null = null,
     installed: string = __APP_VERSION__,
+    /** What this person sees, for a screen that sees no events; `null` = not known. */
+    own: OwnEvents | null = null,
 ): AliveState {
     const at = heartbeat ? Date.parse(heartbeat.at) : Number.NaN;
     if (!heartbeat || Number.isNaN(at)) return { kind: 'never', text: t.common.alive.neverText, title: t.common.alive.neverTitle };
@@ -105,6 +128,7 @@ export function aliveState(
         software: softwareDetail(heartbeat.version, installed, notice),
         clock: clockDetail(heartbeat, notice),
         faults: faultsDetail(heartbeat, notice),
+        rights: rightsDetail(heartbeat, own, notice),
         content: contentDetail(heartbeat, publishedAt, timeZone, notice),
     };
     if (online) return { kind: 'online', text: t.common.alive.online, title, ...details };

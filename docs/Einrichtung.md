@@ -235,6 +235,8 @@ Player deshalb in einem **Inkognito-Fenster** oder eigenen Browserprofil öffnen
 - **Geht seine Uhr falsch,** steht das auf der Kachel. Dann Datum und Uhrzeit am Gerät stellen: Bis dahin läuft nur die
   Standard-Präsentation.
 - **Hat ein Baustein einen Fehler,** bleibt nur er leer, und die Kachel nennt ihn.
+- **Fehlen ihm Rechte für die Events in „Ablauf“,** steht auch das auf der Kachel. Dann den Kalender freigeben und „Rechte
+  aktualisieren“ wählen.
 
 ## Updates
 

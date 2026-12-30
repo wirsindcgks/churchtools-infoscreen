@@ -90,6 +90,9 @@ describe('ScreenCard – software and state', () => {
         const line = card({ ...detailed, faults: { text: 'Fehler im Baustein „Uhr“', title: 'Baustein prüfen', notice: true } }).get('[data-testid="screen-alive-faults"]');
         expect(line.text()).toBe('Fehler im Baustein „Uhr“');
         expect(card(detailed).find('[data-testid="screen-alive-faults"]').exists()).toBe(false);
+        const rights = card({ ...detailed, rights: { text: 'Rechte fehlen', title: 'x', notice: true } }).get('[data-testid="screen-alive-rights"]');
+        expect(rights.classes()).toContain('is-notice');
+        expect(card(detailed).find('[data-testid="screen-alive-rights"]').exists()).toBe(false);
     });
 
     it('dims them while the screen is offline, with the tooltip', () => {

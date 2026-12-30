@@ -43,6 +43,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 27. **Liedblatt: automatische oder feste Schriftgröße** (Archiv Punkt 153) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen; dann entscheiden, ob „Zeilen je Teil“ mit 4 oder 2 dazukommt *(Nutzer)*: Der Bühnenmonitor (85 Zoll, 20 m) bräuchte etwa 140 px, vier Zeilen mit Akkorden lassen rund 80 zu.
 28. **„Ablauf“ ohne laufendes Event: das nächste Event nennen** (Archiv Punkt 154) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen, auch mit einem Event an einem internen Termin (der Name darf nicht dastehen; auf der Testinstanz gibt es keins).
 29. **Handyseite: Liedsuche oben, „Lied wechseln“** (Archiv Punkt 155) – veröffentlicht mit `v0.85.1`. Offen: am iPhone mit echter Tastatur prüfen.
+30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – gebaut am 2026-12-30, unveröffentlicht. Offen: Auf der Produktivinstanz bleibt „Ablauf“ am Fernseher schwarz, die Ursache ist nicht gefunden; nach dem Release die Kachel ansehen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -716,6 +717,7 @@ Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der
 | 153 | Liedblatt: automatische oder feste Schriftgröße |
 | 154 | „Ablauf“ ohne laufendes Event: das nächste Event nennen |
 | 155 | Handyseite: Liedsuche oben, „Lied wechseln“ |
+| 156 | Kachel meldet fehlende Rechte für Events |
 
 ## Quellen
 

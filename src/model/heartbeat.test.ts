@@ -28,6 +28,13 @@ describe('readHeartbeat (Plan.md 59, 111)', () => {
         for (const bad of [undefined, 'x', [], [null]]) expect(readHeartbeat({ ...raw, faults: bad })).not.toHaveProperty('faults');
     });
 
+    it('reads what the screen sees of the events and skips what it does not understand (Plan.md 156)', () => {
+        const calendars = [{ id: 2, events: 0 }, { id: 3, events: 5 }];
+        expect(readHeartbeat({ ...raw, agenda: { calendars: [...calendars, null, { id: 'x', events: 1 }, { id: 4, events: -1 }] } })?.agenda).toEqual({ calendars });
+        expect(readHeartbeat({ ...raw, agenda: { calendars: [], denied: 'events' } })?.agenda).toEqual({ calendars: [], denied: 'events' });
+        for (const bad of [undefined, null, 'x', {}, { calendars: [] }, { calendars: [], denied: 'x' }]) expect(readHeartbeat({ ...raw, agenda: bad })).not.toHaveProperty('agenda');
+    });
+
     it('still reads a sign of life of an older player', () => {
         expect(readHeartbeat(raw)).toMatchObject({ screen: 'foyer', version: '0.48.2' });
     });
