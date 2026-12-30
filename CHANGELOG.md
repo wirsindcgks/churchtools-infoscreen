@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.86.1] – 2026-12-30
+
+### Behoben
+
+- **„Ablauf“ ohne Event ist bei dunklen Kacheln wieder lesbar** (Plan.md 154). War unter „Schrift“ eine dunkle Farbe gewählt,
+  stand „Aktuell kein Event geplant“ schwarz auf schwarz. Jetzt gilt „Dunkle Kacheln“ auch hier: weiße Schrift auf schwarzer
+  Kachel. Ohne diesen Schalter steht der Text in der Ansicht „Kacheln“ jetzt auf der Kachelfläche deines Designs.
+
 ## [0.86.0] – 2026-12-30
 
 ### Neu
@@ -2645,6 +2653,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.86.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.1
 [0.86.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.0
 [0.85.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.1
 [0.85.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.0
