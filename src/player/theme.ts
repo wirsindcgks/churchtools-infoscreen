@@ -16,6 +16,11 @@ export function cardBackground(theme: ThemeDoc): string {
     return 'color-mix(in srgb, currentColor 7%, transparent)';
 }
 
+/** "Dunkle Kacheln" of the block "Ablauf" (schema 1.62): black cards and white text over the design and "Schrift". */
+export function darkTiles(block: Extract<Block, { type: 'agenda' }>): Record<string, string> {
+    return block.layout === 'card' && block.dark ? { color: '#fff', '--isd-card': '#000' } : {};
+}
+
 /** CSS variables on the slide; the blocks' styles read them. */
 export function themeVars(theme: ThemeDoc): Record<string, string> {
     const round = theme.corners === 'round';

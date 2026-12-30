@@ -11,6 +11,7 @@ import { clockText, signalState, type AgendaDisplay, type SongDetails } from '..
 import type { Block } from '../../model/schema';
 import { themeOf, useStageContext } from '../context';
 import { formatTime, textStyle, tint } from '../format';
+import { darkTiles } from '../theme';
 import { tp } from '../../i18n/player';
 import AgendaRing from './AgendaRing.vue';
 import CalendarBadge from './CalendarBadge.vue';
@@ -69,8 +70,7 @@ const people = computed(() => withoutService(props.display.responsible, props.di
 const nextPeople = computed(() => withoutService(props.display.nextResponsible, props.display.nextService));
 /** The countdown stands on the level of the title, at the right (user, 2026-11-10). */
 const diameter = computed(() => (tall.value ? Math.min(props.block.height * 0.36, props.block.width * 0.7) : Math.min(props.block.height * 0.42, props.block.width * 0.2)));
-/** Dark tiles: black cards and white text over the design and "Schrift" (schema 1.62). */
-const cardStyle = computed(() => ({ ...textStyle(props.block.style), ...(props.block.dark ? { color: '#fff', '--isd-card': '#000' } : {}) }));
+const cardStyle = computed(() => ({ ...textStyle(props.block.style), ...darkTiles(props.block) }));
 const nextMinutes = computed(() => (props.display.nextDurationSeconds ? Math.round(props.display.nextDurationSeconds / 60) : 0));
 </script>
 
