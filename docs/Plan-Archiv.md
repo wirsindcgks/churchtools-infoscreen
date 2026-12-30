@@ -1499,7 +1499,7 @@ In ungefährer Reihenfolge des Nutzens:
     - **„Lied wechseln“** statt der bloßen Lupe neben dem Liedtitel. Lange Titel kürzen am Handy dadurch früher; gesehen und so gewollt (Nutzer, 2026-12-30).
     - **Offen:** am iPhone mit echter Tastatur prüfen; kein Browser im Test hat eine.
 
-156. **Kachel meldet fehlende Rechte für Events** *(Nutzer, 2026-12-30: „Agenda ist weiterhin schwarz“, „Können wir eine Prüfung bauen, die abfragt, ob der TV die konfigurierten Events sehen kann?“)*. **Gebaut am 2026-12-30, unveröffentlicht.**
+156. **Kachel meldet fehlende Rechte für Events** *(Nutzer, 2026-12-30: „Agenda ist weiterhin schwarz“, „Können wir eine Prüfung bauen, die abfragt, ob der TV die konfigurierten Events sehen kann?“)*. **Veröffentlicht mit `v0.86.0`** (gebaut am 2026-12-30).
     - **Warum nicht nur die Rechteprüfung:** Sie vergleicht vergebene Rechte. Ob der Fernseher die Events bekommt, weiß nur er. Er meldet es jetzt mit dem Lebenszeichen (`HeartbeatDoc.agenda`): je Kalender die Zahl der Events der nächsten acht Wochen und ob ChurchTools ihm Events oder Ablaufpläne verweigert; keine Namen.
     - **Nur fehlende Rechte** stehen auf der Kachel *(Nutzer, 2026-12-30)*, kein „alles in Ordnung“, keine Ladefehler.
     - **Leere Liste ist kein Beweis:** Sieht der Fernseher in einem Kalender keine Events, fragt der Designer dieselbe Liste mit dem eigenen Konto ab. Nur wenn die angemeldete Person dort welche sieht, meldet die Kachel fehlende Rechte.
