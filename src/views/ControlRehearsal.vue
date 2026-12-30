@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The song of the rehearsal on the phone page (Plan.md 121, "Proben", 135 C, D): the musicians search a song of the song database in a sheet
- * from below, choose its arrangement and tap its parts. A tap writes the rehearsal choice into the category `steuerung` – one for all rehearsal screens,
+ * from above, choose its arrangement and tap its parts. A tap writes the rehearsal choice into the category `steuerung` – one for all rehearsal screens,
  * independent of any event. What another musician chose later is read every few seconds and shown here too.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
@@ -57,7 +57,7 @@ let searchTimer: ReturnType<typeof setTimeout> | undefined;
 let searchRun = 0;
 let loadRun = 0;
 
-/** Search, then play (user, 2026-11-13): the search is a sheet from below, so the song and its parts keep the whole page. */
+/** Search, then play (user, 2026-11-13): the search is a sheet of its own, so the song and its parts keep the whole page. */
 const searchOpen = ref(false);
 const searchInput = useTemplateRef<HTMLInputElement>('searchInput');
 
@@ -280,13 +280,16 @@ onBeforeUnmount(() => {
             <ControlReader v-else :title="song ? (song.name ?? '') : null" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" class="reader" />
         </template>
         <template v-else>
-            <ControlSheet v-if="searchOpen" :title="t.control.chooseSong" @close="closeSearch">
-                <input ref="searchInput" v-model="query" type="search" class="search" :placeholder="t.control.search" :aria-label="t.control.search" data-testid="rehearsal-search">
+            <ControlSheet v-if="searchOpen" top :title="t.control.chooseSong" @close="closeSearch">
+                <template #fixed>
+                    <input ref="searchInput" v-model="query" type="search" class="search" :placeholder="t.control.search" :aria-label="t.control.search" data-testid="rehearsal-search">
+                </template>
                 <p v-if="searching" class="note">{{ t.control.searching }}</p>
                 <p v-else-if="searched && !results.length" class="note" data-testid="rehearsal-none">
                     {{ t.control.noSong }}
                 </p>
-                <ul v-if="results.length" class="results" data-testid="rehearsal-results">
+                <!-- Rolling the finds puts the keyboard away, so the list gets the whole window. -->
+                <ul v-if="results.length" class="results" data-testid="rehearsal-results" @touchmove.passive="searchInput?.blur()">
                     <li v-for="found in results" :key="found.id!">
                         <button type="button" @click="pickSong(found)">
                             {{ found.name }}
@@ -304,7 +307,7 @@ onBeforeUnmount(() => {
                 <div class="song song-box" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
                     <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" :disabled="false" :hide-parts="!sheet" @choose="choose">
                         <template #action>
-                            <button type="button" class="pick" :aria-label="t.control.chooseSong" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="22" /></button>
+                            <button type="button" class="pick" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="20" />{{ t.control.changeSong }}</button>
                         </template>
                         <template v-if="arrangements.length > 1" #sub>
                             <div class="arrangements" role="group" :aria-label="t.control.arrangement">
@@ -340,7 +343,7 @@ onBeforeUnmount(() => {
             </div>
             <section v-else class="control-card none">
                 <p class="note">{{ t.control.rehearsalNone }}</p>
-                <button type="button" class="pick words" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="20" />{{ t.control.chooseSong }}</button>
+                <button type="button" class="pick" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="20" />{{ t.control.chooseSong }}</button>
             </section>
         </template>
     </div>
@@ -453,6 +456,7 @@ p {
     cursor: pointer;
 }
 .search {
+    flex: none;
     box-sizing: border-box;
     width: 100%;
     min-height: 52px;
@@ -478,25 +482,21 @@ button {
     text-align: left;
     cursor: pointer;
 }
-/* The magnifier alone, 44 × 44, flat (Plan.md 137 B), in the head of the song card; the words only where no song is chosen yet. */
+/* Flat (Plan.md 137 B), 44 px high, in the head of the song card. In words: the magnifier alone did not say that it leads to the next song (user, 2026-12-30). */
 .pick {
     flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    width: 44px;
     min-height: 44px;
-    padding: 0;
+    padding: 0 12px;
     border: 0;
     border-radius: 12px;
     background: var(--c-band);
-    text-align: center;
-}
-.pick.words {
-    width: auto;
-    padding: 0 12px;
     font-size: 0.95rem;
+    text-align: center;
+    white-space: nowrap;
 }
 .arrangements {
     display: flex;

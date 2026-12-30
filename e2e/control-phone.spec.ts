@@ -109,9 +109,10 @@ for (const [name, viewport] of [
                 expect(monitor.x).toBeGreaterThanOrEqual(0);
                 expect(monitor.x + monitor.width).toBeLessThanOrEqual(view.width);
                 expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(head.x + head.width);
-                // One line of the song head: the key stands behind the title, the magnifier is 44 × 44.
-                const lupe = await box(page, '[data-testid="rehearsal-other"]');
-                expect([Math.round(lupe.width), Math.round(lupe.height)]).toEqual([44, 44]);
+                // One line of the song head: the key stands behind the title, "Lied wechseln" is 44 px high and inside the window.
+                const other = await box(page, '[data-testid="rehearsal-other"]');
+                expect(Math.round(other.height)).toBe(44);
+                expect(other.x + other.width).toBeLessThanOrEqual(view.width);
                 const last = buttons[buttons.length - 1]!;
                 test.info().annotations.push({
                     type: 'measured',
@@ -142,6 +143,34 @@ test.describe('a button that is greyed out', () => {
         expect(forward.background).not.toBe('rgb(241, 242, 244)');
         // The hint at the last part: "Letzter Teil" stands in the card, not beside it.
         await expect(page.locator('[data-testid="rehearsal-song"] [data-testid="rehearsal-end-note"]')).toBeVisible();
+    });
+});
+
+// The search hangs from the top (user, 2026-12-30): on the iPhone the sheet from below lay behind the keyboard. No browser here has a
+// keyboard, so what counts is where the field stands – in the upper third, which no keyboard reaches.
+test.describe('the search of a song', () => {
+    test.use({ viewport: { width: 375, height: 667 } });
+
+    test('stands at the top with its field and "Abbrechen", and a long list rolls inside the window', async ({ page }) => {
+        await answerSong(page, 4);
+        await page.route('**/api/songs?**', (route) => route.fulfill({ json: { data: Array.from({ length: 30 }, (_, i) => ({ id: 100 + i, name: `Lied ${i + 1}`, arrangements: [] })), meta: { pagination: { total: 30, limit: 30, current: 1, lastPage: 1 } } } }));
+        await seedRehearsal(page, 0);
+        await page.goto('steuerung');
+        await page.getByTestId('rehearsal-other').click();
+        await expect(page.getByTestId('rehearsal-search')).toBeFocused();
+        for (const id of ['rehearsal-search', 'control-sheet-cancel']) {
+            const b = await box(page, `[data-testid="${id}"]`);
+            expect(b.y).toBeGreaterThanOrEqual(0);
+            expect(b.y + b.height).toBeLessThanOrEqual(667 / 3);
+        }
+        await page.getByTestId('rehearsal-search').fill('Lied');
+        await expect(page.locator('[data-testid="rehearsal-results"] li')).toHaveCount(30);
+        const sheet = await box(page, '[data-testid="control-sheet"]');
+        expect(sheet.y + sheet.height).toBeLessThanOrEqual(667);
+        await page.locator('[data-testid="rehearsal-results"] li').last().scrollIntoViewIfNeeded();
+        expect((await box(page, '[data-testid="rehearsal-search"]')).y).toBeGreaterThanOrEqual(0);
+        await page.getByTestId('control-sheet-cancel').click();
+        await expect(page.getByTestId('control-sheet')).toHaveCount(0);
     });
 });
 

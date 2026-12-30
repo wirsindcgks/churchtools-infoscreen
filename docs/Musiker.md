@@ -51,7 +51,7 @@ Das Lied kommt aus dem Ablaufplan – du musst nichts auswählen.
 
 ```mermaid
 flowchart LR
-    A["Probe starten"] --> B["Lied wählen<br>(Lupe)"]
+    A["Probe starten"] --> B["Lied wählen"]
     B --> C["Teile tippen"]
     C --> B
     C --> D["Beenden"]
@@ -60,15 +60,16 @@ flowchart LR
 1. Im Band oben **„Probe starten"** tippen, die Dauer wählen (1 bis 3 Stunden) und bestätigen. Während eines
    Gottesdienstes gibt es den Knopf nicht – so kann niemand den Bildschirm aus Versehen umschalten.
    Der Bildschirm braucht **einen kurzen Moment** – solange dreht sich ein Kreis mit „Wechselt zur Probe …".
-2. Mit der **Lupe** ein Lied suchen und antippen. Hat es mehrere Arrangements, wählst du darunter das richtige – sie
+2. **„Lied wählen"** tippen, das Lied suchen und antippen. Hat es mehrere Arrangements, wählst du darunter das richtige – sie
    stehen dort kurz mit ihrer Tonart, etwa „Standard · G" oder „Neu · A".
-3. Teile antippen oder mit **Vor** und **Zurück** schalten – wie im Gottesdienst. Für das nächste Lied wieder die Lupe.
+3. Teile antippen oder mit **Vor** und **Zurück** schalten – wie im Gottesdienst. Für das nächste Lied tippst du
+   neben dem Titel auf **„Lied wechseln"**.
 4. Länger proben: im Band **„Ändern"** tippen, dann **„+1 Std"** oder **„+2 Std"**. Fertig: **„Beenden"** – der Bildschirm zeigt danach wieder sein
    normales Programm.
 
 Beginnt laut Plan ein Gottesdienst, endet die Probe von selbst. **„Lied beenden"** nimmt das Lied vom Bildschirm, dann
 steht dort wieder der QR-Code. Der Knopf steht am letzten Teil eines Liedes unter den Kacheln, mitten im Lied findest du
-ihn unten in der Suche (Lupe).
+ihn unter **„Lied wechseln"**.
 
 ## Auf Tablet und Computer: mit Liedtext
 

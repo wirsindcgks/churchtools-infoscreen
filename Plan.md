@@ -42,6 +42,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 26. **Wünsche aus dem Forum: Schrift, Größen, Kürzel** (Archiv Punkt 151) – Wünsche von bensteUEM, veröffentlicht mit `v0.83.0`, am Fernseher angesehen (Nutzer, 2026-12-28). Offen: Antworten in #529 (fehlt am Gemeindekopf noch etwas?) und #530 (aus welchem Programm kommen die pt-Werte?). Zurückgestellt: mehrere Designs, eigenes CSS.
 27. **Liedblatt: automatische oder feste Schriftgröße** (Archiv Punkt 153) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen; dann entscheiden, ob „Zeilen je Teil“ mit 4 oder 2 dazukommt *(Nutzer)*: Der Bühnenmonitor (85 Zoll, 20 m) bräuchte etwa 140 px, vier Zeilen mit Akkorden lassen rund 80 zu.
 28. **„Ablauf“ ohne laufendes Event: das nächste Event nennen** (Archiv Punkt 154) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen, auch mit einem Event an einem internen Termin (der Name darf nicht dastehen; auf der Testinstanz gibt es keins).
+29. **Handyseite: Liedsuche oben, „Lied wechseln“** (Archiv Punkt 155) – gebaut am 2026-12-30, unveröffentlicht. Offen: nach dem Release am iPhone mit echter Tastatur prüfen.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -714,6 +715,7 @@ Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der
 | 152 | Eigene Größe für den Ort in der Besucherübersicht und bei „Nächster Termin“ (Schema 1.76) |
 | 153 | Liedblatt: automatische oder feste Schriftgröße |
 | 154 | „Ablauf“ ohne laufendes Event: das nächste Event nennen |
+| 155 | Handyseite: Liedsuche oben, „Lied wechseln“ |
 
 ## Quellen
 
