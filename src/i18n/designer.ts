@@ -1762,6 +1762,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         rehearsalNone: 'Noch kein Lied gewählt.',
         rehearsalLoading: 'Lied wird geladen …',
         chooseSong: 'Lied wählen',
+        changeSong: 'Lied wechseln',
         endSong: 'Lied beenden',
         screenNoPlaylist: 'Für Proben ist noch keine Probenpräsentation freigegeben. Ein Administrator gibt sie in der Einrichtung unter „Musiker“ frei.',
         screenChoose: 'Bildschirm wählen',

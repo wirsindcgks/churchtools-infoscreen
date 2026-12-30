@@ -326,16 +326,15 @@ describe('ControlView (Plan.md 135 C)', () => {
             expect(wrapper.get('[data-testid="monitor-transfer"]').text()).toBe('Zurück zum Zeitplan …');
         });
 
-        it('shows the song with its parts and the magnifier, no "Schwarz" in the bar although the presentation is at the click', async () => {
+        it('shows the song with its parts and "Lied wechseln", no "Schwarz" in the bar although the presentation is at the click', async () => {
             const song = { kind: 'rehearsal', songId: 9, arrangementId: 4, section: 0, at: NOW.toISOString() };
             const { wrapper } = setup({ catalog: catalog(), positions: { s1: running(slides) }, rehearsal: song });
             await flushPromises();
             const card = wrapper.get('[data-testid="rehearsal-song"]');
             expect(card.get('[data-testid="song-title"]').text()).toBe('Lied');
-            // Name and key in one row, the magnifier alone beside them.
+            // Name and key in one row, the way to another song beside them, in words (user, 2026-12-30).
             expect(card.get('[data-testid="song-title"]').element.parentElement!.querySelector('[data-testid="rehearsal-other"]')).not.toBeNull();
-            expect(card.get('[data-testid="rehearsal-other"]').text()).toBe('');
-            expect(card.get('[data-testid="rehearsal-other"]').attributes('aria-label')).toBe('Lied wählen');
+            expect(card.get('[data-testid="rehearsal-other"]').text()).toBe('Lied wechseln');
             // The parts are in the card, not squeezed out of it.
             expect(card.findAll('.part').map((b) => b.text())).toEqual(['Strophe', 'Refrain']);
             // One arrangement: no chips.
@@ -358,6 +357,10 @@ describe('ControlView (Plan.md 135 C)', () => {
             expect(wrapper.get('[role="dialog"] h2').text()).toBe('Lied wählen');
             await wrapper.get('[data-testid="rehearsal-search"]').setValue('Lie');
             await vi.advanceTimersByTimeAsync(400);
+            // Rolling the finds takes the focus from the field: the keyboard goes away (user, 2026-12-30).
+            const blur = vi.spyOn(wrapper.get('[data-testid="rehearsal-search"]').element as HTMLInputElement, 'blur');
+            await wrapper.get('[data-testid="rehearsal-results"]').trigger('touchmove');
+            expect(blur).toHaveBeenCalled();
             await wrapper.get('[data-testid="rehearsal-results"] button').trigger('click');
             await flushPromises();
             expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
