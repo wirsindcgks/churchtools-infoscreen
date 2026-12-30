@@ -1104,6 +1104,26 @@ Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
 - **Die Vorstellungsseiten** (`www.cdnfonts.com/….font`, `fonts.google.com/specimen/…`) sperrt der Browser (kein CORS).
 - **Google teilt jeden Schnitt nach Zeichenbereichen auf** (`latin`, `latin-ext` …). Eine Datei je Schnitt, wie wir sie speichern, enthält nur einen Bereich: Mit `latin` sind Umlaute dabei, Zeichen wie „ł“ oder „č“ fehlen.
 
+**G89 – Beantwortet: Ausgeblendete Punkte zählen in der Live-Agenda mit; der Baustein „Ablauf“ zeigt dasselbe wie ChurchTools und darf sie nicht herausfiltern.** *(2026-12-30, Testinstanz 3.140.2; schreibend mit OK des Nutzers, nur am Ablaufplan eines eigenen Testtermins: einen Punkt ausgeblendet, Ablaufplan abgeschlossen, `pos_id` von 1 bis 7 gesetzt; danach Punkt wieder eingeblendet, Ablaufplan geöffnet, Position auf 0; Anlass: Austausch mit ChurchTools Agenda Sync)* **Academy vorab** ([Ablaufplan für mehrere Gottesdienste](https://churchtools.academy/de/help/churchtools-module/events-planen/wie-verwende-ich-denselben-ablaufplan-fuer-mehrere-gottesdienste/)): Ein Klick auf die Uhrzeit blendet einen Punkt für einen Gottesdienst aus, gedacht für Ablaufpläne, die sich mehrere Gottesdienste teilen. Was die Live-Agenda daraus macht, steht weder dort noch auf der Seite zur Live-Agenda.
+
+- **Erkennbar** ist ein ausgeblendeter Punkt an `startTimes[eventId] === null`. `/events/{id}/agenda` liefert ihn weiter mit; die Startzeiten der Punkte danach rechnet ChurchTools ohne seine Dauer.
+- **Die Live-Ansicht führt ihn trotzdem.** Sechs Punkte, der vierte („Predigt“) ausgeblendet:
+
+  | `pos_id` | Jetzt | Dann |
+  |---|---|---|
+  | 1 | Begrüßung | Halleluja |
+  | 2 | Halleluja | Praise |
+  | 3 | Praise | **Predigt** |
+  | 4 | **Predigt** | Halleluja |
+  | 5 | Halleluja | Segen |
+  | 6 | Segen | – Ende – |
+  | 7 | – Ende – | |
+
+- **Unser Code zeigt dasselbe:** `liveItems` und `agendaDisplay` (`src/agenda/live.ts`), mit denselben Daten gerechnet, nennen an allen sieben Positionen denselben aktuellen und nächsten Punkt (am Ende keinen). Nicht am Fernseher geprüft.
+- **Warum** *(im Skript gelesen, `cs_liveview.js`)*: Die Live-Ansicht trägt bei jedem Punkt den eigenen Termin als zugehörig ein und wertet `startTimes` nicht aus. Auch die Verspätung rechnet sie mit der Dauer ausgeblendeter Punkte, ebenso `plannedStartMs` bei uns (beides nicht gemessen).
+
+**Folgen:** Am Baustein ändert sich nichts. `pos_id` ist die laufende Nummer in der Liste mit ausgeblendeten Punkten (G81); ohne sie stünde ab dem ausgeblendeten Punkt der falsche auf dem Fernseher. Wer mit der Live-Agenda arbeitet, löscht einen nicht gebrauchten Punkt besser, statt ihn auszublenden. Bei einem gemeinsamen Ablaufplan geht das nicht, weil der Punkt dann in allen Gottesdiensten fehlt; dort muss man über ihn hinwegschalten.
+
 ## Der Betriebsbenutzer – wie er eingerichtet wird und wie nicht
 
 
