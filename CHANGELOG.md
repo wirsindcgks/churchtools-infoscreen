@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.86.0] – 2026-12-30
+
+### Neu
+
+- **Die Kachel meldet fehlende Rechte für Events** (Plan.md 156). Darf ein Fernseher die Events oder Ablaufpläne für
+  „Ablauf“ und „Liedblatt“ nicht lesen, steht das auf seiner Kachel, mit dem Weg zur Lösung im Hinweis. Fehlt nichts, steht
+  dort auch nichts. Der Fernseher braucht dafür diese Version.
+
+### Behoben
+
+- **„Ablauf“ bleibt nicht mehr leer, wenn ein einzelner Ablaufplan nicht lädt** (Plan.md 156). Dann steht dort das nächste
+  Event.
+
 ## [0.85.1] – 2026-12-30
 
 ### Geändert
@@ -2632,6 +2645,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.86.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.0
 [0.85.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.1
 [0.85.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.0
 [0.84.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.84.0
