@@ -4,6 +4,18 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.85.1] – 2026-12-30
+
+### Geändert
+
+- **„Lied wechseln“ in der Probe** (Plan.md 155). Neben dem Liedtitel auf der Handyseite steht jetzt „Lied wechseln“ statt
+  nur einer Lupe. Ein Tipp öffnet die Suche.
+
+### Behoben
+
+- **Liedsuche am Handy** (Plan.md 155). Auf dem iPhone lag das Suchfeld hinter der Tastatur. Die Suche steht jetzt oben am
+  Bildschirm, und das Suchfeld bleibt beim Blättern durch die Treffer stehen.
+
 ## [0.85.0] – 2026-12-30
 
 ### Neu
@@ -2620,6 +2632,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.85.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.1
 [0.85.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.0
 [0.84.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.84.0
 [0.83.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.83.0
