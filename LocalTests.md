@@ -15,8 +15,8 @@ Browser ──► Vite-Dev-Server (localhost:5173) ──► Testinstanz <instan
 
 - **Der Dev-Server spielt ChurchTools:** gleicher Pfad wie auf der Instanz (`/ccm/infoscreen-designer/`), alle Anfragen
   gehen an die Testinstanz.
-- **Angemeldet wird im Proxy:** Der Login-Token steht nur in `.env` und Node-Prozess; der Browser sieht weder Token noch
-  Cookie, deshalb klappt es auch in Safari.
+- **Angemeldet wird im Proxy:** Der Login-Token steht nur in `.env` und Node-Prozess; der Browser sieht das Token
+  nie. Das Sitzungs-Cookie passt der Proxy für localhost an, deshalb klappt es auch in Safari.
 - **Demo-Modus ist die Vorgabe.** Die Screens liegen im **Speicher des Browsers**, obwohl die Extension auf der Testinstanz
   installiert ist; sonst schrieben Dev-Server und e2e-Tests unbemerkt in echte Daten. Mit echten Daten arbeitet man mit
   `VITE_USE_MODULE=true` in der `.env` (schreibende Zugriffe vorher besprechen, `AGENTS.md`). Beim ersten Öffnen entsteht

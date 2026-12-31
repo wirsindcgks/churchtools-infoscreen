@@ -106,19 +106,25 @@ export function useMediaLibrary(
     async function remove(item: MediaItem): Promise<void> {
         if (!library) return;
         problem.value = null;
+        const notDeleted = (e: unknown) => (problem.value = t.media.library.notDeleted([t.media.library.failed(item.name, message(e))]));
         try {
             if (!(await confirm({ message: t.media.library.deleteConfirm(item.name), confirmLabel: t.common.delete, danger: true }))) return;
             await library.remove(item);
         } catch (e) {
             if (!(e instanceof MediaInUseError)) {
-                problem.value = message(e);
+                notDeleted(e);
+                await reload().catch(() => undefined); // the file may be gone although its entry is not
                 return;
             }
             const where = usageLines(e.usage).map((line) => `• ${line}`).join('\n');
             if (!(await confirm({ message: t.media.library.stillShown(t.media.kindName[item.kind], where), confirmLabel: t.common.delete, danger: true }))) return;
-            await library.remove(item, true);
+            try {
+                await library.remove(item, true);
+            } catch (failed) {
+                notDeleted(failed);
+            }
         }
-        await reload();
+        await reload().catch((e: unknown) => (problem.value ??= message(e)));
     }
 
     /**
