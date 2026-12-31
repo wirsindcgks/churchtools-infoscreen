@@ -32,8 +32,8 @@ const entries = shallowRef<ChangeDoc[] | null>(null);
 const unavailable = ref(false);
 const error = ref<string | null>(null);
 const timeZone = ref(Intl.DateTimeFormat().resolvedOptions().timeZone);
-const person = ref('');
-const area = ref('');
+const person = ref<string | number>('');
+const area = ref<string | number>('');
 const admin = computed(() => administrator.value === true);
 
 /** The presentation the page is narrowed to, from the editor's menu. */

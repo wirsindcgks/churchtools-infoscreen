@@ -19,7 +19,8 @@ const props = withDefaults(defineProps<{ screen: ScreenDoc; repository: ScreenRe
 const emit = defineEmits<{ close: []; saved: [] }>();
 
 const name = ref(props.screen.name);
-const overscan = ref(props.screen.overscanPercent);
+/** An emptied number field gives '' (`save` takes it as 0). */
+const overscan = ref<number | ''>(props.screen.overscanPercent);
 const interactive = ref(props.screen.interactive ?? false);
 const presenterKeys = ref(props.screen.presenterKeys ?? false);
 const waitSeconds = ref<number | string>(props.screen.interactionWaitSeconds ?? INTERACTION_WAIT_SECONDS);

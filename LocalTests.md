@@ -115,6 +115,20 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 Das CI auf GitHub führt die ersten vier und die festen Abläufe bei jedem Pull Request aus, den Klicktest jede Nacht; die e2e-Tests
 laufen nur lokal.
 
+### Welche Prüfung wohin gehört
+
+Jede Aussage wird an **einer** Stelle geprüft, an der schnellsten, die sie zeigen kann:
+
+- **Unit-Test:** Regeln, Texte, Berechnungen und was eine einzelne Komponente zeigt oder meldet.
+- **e2e-Test:** nur, was erst im Browser sichtbar wird: Maße und Lage, Ziehen und Tippen, Fokus, Neuladen, mehrere Seiten
+  zusammen. Den Wortlaut eines Dialogs prüft er nicht noch einmal.
+- **Fester Ablauf:** was einen Bildschirm oder eine Präsentation unbrauchbar machen würde.
+- **Klicktest:** Fehler, die man ohne Wissen über die Seite erkennt. Dafür braucht es keinen eigenen Test.
+
+Vor einem neuen e2e-Test per `grep` nach der testid suchen und lieber einen vorhandenen ergänzen, der den Weg schon geht. Wer einen
+Test streicht, nennt die Stelle, die seine Aussage weiter prüft. Wann welcher
+Browser läuft, steht in `AGENTS.md` unter „Sparsam arbeiten“.
+
 ### Feste Abläufe
 
 `npm run flows` geht in der erfundenen Gemeinde des Klicktests fünf Wege: Präsentation anlegen und veröffentlichen, Entwurf
