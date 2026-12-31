@@ -1124,6 +1124,17 @@ Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
 
 **Folgen:** Am Baustein ändert sich nichts. `pos_id` ist die laufende Nummer in der Liste mit ausgeblendeten Punkten (G81); ohne sie stünde ab dem ausgeblendeten Punkt der falsche auf dem Fernseher. Wer mit der Live-Agenda arbeitet, löscht einen nicht gebrauchten Punkt besser, statt ihn auszublenden. Bei einem gemeinsamen Ablaufplan geht das nicht, weil der Punkt dann in allen Gottesdiensten fehlt; dort muss man über ihn hinwegschalten.
 
+**G90 – Beantwortet: Eine Datei löschen braucht mit Sitzungs-Cookie ein CSRF-Token.** *(2026-12-31, Testinstanz, an eigenen
+Testbildern gemessen und wieder gelöscht.)*
+
+- `DELETE /api/files/{id}` mit Cookie, ohne Token: `401`, „CSRF-Token is invalid“, die Datei bleibt. Nur mit
+  `Authorization: Login`, ohne Cookie: `204`. Mit Cookie **und** Token kam die Anfrage durch die Prüfung (`404`, die Datei war
+  da schon gelöscht).
+- **`deleteApi` des JavaScript-Clients schickt kein Token** (1.7.4), solange `setLoadCSRFForAPI()` nicht aufgerufen ist; das Modul
+  ruft es nirgends auf. Hochladen klappt, dort holt der Client das Token selbst.
+- **Nicht gemessen:** eine echte Installation. Dort ist immer ein Cookie dabei, also ist dasselbe zu erwarten. Ebenso offen: ob
+  `/groups/{id}`, `/permissions/…` und der Datenspeicher es beim Löschen und Ändern verlangen.
+
 ## Der Betriebsbenutzer – wie er eingerichtet wird und wie nicht
 
 

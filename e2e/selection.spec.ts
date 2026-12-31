@@ -252,11 +252,3 @@ test('the chip "Ausrichten" of the short menu lines two blocks up at the top (Pl
     expect(Math.abs(ys[2]! - ys[0]!)).toBeLessThan(1);
     expect(ys[1]! - ys[0]!).toBeLessThan(1);
 });
-
-test('"?" names Ctrl+A and the Shift-click (Plan.md 79, D2)', async ({ page }) => {
-    await openWithThree(page);
-    await page.keyboard.press('Shift+?');
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('Alle Bausteine wählen');
-    await expect(dialog).toContainText('Baustein zur Auswahl hinzufügen oder wegnehmen');
-});

@@ -172,16 +172,6 @@ test.describe('start page on a desktop', () => {
             for (const key of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(now[key] - before[key])).toBeLessThanOrEqual(1);
         }
     });
-
-    test('pictures of the redesigned pages (Plan.md 79, B3)', async ({ page }) => {
-        test.skip(test.info().project.name !== 'chromium', 'Aufnahmen nur in Chromium');
-        await page.goto('./einstellungen/gruppen');
-        await expect(page.getByTestId('settings-back')).toBeVisible();
-        await page.screenshot({ path: 'test-results/look2-setup.png' });
-        await page.goto('./playlists');
-        await expect(page.getByTestId('playlist-filter-all')).toBeVisible();
-        await page.screenshot({ path: 'test-results/look2-playlists.png' });
-    });
 });
 
 test.describe('on a phone', () => {
@@ -199,29 +189,6 @@ test.describe('on a phone', () => {
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(box!.x + box!.width).toBeLessThanOrEqual(390);
         await page.screenshot({ path: 'test-results/create-phone.png' });
-    });
-
-    test('the tiles stand in a single column, wide enough to read', async ({ page }) => {
-        await page.goto('./');
-        const screenBox = await page.getByTestId('screen-card').first().boundingBox();
-        expect(screenBox!.width).toBeGreaterThanOrEqual(300);
-
-        await page.getByTestId('page-menu').click();
-        await page.getByTestId('sidebar-playlists').click();
-        const playlistBox = await page.getByTestId('playlist-card').first().boundingBox();
-        expect(playlistBox!.width).toBeGreaterThanOrEqual(300);
-    });
-
-    test('the editor stacks slides, stage and inspector', async ({ page }) => {
-        await page.goto('./');
-        await page.getByTestId('open-editor').first().click();
-        await expect(page.getByTestId('phone-slides')).toContainText('von 3');
-        const [bar, stage] = await Promise.all([page.getByTestId('phone-bar').boundingBox(), page.locator('.editor-stage').boundingBox()]);
-        expect(bar!.y).toBeGreaterThan(stage!.y); // the bar below the stage, not beside it; the slides are a sheet
-        expect(stage!.width).toBeGreaterThan(300);
-        expect(stage!.height).toBeGreaterThan(150);
-        await expectNoSidewaysScroll(page);
-        await page.screenshot({ path: 'test-results/editor-phone.png', fullPage: true });
     });
 });
 

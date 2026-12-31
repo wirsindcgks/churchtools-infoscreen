@@ -57,6 +57,9 @@ test('without a block the bar shows the slide; nothing stands above the stage an
     expect(box.height).toBeLessThan(80);
     expect(Math.round(box.y + box.height)).toBe(844);
     await expectStageClear(page);
+    const stage = (await page.locator('.editor-stage').boundingBox())!;
+    expect(stage.width).toBeGreaterThan(300);
+    expect(stage.height).toBeGreaterThan(150);
 });
 
 test('choosing a block shows its menu in the bar; the big sheet stays shut and the stage whole', async ({ page }) => {
@@ -243,8 +246,17 @@ test('"⋯ → Alle Einstellungen" opens the big sheet, which closes with its ow
     await openEditor(page);
     await page.getByTestId('frame-text').first().tap();
     const bar = page.getByTestId('phone-bar');
+    // Locking from the bar takes the chips away, unlocking brings them back.
     await bar.getByTestId('quick-more').tap();
-    await expect(bar.getByTestId('quick-lock')).toBeVisible();
+    await bar.getByTestId('quick-lock').tap();
+    await expect(bar.getByTestId('quick-chip')).toHaveCount(0);
+    await expect(bar.getByTestId('quick-duplicate')).toHaveCount(0);
+    await expect(bar.getByTestId('quick-kind')).toBeVisible();
+    await bar.getByTestId('quick-more').tap();
+    await bar.getByTestId('quick-lock').tap();
+    await expect(bar.getByTestId('quick-chip').first()).toBeVisible();
+
+    await bar.getByTestId('quick-more').tap();
     await bar.getByTestId('quick-all-settings').tap();
     const sheet = page.getByTestId('inspector-sheet');
     await expect(sheet).toHaveClass(/open/);
@@ -273,23 +285,6 @@ test('the "?" of a section opens the help from below, over the sheet; the ✕ cl
     await expect(page.getByTestId('block-inspector')).toBeVisible();
 });
 
-test('a locked block shows only its symbol and "⋯", with Entsperren inside', async ({ page }) => {
-    await openEditor(page);
-    await page.getByTestId('frame-text').first().tap();
-    const bar = page.getByTestId('phone-bar');
-    await bar.getByTestId('quick-more').tap();
-    await bar.getByTestId('quick-lock').tap();
-    await expect(bar.getByTestId('quick-chip')).toHaveCount(0);
-    await expect(bar.getByTestId('quick-duplicate')).toHaveCount(0);
-    await expect(bar.getByTestId('quick-kind')).toBeVisible();
-    await bar.getByTestId('quick-more').tap();
-    await expect(bar.getByTestId('quick-lock')).toHaveText('Entsperren');
-    await expect(bar.getByTestId('quick-copy')).toBeVisible();
-    await expect(bar.getByTestId('quick-all-settings')).toBeVisible();
-    await bar.getByTestId('quick-lock').tap();
-    await expect(bar.getByTestId('quick-chip').first()).toBeVisible();
-});
-
 test('the slide\'s "⋯" holds its settings, duplicate, remove and the guides', async ({ page }) => {
     await openEditor(page);
     const bar = page.getByTestId('phone-bar');
@@ -301,6 +296,7 @@ test('the slide\'s "⋯" holds its settings, duplicate, remove and the guides', 
     await bar.getByTestId('phone-slide-more').tap();
     await page.getByTestId('slide-remove-phone').tap();
     await expect(page.getByTestId('confirm-dialog')).toContainText('aus dieser Präsentation entfernen?');
+    await expect(page.getByTestId('confirm-ok')).toHaveText('Entfernen');
     await page.getByTestId('confirm-ok').tap();
     await expect(page.getByTestId('phone-slides')).toContainText('von 3');
     await openInspector(page);

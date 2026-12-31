@@ -240,49 +240,6 @@ const TRANSITIONS = [
     ['none', 'Ohne'],
 ] as const;
 
-for (const [transition] of TRANSITIONS) {
-    test(`the preview changes the picture with the transition "${transition}"`, async ({ page, baseURL }) => {
-        test.setTimeout(60_000);
-        await fakeLibrary(page, baseURL, 3);
-        await newSlideWithSlideshow(page);
-        await page.getByTestId('block-inspector').getByTestId('pick-slideshow').click();
-        const library = page.getByTestId('media-library');
-        for (const name of ['bild-01', 'bild-02']) await library.getByTestId('media-item').filter({ hasText: name }).locator('button.pick').click();
-        await library.getByTestId('media-add').click();
-        await openSection(page, 'slideshow-images');
-        await expect(page.getByTestId('slideshow-row')).toHaveCount(2);
-        await openSection(page, 'appearance');
-        await page.getByTestId('slideshow-seconds').fill('3');
-        await page.getByTestId('slideshow-seconds').blur();
-        await openSection(page, 'appearance');
-        const tiles = page.getByTestId('slideshow-transition');
-        expect(await tiles.locator('.tile-word').allTextContents()).toEqual(TRANSITIONS.map(([, label]) => label));
-        await choose(page, 'slideshow-transition', transition);
-        if (transition === 'fade') await page.screenshot({ path: 'test-results/galerie-transitions.png' });
-
-        await page.getByTestId('open-preview').click();
-        const preview = page.getByTestId('playlist-preview');
-        const layer = preview.getByTestId('slideshow').locator('[data-active]');
-        await expect(layer).toBeVisible({ timeout: 15_000 });
-        // What moves: opacity for the fade, transform for the push, clip-path for the wipe.
-        const moves = await layer.evaluate((el) => ({
-            transition: getComputedStyle(el).transitionProperty,
-            animation: getComputedStyle(el.querySelector('img')!).animationName,
-        }));
-        if (transition === 'fade') expect(moves.transition).toContain('opacity');
-        if (transition === 'slide') expect(moves.transition).toContain('transform');
-        if (transition === 'wipe') expect(moves.transition).toContain('clip-path');
-        // No motion chosen: the picture stands still.
-        expect(moves.animation).toBe('none');
-
-        const before = await layer.locator('img').getAttribute('src');
-        await expect(async () => {
-            expect(await layer.locator('img').getAttribute('src')).not.toBe(before);
-        }).toPass({ timeout: 8_000, intervals: [50] });
-        if (transition === 'slide' || transition === 'wipe') await page.screenshot({ path: `test-results/galerie-${transition}.png` });
-    });
-}
-
 /** A slideshow of two pictures on its own slide, 3 seconds each, the preview not yet open. */
 async function twoPictures(page: Page, baseURL: string | undefined): Promise<void> {
     await fakeLibrary(page, baseURL, 3);
@@ -298,6 +255,40 @@ async function twoPictures(page: Page, baseURL: string | undefined): Promise<voi
     await page.getByTestId('slideshow-seconds').blur();
     await openSection(page, 'appearance');
 }
+
+test('the preview changes the picture with each of the transitions', async ({ page, baseURL }) => {
+    test.setTimeout(90_000);
+    await twoPictures(page, baseURL);
+    const tiles = page.getByTestId('slideshow-transition');
+    expect(await tiles.locator('.tile-word').allTextContents()).toEqual(TRANSITIONS.map(([, label]) => label));
+    const preview = page.getByTestId('playlist-preview');
+    const layer = preview.getByTestId('slideshow').locator('[data-active]');
+    for (const [transition] of TRANSITIONS) {
+        await test.step(transition, async () => {
+            await openSection(page, 'appearance');
+            await choose(page, 'slideshow-transition', transition);
+            await page.getByTestId('open-preview').click();
+            await expect(layer).toBeVisible({ timeout: 15_000 });
+            // What moves: opacity for the fade, transform for the push, clip-path for the wipe.
+            const moves = await layer.evaluate((el) => ({
+                transition: getComputedStyle(el).transitionProperty,
+                animation: getComputedStyle(el.querySelector('img')!).animationName,
+            }));
+            if (transition === 'fade') expect(moves.transition).toContain('opacity');
+            if (transition === 'slide') expect(moves.transition).toContain('transform');
+            if (transition === 'wipe') expect(moves.transition).toContain('clip-path');
+            // No motion chosen: the picture stands still.
+            expect(moves.animation).toBe('none');
+
+            const before = await layer.locator('img').getAttribute('src');
+            await expect(async () => {
+                expect(await layer.locator('img').getAttribute('src')).not.toBe(before);
+            }).toPass({ timeout: 8_000, intervals: [50] });
+            await preview.getByTestId('preview-close').click();
+            await expect(preview).toHaveCount(0);
+        });
+    }
+});
 
 test('the motion "Abwechselnd" zooms the first picture in and the next one out in the preview (schema 1.19)', async ({ page, baseURL }) => {
     test.setTimeout(60_000);

@@ -5,7 +5,7 @@ test.use({ viewport: { width: 1280, height: 720 } });
 
 test('designer lists the demo screen and opens it in the player', async ({ page }) => {
     await page.goto('./');
-    await expect(page.getByTestId('screens-heading')).toBeVisible();
+    await expect(page.getByTestId('screens-heading')).toHaveText('Bildschirme');
     await expect(page.getByTestId('demo-notice')).toBeVisible();
     await page.screenshot({ path: 'test-results/designer.png' });
 
