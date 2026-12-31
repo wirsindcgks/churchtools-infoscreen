@@ -4,7 +4,8 @@
  * the next (schema 1.47, Plan.md 105). The same pill track and bar as the page bar of AppointmentListView.vue, lifted off
  * the edge, with the page number beside it like there; at the edge without. With `segments` (Plan.md 109) one segment
  * per page instead, without the number. Where nothing turns (`held`, the designer's stage) the bar stands at 40 %.
- * The parent restarts it with a `:key` whenever the page changes. The size is the same for every block (progress-size.ts), in stage pixels.
+ * The parent restarts it with a `:key` whenever the page changes – as text (`page-0`): a bare number meets the keys Vue gives to
+ * the `v-if` branches beside it (click test, 2026-12-31). The size is the same for every block (progress-size.ts), in stage pixels.
  */
 import PageSegments from './PageSegments.vue';
 import { PROGRESS_FONT_PX, PROGRESS_INSET_PX, PROGRESS_TRACK_PX } from '../progress-size';
