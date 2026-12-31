@@ -1536,3 +1536,15 @@ In ungefährer Reihenfolge des Nutzens:
     - **Leere Liste ist kein Beweis:** Sieht der Fernseher in einem Kalender keine Events, fragt der Designer dieselbe Liste mit dem eigenen Konto ab. Nur wenn die angemeldete Person dort welche sieht, meldet die Kachel fehlende Rechte.
     - **Nebenbei behoben:** Ließ sich ein einziger Ablaufplan von heute nicht laden, blieb „Ablauf“ ganz leer. Mit der Eventliste nennt er jetzt trotzdem das nächste Event.
     - **Ursache auf der Produktivinstanz gefunden** *(Nutzer, 2026-12-30)*: Die Daten kamen an, die Schrift war schwarz auf schwarzer Folie – Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“. Rechte fehlten keine.
+
+157. **Mediathek: Meldung, wenn Löschen scheitert** *(gefunden am 2026-12-31 mit `e2e/media.spec.ts`)*. **Veröffentlicht mit `v0.86.2`** (gebaut am 2026-12-31).
+    - **Fehler im Produkt:** Scheiterte das Löschen nach der zweiten Rückfrage („wird noch gezeigt“), blieb das Bild ohne Meldung stehen. Jetzt steht dort „Nicht gelöscht: …“ mit Name und Grund, wie bei der Mehrfachauswahl.
+    - **Auslöser war der Dev-Server,** nicht das Modul: Er schickte eine fremde Herkunft mit, ChurchTools verlangte ein CSRF-Token (G90, CSRF-Token nur bei fremder Herkunft). In ChurchTools selbst tritt es nicht auf.
+    - **Im echten ChurchTools der Testinstanz geprüft** (2026-12-31): Ein Bild, das auf einer Folie liegt, lässt sich löschen, mit der installierten `v0.86.1` und mit dem Stand von `main`; bei erzwungenem Fehler erscheint die Meldung.
+    - **Grund in verständlichen Worten:** Statt „Request failed with status code 500“ steht dort jetzt, was los ist und was hilft (`failureReason`), auch beim Hochladen und Laden der Mediathek. Bei `401` und `403` gilt der eigene Text, weil „Session abgelaufen“ auch ein fehlendes Recht meint. Eigene Texte haben auch ein Zeitablauf (zur Frist siehe Punkt 158, mehr Zeit zum Hochladen) und ein Bild, das der Browser nicht öffnen kann. Andere Seiten zeigen weiter den Text des Clients.
+
+158. **Mediathek: mehr Zeit zum Hochladen** *(gefunden am 2026-12-31 bei der Durchsicht zu Punkt 157, Löschen in der Mediathek)*. **Veröffentlicht mit `v0.86.2`** (gebaut am 2026-12-31).
+    - **Fehler im Produkt:** Der ChurchTools-Client bricht jede Anfrage nach 15 Sekunden ab, auch mitten im Hochladen. Ein Video von 100 MB brauchte dafür gut 50 Mbit/s im Upload.
+    - **Jetzt richtet sich die Frist nach der Dateigröße** (`uploadTimeoutMs`): eine Minute und dazu die Zeit, die die Datei bei 1 Mbit/s braucht; beim größten erlaubten Video (128 MB) rund 19 Minuten. Gilt für Bilder, Videos und Schriften. Alle anderen Anfragen behalten die 15 Sekunden.
+    - **Auf der Testinstanz geprüft** (2026-12-31): Ein auf 0,5 MB/s gedrosselter Upload von 12 MB kam nach 25 Sekunden an.
+    - **Bekannt:** Hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Fortschritt und „Abbrechen“ gibt es beim Hochladen nicht.

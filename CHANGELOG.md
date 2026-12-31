@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.86.2] – 2026-12-31
+
+### Geändert
+
+- **Meldungen in der Mediathek sind verständlich** (Plan.md 157). Klappt das Laden, Hochladen oder Löschen nicht, steht dort
+  auf Deutsch, woran es liegt und was du tun kannst. Lässt sich ein Bild nicht öffnen, wird es beim Namen genannt.
+
+### Behoben
+
+- **Große Dateien lassen sich auch mit langsamer Verbindung hochladen** (Plan.md 158). Bisher brach das Hochladen nach
+  15 Sekunden ab. Jetzt bekommt eine Datei umso mehr Zeit, je größer sie ist.
+- **Die Mediathek sagt immer, wenn eine Datei nicht gelöscht wurde** (Plan.md 157). Wurde sie noch auf einer Folie
+  gezeigt, blieb sie bisher ohne Meldung stehen.
+
 ## [0.86.1] – 2026-12-30
 
 ### Behoben
@@ -2653,6 +2667,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.86.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.2
 [0.86.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.1
 [0.86.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.0
 [0.85.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.85.1
