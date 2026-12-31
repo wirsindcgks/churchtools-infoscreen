@@ -38,8 +38,10 @@ export const t = {
         /** Why a request to ChurchTools failed (`failureReason`). */
         failure: {
             noAnswer: 'Keine Verbindung zu ChurchTools. Prüfe dein Internet und versuche es noch einmal.',
+            tooSlow: 'Es hat zu lange gedauert. Versuche es noch einmal, bei großen Dateien mit einer schnelleren Verbindung.',
             refused: 'Deine Anmeldung ist abgelaufen, oder dir fehlt ein Recht. Lade die Seite neu und versuche es noch einmal.',
             noRight: 'Dir fehlt in ChurchTools das Recht dazu. Frage einen Administrator.',
+            notFound: 'In ChurchTools nicht gefunden: Es gibt das nicht mehr, oder dir fehlt das Recht dazu.',
             tooMany: 'ChurchTools bekommt gerade zu viele Anfragen. Warte eine Minute und versuche es noch einmal.',
             server: (status: number) => `In ChurchTools ist ein Fehler aufgetreten (${status}). Versuche es später noch einmal.`,
             other: (status: number) => `ChurchTools hat das abgelehnt (${status}).`,
@@ -1467,6 +1469,7 @@ export const t = {
             notAVideo: (name: string) => `„${name}" ist kein Video, das ChurchTools abspielen kann.`,
             onlyMp4: 'Nur MP4-Videos (H.264) werden unterstützt.',
             tooLarge: (name: string, megabytes: number) => `„${name}" ist größer als ${megabytes} MB.`,
+            unreadable: (name: string) => `„${name}" lässt sich nicht öffnen. Vielleicht ist die Datei beschädigt.`,
             scaleFailed: 'Bild ließ sich nicht verkleinern.',
             notAFont: (name: string) => `„${name}" ist keine Schriftdatei, die ChurchTools ausliefern kann.`,
             onlyFonts: 'Nur Schriften als WOFF2, WOFF, TTF oder OTF werden unterstützt.',

@@ -13,7 +13,9 @@ describe('failureReason', () => {
         ['429', failed(429), 'Warte eine Minute'],
         ['500, whatever it says', failed(500, { message: 'SQLSTATE[23000]' }), 'In ChurchTools ist ein Fehler aufgetreten (500)'],
         ['another status with words of ChurchTools', failed(400, { translatedMessage: 'Die Datei ist zu groß.' }), 'Die Datei ist zu groß.'],
-        ['another status without any', failed(404), 'ChurchTools hat das abgelehnt (404)'],
+        ['404', failed(404, { message: 'Not found' }), 'nicht gefunden'],
+        ['another status without any', failed(409), 'ChurchTools hat das abgelehnt (409)'],
+        ['the client gave up waiting', Object.assign(failed(), { code: 'ETIMEDOUT' }), 'Es hat zu lange gedauert'],
         ['an error of our own', new Error('Nur MP4-Videos'), 'Nur MP4-Videos'],
     ])('%s', (_, error, text) => {
         expect(failureReason(error)).toContain(text);

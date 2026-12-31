@@ -60,4 +60,12 @@ describe('useMediaLibrary, deleting one file (Plan.md 157)', () => {
             'Nicht gelöscht: „bild.png": In ChurchTools ist ein Fehler aufgetreten (500). Versuche es später noch einmal.',
         );
     });
+
+    it('names a picture the browser cannot open when uploading', async () => {
+        vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('The source image could not be decoded.')));
+        const library = await openLibrary();
+        await library.upload([new File(['x'], 'kaputt.png', { type: 'image/png' })]);
+        vi.unstubAllGlobals();
+        expect(library.problem.value).toBe('Hochladen fehlgeschlagen: „kaputt.png" lässt sich nicht öffnen. Vielleicht ist die Datei beschädigt.');
+    });
 });

@@ -27,7 +27,10 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
     if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type) || file.type === 'image/gif') {
         return { blob: file, name: file.name, width: 0, height: 0 };
     }
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await createImageBitmap(file).catch((cause: unknown) => {
+        // The browser's own words are English.
+        throw new Error(t.media.library.unreadable(file.name), { cause });
+    });
     const size = targetSize(bitmap.width, bitmap.height);
     if (size.width === bitmap.width && size.height === bitmap.height) {
         bitmap.close();
