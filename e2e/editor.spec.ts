@@ -1910,7 +1910,7 @@ test('the text block explains itself: "Allgemein" from the head, one tab per sec
     await expect(page.getByTestId('help-panel')).toContainText('per Doppelklick auf der Folie');
     const tabs = await page.locator('[data-testid^="help-tab-"]').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
     expect(tabs).toEqual(['help-tab-general', 'help-tab-font', 'help-tab-frame-look', 'help-tab-arrange', 'help-tab-measures']);
-    await expect(page.locator('[data-tip="Die Schriftgröße in Bildpunkten der Folie."]')).toHaveCount(1);
+    await expect(page.locator('[data-tip^="Die Schriftgröße in Bildpunkten der Folie"]')).toHaveCount(1);
     // A block without loose fields has its "Allgemein" too.
     await addBlock(page, 'shape');
     await expect(page.getByTestId('help-tab-general')).toHaveAttribute('aria-selected', 'true');

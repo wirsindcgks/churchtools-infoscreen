@@ -13,7 +13,7 @@ updates:
       kleine-updates:
         update-types: [minor, patch]
     ignore:
-      # TypeScript 7 is a step of its own (docs/analyse.md, T4).
+      # TypeScript 7 waits for a stable @vue/content-mapper and for typescript-eslint without TypeScript 6 (Plan.md 149).
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
       # The types follow the Node version in .nvmrc.

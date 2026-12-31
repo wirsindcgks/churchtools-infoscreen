@@ -71,7 +71,7 @@ test('a released calendar is on offer in the editor, marked as not public', asyn
     await page.route(/\/api\/calendars\/appointments/, (route) => route.fulfill({ json: { data: [] } }));
 
     await page.goto('./einstellungen/kalender');
-    await expect(page.getByTestId('screen-calendars')).toContainText('Der Fernseher selbst zeigt intern markierte Termine nie.');
+    await expect(page.getByTestId('screen-calendars')).toContainText('auch intern markierte Termine. Der Fernseher selbst zeigt diese nie.');
     await expect(page.getByTestId('screen-calendar')).toHaveCount(1);
     await page.getByRole('checkbox', { name: /Gemeindeleitung/ }).check();
     await page.getByTestId('settings-save').click();
