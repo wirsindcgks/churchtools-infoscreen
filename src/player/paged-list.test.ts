@@ -325,6 +325,21 @@ describe('the progress bar can be switched off or on (schema 1.47, Plan.md 105)'
         held.wrapper.unmount();
     });
 
+    it('takes posts that arrive after the block: the bar has a key of its own beside the card (click test, 2026-12-31)', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const { wrapper, context } = render(posts({ pageProgress: true }), 8, true, { posts: [] });
+        await flushPromises();
+        expect(wrapper.find('[data-testid="posts-empty"]').exists()).toBe(true);
+        context.posts = [post(1), post(2)];
+        await flushPromises();
+        expect(warn.mock.calls.flat().join(' ')).not.toContain('Duplicate keys');
+        expect(wrapper.find('[data-testid="posts-empty"]').exists()).toBe(false);
+        expect(wrapper.findAll('.hero-text')).toHaveLength(1);
+        expect(wrapper.findAll('[data-testid="page-progress"]')).toHaveLength(1);
+        wrapper.unmount();
+        warn.mockRestore();
+    });
+
     it('draws posts as segments without the number, one per post, standing at 40 % where nothing turns', async () => {
         const running = render(posts({ pageProgress: true, pageProgressStyle: 'segments' }), 8, true, { posts: [post(1), post(2), post(3)] });
         await flushPromises();
