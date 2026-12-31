@@ -35,6 +35,15 @@ export const t = {
         moveDown: 'Nach unten',
         dragToSort: 'Ziehen zum Sortieren',
         countOf: (n: number, total: number | string) => `${n} von ${total}`,
+        /** Why a request to ChurchTools failed (`failureReason`). */
+        failure: {
+            noAnswer: 'Keine Verbindung zu ChurchTools. Prüfe dein Internet und versuche es noch einmal.',
+            refused: 'Deine Anmeldung ist abgelaufen, oder dir fehlt ein Recht. Lade die Seite neu und versuche es noch einmal.',
+            noRight: 'Dir fehlt in ChurchTools das Recht dazu. Frage einen Administrator.',
+            tooMany: 'ChurchTools bekommt gerade zu viele Anfragen. Warte eine Minute und versuche es noch einmal.',
+            server: (status: number) => `In ChurchTools ist ein Fehler aufgetreten (${status}). Versuche es später noch einmal.`,
+            other: (status: number) => `ChurchTools hat das abgelehnt (${status}).`,
+        },
         /** The search above a long list (Plan.md 93): parts of the name, separated by spaces. */
         searchList: 'Suchen',
         nothingFound: (query: string) => `Nichts gefunden zu „${query.trim()}“.`,
@@ -1449,7 +1458,8 @@ export const t = {
             inDraft: (place: string) => `Entwurf: ${place}`,
             inTemplate: (name: string) => `Vorlage: ${name}`,
             failed: (name: string, message: string) => `„${name}": ${message}`,
-            notDeleted: (kept: string[]) => `Nicht gelöscht: ${kept.join('; ')}.`,
+            /** A reason may be a whole sentence with its own full stop. */
+            notDeleted: (kept: string[]) => `Nicht gelöscht: ${kept.map((k) => k.replace(/\.$/, '')).join('; ')}.`,
             noCategory: (name: string) =>
                 `Der Wiki-Bereich „${name}" ist nicht zu finden: Es gibt ihn noch nicht, oder dir fehlt das Recht, ihn zu sehen. Ein Administrator prüft das in den Einstellungen unter „Gruppen und Rechte".`,
             inUse: (what: string, usage: string) => `Das ${what} wird noch verwendet: ${usage}.`,

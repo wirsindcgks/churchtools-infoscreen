@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { failureReason } from './failure-reason';
+
+/** What the ChurchTools client throws: an English message, and the answer if there was one. */
+const failed = (status?: number, data?: unknown) =>
+    Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, ...(status ? { response: { status, data } } : {}) });
+
+describe('failureReason', () => {
+    it.each([
+        ['no answer', failed(), 'Keine Verbindung zu ChurchTools'],
+        ['401, although ChurchTools blames the session', failed(401, { translatedMessage: 'Die Session ist abgelaufen.' }), 'oder dir fehlt ein Recht'],
+        ['403', failed(403, {}), 'Dir fehlt in ChurchTools das Recht dazu'],
+        ['429', failed(429), 'Warte eine Minute'],
+        ['500, whatever it says', failed(500, { message: 'SQLSTATE[23000]' }), 'In ChurchTools ist ein Fehler aufgetreten (500)'],
+        ['another status with words of ChurchTools', failed(400, { translatedMessage: 'Die Datei ist zu groß.' }), 'Die Datei ist zu groß.'],
+        ['another status without any', failed(404), 'ChurchTools hat das abgelehnt (404)'],
+        ['an error of our own', new Error('Nur MP4-Videos'), 'Nur MP4-Videos'],
+    ])('%s', (_, error, text) => {
+        expect(failureReason(error)).toContain(text);
+        expect(failureReason(error)).not.toContain('Request failed');
+    });
+});

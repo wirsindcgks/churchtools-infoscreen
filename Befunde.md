@@ -1131,7 +1131,8 @@ Testinstanz 3.140.2, Build 32976; nur mit nicht vorhandenen IDs und leeren Einga
   ohne Token mit `401`, „CSRF-Token is invalid“ – 17 geprüft: Dateien, Gruppen, Rechte, dynamische Gruppen, Wiki, Datenspeicher.
 - **Mit der Herkunft der Instanz** gehen alle 17 ohne Token durch (`400` oder `404` wegen der leeren Eingaben), Dateien, Gruppen
   und Datenspeicher auch ganz ohne `Origin`. Mit dieser Herkunft läuft das Modul in ChurchTools; `setLoadCSRFForAPI()` ist nicht
-  nötig. Die Kopfzeile war nachgestellt, im Browser einer echten Installation ist es nicht eigens gemessen.
+  nötig. Die Kopfzeile war dabei nachgestellt; im Browser der echten Installation (`v0.86.1`) ging das
+  Löschen einer Datei am selben Tag ebenfalls ohne Token durch (`204`).
 - **Betroffen war nur der Dev-Server:** Er reicht das Sitzungs-Cookie seit G82 (alte Schnittstelle leitet ohne Cookie im Kreis) durch und schickte die Herkunft `localhost` mit.
   Seitdem scheiterte dort etwa das Löschen in der Mediathek. Er setzt jetzt für die
   eigene Seite die Herkunft der Instanz (`vite.config.ts`); eine fremde Webseite wird weiter abgelehnt.
