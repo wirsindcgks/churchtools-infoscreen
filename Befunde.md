@@ -1124,16 +1124,17 @@ Dazu erneut das Angebot, die Beta und den Umzug früh mitzutesten.
 
 **Folgen:** Am Baustein ändert sich nichts. `pos_id` ist die laufende Nummer in der Liste mit ausgeblendeten Punkten (G81); ohne sie stünde ab dem ausgeblendeten Punkt der falsche auf dem Fernseher. Wer mit der Live-Agenda arbeitet, löscht einen nicht gebrauchten Punkt besser, statt ihn auszublenden. Bei einem gemeinsamen Ablaufplan geht das nicht, weil der Punkt dann in allen Gottesdiensten fehlt; dort muss man über ihn hinwegschalten.
 
-**G90 – Beantwortet: Eine Datei löschen braucht mit Sitzungs-Cookie ein CSRF-Token.** *(2026-12-31, Testinstanz, an eigenen
-Testbildern gemessen und wieder gelöscht.)*
+**G90 – Beantwortet: Ein CSRF-Token verlangt ChurchTools nur bei fremder Herkunft; das Modul braucht keins.** *(2026-12-31,
+Testinstanz 3.140.2, Build 32976; nur mit nicht vorhandenen IDs und leeren Eingaben, dazu ein eigenes Testbild, wieder gelöscht.)*
 
-- `DELETE /api/files/{id}` mit Cookie, ohne Token: `401`, „CSRF-Token is invalid“, die Datei bleibt. Nur mit
-  `Authorization: Login`, ohne Cookie: `204`. Mit Cookie **und** Token kam die Anfrage durch die Prüfung (`404`, die Datei war
-  da schon gelöscht).
-- **`deleteApi` des JavaScript-Clients schickt kein Token** (1.7.4), solange `setLoadCSRFForAPI()` nicht aufgerufen ist; das Modul
-  ruft es nirgends auf. Hochladen klappt, dort holt der Client das Token selbst.
-- **Nicht gemessen:** eine echte Installation. Dort ist immer ein Cookie dabei, also ist dasselbe zu erwarten. Ebenso offen: ob
-  `/groups/{id}`, `/permissions/…` und der Datenspeicher es beim Löschen und Ändern verlangen.
+- **Mit Sitzungs-Cookie und `Origin: http://localhost:…`** antwortet jede schreibende Anfrage, die das Modul über `/api` stellt,
+  ohne Token mit `401`, „CSRF-Token is invalid“ – 17 geprüft: Dateien, Gruppen, Rechte, dynamische Gruppen, Wiki, Datenspeicher.
+- **Mit der Herkunft der Instanz** gehen alle 17 ohne Token durch (`400` oder `404` wegen der leeren Eingaben), Dateien, Gruppen
+  und Datenspeicher auch ganz ohne `Origin`. Mit dieser Herkunft läuft das Modul in ChurchTools; `setLoadCSRFForAPI()` ist nicht
+  nötig. Die Kopfzeile war nachgestellt, im Browser einer echten Installation ist es nicht eigens gemessen.
+- **Betroffen war nur der Dev-Server:** Er reicht das Sitzungs-Cookie seit G82 (alte Schnittstelle leitet ohne Cookie im Kreis) durch und schickte die Herkunft `localhost` mit.
+  Seitdem scheiterte dort etwa das Löschen in der Mediathek. Er setzt jetzt für die
+  eigene Seite die Herkunft der Instanz (`vite.config.ts`); eine fremde Webseite wird weiter abgelehnt.
 
 ## Der Betriebsbenutzer – wie er eingerichtet wird und wie nicht
 

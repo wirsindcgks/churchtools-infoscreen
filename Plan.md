@@ -44,7 +44,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 28. **„Ablauf“ ohne laufendes Event: das nächste Event nennen** (Archiv Punkt 154) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen, auch mit einem Event an einem internen Termin (der Name darf nicht dastehen; auf der Testinstanz gibt es keins).
 29. **Handyseite: Liedsuche oben, „Lied wechseln“** (Archiv Punkt 155) – veröffentlicht mit `v0.85.1`. Offen: am iPhone mit echter Tastatur prüfen.
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
-31. **Mediathek: Löschen scheitert ohne Meldung** (Punkt 157) – Fehler, gefunden am 2026-12-31 mit dem Upload-Test; gehört vor das nächste Release.
+31. **Mediathek: Meldung, wenn Löschen scheitert** (Punkt 157) – gebaut am 2026-12-31 (unveröffentlicht).
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -409,10 +409,10 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Darstellungen für Listen-Bausteine** – wörtlich „für die verschiedenen Darstellungen von Sammlungen und Gruppen und Gruppenmitgliedern etc.“ das Design in den Einstellungen bereitstellen, „out of the Box“ mit einer Standardeinstellung je Baustein. Neu wären benannte Stile je Bausteinart, die ein Baustein wählt, statt alles selbst einzustellen. **Vorher beim Ideengeber nachfragen, was mit „Sammlungen“ gemeint ist** (Nutzer; Bernhard gefragt am 2026-10-21); einen Baustein dieses Namens gibt es nicht. Hierher gehört auch die Idee aus Punkt 86, frei zu wählen, welche Angaben eines Termins erscheinen, samt Reihenfolge.
     - **Kleine Reste aus Paket A:** (1) `mediaUses` zählt keine Bilder einer Vorlage, die auf keiner Folie steht. (2) Kein e2e für die Handy-Leiste im Bearbeiten-Modus. (3) Der Player bemerkt eine Vorlage, die beim Laden noch fehlte, erst mit der nächsten Änderung der Playlist (`contentChanged`).
 
-157. **Mediathek: Löschen scheitert ohne Meldung** *(gefunden am 2026-12-31, `e2e/media.spec.ts`; G90)*. Zwei Fehler:
-    - **Kein CSRF-Token:** ChurchTools lehnt das Löschen einer Datei mit Sitzungs-Cookie ab (`401`). Lösung: das Token mitschicken, etwa mit `setLoadCSRFForAPI()` beim Start; vorher prüfen, was das für die übrigen schreibenden Anfragen und für ein abgelaufenes Token bedeutet.
-    - **Keine Meldung:** Scheitert das Löschen nach der zweiten Rückfrage („wird noch gezeigt“), fängt `useMediaLibrary.ts` (`remove`) den Fehler nicht ab; das Bild bleibt stehen, ohne dass jemand erfährt, warum.
-    - **Fertig,** wenn der Upload-Test grün ist, ein Unit-Test die Meldung prüft und das Löschen auf der Testinstanz im echten ChurchTools einmal geklappt hat.
+157. **Mediathek: Meldung, wenn Löschen scheitert** *(gefunden am 2026-12-31 mit `e2e/media.spec.ts`)*. **Gebaut am 2026-12-31 (unveröffentlicht).**
+    - **Fehler im Produkt:** Scheiterte das Löschen nach der zweiten Rückfrage („wird noch gezeigt“), blieb das Bild ohne Meldung stehen. Jetzt steht dort „Nicht gelöscht: …“ mit Name und Grund, wie bei der Mehrfachauswahl.
+    - **Auslöser war der Dev-Server,** nicht das Modul: Er schickte eine fremde Herkunft mit, ChurchTools verlangte ein CSRF-Token (G90, CSRF-Token nur bei fremder Herkunft). In ChurchTools selbst ist das nach der Messung nicht zu erwarten.
+    - **Offen** *(Nutzer)*: nach dem nächsten Release im echten ChurchTools der Testinstanz einmal ein Bild löschen, das auf einer Folie liegt.
 
 *Die Punkte 92 bis 101 sind Vorschläge aus GitHub-Issues (2026-10-16/17), mit dem Nutzer durchgesehen und aufgenommen am 2026-10-17. 92 und 93 sind mit `v0.32.0`, 94 A mit `v0.33.0`, 94 B mit `v0.39.0`, 97 mit `v0.34.0`, 96 mit `v0.35.0` veröffentlicht (Archiv); #131 (YouTube/Vimeo) steht bei Punkt 46.6, #129 (Mitarbeiterkarten) ist seit dem 2026-10-28 Punkt 112.*
 

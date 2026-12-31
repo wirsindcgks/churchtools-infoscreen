@@ -226,8 +226,8 @@ function proxyAgent(target: string): http.Agent {
 
 /**
  * Forwards /api to the test instance and authenticates there with the login
- * token as a header. The browser never sees a credential or a cookie, which
- * also sidesteps Safari's refusal of `Secure; SameSite=None` on localhost.
+ * token as a header. The browser never sees the token; the session cookie of
+ * the instance does reach it, rewritten for localhost (G82, see below).
  */
 function devProxy(target: string, loginToken: string | undefined): ProxyOptions {
     return {
@@ -239,6 +239,10 @@ function devProxy(target: string, loginToken: string | undefined): ProxyOptions 
             // Anonymous requests of the module (getAnonymously) go without the login token, as in real ChurchTools (Plan.md 73).
             proxy.on('proxyReq', (proxyReq, req) => {
                 if (req.headers['x-infoscreen-anonymous'] === '1') proxyReq.removeHeader('authorization');
+                // In ChurchTools the module has the origin of the instance. With a foreign one next to a session cookie every
+                // write is refused with "CSRF-Token is invalid" (G90). Only our own page: another website keeps its origin, and
+                // ChurchTools keeps refusing it.
+                if (req.headers.origin === `http://${req.headers.host}`) proxyReq.setHeader('origin', new URL(target).origin);
             });
             proxy.on('proxyRes', (res) => {
                 // The old routes (`?q=…`) answer a login token with a session cookie and a redirect to themselves (G82): without the
