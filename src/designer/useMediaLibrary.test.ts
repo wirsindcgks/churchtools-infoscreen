@@ -48,4 +48,24 @@ describe('useMediaLibrary, deleting one file (Plan.md 157)', () => {
         expect(remove).toHaveBeenLastCalledWith(item, true);
         expect(library.problem.value).toBe('Nicht gelöscht: „bild.png": abgelehnt.');
     });
+
+    it('gives the reason in plain words, not the English of the client', async () => {
+        const refused = Object.assign(new Error('Request failed with status code 500'), { isAxiosError: true, response: { status: 500 } });
+        vi.spyOn(MediaLibrary.prototype, 'remove').mockRejectedValue(refused);
+        const library = await openLibrary();
+        const done = library.remove(item);
+        answerQuestion(true);
+        await done;
+        expect(library.problem.value).toBe(
+            'Nicht gelöscht: „bild.png": In ChurchTools ist ein Fehler aufgetreten (500). Versuche es später noch einmal.',
+        );
+    });
+
+    it('names a picture the browser cannot open when uploading', async () => {
+        vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('The source image could not be decoded.')));
+        const library = await openLibrary();
+        await library.upload([new File(['x'], 'kaputt.png', { type: 'image/png' })]);
+        vi.unstubAllGlobals();
+        expect(library.problem.value).toBe('Hochladen fehlgeschlagen: „kaputt.png" lässt sich nicht öffnen. Vielleicht ist die Datei beschädigt.');
+    });
 });

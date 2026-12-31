@@ -11,6 +11,7 @@ import { looksLikeVideo, videoProblem } from '../media/video';
 import { ensureOverviewPage } from '../media/wiki';
 import type { MediaDoc } from '../model/schema';
 import { getRepository } from '../store/backend';
+import { failureReason } from './failure-reason';
 import { setSectionCount } from './section-counts';
 import { useConfirm } from './useConfirm';
 
@@ -53,7 +54,7 @@ export function useMediaLibrary(
                 console.warn('Anleitungsseite nicht geschrieben:', e),
             );
         } catch (e) {
-            problem.value = message(e);
+            problem.value = failureReason(e);
         } finally {
             loading.value = false;
         }
@@ -87,7 +88,7 @@ export function useMediaLibrary(
             await reload();
             uploaded?.(docs);
         } catch (e) {
-            problem.value = t.media.library.uploadFailed(message(e));
+            problem.value = t.media.library.uploadFailed(failureReason(e));
         } finally {
             busy.value = null;
         }
@@ -98,7 +99,7 @@ export function useMediaLibrary(
         try {
             return await library.adopt(item);
         } catch (e) {
-            problem.value = message(e);
+            problem.value = failureReason(e);
             return null;
         }
     }
@@ -106,7 +107,7 @@ export function useMediaLibrary(
     async function remove(item: MediaItem): Promise<void> {
         if (!library) return;
         problem.value = null;
-        const notDeleted = (e: unknown) => (problem.value = t.media.library.notDeleted([t.media.library.failed(item.name, message(e))]));
+        const notDeleted = (e: unknown) => (problem.value = t.media.library.notDeleted([t.media.library.failed(item.name, failureReason(e))]));
         try {
             if (!(await confirm({ message: t.media.library.deleteConfirm(item.name), confirmLabel: t.common.delete, danger: true }))) return;
             await library.remove(item);
@@ -124,7 +125,7 @@ export function useMediaLibrary(
                 notDeleted(failed);
             }
         }
-        await reload().catch((e: unknown) => (problem.value ??= message(e)));
+        await reload().catch((e: unknown) => (problem.value ??= failureReason(e)));
     }
 
     /**
@@ -143,14 +144,14 @@ export function useMediaLibrary(
                     await library.remove(item, item.uses.length > 0);
                     gone.push(item.fileId);
                 } catch (e) {
-                    kept.push(e instanceof MediaInUseError ? t.media.library.nowShown(item.name) : t.media.library.failed(item.name, message(e)));
+                    kept.push(e instanceof MediaInUseError ? t.media.library.nowShown(item.name) : t.media.library.failed(item.name, failureReason(e)));
                 }
             }
         } finally {
             busy.value = null;
         }
         if (kept.length) problem.value = t.media.library.notDeleted(kept);
-        await reload().catch((e: unknown) => (problem.value = message(e)));
+        await reload().catch((e: unknown) => (problem.value = failureReason(e)));
         return gone;
     }
 
@@ -171,8 +172,4 @@ export function useMediaLibrary(
     };
 
     return { items, loading, busy, problem, dragOver, dropZone, upload, adopt, remove, removeMany, reload, accept: acceptFor(kinds) };
-}
-
-function message(e: unknown): string {
-    return e instanceof Error ? e.message : String(e);
 }
