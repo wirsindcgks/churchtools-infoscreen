@@ -9,7 +9,7 @@ export function failureReason(error: unknown): string {
     const status = httpStatus(error);
     if (status === null) {
         const e = error as { isAxiosError?: unknown; code?: unknown } | null;
-        // The client gives up after 15 seconds, also in the middle of a large upload: the network may be fine.
+        // The client gave up waiting (15 seconds, longer for uploads): the network may be fine.
         if (e?.code === 'ETIMEDOUT' || e?.code === 'ECONNABORTED' || e?.code === 'ERR_CANCELED') return t.common.failure.tooSlow;
         if (e?.isAxiosError === true) return t.common.failure.noAnswer;
         return error instanceof Error ? error.message : String(error);

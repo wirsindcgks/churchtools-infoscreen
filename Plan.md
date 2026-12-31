@@ -45,6 +45,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 29. **Handyseite: Liedsuche oben, „Lied wechseln“** (Archiv Punkt 155) – veröffentlicht mit `v0.85.1`. Offen: am iPhone mit echter Tastatur prüfen.
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Meldung, wenn Löschen scheitert** (Punkt 157) – gebaut am 2026-12-31 (unveröffentlicht).
+32. **Mediathek: mehr Zeit zum Hochladen** (Punkt 158) – gebaut am 2026-12-31 (unveröffentlicht).
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -413,7 +414,13 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **Fehler im Produkt:** Scheiterte das Löschen nach der zweiten Rückfrage („wird noch gezeigt“), blieb das Bild ohne Meldung stehen. Jetzt steht dort „Nicht gelöscht: …“ mit Name und Grund, wie bei der Mehrfachauswahl.
     - **Auslöser war der Dev-Server,** nicht das Modul: Er schickte eine fremde Herkunft mit, ChurchTools verlangte ein CSRF-Token (G90, CSRF-Token nur bei fremder Herkunft). In ChurchTools selbst tritt es nicht auf.
     - **Im echten ChurchTools der Testinstanz geprüft** (2026-12-31): Ein Bild, das auf einer Folie liegt, lässt sich löschen, mit der installierten `v0.86.1` und mit dem Stand von `main`; bei erzwungenem Fehler erscheint die Meldung.
-    - **Grund in verständlichen Worten:** Statt „Request failed with status code 500“ steht dort jetzt, was los ist und was hilft (`failureReason`), auch beim Hochladen und Laden der Mediathek. Bei `401` und `403` gilt der eigene Text, weil „Session abgelaufen“ auch ein fehlendes Recht meint. Eigene Texte haben auch ein Zeitablauf (der Client bricht jede Anfrage nach 15 Sekunden ab) und ein Bild, das der Browser nicht öffnen kann. Andere Seiten zeigen weiter den Text des Clients.
+    - **Grund in verständlichen Worten:** Statt „Request failed with status code 500“ steht dort jetzt, was los ist und was hilft (`failureReason`), auch beim Hochladen und Laden der Mediathek. Bei `401` und `403` gilt der eigene Text, weil „Session abgelaufen“ auch ein fehlendes Recht meint. Eigene Texte haben auch ein Zeitablauf (zur Frist siehe Punkt 158, mehr Zeit zum Hochladen) und ein Bild, das der Browser nicht öffnen kann. Andere Seiten zeigen weiter den Text des Clients.
+
+158. **Mediathek: mehr Zeit zum Hochladen** *(gefunden am 2026-12-31 bei der Durchsicht zu Punkt 157, Löschen in der Mediathek)*. **Gebaut am 2026-12-31 (unveröffentlicht).**
+    - **Fehler im Produkt:** Der ChurchTools-Client bricht jede Anfrage nach 15 Sekunden ab, auch mitten im Hochladen. Ein Video von 100 MB brauchte dafür gut 50 Mbit/s im Upload.
+    - **Jetzt richtet sich die Frist nach der Dateigröße** (`uploadTimeoutMs`): eine Minute und dazu die Zeit, die die Datei bei 1 Mbit/s braucht; beim größten erlaubten Video (128 MB) rund 19 Minuten. Gilt für Bilder, Videos und Schriften. Alle anderen Anfragen behalten die 15 Sekunden.
+    - **Auf der Testinstanz geprüft** (2026-12-31): Ein auf 0,5 MB/s gedrosselter Upload von 12 MB kam nach 25 Sekunden an.
+    - **Bekannt:** Hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Fortschritt und „Abbrechen“ gibt es beim Hochladen nicht.
 
 *Die Punkte 92 bis 101 sind Vorschläge aus GitHub-Issues (2026-10-16/17), mit dem Nutzer durchgesehen und aufgenommen am 2026-10-17. 92 und 93 sind mit `v0.32.0`, 94 A mit `v0.33.0`, 94 B mit `v0.39.0`, 97 mit `v0.34.0`, 96 mit `v0.35.0` veröffentlicht (Archiv); #131 (YouTube/Vimeo) steht bei Punkt 46.6, #129 (Mitarbeiterkarten) ist seit dem 2026-10-28 Punkt 112.*
 

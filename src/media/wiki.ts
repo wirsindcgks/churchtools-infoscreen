@@ -163,10 +163,21 @@ export function listFiles(categoryId: number, pageGuid: string): Promise<WikiFil
     return churchtoolsClient.get<WikiFile[]>(`/files/wiki_${categoryId}/${pageGuid}`);
 }
 
+/** The slowest upload that still gets through: 1 Mbit/s, in bytes per millisecond. */
+const SLOWEST_UPLOAD = 125;
+
+/**
+ * How long an upload may take: a minute, plus the time the file needs on a slow line. The client's own limit is
+ * 15 seconds for every request, which cut off large videos in the middle (Plan.md 158).
+ */
+export function uploadTimeoutMs(bytes: number): number {
+    return 60_000 + Math.ceil(bytes / SLOWEST_UPLOAD);
+}
+
 export async function uploadFile(categoryId: number, pageGuid: string, file: Blob, name: string): Promise<WikiFile> {
     const form = new FormData();
     form.append('files[]', file, name);
-    const uploaded = await churchtoolsClient.post<WikiFile[]>(`/files/wiki_${categoryId}/${pageGuid}`, form);
+    const uploaded = await churchtoolsClient.post<WikiFile[]>(`/files/wiki_${categoryId}/${pageGuid}`, form, { timeout: uploadTimeoutMs(file.size) });
     const first = uploaded[0];
     if (!first) throw new Error(t.wiki.noFile);
     return first;

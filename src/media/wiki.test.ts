@@ -1,6 +1,6 @@
 import { churchtoolsClient } from '@churchtools/churchtools-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createCategory, ensureOverviewPage, findCategory, overviewText, pickCategory, setCategoryInMenu, wikiRestoreLogLine } from './wiki';
+import { createCategory, ensureOverviewPage, findCategory, overviewText, pickCategory, setCategoryInMenu, uploadFile, uploadTimeoutMs, wikiRestoreLogLine } from './wiki';
 
 describe('the wiki area of the media library (G36, Plan.md F)', () => {
     afterEach(() => vi.restoreAllMocks());
@@ -35,6 +35,14 @@ describe('the wiki area of the media library (G36, Plan.md F)', () => {
         get.mockResolvedValue({ guid: 'g', text: `${overviewText('/x/').trim()} alt` });
         await ensureOverviewPage(7, '/x/');
         expect(patch).toHaveBeenCalledOnce();
+    });
+
+    it('gives an upload time by its size instead of the 15 seconds of the client (Plan.md 158)', async () => {
+        const post = vi.spyOn(churchtoolsClient, 'post').mockResolvedValue([{ id: 1, name: 'v.mp4' }]);
+        const file = new Blob([new Uint8Array(1_000_000)]);
+        await uploadFile(7, 'g', file, 'v.mp4');
+        expect(post.mock.calls[0]?.[2]).toEqual({ timeout: 68_000 });
+        expect(uploadTimeoutMs(128 * 1024 * 1024)).toBeGreaterThan(17 * 60_000); // the largest video at 1 Mbit/s
     });
 
     it('createCategory is created under „Ausgeblendet": the library is looked after in the designer', async () => {
