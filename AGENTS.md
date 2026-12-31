@@ -213,6 +213,10 @@ veröffentlichen“.*
   es deren API-Spezifikation nach `fixtures/schema/` und vergleicht jeden Endpunkt, den der Code aufruft, mit der
   Aufzeichnung davor; Ausgang 2 heißt „etwas geändert“. Dann die gemeldeten Felder im Code nachsehen und das Ergebnis
   als Befund eintragen (wie G85) *(seit 2026-11-27, Nutzer)*.
+- **Browser-Tests vor jedem Release** *(seit 2026-12-31, Nutzer)*: bevor der Versions-PR entsteht, auf dem Stand, der
+  veröffentlicht wird, `npm run smoke -- --project chromium --reporter=line` im Hintergrund (rund 17 Minuten, Ausgabe in
+  eine Datei). Ein Test davon lädt ein Bild auf die Testinstanz und löscht es wieder (`LocalTests.md`, „e2e-Tests“). Rotes einmal wiederholen mit `--last-failed`; bleibt etwas rot, vor dem Release klären: Test veraltet oder
+  Fehler im Produkt. Port 5173 muss frei sein – ein Server eines anderen Projekts dort wird nicht beendet, sondern gemeldet.
 - **Prüfen:** `npm run release:check -- vX.Y.Z`.
 - **Tag:** leichtgewichtig, `git tag vX.Y.Z`. Workflow `release.yml`, Asset `infoscreen-designer-vX.Y.Z.zip`.
 - **Danach meldet der Agent:** Link aufs Release; **das ZIP lädt der Nutzer** in der Extension-Verwaltung hoch (Test- und

@@ -113,7 +113,7 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 | `npm run crawl` | Klicktest: klickt sich ohne festen Weg durch alle Bereiche | nein |
 
 Das CI auf GitHub führt die ersten vier und die festen Abläufe bei jedem Pull Request aus, den Klicktest jede Nacht; die e2e-Tests
-laufen nur lokal.
+laufen nur lokal, vollständig in Chromium vor jedem Release („Release veröffentlichen“).
 
 ### Welche Prüfung wohin gehört
 
@@ -226,23 +226,31 @@ Agenten nutzen den persönlichen Skill `/release` (`/release nachtrag` für die 
 [`AGENTS.md`](AGENTS.md), „Release“. Ein Tag `vX.Y.Z` baut das Release selbst (`.github/workflows/release.yml`). ChurchTools
 holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter und in der Extension-Verwaltung hoch.
 
-1. **`CHANGELOG.md`**: über der letzten Version einen neuen Abschnitt `## [X.Y.Z] – JJJJ-MM-TT` mit den Änderungen als
+1. **Browser-Tests** in Chromium (rund 17 Minuten, Port 5173 muss frei sein). Rotes einmal wiederholen; was rot bleibt, vor
+   dem Release klären:
+
+   ```sh
+   npm run smoke -- --project chromium
+   npm run smoke -- --project chromium --last-failed   # nur, wenn etwas rot war
+   ```
+
+2. **`CHANGELOG.md`**: über der letzten Version einen neuen Abschnitt `## [X.Y.Z] – JJJJ-MM-TT` mit den Änderungen als
    Anwendertext einfügen (kein Abschnitt „Unreleased", Einträge entstehen erst beim Versionssprung). Ans Dateiende die
    Link-Definition
    `[X.Y.Z]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/vX.Y.Z` setzen.
-2. **Version setzen** – schreibt `package.json` und `package-lock.json`, ohne Commit und Tag:
+3. **Version setzen** – schreibt `package.json` und `package-lock.json`, ohne Commit und Tag:
 
    ```sh
    npm version X.Y.Z --no-git-tag-version
    ```
 
-3. **Prüfen**, dass alles zusammenpasst – dieselbe Prüfung macht der Workflow als Erstes:
+4. **Prüfen**, dass alles zusammenpasst – dieselbe Prüfung macht der Workflow als Erstes:
 
    ```sh
    npm run release:check -- vX.Y.Z
    ```
 
-4. **Zweig, PR, taggen** – mit dem Konto `cgksmedia` (Admin der Organisation `wirsindcgks`, der das Repo gehört). Direkt nach
+5. **Zweig, PR, taggen** – mit dem Konto `cgksmedia` (Admin der Organisation `wirsindcgks`, der das Repo gehört). Direkt nach
    `main` geht nichts: Commit „Version X.Y.Z“ auf einem Zweig, PR, Prüfung `check` grün, Squash-Merge. Danach den
    Merge-Commit auf `main` taggen:
 
@@ -252,7 +260,7 @@ holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter 
    git push origin vX.Y.Z
    ```
 
-5. Der Workflow prüft, testet, baut und veröffentlicht `infoscreen-designer-vX.Y.Z.zip` mit dem CHANGELOG-Abschnitt als
+6. Der Workflow prüft, testet, baut und veröffentlicht `infoscreen-designer-vX.Y.Z.zip` mit dem CHANGELOG-Abschnitt als
    Beschreibung. Passt eine Version nicht, bricht er vor dem Bauen ab: Tag löschen (`git push origin :vX.Y.Z`,
    `git tag -d vX.Y.Z`), korrigieren, neu taggen.
 

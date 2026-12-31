@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, provide, ref } from 'vue';
 import { provideStageContext } from '../player/context';
 import { INSPECTOR_CONTEXT } from './inspector/context';
@@ -83,7 +83,10 @@ describe('QuickMenu (Plan.md 79, C1)', () => {
         await wrapper.find('[data-testid="quick-more"]').trigger('click');
         expect(wrapper.find('[data-testid="quick-lock"]').text()).toBe('Entsperren');
         expect(wrapper.find('[data-testid="quick-layer-front"]').exists()).toBe(false);
-        expect(wrapper.find('[data-testid="quick-save-template"]').exists()).toBe(true);
+        for (const id of ['quick-save-template', 'quick-copy', 'quick-all-settings']) expect(wrapper.find(`[data-testid="${id}"]`).exists()).toBe(true);
+        const setLocked = vi.spyOn(useEditorStore(), 'setLocked');
+        await wrapper.find('[data-testid="quick-lock"]').trigger('click');
+        expect(setLocked).toHaveBeenCalledWith([expect.any(String)], false);
         wrapper.unmount();
     });
 

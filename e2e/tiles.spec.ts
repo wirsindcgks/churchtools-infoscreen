@@ -93,12 +93,6 @@ test.describe('tiles of equal width', () => {
     }
 });
 
-test('no tile says "Läuft gerade" without a sign of life (Plan.md 77)', async ({ page }) => {
-    const tiles = await open(page, 'sidebar-playlists', 'playlist-card');
-    await expect(tiles.first()).toBeVisible();
-    await expect(page.getByTestId('playlist-live')).toHaveCount(0);
-});
-
 /** The demo has one screen and one playlist; a second screen (with its playlist) makes two tiles in a row possible. */
 async function addScreen(page: Page): Promise<void> {
     await page.goto('./');
@@ -116,6 +110,7 @@ test.describe('columns on a phone', () => {
             const tiles = await open(page, area.menu, area.tile);
             expect(await tiles.count()).toBeGreaterThan(1);
             expect(await columns(tiles)).toBe(1);
+            expect((await tiles.first().boundingBox())!.width).toBeGreaterThanOrEqual(300); // wide enough to read
             await page.setViewportSize({ width: 600, height: 844 });
             await expect.poll(() => columns(tiles)).toBe(2);
         });

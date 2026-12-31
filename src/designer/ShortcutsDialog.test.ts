@@ -10,6 +10,15 @@ describe('ShortcutsDialog (Plan.md 79, B3)', () => {
         expect(text).not.toContain('⌘');
     });
 
+    it('names what the keys and the mouse do', () => {
+        const text = mount(ShortcutsDialog, { props: { mac: false } }).text();
+        const actions = [
+            'Entwurf sofort sichern', 'Rückgängig', 'Wiederholen', 'Kopieren', 'Ausschneiden', 'Einfügen', 'Duplizieren', 'Löschen', 'Pfeiltasten', 'Auswahl aufheben',
+            'frei platzieren', 'Abstände', 'Alle Bausteine wählen', 'Baustein zur Auswahl hinzufügen oder wegnehmen',
+        ];
+        for (const action of actions) expect(text).toContain(action);
+    });
+
     it('shows ⌘ on a Mac', () => {
         const text = mount(ShortcutsDialog, { props: { mac: true } }).text();
         expect(text).toContain('⌘S');
