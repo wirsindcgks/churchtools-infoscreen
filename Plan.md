@@ -575,8 +575,8 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **D. Uhr des Geräts** – Sofortmeldung, Band und Zeitraum der Folie rechnen mit der Serverzeit.
     - **E. Dialoge** – Tastatur bleibt im Dialog, Escape schließt überall, danach steht der Fokus wieder am Auslöser.
     - **F. Lesbarkeit und Begriffe** – Kontrast der grünen Knöpfe; „Hinweis“ heißt zweierlei; laufende Sofortmeldung auch in „Zeitpläne“ und „Steuerung“. Die „Neu“-Knöpfe haben jetzt das dunklere Grün der anderen ChurchTools-Erweiterungen mit weißer Schrift (Kontrast 3,2:1 statt 2,2:1) *(Nutzer, 2027-01-01)*.
-    - **G. Testlauf** – der Gesamtlauf stieß an die Anfragegrenze (G16, zehn falsche Fehler am 2027-01-01). Jetzt läuft er in der erfundenen Gemeinde, rund 4 statt 17 Minuten; nur zehn Tests brauchen noch die Testinstanz (`npm run smoke:instanz`). Offen: `flows` als Pflichtprüfung.
-    - **H. Letzte Fassung wiederherstellen.**
+    - **G. Testlauf** – der Gesamtlauf stieß an die Anfragegrenze (G16, zehn falsche Fehler am 2027-01-01). Jetzt läuft er in der erfundenen Gemeinde, rund 4 statt 17 Minuten; nur zehn Tests brauchen noch die Testinstanz (`npm run smoke:instanz`). `flows` ist seit 2027-01-02 Pflichtprüfung *(Nutzer)*.
+    - **H. Letzte Fassung wiederherstellen** – im Editor unter „…“ „Vorherige Fassung laden“: holt den Stand vor dem letzten Veröffentlichen als Entwurf, veröffentlicht wird von Hand. Eine Fassung je Präsentation, in der Kategorie der Entwürfe (Schema 1.80).
     - **I. Einstellungen aufteilen** – `SetupView.vue` je Unterseite, mit Tests.
 
 ### Verzeichnis der erledigten Punkte

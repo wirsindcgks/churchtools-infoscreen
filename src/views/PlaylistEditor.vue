@@ -50,7 +50,7 @@ import { vTip } from '../designer/tip';
 import { useConfirm } from '../designer/useConfirm';
 import { vModal } from '../designer/modal';
 
-const { confirm } = useConfirm();
+const { confirm, notice } = useConfirm();
 
 const route = useRoute();
 const router = useRouter();
@@ -700,6 +700,18 @@ async function discardDraft(): Promise<void> {
     }
 }
 
+/** The version before the last publishing into the editor (Plan.md 161 H). */
+async function loadPrevious(): Promise<void> {
+    moreMenuOpen.value = false;
+    const result = await editor.loadPrevious((previous) => {
+        const when = previous.publishedAt ? relativeWhen(previous.publishedAt, context.timeZone) : '';
+        const linked = previous.linked.map((n) => `„${n}"`).join(', ');
+        const text = [t.editor.previous.question(when, previous.publishedBy ?? ''), ...(editor.dirty ? [t.editor.previous.unpublished] : []), ...(linked ? [t.editor.previous.linked(linked)] : []), ...(previous.incomplete ? [t.editor.previous.incomplete] : [])];
+        return confirm({ message: text.join(' '), confirmLabel: t.editor.previous.confirm, danger: editor.dirty });
+    });
+    if (result === 'none') await notice(t.editor.previous.none);
+}
+
 /** When a draft conflict names who continued the draft, and when. */
 const draftConflictWhen = computed(() => {
     const c = editor.draftConflict;
@@ -993,6 +1005,16 @@ function onKey(event: KeyboardEvent): void {
                             @click="reloadData"
                         >
                             <Icon name="rotate" :size="16" /> {{ t.editor.reloadData }}
+                        </button>
+                        <button
+                            v-if="editor.draftsOn"
+                            role="menuitem"
+                            type="button"
+                            data-testid="more-previous"
+                            :disabled="editor.status === 'publishing' || !!editor.templateEdit"
+                            @click="loadPrevious"
+                        >
+                            <Icon name="undo" :size="16" /> {{ t.editor.previous.menu }}
                         </button>
                         <button
                             v-if="editor.draftsOn"

@@ -1565,4 +1565,137 @@ describe('the screens an immediate alert can go to (Plan.md 160)', () => {
         await repo.saveSettings({ schema: { ...SCHEMA_VERSION }, rehearsalScreenIds: ['stage'], rehearsalPlaylistIds: ['songs'] });
         expect(await sheets()).toEqual([['stage', true], ['foyer', false], ['room', true]]);
     });
+
+describe('the version before the last publishing (Plan.md 161 H)', () => {
+    let kv: MemoryKv;
+    let repo: ScreenRepository;
+    const at = (hour: number) => new Date(`2026-10-10T${String(hour).padStart(2, '0')}:00:00Z`);
+
+    beforeEach(async () => {
+        kv = new MemoryKv();
+        repo = new ScreenRepository(kv);
+        await repo.drafts.ensureCategory();
+    });
+
+    /** A playlist with the slides "Eins" and "Zwei", published once by Anna. */
+    async function published() {
+        const made = await repo.createPlaylist({ name: 'Foyer', stage: { width: 1920, height: 1080 } }, 'Anna', at(8));
+        const loaded = await repo.loadPlaylist(made.id);
+        const slides = [{ ...loaded.slides[0]!, name: 'Eins' }, makeSlide({ id: 'zwei', name: 'Zwei' })];
+        await repo.savePlaylist({ playlist: { ...loaded.playlist, slideIds: slides.map((s) => s.id) }, slides }, { expectedRevision: 1, updatedBy: 'Anna', now: at(9) });
+        return made.id;
+    }
+
+    async function publish(id: string, names: Record<string, string>, options: { drop?: string; add?: string; now: Date; attemptAt?: string }) {
+        const loaded = await repo.loadPlaylist(id);
+        const slides = [...loaded.slides.filter((s) => s.name !== options.drop), ...(options.add ? [makeSlide({ id: options.add, name: options.add })] : [])];
+        const renamed = slides.map((s) => (names[s.name] ? { ...s, name: names[s.name]! } : s));
+        return repo.savePlaylist(
+            { playlist: { ...loaded.playlist, slideIds: renamed.map((s) => s.id) }, slides: renamed },
+            {
+                expectedRevision: loaded.playlist.revision,
+                updatedBy: 'Ben',
+                now: options.now,
+                attemptAt: options.attemptAt,
+                changedSlideIds: renamed.filter((s, i) => s.name !== slides[i]!.name).map((s) => s.id),
+            },
+        );
+    }
+
+    const names = async (id: string) => (await repo.drafts.loadPrevious(id))?.slides.map((s) => s.name);
+
+    it('keeps the overwritten and removed slides, not the unchanged and new ones', async () => {
+        const id = await published();
+        await publish(id, { Eins: 'Eins neu' }, { drop: 'Zwei', add: 'drei', now: at(10) });
+        const kept = await repo.drafts.loadPrevious(id);
+        expect(kept?.playlist).toMatchObject({ publishedBy: 'Anna', publishedAt: at(9).toISOString(), updatedBy: 'Ben' });
+        expect(kept?.playlist.slideIds).toHaveLength(2);
+        expect(kept?.slides.map((s) => s.name)).toEqual(['Eins', 'Zwei']);
+    });
+
+    it('is replaced by the next publishing with a change, and left by one without and by the band', async () => {
+        const id = await published();
+        await publish(id, { Eins: 'Zweite Fassung' }, { now: at(10) });
+        await publish(id, { 'Zweite Fassung': 'Dritte Fassung' }, { now: at(11) });
+        expect(await names(id)).toEqual(['Zweite Fassung']);
+        await publish(id, {}, { now: at(12) });
+        const loaded = await repo.loadPlaylist(id);
+        await repo.saveBanners(
+            [{ playlistId: id, expectedRevision: loaded.playlist.revision, banner: banner() }],
+            { updatedBy: 'Ben', now: at(13) },
+        );
+        await repo.drafts.discard(id);
+        expect(await names(id)).toEqual(['Zweite Fassung']);
+    });
+
+    it('does not keep publishing from happening when it fails', async () => {
+        const id = await published();
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        vi.spyOn(repo.drafts, 'savePrevious').mockRejectedValueOnce(new Error('kein Recht'));
+        await publish(id, { Eins: 'Neu' }, { now: at(10) });
+        expect((await repo.loadPlaylist(id)).slides[0]?.name).toBe('Neu');
+        expect(warn).toHaveBeenCalled();
+        vi.restoreAllMocks();
+    });
+
+    it('keeps the true old version through publishings that break off and are tried again', async () => {
+        const id = await published();
+        const update = kv.updateValue.bind(kv);
+        const slidesId = (await repo.ensureCategories()).slides;
+        let written = 0;
+        // Of each try, the first slide arrives and the second does not.
+        const failSecond = vi.spyOn(kv, 'updateValue').mockImplementation((category, value, text) => {
+            if (category === slidesId && ++written % 2 === 0) return Promise.reject(new Error('offline'));
+            return update(category, value, text);
+        });
+        const first = await publish(id, { Eins: 'Eins neu', Zwei: 'Zwei neu' }, { now: at(10) }).catch((e: unknown) => e);
+        expect(first).toMatchObject({ name: 'PartialPublishError', writtenAt: at(10).toISOString() });
+        const second = await publish(id, { 'Eins neu': 'Eins neuer', Zwei: 'Zwei neu' }, { now: at(11), attemptAt: at(10).toISOString() }).catch((e: unknown) => e);
+        expect(second).toMatchObject({ name: 'PartialPublishError' });
+        failSecond.mockRestore();
+        await publish(id, { Zwei: 'Zwei neu' }, { now: at(12), attemptAt: at(11).toISOString() });
+        expect(await names(id)).toEqual(['Eins', 'Zwei']);
+        expect((await repo.drafts.loadPrevious(id))?.playlist).toMatchObject({ publishedBy: 'Anna', updatedAt: at(12).toISOString() });
+    });
+
+    it('keeps it also when the page was reloaded after the break, and keeps the state of another person who published since', async () => {
+        const id = await published();
+        const slidesId = (await repo.ensureCategories()).slides;
+        const update = kv.updateValue.bind(kv);
+        let written = 0;
+        const fail = vi.spyOn(kv, 'updateValue').mockImplementation((category, value, text) =>
+            category === slidesId && ++written === 2 ? Promise.reject(new Error('offline')) : update(category, value, text));
+        await publish(id, { Eins: 'Halb', Zwei: 'Zwei neu' }, { now: at(10) }).catch(() => undefined);
+        fail.mockRestore();
+        await publish(id, { Halb: 'Ganz' }, { now: at(11) });
+        expect(await names(id)).toEqual(['Eins', 'Zwei']);
+        await publish(id, { Ganz: 'Danach' }, { now: at(12) });
+        expect(await names(id)).toEqual(['Ganz']);
+    });
+
+    it('drops the one before when the new one cannot be kept', async () => {
+        const id = await published();
+        await publish(id, { Eins: 'Zweite Fassung' }, { now: at(10) });
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        vi.spyOn(repo.drafts, 'savePrevious').mockRejectedValueOnce(new Error('zu groß'));
+        await publish(id, { 'Zweite Fassung': 'Dritte Fassung' }, { now: at(11) });
+        expect(await repo.drafts.loadPrevious(id)).toBeNull();
+        expect(warn).toHaveBeenCalled();
+        vi.restoreAllMocks();
+    });
+
+    it('makes none for a retry whose first try kept none', async () => {
+        const id = await published();
+        await repo.drafts.discardPrevious(id);
+        await publish(id, { Eins: 'Neu' }, { now: at(11), attemptAt: at(10).toISOString() });
+        expect(await repo.drafts.loadPrevious(id)).toBeNull();
+    });
+
+    it('goes with the deleted playlist', async () => {
+        const id = await published();
+        await publish(id, { Eins: 'Neu' }, { now: at(10) });
+        await repo.deletePlaylist(id);
+        expect(await kv.listValues((await repo.drafts.categoryId())!)).toEqual([]);
+    });
+});
 });

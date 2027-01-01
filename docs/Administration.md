@@ -287,6 +287,21 @@ Beides stellst du an der Kachel des Bildschirms ein: **„…“ → „Einstell
   in einem Browser, oder das Recht fehlt.
 - **„Nicht angekommen“** steht erst zwei Minuten nach dem Senden, solange heißt es „wird übertragen“.
 
+## Vorherige Fassung
+
+- **Je Präsentation wird genau eine Fassung aufgehoben:** die vor dem letzten Veröffentlichen. Das nächste Veröffentlichen
+  mit einer Änderung ersetzt sie.
+- **Sie liegt in der Kategorie „Entwürfe“** (`drafts`), die Fernseher nicht sehen. Ohne diese Kategorie oder ohne Recht darauf
+  gibt es die Funktion nicht; veröffentlicht wird trotzdem.
+- **Medien und Vorlagen werden nicht mit aufgehoben.** Eine gelöschte Datei kommt nicht zurück, eine geänderte Vorlage zeigt
+  ihren heutigen Stand, eine gelöschte fehlt.
+- **Bricht das Veröffentlichen ab,** bleibt die Fassung von davor aufgehoben, auch nach dem Neuladen der Seite.
+- **Lässt sie sich nicht aufheben** (fast volle Folie, ChurchTools antwortet nicht), wird trotzdem veröffentlicht; eine ältere Fassung
+  wird dann nicht mehr angeboten.
+- **Verknüpfte Folien:** Wird die geladene Fassung veröffentlicht, ändern sich betroffene Folien auch in den anderen
+  Präsentationen. Eine entfernte Folie, die noch in einer anderen Präsentation läuft, kommt mit ihrem heutigen Inhalt zurück.
+- Laufband und Hinweise bleiben, wie sie sind.
+
 ## Rechte aktualisieren und Updates
 
 - **„Rechte aktualisieren“ nimmt auch Rechte zurück**, die kein Bildschirm mehr braucht. Eine Vorschau zeigt vorher, was

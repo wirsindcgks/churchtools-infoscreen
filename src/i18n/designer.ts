@@ -271,6 +271,16 @@ export const t = {
         discardDraft: 'Entwurf verwerfen',
         discardDraftQuestion: 'Entwurf verwerfen? Alles seit dem letzten Veröffentlichen geht verloren.',
         discardDraftConfirm: 'Verwerfen',
+        previous: {
+            menu: 'Vorherige Fassung laden',
+            none: 'Für diese Präsentation ist keine vorherige Fassung aufgehoben. Aufgehoben wird sie, wenn ihr etwas Geändertes veröffentlicht.',
+            question: (when: string, by: string) =>
+                `Die vorherige Fassung${when ? ` von ${when}` : ''}${by ? `, veröffentlicht von ${by},` : ''} in den Editor laden? Die Bildschirme ändern sich erst mit „Veröffentlichen“. „Rückgängig“ führt zurück.`,
+            linked: (where: string) => `Betroffene Folien laufen auch in ${where} – Veröffentlichen ändert sie dort mit.`,
+            unpublished: 'Achtung: Noch nicht veröffentlichte Änderungen werden ersetzt.',
+            incomplete: 'Einzelne Folien oder Bausteine lassen sich nicht zurückholen.',
+            confirm: 'Laden',
+        },
         linkedPublishTitle: 'Verknüpfte Folien veröffentlichen?',
         linkedPublishOne: (name: string, where: string) =>
             `Die verknüpfte Folie ${name} läuft auch in ${where} – Veröffentlichen ändert sie dort mit.`,
