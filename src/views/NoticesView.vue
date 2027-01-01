@@ -4,13 +4,18 @@
  * 34): buried in a playlist's inspector, "Heute Parkplatz gesperrt" found
  * nobody in time. Playlists with the exact same band are one entry here;
  * "Beenden" and "Entfernen" clear it from every playlist of the group at
- * once, checked against every revision before anything is written.
+ * once, checked against every revision before anything is written. Above them the immediate alert (Plan.md 160):
+ * a message over the whole screen, one at a time.
  */
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { applyCustomFonts } from '../player/custom-fonts';
 import { setSectionCount } from '../designer/section-counts';
 import { zonedDateKey, zonedParts } from '../appointments/zoned';
 import { currentPerson, displayName } from '../ct/client';
+import AlertCard from '../designer/AlertCard.vue';
+import AlertDialog from '../designer/AlertDialog.vue';
+import { useAlert } from '../designer/useAlert';
+import { alertShown } from '../player/alert';
 import GroupCard from '../designer/GroupCard.vue';
 import Icon from '../designer/Icon.vue';
 import ModulePage from '../designer/ModulePage.vue';
@@ -59,10 +64,14 @@ providePalette(themeOrDefault);
 const groups = computed(() => groupBanners(overviews.value, context.now, context.timeZone));
 const running = computed(() => groups.value.filter((g) => !g.expired));
 const expired = computed(() => groups.value.filter((g) => g.expired));
-/** The number in the sidebar: the running notices, also when one expires while the page stands open. */
+const { alert, refreshAlert } = useAlert(repository);
+const alertDialogOpen = ref(false);
+/** How many things run: the notices and the immediate alert. */
+const runningCount = computed(() => running.value.length + (alertShown(alert.value, context.now, context.timeZone) ? 1 : 0));
+/** The number in the sidebar: what runs, also when one expires while the page stands open. */
 let counted = false;
 watch(
-    () => running.value.length,
+    runningCount,
     (n) => counted && setSectionCount('notices', n),
 );
 
@@ -91,6 +100,7 @@ async function refresh(): Promise<void> {
         repository.value.listScreens(),
         // The preview and new notices start in the theme's colours; without it the defaults apply.
         repository.value.loadTheme().catch(() => null),
+        refreshAlert(),
     ]);
     overviews.value = list;
     screens.value = screenList;
@@ -98,7 +108,7 @@ async function refresh(): Promise<void> {
     void applyCustomFonts(stored);
     counted = true;
     setSectionCount('playlists', list.length);
-    setSectionCount('notices', running.value.length);
+    setSectionCount('notices', runningCount.value);
 }
 
 onMounted(async () => {
@@ -197,6 +207,25 @@ async function clear(group: BannerGroup): Promise<void> {
     await refresh();
 }
 
+async function alertSaved(): Promise<void> {
+    // The clock of the page ticks only every half minute: the card would count from before the click.
+    context.now = new Date();
+    alertDialogOpen.value = false;
+    await refreshAlert();
+}
+
+async function endAlert(): Promise<void> {
+    const shown = alert.value;
+    if (!repository.value || !shown) return;
+    if (!(await confirm({ message: t.alert.endConfirm(shown.title), confirmLabel: t.alert.end, danger: true }))) return;
+    try {
+        await repository.value.endAlert({ expectedRevision: shown.revision, expectedUpdatedAt: shown.updatedAt, updatedBy: author.value ?? '' });
+    } catch (e) {
+        await notice(e instanceof Error ? e.message : String(e));
+    }
+    await refreshAlert();
+}
+
 async function end(group: BannerGroup): Promise<void> {
     if (!(await confirm({ message: t.notices.endConfirm(group.banner.text), confirmLabel: t.notices.end, danger: true }))) return;
     await clear(group);
@@ -208,6 +237,10 @@ async function end(group: BannerGroup): Promise<void> {
         <PageHeader icon="megaphone" :title="t.notices.title" testid="notices-heading">
             {{ t.notices.intro }}
             <template #actions>
+                <button class="d-btn" type="button" :disabled="!ready" data-testid="new-alert" @click="alertDialogOpen = true">
+                    <Icon name="megaphone" />
+                    {{ t.alert.title }}
+                </button>
                 <button
                     class="d-btn d-btn--create"
                     type="button"
@@ -225,6 +258,15 @@ async function end(group: BannerGroup): Promise<void> {
         <p v-if="error" class="d-banner d-banner--error" role="alert">{{ error }}</p>
         <p v-else-if="!ready" class="empty">{{ t.common.loading }}</p>
         <template v-else>
+            <AlertCard
+                :alert="alert"
+                :theme="themeOrDefault"
+                :time-zone="context.timeZone"
+                :now="context.now"
+                :screens="screens"
+                @edit="alertDialogOpen = true"
+                @end="endAlert"
+            />
             <GroupCard
                 icon="megaphone"
                 :title="t.notices.running"
@@ -360,6 +402,15 @@ async function end(group: BannerGroup): Promise<void> {
             </GroupCard>
         </template>
 
+        <AlertDialog
+            v-if="alertDialogOpen && repository && author !== null"
+            :repository="repository"
+            :author="author"
+            :theme="themeOrDefault"
+            :time-zone="context.timeZone"
+            @close="alertDialogOpen = false; refreshAlert()"
+            @saved="alertSaved"
+        />
         <NoticeDialog
             v-if="dialogOpen && repository && author !== null"
             :repository="repository"

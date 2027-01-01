@@ -3,6 +3,7 @@ import { MediaLibrary, wikiBackend } from '../media/library';
 import { churchToolsPlayerData } from '../player/data';
 import { getRepository } from '../store/backend';
 import type { FormatFilter } from './format-filter';
+import { alertShown } from '../player/alert';
 import { groupBanners } from './notices';
 
 /** The areas of the module that carry a number in the sidebar. */
@@ -10,7 +11,7 @@ export type Section = 'screens' | 'schedules' | 'notices' | 'playlists' | 'media
 
 /**
  * What each page shows without search and filter – the numbers in the sidebar, on every page of the module.
- * Screens and schedules: all screens (one schedule each); notices: those running, not expired; playlists: all;
+ * Screens and schedules: all screens (one schedule each); notices: those running, not expired, and the immediate alert; playlists: all;
  * media: all files. One source: a page sets its number after it loads and after each change; the sidebar loads
  * the ones still missing once, in the background. A missing key is a number not known (yet).
  */
@@ -82,7 +83,10 @@ export async function ensureSectionCounts(): Promise<void> {
                 fill('playlists', overviews.length);
                 if (sectionCounts.value.notices === undefined) {
                     const zone = await churchToolsPlayerData.timeZone();
-                    fill('notices', groupBanners(overviews, new Date(), zone).filter((g) => !g.expired).length);
+                    // The alert counts along; without reading it the bands are still counted.
+                    const alert = await repository.loadAlert().catch(() => null);
+                    const bands = groupBanners(overviews, new Date(), zone).filter((g) => !g.expired).length;
+                    fill('notices', bands + (alertShown(alert, new Date(), zone) ? 1 : 0));
                 }
             }),
         );

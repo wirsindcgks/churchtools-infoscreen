@@ -274,6 +274,15 @@ Beides stellst du an der Kachel des Bildschirms ein: **„…“ → „Einstell
   - Er schaltet Folien und Seiten, nicht die Liedteile im Ablauf. Die wählen die Musiker am Handy, wo auch ein Presenter geht.
   - Der Browser des Geräts muss im Vordergrund sein; ein offener Dialog oder ein anderes Fenster schluckt die Tasten.
 
+## Sofortmeldung
+
+- **Bildschirme mit „Ablauf“ oder „Liedblatt“ sind nicht vorgewählt,** weil die Meldung sonst den Liedtext verdeckt.
+  Dazuwählen geht.
+- **Videos auf der Folie sind währenddessen stumm.** Der Ton eingebetteter Webseiten läuft weiter.
+- **Kein Alarmwerkzeug:** Ein Fernseher ohne Netz erfährt nichts von ihr.
+- **Gespeichert wird sie wie eine Präsentation** (Kategorie `playlists`). Wer gestalten darf, darf sie senden; neue
+  Rechte gibt es nicht.
+
 ## Rechte aktualisieren und Updates
 
 - **„Rechte aktualisieren“ nimmt auch Rechte zurück**, die kein Bildschirm mehr braucht. Eine Vorschau zeigt vorher, was

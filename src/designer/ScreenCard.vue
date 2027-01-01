@@ -8,7 +8,11 @@
 import { computed, ref } from 'vue';
 import { t } from '../i18n/designer';
 import { LOCALE } from '../i18n/player';
-import { useStageContext } from '../player/context';
+import { themeOf, useStageContext } from '../player/context';
+import type { AlertDoc } from '../model/schema';
+import { alertShown } from '../player/alert';
+import { whenWords } from './alert-time';
+import AlertThumb from './AlertThumb.vue';
 import { OVERRIDE_MAX_MS } from '../player/schedule';
 import type { ScreenOverview } from '../store/screen-repository';
 import Icon from './Icon.vue';
@@ -24,12 +28,14 @@ import { vTip } from './tip';
  * `admin`: configure and delete are the administrators' (Plan.md, F).
  * `running`: what the schedule shows now (Plan.md 17); without it, the default playlist.
  * `alive`: the sign of life (Plan.md 59); null while this person cannot see it – then the tile has no line for it.
+ * `alert`: the immediate alert meant for this screen (Plan.md 160); it covers the picture while its time runs.
  */
-const props = defineProps<{ overview: ScreenOverview; admin?: boolean; running?: Running; alive?: AliveState | null }>();
+const props = defineProps<{ overview: ScreenOverview; admin?: boolean; running?: Running; alive?: AliveState | null; alert?: AlertDoc | null }>();
 const emit = defineEmits<{ remove: []; settings: []; rename: []; schedule: [] }>();
 
 const screen = computed(() => props.overview.screen);
 const context = useStageContext();
+const covering = computed(() => (alertShown(props.alert, context.now, context.timeZone) ? props.alert : null));
 /** When and by whom the screen or its schedule was last saved (Plan.md 66). */
 const edited = computed(() => lastEdited(screen.value.updatedAt, screen.value.updatedBy, context.timeZone, t.home.card.screenChanged));
 const portrait = computed(() => screen.value.stage.height > screen.value.stage.width);
@@ -74,7 +80,8 @@ const scheduleLabel = computed(() => {
                 :aria-label="t.home.card.edit(shown?.name ?? screen.name)"
                 data-testid="open-editor"
             >
-                <SlideThumb :slide="shown?.firstSlide ?? null" :stage="screen.stage" />
+                <AlertThumb v-if="covering" :alert="covering" :theme="themeOf(context)" :stage="screen.stage" />
+                <SlideThumb v-else :slide="shown?.firstSlide ?? null" :stage="screen.stage" />
             </RouterLink>
         </template>
         <template #title>
@@ -156,6 +163,10 @@ const scheduleLabel = computed(() => {
         </section>
         <section class="d-tile-section">
             <ul class="d-facts">
+                <li v-if="covering" v-tip="t.alert.tileTip" class="alert-line" data-testid="screen-alert">
+                    <Icon name="megaphone" :size="16" />
+                    <span>{{ t.alert.tile(whenWords(covering.until, context.now, context.timeZone)) }}</span>
+                </li>
                 <li v-if="rehearsal" v-tip="t.home.card.rehearsalTitle(shown?.slideCount ?? 0)" class="by-rule" data-testid="screen-playlist">
                     <Icon name="list" :size="16" />
                     <span data-testid="screen-rehearsal">{{ rehearsal }}</span>
@@ -247,6 +258,10 @@ const scheduleLabel = computed(() => {
 /* A notice is not dimmed: it should stand out, also for a screen that is offline (user, 2026-12-02). */
 .alive-detail.is-muted:not(.is-notice) {
     opacity: 0.6;
+}
+.d-facts > .alert-line {
+    color: var(--d-danger-ink);
+    font-weight: var(--d-weight-button);
 }
 .by-rule {
     color: var(--d-text);

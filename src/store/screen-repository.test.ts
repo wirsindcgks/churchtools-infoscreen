@@ -1438,6 +1438,19 @@ describe('the immediate alert (Plan.md 160)', () => {
         expect(await repo.loadAlert()).not.toBeNull();
     });
 
+    it('does not take a new one for the one that was ended, although both have revision 1', async () => {
+        const first = await repo.saveAlert(message, { ...save, expectedRevision: null, now: at(0) });
+        await repo.endAlert({ expectedRevision: 1, expectedUpdatedAt: first.updatedAt, updatedBy: 'Ben' });
+        const second = await repo.saveAlert({ ...message, title: 'Von Ben' }, { updatedBy: 'Ben', expectedRevision: null, now: at(1) });
+        expect(second.revision).toBe(first.revision);
+        const stale = { ...save, expectedRevision: 1, expectedUpdatedAt: first.updatedAt };
+        await expect(repo.saveAlert(message, stale)).rejects.toThrow(ConflictError);
+        await expect(repo.endAlert(stale)).rejects.toThrow(ConflictError);
+        expect((await repo.loadAlert())?.title).toBe('Von Ben');
+        await repo.endAlert({ ...stale, expectedUpdatedAt: second.updatedAt });
+        expect(await repo.loadAlert()).toBeNull();
+    });
+
     it('tells both designers where they stand when they send the first one at once', async () => {
         const other = new ScreenRepository(kv);
         const results = await Promise.allSettled([
@@ -1504,5 +1517,52 @@ describe('the immediate alert (Plan.md 160)', () => {
         await repo.deleteUnusedSlides(new Date(Date.now() + 2 * ORPHAN_GRACE_MS));
         expect((await repo.loadScreen('foyer-links')).slides).toHaveLength(2);
         expect(await repo.loadAlert()).not.toBeNull();
+    });
+});
+
+describe('the screens an immediate alert can go to (Plan.md 160)', () => {
+    const slide = (id: string, type: 'agenda' | 'songsheet' | null, extra: Partial<ReturnType<typeof makeSlide>> = {}) =>
+        makeSlide({ id, blocks: type ? [{ ...(createBlock(type, { width: 1920, height: 1080 }, [2], DEFAULT_THEME) as ContentBlock), id: `${id}-b` } as ContentBlock] : [textBlock(`${id}-b`)], ...extra });
+
+    it('says where an "Ablauf" or a "Liedblatt" may show: rules and embedded count, slides switched off do not', async () => {
+        const repo = new ScreenRepository(new MemoryKv());
+        const put = (screen: ScreenBundle['screen'], playlists: ScreenBundle['playlists'], slides: ScreenBundle['slides']) =>
+            repo.saveScreen({ screen, playlists, slides }, { ...save, expectedRevision: null });
+        await put(makeScreen({ id: 'plain', slug: 'plain', name: 'A', defaultPlaylistId: 'p1' }), [makePlaylist({ id: 'p1', slideIds: ['s1', 'off'] })], [slide('s1', null), slide('off', 'agenda', { enabled: false })]);
+        await put(
+            makeScreen({ id: 'rule', slug: 'rule', name: 'B', defaultPlaylistId: 'p2', schedule: [{ kind: 'time', playlistId: 'p3', weekdays: [7], from: '10:00', to: '12:00' }] }),
+            [makePlaylist({ id: 'p2', slideIds: ['s2'] }), makePlaylist({ id: 'p3', slideIds: ['s3'] })],
+            [slide('s2', null), slide('s3', 'agenda')],
+        );
+        await put(
+            makeScreen({ id: 'embed', slug: 'embed', name: 'C', defaultPlaylistId: 'p4' }),
+            [makePlaylist({ id: 'p4', slideIds: ['s4'], embeds: [{ playlistId: 'p5', position: 1 }] }), makePlaylist({ id: 'p5', slideIds: ['s5'] })],
+            [slide('s4', null), slide('s5', 'songsheet')],
+        );
+        expect((await repo.alertTargets()).map((t) => [t.screen.id, t.agenda, t.songsheet])).toEqual([
+            ['plain', false, false],
+            ['rule', true, false],
+            ['embed', false, true],
+        ]);
+    });
+
+    it('counts the rehearsal presentations only on the screens they are released for', async () => {
+        const repo = new ScreenRepository(new MemoryKv());
+        const sheet = slide('s2', 'songsheet');
+        const rehearsal = { ...sheet, blocks: sheet.blocks.map((b) => ({ ...b, source: 'rehearsal' }) as ContentBlock) };
+        for (const [id, name] of [['stage', 'A'], ['foyer', 'B']] as const) {
+            await repo.saveScreen(
+                { screen: makeScreen({ id, slug: id, name, defaultPlaylistId: `${id}-p` }), playlists: [makePlaylist({ id: `${id}-p`, slideIds: [`${id}-s`] })], slides: [slide(`${id}-s`, null)] },
+                { ...save, expectedRevision: null },
+            );
+        }
+        await repo.saveScreen(
+            { screen: makeScreen({ id: 'room', slug: 'room', name: 'C', defaultPlaylistId: 'songs' }), playlists: [makePlaylist({ id: 'songs', slideIds: ['s2'] })], slides: [rehearsal] },
+            { ...save, expectedRevision: null },
+        );
+        const sheets = async () => (await repo.alertTargets()).map((t) => [t.screen.id, t.songsheet]);
+        expect(await sheets()).toEqual([['stage', false], ['foyer', false], ['room', true]]);
+        await repo.saveSettings({ schema: { ...SCHEMA_VERSION }, rehearsalScreenIds: ['stage'], rehearsalPlaylistIds: ['songs'] });
+        expect(await sheets()).toEqual([['stage', true], ['foyer', false], ['room', true]]);
     });
 });

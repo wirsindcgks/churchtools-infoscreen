@@ -46,7 +46,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
 32. **Liedblatt: „Zeilen je Teil“** (Archiv Punkt 159) – **veröffentlicht mit `v0.87.0`**, dazu die ruhigere Handyseite (Entwurf A) und „keine Probe, solange ein Ablauf läuft“. Offen: „Zeilen je Teil“ am Fernseher mit dem Handy durchspielen.
-33. **Sofortmeldung über den ganzen Bildschirm** (Punkt 160) – Designs und Entscheidungen freigegeben am 2027-01-01, Bauplan steht: A Speichern und Player, B Bedienung, C Rückmeldung. A gebaut (unveröffentlicht), als Nächstes: B.
+33. **Sofortmeldung über den ganzen Bildschirm** (Punkt 160) – Designs und Entscheidungen freigegeben am 2027-01-01, Bauplan steht: A Speichern und Player, B Bedienung, C Rückmeldung. A und B gebaut (unveröffentlicht), als Nächstes: C.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -579,10 +579,10 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - [x] die Schrift auch bei 80 und 300 Zeichen quer und hoch ganz auf den Bildschirm passt;
       - [x] Videos darunter stumm sind und Tippen am Touch-Bildschirm nichts verstellt;
       - [x] zwei Gestalter gleichzeitig sich nicht still überschreiben, und Lese-, Speicher- und Playertests das decken.
-    - **B. Bedienung** – hängt ab von A. Dateien: `NoticesView`, neuer Dialog, `ScreenCard`, Verlauf, `docs/Funktionen.md`. Fertig, wenn:
-      - [ ] „Sofortmeldung“ auf „Hinweise“ den Dialog nach Entwurf öffnet, mit Vorschau und „Auf n Bildschirmen zeigen“, am Handy mit immer sichtbarem Sendeknopf;
-      - [ ] die laufende Meldung oben steht, mit Restzeit, „Ändern“ und „Beenden“, und die Kachel „Sofortmeldung bis 11:30“ samt Bild zeigt;
-      - [ ] der Verlauf Senden, Ändern und Beenden nennt; der Dunkelmodus lesbar ist; e2e-Tests den Weg decken.
+    - **B. Bedienung** – hängt ab von A. Gebaut am 2027-01-01, unveröffentlicht. Beim Bauen entschieden: Hat jemand die Meldung beendet, während ein anderer sie ändert, bleibt dessen Text stehen und der nächste Klick sendet sie neu. Nicht geprüft: echte Instanz. Bekannt: In der Nacht der Herbstumstellung kann „30 Min.“ eine Stunde länger stehen. Noch ohne Meldung: „Steuerung“ am Handy und „Zeitpläne“. Dateien: `NoticesView`, neuer Dialog, `ScreenCard`, Verlauf, `docs/Funktionen.md`. Fertig, wenn:
+      - [x] „Sofortmeldung“ auf „Hinweise“ den Dialog nach Entwurf öffnet, mit Vorschau und „Auf n Bildschirmen zeigen“, am Handy mit immer sichtbarem Sendeknopf;
+      - [x] die laufende Meldung oben steht, mit Restzeit, „Ändern“ und „Beenden“, und die Kachel „Sofortmeldung bis 11:30“ samt Bild zeigt;
+      - [x] der Verlauf Senden, Ändern und Beenden nennt; der Dunkelmodus lesbar ist; e2e-Tests den Weg decken.
     - **C. Rückmeldung** – hängt ab von B. Das Lebenszeichen nennt die gezeigte Meldung. Fertig, wenn:
       - [ ] „Angekommen auf n von m“ stimmt und Bildschirme ohne Verbindung mit Namen dastehen;
       - [ ] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
