@@ -11,8 +11,7 @@ import { LOCALE } from '../i18n/player';
 import { themeOf, useStageContext } from '../player/context';
 import type { AlertDoc } from '../model/schema';
 import { alertShown } from '../player/alert';
-import { whenWords } from './alert-time';
-import type { Arrival } from './alert-arrival';
+import { alertLine, type Arrival } from './alert-arrival';
 import AlertThumb from './AlertThumb.vue';
 import { OVERRIDE_MAX_MS } from '../player/schedule';
 import type { ScreenOverview } from '../store/screen-repository';
@@ -39,17 +38,8 @@ const screen = computed(() => props.overview.screen);
 const context = useStageContext();
 const covering = computed(() => (alertShown(props.alert, context.now, context.timeZone) ? props.alert : null));
 /** Not there (yet): the tile says so and keeps the picture of the presentation. */
-const notThere = computed(() => {
-    if (!covering.value) return null;
-    if (props.arrival === 'pending') return 'pending';
-    return props.arrival === 'offline' || props.arrival === 'missing' ? 'missed' : null;
-});
-const alertLine = computed(() => {
-    if (!covering.value) return null;
-    if (notThere.value === 'pending') return { text: t.alert.tileSending, title: t.alert.tileSendingTip };
-    if (notThere.value === 'missed') return { text: t.alert.tileMissed, title: t.alert.tileMissedTip };
-    return { text: t.alert.tile(whenWords(covering.value.until, context.now, context.timeZone)), title: props.arrival === 'unknown' ? t.alert.tileUnknownTip : t.alert.tileTip };
-});
+const notThere = computed(() => !!covering.value && ['pending', 'offline', 'missing'].includes(props.arrival ?? ''));
+const line = computed(() => alertLine(props.alert, props.arrival, context.now, context.timeZone));
 /** When and by whom the screen or its schedule was last saved (Plan.md 66). */
 const edited = computed(() => lastEdited(screen.value.updatedAt, screen.value.updatedBy, context.timeZone, t.home.card.screenChanged));
 const portrait = computed(() => screen.value.stage.height > screen.value.stage.width);
@@ -177,9 +167,9 @@ const scheduleLabel = computed(() => {
         </section>
         <section class="d-tile-section">
             <ul class="d-facts">
-                <li v-if="alertLine" v-tip="alertLine.title" class="alert-line" data-testid="screen-alert">
+                <li v-if="line" v-tip="line.title" class="alert-line" data-testid="screen-alert">
                     <Icon name="megaphone" :size="16" />
-                    <span>{{ alertLine.text }}</span>
+                    <span>{{ line.text }}</span>
                 </li>
                 <li v-if="rehearsal" v-tip="t.home.card.rehearsalTitle(shown?.slideCount ?? 0)" class="by-rule" data-testid="screen-playlist">
                     <Icon name="list" :size="16" />
@@ -284,8 +274,8 @@ const scheduleLabel = computed(() => {
 .now-tag {
     padding: 0 6px;
     border-radius: 999px;
-    background: var(--d-success);
-    color: var(--d-accent-text);
+    background: var(--d-create);
+    color: var(--d-create-text);
     font-size: 0.85em;
     font-weight: var(--d-weight-normal);
 }

@@ -38,8 +38,11 @@
     /* The levels of the inspector (Plan.md 133): the slide's sections lightly tinted, the playlist's a little more; mixed with the surface, so dark mode follows. */
     --d-level-slide: color-mix(in oklab, var(--d-accent) 5%, var(--d-surface));
     --d-level-playlist: color-mix(in oklab, var(--d-accent) 10%, var(--d-surface));
-    /* Green of "+ Gruppe erstellen": creating something new. */
-    --d-create: var(--color-constructive-b-bright, oklch(72.3% 0.219 149.579));
+    /*
+     * Green of what creates something new: green-600 in light and dark, the tone our extensions share with the "Dienstplan" app (user,
+     * 2027-01-01), one step darker than ChurchTools' own green-500. White reads on it at 3.2:1 instead of 2.2:1 (measured 2027-01-01).
+     */
+    --d-create: var(--color-green-600, oklch(62.7% 0.194 149.214));
     --d-create-text: var(--color-constructive-inverted, #fff);
     /*
      * The frame around a slide's picture, like the edge of a TV: dark in the light and in the dark designer alike

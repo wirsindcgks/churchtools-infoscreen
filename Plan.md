@@ -46,7 +46,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
 32. **Liedblatt: „Zeilen je Teil“** (Archiv Punkt 159) – **veröffentlicht mit `v0.87.0`**, dazu die ruhigere Handyseite (Entwurf A) und „keine Probe, solange ein Ablauf läuft“. Offen: „Zeilen je Teil“ am Fernseher mit dem Handy durchspielen.
-33. **Sofortmeldung über den ganzen Bildschirm** (Archiv Punkt 160) – **veröffentlicht mit `v0.88.0`**. Offen: am Fernseher Tempo, Lesbarkeit aus der Entfernung, das Ende zur eingestellten Zeit und „Angekommen auf n von m“ prüfen. „Steuerung“ am Handy und „Zeitpläne“ zeigen die Meldung nicht; kein Auftrag, bis jemand es wählt.
+33. **Sofortmeldung über den ganzen Bildschirm** (Archiv Punkt 160) – **veröffentlicht mit `v0.88.0`**. Offen: am Fernseher Tempo, Lesbarkeit aus der Entfernung, das Ende zur eingestellten Zeit und „Angekommen auf n von m“ prüfen. In „Steuerung“ und „Zeitpläne“ steht sie mit Punkt 161 F.
 34. **Aus der Bestandsaufnahme vom 2027-01-01** (Punkt 161) – Code, Tests und Bedienung geprüft; die Pakete A bis I stehen unten, der Reihe nach, ein Release am Ende.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
@@ -574,7 +574,7 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **C. Verständliche Fehler** – `failureReason` auf allen Seiten statt „Request failed with status code …“.
     - **D. Uhr des Geräts** – Sofortmeldung, Band und Zeitraum der Folie rechnen mit der Serverzeit.
     - **E. Dialoge** – Tastatur bleibt im Dialog, Escape schließt überall, danach steht der Fokus wieder am Auslöser.
-    - **F. Lesbarkeit und Begriffe** – Kontrast der grünen Knöpfe; „Hinweis“ heißt zweierlei; laufende Sofortmeldung auch in „Zeitpläne“ und „Steuerung“.
+    - **F. Lesbarkeit und Begriffe** – Kontrast der grünen Knöpfe; „Hinweis“ heißt zweierlei; laufende Sofortmeldung auch in „Zeitpläne“ und „Steuerung“. Die „Neu“-Knöpfe haben jetzt das dunklere Grün der anderen ChurchTools-Erweiterungen mit weißer Schrift (Kontrast 3,2:1 statt 2,2:1) *(Nutzer, 2027-01-01)*.
     - **G. Testlauf** – der Gesamtlauf stieß an die Anfragegrenze (G16, zehn falsche Fehler am 2027-01-01). Jetzt läuft er in der erfundenen Gemeinde, rund 4 statt 17 Minuten; nur zehn Tests brauchen noch die Testinstanz (`npm run smoke:instanz`). Offen: `flows` als Pflichtprüfung.
     - **H. Letzte Fassung wiederherstellen.**
     - **I. Einstellungen aufteilen** – `SetupView.vue` je Unterseite, mit Tests.

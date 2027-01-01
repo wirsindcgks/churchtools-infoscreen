@@ -378,7 +378,7 @@ const songState = computed(() => JSON.stringify(songOf(advance.value === 'time' 
 // Where the screen stands, for the phone page (Plan.md 135 B). Where clicks count it follows slide, black and clicks; by time it follows only
 // presentation, rehearsal and songsheet – no write per slide. The player drops what did not change and reports only a released screen.
 watch(
-    [advance, playlist, override, current, slides, black, appliedSeq, appliedBy, songsheet, playlistSongsheet, songState],
+    [advance, playlist, override, alert, current, slides, black, appliedSeq, appliedBy, songsheet, playlistSongsheet, songState],
     () => {
         const slide = current.value;
         const running = playlist.value;
@@ -389,6 +389,7 @@ watch(
             advance: advance.value,
             ...(JSON.parse(songState.value) as ReturnType<typeof songOf>),
             ...(override.value ? { rehearsal: { until: override.value.until, ...(override.value.by ? { by: override.value.by } : {}) } } : {}),
+            ...(alert.value ? { alert: alert.value.until.slice(0, 16) } : {}),
         };
         if (advance.value === 'time') {
             player.reportPosition({ ...common, ...(playlistSongsheet.value ? { songsheet: playlistSongsheet.value } : {}), seq: 0 });

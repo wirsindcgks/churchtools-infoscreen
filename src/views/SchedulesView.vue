@@ -23,6 +23,9 @@ import { fromMinutes, playlistColors, ruleSummary, weekTimeline, WEEKDAYS } from
 import SearchField from '../designer/SearchField.vue';
 import SlideThumb from '../designer/SlideThumb.vue';
 import Tile from '../designer/Tile.vue';
+import { useAlert } from '../designer/useAlert';
+import { useHeartbeats } from '../designer/useHeartbeats';
+import { alertArrival, alertLine, arrivalSummary } from '../designer/alert-arrival';
 import { usePreview, useTemplatesIn } from '../designer/usePreview';
 import { expandTemplates } from '../model/templates';
 import WeekTimeline, { type TimelineDay } from '../designer/WeekTimeline.vue';
@@ -38,6 +41,7 @@ import { vTip } from '../designer/tip';
 
 const repository = shallowRef<ScreenRepository | null>(null);
 const author = ref<string | null>(null);
+const { alert, refreshAlert } = useAlert(repository);
 const screens = ref<ScreenDoc[]>([]);
 const playlists = ref(new Map<string, PlaylistOverview>());
 const theme = ref<ThemeDoc | null>(null);
@@ -182,8 +186,22 @@ function isLinked(screen: ScreenDoc, key: string): boolean {
     return segmentHover.value?.screen === screen.id && segmentHover.value.key === key;
 }
 
+const { heartbeats, now: heartbeatNow, refreshHeartbeats } = useHeartbeats(
+    repository,
+    (signs, at) => !!arrivalSummary(alert.value, screens.value, signs, at, context.timeZone)?.names.pending.length,
+    refreshAlert,
+);
+
+/** What the tile says about an immediate alert on this screen (Plan.md 161), as on the start page; null = none. */
+function alertOn(screen: ScreenDoc) {
+    const meant = alert.value?.screenIds.includes(screen.id) ? alert.value : null;
+    const arrival = meant && heartbeats.value ? alertArrival(meant, heartbeats.value.get(screen.slug), heartbeatNow.value, context.timeZone) : null;
+    return alertLine(meant, arrival, context.now, context.timeZone);
+}
+
 async function refresh(): Promise<void> {
     if (!repository.value) return;
+    void refreshHeartbeats();
     const [list, overviews, stored, storedTemplates] = await Promise.all([
         repository.value.listScreens(),
         repository.value.listPlaylists((slide) => slideShown(slide, new Date(), context.timeZone)),
@@ -270,6 +288,10 @@ onMounted(async () => {
                         </template>
                         <section class="d-tile-section">
                             <ul class="d-facts">
+                                <li v-if="alertOn(screen)" v-tip="alertOn(screen)!.title" class="alert-line" data-testid="schedule-alert">
+                                    <Icon name="megaphone" :size="16" />
+                                    <span>{{ alertOn(screen)!.text }}</span>
+                                </li>
                                 <li data-testid="schedule-now">
                                     <Icon name="list" :size="16" />
                                     <span>
@@ -392,6 +414,11 @@ onMounted(async () => {
     color: var(--d-success);
     font-weight: var(--d-weight-normal);
     text-decoration: none;
+}
+/* As on the screen's tile. */
+.d-facts > .alert-line {
+    color: var(--d-danger-ink);
+    font-weight: var(--d-weight-button);
 }
 .rule-line {
     align-self: stretch;

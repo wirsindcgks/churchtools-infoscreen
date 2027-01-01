@@ -15,6 +15,11 @@ const doc = {
 };
 
 describe('readPosition (Plan.md 124 C)', () => {
+    it('reads until when an immediate alert covers the screen, and skips what is no time (Plan.md 161)', () => {
+        expect(readPosition({ ...doc, alert: '2027-01-03T11:40' })?.alert).toBe('2027-01-03T11:40');
+        for (const alert of ['bald', 5, '']) expect(readPosition({ ...doc, alert })).toEqual(doc);
+    });
+
     it('reads a JSON string and an object', () => {
         expect(readPosition(doc)).toEqual(doc);
         expect(readPosition(JSON.stringify({ ...doc, songsheet: true, black: true }))).toEqual({ ...doc, songsheet: true, black: true });

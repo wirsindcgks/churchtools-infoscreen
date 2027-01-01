@@ -12,9 +12,11 @@ import type { RehearsalCatalogDoc } from '../agenda/control';
 import { useRouter } from 'vue-router';
 import { fetchTimeZone } from '../ct/api';
 import { currentPerson, displayName } from '../ct/client';
+import { whenWords } from '../designer/alert-time';
 import Icon from '../designer/Icon.vue';
 import { t } from '../i18n/designer';
 import { hasSlides, type PositionDoc } from '../model/position';
+import { wallTime } from '../player/banner';
 import { getRepository } from '../store/backend';
 import type { ScreenRepository } from '../store/screen-repository';
 import ControlMonitorCard from './ControlMonitorCard.vue';
@@ -90,6 +92,12 @@ const shownPosition = computed<PositionDoc | null>(() => {
     return shown;
 });
 const state = computed(() => (monitor.value ? monitorState(shownPosition.value, { timeZone: timeZone.value, eventStartMs: info.value.eventStartMs }) : null));
+/** An immediate alert covers the screen (Plan.md 161): without a word the musicians would look for a fault. By the clock too, for a screen that went silent. */
+const alertUntil = computed(() => {
+    const until = position.value?.alert;
+    const now = new Date(tick.value);
+    return until && wallTime(now, timeZone.value) < until ? whenWords(until, now, timeZone.value) : null;
+});
 const rehearsalRunning = computed(() => state.value?.kind === 'rehearsal');
 /** The rehearsal runs, but the screen shows no rehearsal sheet (no song, no service): the middle says so. */
 const noProbeSheet = computed(() => middle.value === 'none' && rehearsalWithoutSheet(position.value));
@@ -365,6 +373,7 @@ onBeforeUnmount(() => {
                     @close="sheetOpen = false"
                     @start="startRehearsal"
                 />
+                <p v-if="alertUntil && !readingOn" class="alert-note" role="status" data-testid="control-alert"><Icon name="megaphone" :size="18" />{{ t.control.alertRuns(alertUntil) }}</p>
                 <p v-if="rehearsal.notSaved.value && !sheetOpen" class="warn" role="alert">{{ t.control.notSaved }}</p>
                 <p v-if="agendaRuns" class="warn" role="alert" data-testid="control-agenda-runs">{{ t.control.rehearsalAgendaRuns }}</p>
                 <div v-if="askToEnd" class="ask" role="status" data-testid="control-agenda-ask">
@@ -655,6 +664,18 @@ p {
     padding: 10px 12px;
     border-radius: 8px;
     background: #4a2020;
+}
+/* Says what stands on the screen, nothing went wrong: quieter than a warning. */
+.alert-note {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--c-card);
+    box-shadow: inset 0 0 0 1px #b3141c;
+    color: var(--c-text);
 }
 /* An agenda runs beside the rehearsal: one row, the yellow of the rehearsal it asks to end. */
 .ask {
