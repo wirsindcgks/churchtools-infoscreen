@@ -274,6 +274,48 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(wrapper.get('[data-testid="monitor-transfer"]').text()).toBe('Wechselt zur Probe …');
     });
 
+    describe('while an agenda runs in ChurchTools (user, 2027-01-01)', () => {
+        const live = { index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0, offsetMs: 0 };
+        const agenda = () => vi.mocked(churchToolsPlayerData.agendaPosition);
+
+        it.each([
+            ['slides', slides],
+            ['a schedule', {}],
+        ])('offers no rehearsal, although the screen shows %s, and offers it again after the end', async (_, shown) => {
+            agenda().mockResolvedValue(live);
+            const { wrapper } = setup({ catalog: catalog(), positions: { s1: position(shown) } });
+            await flushPromises();
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(false);
+            agenda().mockResolvedValue({ ...live, index: 3 });
+            await vi.advanceTimersByTimeAsync(31_000);
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(true);
+            wrapper.unmount();
+        });
+
+        it('refuses the start where the agenda began while the sheet was open, and says why', async () => {
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position() } });
+            await flushPromises();
+            await wrapper.get('[data-testid="monitor-rehearsal"]').trigger('click');
+            agenda().mockResolvedValue(live);
+            await wrapper.get('[data-testid="rehearsal-sheet-start"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).not.toHaveBeenCalled();
+            expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+            expect(wrapper.get('[data-testid="control-agenda-runs"]').text()).toContain('Gerade läuft ein Ablauf');
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('offers the rehearsal where the agendas cannot be read', async () => {
+            vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValue(new Error('403'));
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const { wrapper } = setup({ catalog: catalog(), positions: { s1: position() } });
+            await flushPromises();
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(true);
+            wrapper.unmount();
+        });
+    });
+
     it('keeps the sheet open and says so where the write fails', async () => {
         const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position() } });
         await flushPromises();

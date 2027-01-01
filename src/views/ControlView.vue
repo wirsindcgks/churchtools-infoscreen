@@ -29,6 +29,7 @@ import { controlMemory } from './control-memory';
 import { isSteering, limitLeft, usePoll } from './control-pace';
 import { monitorList, monitorState, pickMonitor, rehearsalWithoutSheet, type Monitor } from './monitor-state';
 import { useRehearsalControl } from './useRehearsalControl';
+import { useRunningAgenda } from './useRunningAgenda';
 import { readLight, readReading, writeLight, writeReading } from './reader-scale';
 import { useWakeLock } from './useWakeLock';
 import { useWide } from './useWide';
@@ -187,10 +188,38 @@ async function goNextSlide(): Promise<void> {
     }
 }
 
-/** The sheet closes once the write went through; where it did not, it stays and says so. */
+/** Only where "Probe starten" could stand: the songs of a service on the screen rule it out anyway. */
+const agenda = useRunningAgenda({
+    active: computed(() => !!repository.value && !!monitor.value?.rehearsal && positionRead.value && middle.value !== 'service' && !rehearsalRunning.value),
+    timeZone,
+    steering,
+});
+/** The sheet was open when an agenda began: it closes and the page says why. */
+const agendaRuns = ref(false);
+const starting = ref(false);
+watch(agenda.running, (on) => {
+    if (!on) agendaRuns.value = false;
+    else if (sheetOpen.value) refuseRehearsal();
+});
+function refuseRehearsal(): void {
+    sheetOpen.value = false;
+    agendaRuns.value = true;
+}
+
+/** The sheet closes once the write went through; where it did not, it stays and says so. An agenda that runs by now refuses it. */
 async function startRehearsal(playlistId: string, hours: number): Promise<void> {
-    clicked();
-    if (await rehearsal.start(playlistId, hours)) sheetOpen.value = false;
+    if (starting.value) return;
+    const r = run;
+    starting.value = true;
+    try {
+        if (await agenda.check()) return refuseRehearsal();
+        // Another screen was chosen meanwhile, or the sheet was closed.
+        if (r !== run || !sheetOpen.value) return;
+        clicked();
+        if (await rehearsal.start(playlistId, hours)) sheetOpen.value = false;
+    } finally {
+        starting.value = false;
+    }
 }
 
 function extendRehearsal(hours: number): void {
@@ -225,6 +254,7 @@ watch(
         positionRead.value = false;
         info.value = { eventStartMs: null };
         sheetOpen.value = false;
+        agendaRuns.value = false;
         rehearsal.reset();
         failure.value = null;
         void poll.now();
@@ -304,6 +334,7 @@ onBeforeUnmount(() => {
                     :state="state"
                     :silent="positionRead && !position"
                     :rehearsal-running="rehearsalRunning"
+                    :agenda-running="agenda.running.value !== false"
                     :busy="rehearsal.busy.value"
                     :transfer="rehearsal.transfer.value"
                     :readonly="readingOn"
@@ -315,12 +346,13 @@ onBeforeUnmount(() => {
                     v-if="sheetOpen && monitor && !readingOn"
                     :monitor-name="monitor.name"
                     :playlists="catalog?.playlists ?? []"
-                    :busy="rehearsal.busy.value"
+                    :busy="starting || rehearsal.busy.value"
                     :not-saved="rehearsal.notSaved.value"
                     @close="sheetOpen = false"
                     @start="startRehearsal"
                 />
                 <p v-if="rehearsal.notSaved.value && !sheetOpen" class="warn" role="alert">{{ t.control.notSaved }}</p>
+                <p v-if="agendaRuns" class="warn" role="alert" data-testid="control-agenda-runs">{{ t.control.rehearsalAgendaRuns }}</p>
                 <p v-if="limited" class="warn" role="alert" data-testid="control-limited">{{ t.control.limited }}</p>
                 <p v-else-if="failure" class="warn" role="alert">{{ failure }}</p>
                 <ControlService v-if="middle === 'service'" :repository="repository" :author="author" :time-zone="timeZone" :event-id="serviceEventId" :show-plan="!monitor" :reading="readingOn" :report="position" :steering="steering" :wide="wide" @info="(next) => (info = next)" @tapped="clicked" />

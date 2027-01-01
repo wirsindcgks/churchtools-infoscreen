@@ -1755,6 +1755,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         monitorSchedule: 'Zeitplan',
         monitorRehearsalLine: (until: string, by: string | null) => `bis ${until}${by ? ` · ${by}` : ''}`,
         rehearsalStart: 'Probe starten',
+        rehearsalAgendaRuns: 'Gerade läuft ein Ablauf. Eine Probe geht erst danach wieder.',
         /** The pill in the band while a rehearsal runs: opens the sheet to extend or end it. */
         rehearsalChange: 'Ändern',
         rehearsalServiceNote: 'Ein Gottesdienst laut Zeitplan beendet die Probe.',

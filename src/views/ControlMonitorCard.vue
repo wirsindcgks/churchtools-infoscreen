@@ -21,6 +21,8 @@ const props = defineProps<{
     silent: boolean;
     /** A rehearsal runs at the screen: the band then opens the sheet to extend and end it. */
     rehearsalRunning: boolean;
+    /** An agenda runs in ChurchTools, or it is not known yet: no rehearsal can be started (user, 2027-01-01). */
+    agendaRunning: boolean;
     /** The write of the rehearsal is on its way: the buttons rest. */
     busy: boolean;
     /** Between the tap and the screen taking it: the band says what happens meanwhile (see `useRehearsalControl`). */
@@ -32,7 +34,7 @@ const emit = defineEmits<{ startRehearsal: []; extend: [hours: number]; endRehea
 
 const sheetOpen = ref(false);
 /** Not while a service runs: a tap by mistake must not take the screen away from it (user, 2026-11-27). */
-const canStart = computed(() => !props.readonly && !props.rehearsalRunning && props.monitor.rehearsal && props.state?.kind !== 'service');
+const canStart = computed(() => !props.readonly && !props.rehearsalRunning && !props.agendaRunning && props.monitor.rehearsal && props.state?.kind !== 'service');
 const opens = computed(() => props.rehearsalRunning && !props.readonly);
 const visible = computed(() => !!props.state || props.silent || !!props.transfer || canStart.value);
 const kind = computed(() => props.state?.kind ?? 'none');
