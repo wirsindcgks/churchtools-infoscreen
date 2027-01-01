@@ -2,11 +2,12 @@
 /**
  * The song of the rehearsal on the phone page (Plan.md 121, "Proben", 135 C, D): the musicians search a song of the song database in a sheet
  * from above, choose its arrangement and tap its parts. A tap writes the rehearsal choice into the category `steuerung` – one for all rehearsal screens,
- * independent of any event. What another musician chose later is read every few seconds and shown here too.
+ * independent of any event. What another musician chose later is read every few seconds and shown here too. The steps are the pieces with
+ * as many lines as the monitor shows (Plan.md 159).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { stepSection, type RehearsalDoc } from '../agenda/control';
-import { REHEARSAL_MAX_AGE_MS, type SongSheet } from '../agenda/songsheet';
+import { MAX_SECTION_LINES, REHEARSAL_MAX_AGE_MS, pieceIndex, piecesOf, type SheetPlace, type SongSheet } from '../agenda/songsheet';
 import { fetchSong, searchSongs, type SongArrangementResponse, type SongResponse } from '../ct/api';
 import { t } from '../i18n/designer';
 import { loadArrangementSheet } from '../player/data';
@@ -32,6 +33,8 @@ const props = defineProps<{
     steering: boolean;
     /** Room for the text of the song, too. */
     wide: boolean;
+    /** How many lines the monitor shows of a part (Plan.md 159); missing = four. */
+    lines?: number;
 }>();
 /** An own choice: this phone steers. */
 const emit = defineEmits<{ tapped: [] }>();
@@ -48,7 +51,8 @@ const song = shallowRef<SongResponse | null>(null);
 const arrangementId = ref<number | null>(null);
 const sheet = shallowRef<SongSheet | null>(null);
 const sheetLoading = ref(false);
-const section = ref<number | null>(null);
+/** The chosen place in the parts of the sheet – not a step, so that it holds when the number of lines changes. */
+const place = shallowRef<SheetPlace | null>(null);
 const notSaved = ref(false);
 const failure = ref<string | null>(null);
 /** The `at` (ms) of the latest choice this page showed or wrote; only a younger one of another musician is taken over. */
@@ -74,8 +78,11 @@ function closeSearch(): void {
 }
 
 const arrangements = computed(() => (song.value?.arrangements ?? []).filter((a): a is SongArrangementResponse & { id: number } => typeof a.id === 'number'));
-const previous = computed(() => (sheet.value ? stepSection(sheet.value, section.value, -1) : null));
-const following = computed(() => (sheet.value ? stepSection(sheet.value, section.value, 1) : null));
+const lineCount = computed(() => props.lines ?? MAX_SECTION_LINES);
+const pieces = computed(() => piecesOf(sheet.value, lineCount.value));
+const active = computed(() => (place.value && pieces.value.length ? pieceIndex(pieces.value, place.value) : null));
+const previous = computed(() => (sheet.value ? stepSection(sheet.value, active.value, -1, lineCount.value) : null));
+const following = computed(() => (sheet.value ? stepSection(sheet.value, active.value, 1, lineCount.value) : null));
 /** A presenter steps like "Zurück" and "Weiter" (Plan.md 124 A) – once a sheet is there; in the search field the keys type. */
 const presenter = usePresenterKeys((by) => {
     if (props.reading || !sheet.value || sheetLoading.value) return;
@@ -83,9 +90,9 @@ const presenter = usePresenterKeys((by) => {
     if (target !== null) void choose(target);
 });
 
-const forwardHint = computed(() => (following.value === null || !sheet.value ? '' : sectionName(sheet.value.sections[following.value], following.value)));
+const forwardHint = computed(() => (following.value === null || !sheet.value ? '' : sectionName(pieces.value[following.value], following.value)));
 /** At the last part "Vor" stays (Plan.md 124): the song changes by the search. */
-const atEnd = computed(() => !!sheet.value && section.value !== null && following.value === null);
+const atEnd = computed(() => !!sheet.value && place.value !== null && following.value === null);
 
 /** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
 const showText = computed(() => props.wide && !!sheet.value?.sections.length);
@@ -95,12 +102,12 @@ const labels = computed(() => arrangementLabels(arrangements.value, t.control.ar
  * Shows an arrangement. `start` – the musician picked it here: the screens show it at once, from its first part (user, 2026-11-13);
  * without a readable sheet part 0 is written all the same, so the screens leave the song before.
  */
-async function showArrangement(id: number | null, at: number | null, start = false): Promise<void> {
+async function showArrangement(id: number | null, at: SheetPlace | null, start = false): Promise<void> {
     const run = ++loadRun;
     // A pick of this page beats a choice of another musician that comes in while the sheet loads.
     if (start) appliedAt = Date.now();
     arrangementId.value = id;
-    section.value = at;
+    place.value = at;
     sheet.value = null;
     const chosen = arrangements.value.find((a) => a.id === id);
     if (!chosen) return;
@@ -112,7 +119,7 @@ async function showArrangement(id: number | null, at: number | null, start = fal
     } finally {
         if (run === loadRun) sheetLoading.value = false;
     }
-    if (start && run === loadRun) await choose(stepSection(loaded, null, 1) ?? 0);
+    if (start && run === loadRun) await choose(stepSection(loaded, null, 1, lineCount.value) ?? 0);
 }
 
 function pickSong(found: SongResponse): void {
@@ -150,14 +157,17 @@ watch(query, (text) => {
 
 async function choose(n: number): Promise<void> {
     if (!song.value?.id || arrangementId.value === null) return;
-    section.value = n;
+    const from = pieces.value[n]?.from ?? { section: n, line: 0 };
+    place.value = from;
     const doc: RehearsalDoc = {
         kind: 'rehearsal',
         songId: song.value.id,
         arrangementId: arrangementId.value,
-        section: n,
+        section: from.section,
         at: new Date().toISOString(),
     };
+    if (from.line > 0) doc.line = from.line;
+    if (lineCount.value !== MAX_SECTION_LINES) doc.lines = lineCount.value;
     if (props.author) doc.by = props.author;
     appliedAt = Date.parse(doc.at);
     notSaved.value = false;
@@ -178,7 +188,7 @@ function clearSong(): void {
     arrangementId.value = null;
     sheet.value = null;
     sheetLoading.value = false;
-    section.value = null;
+    place.value = null;
     closeSearch();
 }
 
@@ -212,7 +222,7 @@ async function adopt(doc: RehearsalDoc): Promise<void> {
     }
     // Another part of the same sheet: nothing to load, and the text of the song stays where it is.
     if (song.value?.id === doc.songId && arrangementId.value === doc.arrangementId && (sheet.value || sheetLoading.value)) {
-        section.value = doc.section;
+        place.value = { section: doc.section, line: doc.line };
         return;
     }
     if (song.value?.id !== doc.songId) {
@@ -228,7 +238,7 @@ async function adopt(doc: RehearsalDoc): Promise<void> {
             throw error;
         }
     }
-    await showArrangement(doc.arrangementId, doc.section);
+    await showArrangement(doc.arrangementId, { section: doc.section, line: doc.line });
 }
 
 /** Takes over what another musician chose later. A choice older than the screens keep it is none here either: the page shows what the screens show (user, 2026-11-13). */
@@ -277,7 +287,7 @@ onBeforeUnmount(() => {
         <p v-if="notSaved" class="warn" role="alert">{{ t.control.notSaved }}</p>
         <template v-if="reading">
             <p v-if="sheetLoading" class="note">{{ t.control.rehearsalLoading }}</p>
-            <ControlReader v-else :title="song ? (song.name ?? '') : null" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" class="reader" />
+            <ControlReader v-else :title="song ? (song.name ?? '') : null" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="place?.section ?? null" class="reader" />
         </template>
         <template v-else>
             <ControlSheet v-if="searchOpen" top :title="t.control.chooseSong" @close="closeSearch">
@@ -305,7 +315,7 @@ onBeforeUnmount(() => {
             </ControlSheet>
             <div v-if="song" class="steer" :class="{ 'with-text': showText }">
                 <div class="song song-box" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
-                    <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="section" :disabled="false" :hide-parts="!sheet" @choose="choose">
+                    <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="pieces" :active="active" :disabled="false" :hide-parts="!sheet" @choose="choose">
                         <template #action>
                             <button type="button" class="pick" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="20" />{{ t.control.changeSong }}</button>
                         </template>
@@ -318,7 +328,7 @@ onBeforeUnmount(() => {
                         </template>
                         <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
                         <template v-if="showText" #text>
-                            <ControlReader below :title="song.name ?? ''" :parts="sheet!.sections" :active="section" class="song-text" />
+                            <ControlReader below :title="song.name ?? ''" :parts="sheet!.sections" :active="place?.section ?? null" class="song-text" />
                         </template>
                         <template v-if="atEnd && sheet && !sheetLoading" #foot>
                             <!-- At the last part "Lied beenden" stands in sight, a word in a frame like "Ändern" in the band (user, 2026-11-27); the sheet of the search keeps it for the middle of a song. -->

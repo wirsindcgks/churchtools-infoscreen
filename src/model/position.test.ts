@@ -112,3 +112,13 @@ describe('readPosition: presentation, mode, rehearsal and no slides (Plan.md 135
         expect(readPosition({ ...base, song })?.song).toBeUndefined();
     });
 });
+
+describe('readPosition: lines of the songsheet (Plan.md 159)', () => {
+    const doc = { kind: 'position', screenId: 's1', playlistId: 'p1', advance: 'time', seq: 0, at: '2026-11-26T09:00:00Z' };
+
+    it('reads them for both sources, and only a number that is not four', () => {
+        expect(readPosition({ ...doc, songsheet: { source: 'agenda', eventId: 7, lines: 2 } })!.songsheet).toEqual({ source: 'agenda', eventId: 7, lines: 2 });
+        expect(readPosition({ ...doc, songsheet: { source: 'rehearsal', lines: 6 } })!.songsheet).toEqual({ source: 'rehearsal', lines: 6 });
+        for (const lines of [4, 0, 9, 'x']) expect(readPosition({ ...doc, songsheet: { source: 'rehearsal', lines } })!.songsheet).toEqual({ source: 'rehearsal' });
+    });
+});

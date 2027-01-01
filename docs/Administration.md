@@ -248,7 +248,8 @@ Der Text kommt aus einer Datei am **Arrangement** des Liedes in ChurchTools:
 - **Reihenfolge der Teile:** aus Kürzeln wie „V1, C, V2, C, B“ in der **Bemerkung am Lied-Punkt** im Ablaufplan, sonst in der
   **Beschreibung des Arrangements**. Möglich sind auch „Pre“, „Intro“, „Tag“ und „Schluss“. Derselbe Teil zweimal
   hintereinander ist ein Schritt („Bridge 2×“). Teile außerhalb des Ablaufs stehen auf dem Handy unter „Nicht im Ablauf“.
-- **Lange Teile** mit mehr als vier Zeilen werden aufgeteilt („Refrain (1/2)“).
+- **Lange Teile** mit mehr als vier Zeilen werden aufgeteilt („Refrain (1/2)“). Mit „Zeilen je Teil“ am Baustein stellst du
+  die Zahl um; weniger als vier gilt nur auf Bildschirmen, die unter „Musiker“ freigegeben sind.
 - **Schriftgröße „Automatisch“:** für das ganze Lied gleich, so groß, dass der größte Teil passt, höchstens doppelt so groß
   wie die „Größe“ unter „Schrift“. Ein Teil mit langen Zeilen macht deshalb das ganze Lied kleiner.
 - **Schriftgröße „Feste Größe“:** Die „Größe“ gilt im ganzen Lied, lange Zeilen brechen um. Passt ein Teil damit nicht, wird

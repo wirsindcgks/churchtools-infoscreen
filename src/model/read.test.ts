@@ -291,6 +291,14 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(77);
     });
 
+    it('reads the lines per part of a song sheet (schema 1.78, Plan.md 159): optional, 1 to 8', () => {
+        const block = { id: 's', type: 'songsheet', x: 0, y: 0, width: 100, height: 100, calendarIds: [2], style: { fontFamily: 'sans', fontSize: 44, fontWeight: 400, color: '#fff', align: 'left' } };
+        expect(v.parse(Block, { ...block, sectionLines: 2 })).toMatchObject({ sectionLines: 2 });
+        expect((v.parse(Block, block) as { sectionLines?: number }).sectionLines).toBeUndefined();
+        for (const wrong of [0, 9, 1.5]) expect(v.safeParse(Block, { ...block, sectionLines: wrong }).success).toBe(false);
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(78);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;

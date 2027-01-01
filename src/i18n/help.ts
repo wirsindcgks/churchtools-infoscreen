@@ -382,6 +382,13 @@ export const th = {
                 'Zeigt die Akkorde über den Silben, wenn die Datei welche enthält. Sie werden in die Tonart des Arrangements übertragen, ' +
                 'wenn beide Dur oder beide Moll sind. Wie groß der Text ist, stellst du unter „Schrift“ ein.',
         },
+        lines: {
+            term: i.songsheetLines,
+            text:
+                'Der Liedtext erscheint in Teilen mit höchstens so vielen Zeilen. Bei weniger Zeilen wird die Schrift größer, dafür ' +
+                'schalten die Musiker öfter weiter. Mehr als doppelt so groß wie die „Größe“ unter „Schrift“ wird sie nicht. ' +
+                'Bei „Nach Zeit blättern“ gilt es erst, sobald ein Musiker wählt.',
+        },
         sizing: {
             term: i.sizing,
             text:

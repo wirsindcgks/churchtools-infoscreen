@@ -189,6 +189,34 @@ test('the font size of the block "Liedblatt" counts as set once it is fixed (Pla
     await expect.poll(size).toBeGreaterThan(39);
 });
 
+test('the block "Liedblatt" shows as many lines as set, with larger text (Plan.md 159)', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('open-editor').first().click();
+    await expect(page.getByTestId('slide-item')).toHaveCount(3);
+    await page.getByTestId('add-slide').click();
+
+    await addBlock(page, 'songsheet');
+    const block = page.locator('.editor-stage .block--songsheet');
+    const inspector = page.getByTestId('block-inspector');
+    const size = () => block.locator('.columns .line').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    await expect(block.getByTestId('songsheet-label')).toHaveText('Strophe 1');
+    // A large "Größe": at the small one of a new block the text already stands at its limit of twice that.
+    await openSection(page, 'font');
+    await inspector.getByTestId('font-size').locator('input').or(inspector.getByTestId('font-size')).fill('150');
+    // The size is searched after the render: wait until it stands.
+    await page.waitForTimeout(500);
+    const before = await size();
+
+    await openSection(page, 'appearance');
+    await expect(inspector.getByTestId('songsheet-lines-hint')).toHaveCount(0);
+    await inspector.getByTestId('songsheet-lines').fill('1');
+    await expect(block.getByTestId('songsheet-label')).toHaveText('Strophe 1 (1/2)');
+    await expect(block.locator('.columns .line')).toHaveCount(1);
+    await expect.poll(size).toBeGreaterThan(before);
+    await expect(inspector.getByTestId('songsheet-lines-hint')).toBeVisible();
+    await block.screenshot({ path: 'test-results/editor-songsheet-lines.png' });
+});
+
 test('the block "Liedblatt" switches its source to "Probe": no calendar, the example marked, "Probe" in the list (Plan.md 121, "Proben")', async ({ page }) => {
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();

@@ -70,7 +70,8 @@ export function hasSlides(position: PositionDoc): position is ClickPosition {
 }
 
 /** Where the parts of a `songsheet` block on the slide come from (Plan.md 124 D). */
-export type PositionSongsheet = true | { source: 'agenda'; eventId: number } | { source: 'rehearsal' };
+/** `lines` (Plan.md 159): how many lines the block shows at once, the phone steps by it; missing = 4. */
+export type PositionSongsheet = true | { source: 'agenda'; eventId: number; lines?: number } | { source: 'rehearsal'; lines?: number };
 
 /** The longest name of a slide in the value. */
 const NAME_MAX = 40;
@@ -83,8 +84,10 @@ function whole(value: unknown, least: number): number | null {
 function readSongsheet(raw: unknown): PositionSongsheet | undefined {
     if (typeof raw === 'object' && raw !== null) {
         const r = raw as Record<string, unknown>;
-        if (r.source === 'rehearsal') return { source: 'rehearsal' };
-        if (r.source === 'agenda') return typeof r.eventId === 'number' && Number.isInteger(r.eventId) && r.eventId > 0 ? { source: 'agenda', eventId: r.eventId } : true;
+        const lines = whole(r.lines, 1);
+        const own = lines !== null && lines <= 8 && lines !== 4 ? { lines } : {};
+        if (r.source === 'rehearsal') return { source: 'rehearsal', ...own };
+        if (r.source === 'agenda') return typeof r.eventId === 'number' && Number.isInteger(r.eventId) && r.eventId > 0 ? { source: 'agenda', eventId: r.eventId, ...own } : true;
     }
     return raw === true ? true : undefined;
 }

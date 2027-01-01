@@ -430,3 +430,30 @@ describe('pendingClicks (Plan.md 124 C)', () => {
         expect(pendingClicks(doc({ at: slightlyAhead }), 3, 'p1', now).actions).toHaveLength(2);
     });
 });
+
+describe('line and lines of a choice (Plan.md 159)', () => {
+    const base = { eventId: 7, itemIndex: 1, section: 0, at: '2026-11-11T10:00:00Z' };
+    const rehearsal = { kind: 'rehearsal', songId: 1, arrangementId: 2, section: 0, at: '2026-11-11T10:00:00Z' };
+
+    it('reads them for both choices and leaves out what is unusable or the default', () => {
+        expect(readControl({ ...base, line: 2, lines: 2 })).toMatchObject({ line: 2, lines: 2 });
+        expect(readRehearsal({ ...rehearsal, line: 3, lines: 8 })).toMatchObject({ line: 3, lines: 8 });
+        for (const doc of [readControl(base), readRehearsal(rehearsal), readControl({ ...base, line: 0, lines: 4 }), readControl({ ...base, line: 'x', lines: 9 }), readRehearsal({ ...rehearsal, line: -1, lines: 1.5 })]) {
+            expect(doc).not.toBeNull();
+            expect(doc).not.toHaveProperty('line');
+            expect(doc).not.toHaveProperty('lines');
+        }
+    });
+});
+
+describe('stepPart and stepSection with two lines (Plan.md 159)', () => {
+    const sheet = { sections: [{ label: 'Strophe', lines: ['a', 'b', 'c'].map((text) => ({ chords: [], text })) }] };
+    const event = { eventId: 7, calendarId: 1, startMs: 0, endMs: 1, items: [{ title: '' }, { title: 'Lied', song: true, sheet }] } as unknown as Parameters<typeof stepPart>[0];
+
+    it('steps through the pieces', () => {
+        expect(stepPart(event, { itemIndex: 1, section: 0 }, 1, 2)).toEqual({ itemIndex: 1, section: 1 });
+        expect(stepPart(event, { itemIndex: 1, section: 0 }, 1)).toBeNull();
+        expect(stepSection(sheet, 1, -1, 2)).toBe(0);
+        expect(stepSection(sheet, 1, 1, 2)).toBeNull();
+    });
+});

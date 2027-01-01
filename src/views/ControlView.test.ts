@@ -110,6 +110,17 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(repository.writeControl).toHaveBeenLastCalledWith(expect.objectContaining({ itemIndex: 2, section: 0 }));
     });
 
+    it('steps by as many lines as the monitor shows and keeps the place in the parts of the sheet (Plan.md 159)', async () => {
+        const sheet = { sections: [{ label: 'Strophe 1', lines: ['a', 'b', 'c', 'd'].map((text) => ({ text, chords: [] })) }] };
+        vi.spyOn(churchToolsPlayerData, 'agendaEvents').mockResolvedValue([{ ...event, items: [items[0]!, { ...items[1]!, sheet }] }]);
+        const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'agenda', eventId: 7, lines: 2 } }) } });
+        await flushPromises();
+        expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Strophe 1 (2/2)');
+        await wrapper.get('[data-testid="step-forward"]').trigger('click');
+        await flushPromises();
+        expect(repository.writeControl).toHaveBeenCalledWith(expect.objectContaining({ itemIndex: 1, section: 0, line: 2, lines: 2 }));
+    });
+
     it('shows the card with the chip of the service and its song, for the event the screen follows', async () => {
         const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'agenda', eventId: 7 } }) } });
         await flushPromises();

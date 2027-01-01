@@ -50,6 +50,8 @@ export interface StageContext {
     turns?: Record<string, { page: number; count: number }>;
     /** The event each `songsheet` block of the agenda follows, by block id – the blocks report it, the player passes it on in its position for the phone (Plan.md 124 D). The designer sets none. */
     songsheetEvents?: Record<string, number>;
+    /** The musicians' phones learn what this screen shows (released in the settings, Plan.md 159); missing = yes (designer, preview). */
+    steerable?: boolean;
     /** The last tap that pages within the slide: the player sets it, the turning blocks watch it and move by `by` pages (Plan.md 127 D). */
     pageStep?: { by: number; at: number };
     /** Whether paged lists turn their pages; the designer preview holds page 1. */

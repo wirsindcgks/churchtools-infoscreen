@@ -2,12 +2,13 @@
 /**
  * The song of the service on the phone page (Plan.md 121 E2, 135 C): the musicians tap the part of the song a stage monitor ("Liedblatt")
  * shows big. A tap writes a choice into the category `steuerung` per event; the player reads it – all songsheets of the event follow.
+ * The steps and buttons are the pieces with as many lines as the monitor shows (Plan.md 159); the choice keeps its place in the parts.
  * With `eventId` the page follows the event the monitor shows; without it (no screen released) it lets the musician pick the event.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { type ControlDoc, type PartRef } from '../agenda/control';
 import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, pollableEvents, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
-import { sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
+import { MAX_SECTION_LINES, pieceIndex, piecesOf, sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
 import { fetchCalendars } from '../ct/api';
 import { httpStatus } from '../ct/client';
 import { t } from '../i18n/designer';
@@ -69,12 +70,21 @@ const pick = computed<AgendaPick | null>(() => {
 });
 const shown = computed(() => (pick.value ? songsheetPick(pick.value, control.value) : null));
 const shownIndex = computed(() => (shown.value && event.value ? event.value.items.indexOf(shown.value.item) : -1));
-const activePart = computed<PartRef | null>(() => {
+/** How many lines the phone steps by: what the monitor shows of this event, else four (Plan.md 159). */
+const lines = computed(() => {
+    const sheet = props.report?.songsheet;
+    return (sheet && sheet !== true && sheet.source === 'agenda' && sheet.eventId === eventId.value && sheet.lines) || MAX_SECTION_LINES;
+});
+/** Without a choice the screen shows part 1 (screens with "Nach Zeit blättern" are the exception, the page does not know the blocks). */
+const activeSection = computed(() => {
     const s = shown.value;
     if (!s || shownIndex.value < 0) return null;
-    // Without a choice the screen shows part 1 (screens with "Nach Zeit blättern" are the exception, the page does not know the blocks).
-    const section = s.section ?? ((sheetOf(s.item)?.sections.length ?? 0) > 0 ? 0 : undefined);
-    return section === undefined ? null : { itemIndex: shownIndex.value, section };
+    return s.section ?? ((sheetOf(s.item)?.sections.length ?? 0) > 0 ? 0 : null);
+});
+const activePart = computed<PartRef | null>(() => {
+    const s = shown.value;
+    if (!s || activeSection.value === null) return null;
+    return { itemIndex: shownIndex.value, section: pieceIndex(piecesOf(sheetOf(s.item), lines.value), { section: activeSection.value, line: s.line }) };
 });
 watch(shownIndex, () => (opened.value = null));
 const toggle = (index: number) => (opened.value = opened.value === index ? null : index);
@@ -87,7 +97,7 @@ const songs = computed<SongEntry[]>(() =>
     (event.value?.items ?? []).flatMap((item, index) => {
         if (index < 1 || !item.song) return [];
         const sheet = sheetOf(item);
-        return [{ index, title: item.title, key: sheet?.key ?? item.songDetails?.key, parts: sheet?.sections ?? [] }];
+        return [{ index, title: item.title, key: sheet?.key ?? item.songDetails?.key, parts: piecesOf(sheet, lines.value) }];
     }),
 );
 
@@ -101,6 +111,11 @@ const reached = computed(() => {
     return p && p.phase !== 'upcoming' && p.position && p.position.index > 0 ? p.position.index : 1;
 });
 const current = computed(() => songs.value.find((s) => s.index === shownIndex.value) ?? null);
+/** The text is read in the parts of the sheet: headings for every few lines would only disturb (Plan.md 159). */
+const currentText = computed(() => {
+    const item = current.value && event.value?.items[current.value.index];
+    return (item && sheetOf(item)?.sections) || [];
+});
 /** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
 const showText = computed(() => props.wide && !!current.value?.parts.length);
 const upNext = computed(() => songAfter(songs.value, current.value, reached.value));
@@ -138,10 +153,10 @@ watch(
  */
 const stepping = computed(() => !!event.value && !!pick.value && !(plan.value?.over ?? false) && songsLeft(pick.value));
 /** "Vor" and "Zurück" stay within the song (Plan.md 124): the next song comes by "Danach" or with the agenda. */
-const previous = computed(() => (stepping.value ? stayInSong(event.value!, activePart.value, -1) : null));
-const following = computed(() => (stepping.value ? stayInSong(event.value!, activePart.value, 1) : null));
+const previous = computed(() => (stepping.value ? stayInSong(event.value!, activePart.value, -1, lines.value) : null));
+const following = computed(() => (stepping.value ? stayInSong(event.value!, activePart.value, 1, lines.value) : null));
 const atEnd = computed(() => stepping.value && !!activePart.value && !following.value);
-const forwardHint = computed(() => (following.value ? partName(event.value!, following.value) : ''));
+const forwardHint = computed(() => (following.value ? partName(event.value!, following.value, lines.value) : ''));
 /** A presenter steps like "Zurück" and "Vor" (Plan.md 124 A). */
 const presenter = usePresenterKeys((by) => {
     const target = by === 1 ? following.value : previous.value;
@@ -251,7 +266,10 @@ async function choose(part: PartRef): Promise<void> {
     const item = e?.items[part.itemIndex];
     const repository = props.repository;
     if (!e || !item || !repository) return;
-    const doc: ControlDoc = { eventId: e.eventId, itemIndex: part.itemIndex, section: part.section, at: new Date().toISOString() };
+    const from = piecesOf(sheetOf(item), lines.value)[part.section]?.from ?? { section: part.section, line: 0 };
+    const doc: ControlDoc = { eventId: e.eventId, itemIndex: part.itemIndex, section: from.section, at: new Date().toISOString() };
+    if (from.line > 0) doc.line = from.line;
+    if (lines.value !== MAX_SECTION_LINES) doc.lines = lines.value;
     if (item.arrangementId !== undefined) doc.arrangementId = item.arrangementId;
     if (props.author) doc.by = props.author;
     notSaved.value = false;
@@ -324,8 +342,8 @@ onMounted(() => void poll.now());
                 v-if="reading"
                 :title="current?.title ?? null"
                 :song-key="current?.key"
-                :parts="current?.parts ?? []"
-                :active="current && activePart?.itemIndex === current.index ? activePart.section : null"
+                :parts="currentText"
+                :active="current ? activeSection : null"
                 class="reader"
             />
             <div v-else class="steer" :class="{ 'with-text': showText }">
@@ -340,7 +358,7 @@ onMounted(() => void poll.now());
                     >
                         <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
                         <template v-if="showText" #text>
-                            <ControlReader below :title="current.title" :parts="current.parts" :active="activePart?.itemIndex === current.index ? activePart.section : null" class="song-text" />
+                            <ControlReader below :title="current.title" :parts="currentText" :active="activeSection" class="song-text" />
                         </template>
                         <template v-if="atEnd" #foot>
                             <p class="note small" data-testid="control-end">{{ t.control.stepEnd }}</p>

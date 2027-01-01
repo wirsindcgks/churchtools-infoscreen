@@ -97,6 +97,11 @@ const serviceEventId = computed(() => {
     const sheet = position.value?.songsheet;
     return monitor.value && sheet && sheet !== true && sheet.source === 'agenda' ? sheet.eventId : undefined;
 });
+/** The lines the monitor shows of a part of the rehearsal song (Plan.md 159). */
+const rehearsalLines = computed(() => {
+    const sheet = position.value?.songsheet;
+    return sheet && sheet !== true && sheet.source === 'rehearsal' ? sheet.lines : undefined;
+});
 const slidesPosition = computed(() => (position.value && hasSlides(position.value) ? position.value : null));
 watch(middle, () => (info.value = { eventStartMs: null }));
 /** The reading mode (Plan.md 138): the sheet of the running song alone, nothing that switches the screen. Only where the middle shows a song. */
@@ -319,7 +324,7 @@ onBeforeUnmount(() => {
                 <p v-if="limited" class="warn" role="alert" data-testid="control-limited">{{ t.control.limited }}</p>
                 <p v-else-if="failure" class="warn" role="alert">{{ failure }}</p>
                 <ControlService v-if="middle === 'service'" :repository="repository" :author="author" :time-zone="timeZone" :event-id="serviceEventId" :show-plan="!monitor" :reading="readingOn" :report="position" :steering="steering" :wide="wide" @info="(next) => (info = next)" @tapped="clicked" />
-                <ControlRehearsal v-else-if="middle === 'rehearsal' && repository" :repository="repository" :author="author" :reading="readingOn" :report="position?.song" :steering="steering" :wide="wide" @tapped="clicked" />
+                <ControlRehearsal v-else-if="middle === 'rehearsal' && repository" :repository="repository" :author="author" :reading="readingOn" :report="position?.song" :lines="rehearsalLines" :steering="steering" :wide="wide" @tapped="clicked" />
                 <button v-if="nextSlide && !readingOn" type="button" class="next-slide" data-testid="control-next-slide" @click="goNextSlide">{{ t.control.nextSlide(nextSlide.name) }}</button>
                 <p v-if="nextSlide && !readingOn && nextSlideNotSaved" class="warn" role="alert">{{ t.control.notSaved }}</p>
                 <p v-else-if="noProbeSheet" class="note" data-testid="monitor-no-sheet">{{ t.control.noProbeSheet }}</p>

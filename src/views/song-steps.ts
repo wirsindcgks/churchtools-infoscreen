@@ -1,6 +1,6 @@
 import { stepPart, type PartRef } from '../agenda/control';
 import type { AgendaEvent } from '../agenda/live';
-import { sheetOf, type SheetSection } from '../agenda/songsheet';
+import { MAX_SECTION_LINES, piecesOf, sheetOf, type SheetSection } from '../agenda/songsheet';
 import { t } from '../i18n/designer';
 
 /** The pure parts of the song on the phone page (Plan.md 135 C): the steps within a song and the song after it. */
@@ -11,8 +11,8 @@ import { t } from '../i18n/designer';
  * any (forward then leads to the first part of the agenda). From a part outside the flow forward `stepPart` would lead to the next song,
  * which stays out as well.
  */
-export function stayInSong(event: AgendaEvent, current: PartRef | null, direction: 1 | -1): PartRef | null {
-    const part = stepPart(event, current, direction);
+export function stayInSong(event: AgendaEvent, current: PartRef | null, direction: 1 | -1, lines = MAX_SECTION_LINES): PartRef | null {
+    const part = stepPart(event, current, direction, lines);
     return part && (!current || part.itemIndex === current.itemIndex) ? part : null;
 }
 
@@ -22,9 +22,9 @@ export function sectionName(section: SheetSection | undefined, index: number): s
 }
 
 /** The name of a part of the agenda; empty for a part that is not there. */
-export function partName(event: AgendaEvent, part: PartRef | null): string {
+export function partName(event: AgendaEvent, part: PartRef | null, lines = MAX_SECTION_LINES): string {
     const item = part ? event.items[part.itemIndex] : undefined;
-    const sections = item ? (sheetOf(item)?.sections ?? []) : [];
+    const sections = item ? piecesOf(sheetOf(item), lines) : [];
     return part && sections[part.section] ? sectionName(sections[part.section], part.section) : '';
 }
 

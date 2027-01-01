@@ -1,5 +1,5 @@
 import type { AgendaEvent } from './live';
-import { sheetOf, type SongSheet } from './songsheet';
+import { MAX_SECTION_LINES, piecesOf, sheetOf, type SongSheet } from './songsheet';
 
 /**
  * The choice of the musicians (Plan.md 121 E): which part of which song a stage monitor shows big. One value per event in the
@@ -16,6 +16,10 @@ export interface ControlDoc {
     arrangementId?: number;
     /** Index into `sheet.sections` of the transposed sheet. */
     section: number;
+    /** Since Plan.md 159: the first line in that part, missing = 0. */
+    line?: number;
+    /** Since Plan.md 159: the lines the phone steps by (1–8), missing = 4. */
+    lines?: number;
     /** ISO time of the choice. */
     at: string;
     /** Name of the musician. */
@@ -36,6 +40,13 @@ function whole(value: unknown, least: number): number | null {
     return typeof value === 'number' && Number.isInteger(value) && value >= least ? value : null;
 }
 
+/** `line` and `lines` of a choice (Plan.md 159): what is unusable is left out, the choice holds. */
+function readPlace(r: Record<string, unknown>): Pick<ControlDoc, 'line' | 'lines'> {
+    const line = whole(r.line, 1);
+    const lines = whole(r.lines, 1);
+    return { ...(line !== null ? { line } : {}), ...(lines !== null && lines <= 8 && lines !== MAX_SECTION_LINES ? { lines } : {}) };
+}
+
 /** Reads one value (a JSON string or the object) tolerantly: `null` for anything that is not a usable choice; never throws. */
 export function readControl(raw: unknown): ControlDoc | null {
     let value = raw;
@@ -53,7 +64,7 @@ export function readControl(raw: unknown): ControlDoc | null {
     const section = whole(r.section, 0);
     if (eventId === null || itemIndex === null || section === null) return null;
     if (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at))) return null;
-    const doc: ControlDoc = { eventId, itemIndex, section, at: r.at };
+    const doc: ControlDoc = { eventId, itemIndex, section, ...readPlace(r), at: r.at };
     const arrangementId = whole(r.arrangementId, 0);
     if (arrangementId !== null) doc.arrangementId = arrangementId;
     if (typeof r.by === 'string' && r.by) doc.by = r.by;
@@ -93,7 +104,7 @@ export function planControlWrite(values: readonly { id: number; value: string }[
     return { updateId: same[0]?.id ?? null, removeIds: [...removeIds, ...same.slice(1).map((v) => v.id)] };
 }
 
-/** A part of a song in the agenda: the point (index into `event.items`) and the section of its sheet. */
+/** A step of a song in the agenda: the point (index into `event.items`) and the index of its piece (`piecesOf`). */
 export interface PartRef {
     itemIndex: number;
     section: number;
@@ -105,12 +116,12 @@ export interface PartRef {
  * Parts outside the flow of the song (`extra`, Plan.md 121 H) are no steps: from one of them forward leads to the next song, back to
  * the last step of the same song.
  */
-export function stepPart(event: AgendaEvent, current: PartRef | null, direction: 1 | -1): PartRef | null {
+export function stepPart(event: AgendaEvent, current: PartRef | null, direction: 1 | -1, lines = MAX_SECTION_LINES): PartRef | null {
     const parts: PartRef[] = [];
     let extra = false;
     event.items.forEach((item, itemIndex) => {
         if (!item.song) return;
-        const sections = sheetOf(item)?.sections ?? [];
+        const sections = piecesOf(sheetOf(item), lines);
         sections.forEach((section, index) => {
             if (!section.extra) parts.push({ itemIndex, section: index });
             else if (current?.itemIndex === itemIndex && current.section === index) extra = true;
@@ -136,6 +147,10 @@ export interface RehearsalDoc {
     arrangementId: number;
     /** Index into `sheet.sections` of the transposed sheet. */
     section: number;
+    /** Since Plan.md 159: the first line in that part, missing = 0. */
+    line?: number;
+    /** Since Plan.md 159: the lines the phone steps by (1–8), missing = 4. */
+    lines?: number;
     /** ISO time of the choice. */
     at: string;
     /** Name of the musician. */
@@ -171,7 +186,7 @@ export function readRehearsal(raw: unknown): RehearsalDoc | null {
     const section = whole(r.section, 0);
     if (songId === null || arrangementId === null || section === null) return null;
     if (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at))) return null;
-    const doc: RehearsalDoc = { kind: 'rehearsal', songId, arrangementId, section, at: r.at };
+    const doc: RehearsalDoc = { kind: 'rehearsal', songId, arrangementId, section, ...readPlace(r), at: r.at };
     if (typeof r.by === 'string' && r.by) doc.by = r.by;
     return doc;
 }
@@ -467,8 +482,8 @@ export function planRehearsalCatalogWrite(values: readonly { id: number; value: 
  * The neighbour of `section` in `direction` within one song; `null` at its borders. Parts outside the flow (`extra`) are no steps: from
  * one of them forward leads to the next step after it, back to the last step before it (like `stepPart`).
  */
-export function stepSection(sheet: SongSheet | null, section: number | null, direction: 1 | -1): number | null {
-    const sections = sheet?.sections ?? [];
+export function stepSection(sheet: SongSheet | null, section: number | null, direction: 1 | -1, lines = MAX_SECTION_LINES): number | null {
+    const sections = piecesOf(sheet, lines);
     const steps = sections.flatMap((s, n) => (s.extra ? [] : [n]));
     if (section === null) return direction === 1 ? (steps[0] ?? null) : null;
     if (sections[section]?.extra) {

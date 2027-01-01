@@ -61,3 +61,14 @@ describe('the names and the song after', () => {
         expect(songAfter(songs, null, 1)?.index).toBe(2);
     });
 });
+
+describe('stayInSong and partName with two lines (Plan.md 159)', () => {
+    const lines = ['a', 'b', 'c'].map((text) => ({ chords: [], text }));
+    const e = event([{ title: 'Eins', song: true, sheet: { sections: [{ label: 'Strophe', lines }] }, duration: 0 } as unknown as LiveItem]);
+
+    it('steps and names the pieces', () => {
+        expect(stayInSong(e, at(1, 0), 1, 2)).toEqual(at(1, 1));
+        expect(stayInSong(e, at(1, 1), 1, 2)).toBeNull();
+        expect(partName(e, at(1, 1), 2)).toBe('Strophe (2/2)');
+    });
+});
