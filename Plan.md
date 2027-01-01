@@ -38,7 +38,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 22. **Zeitregeln über Mitternacht** (Archiv Punkt 144) – veröffentlicht mit `v0.78.0`. Offen: eine Regel über Mitternacht am Bildschirm sehen.
 23. **Texte in Plugin und Anleitungen gekürzt** (Archiv Punkt 145) – veröffentlicht mit `v0.78.0`; Knopf „Bereich füllen“ über den Bausteinen veröffentlicht mit `v0.78.1`. Offen: Durchsicht des Nutzers.
 24. **Handyseite: weniger Anfragen** (Archiv Punkt 148) – veröffentlicht mit `v0.80.0`, vorher auf der Testinstanz getestet (Nutzer, 2026-12-23): rund 20 statt sieben Handys im selben WLAN, Vorrang für steuernde Geräte, Liedtext bei den Kacheln auf Tablet und Computer. Offen: nach dem Release am Fernseher und mit vielen Handys zugleich.
-25. **Aus der Analyse** (Archiv Punkt 149) – die Befunde aus [`docs/analyse.md`](docs/analyse.md), veröffentlicht mit `v0.82.0`, am Fernseher angesehen (Nutzer, 2026-12-28). Offen: TypeScript 7 (T4), geprüft am 2026-12-31, wartet auf stabile Werkzeuge von Vue und ESLint (Bedingung im Archiv). Später: letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Sofortmeldung über den ganzen Bildschirm (D2), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
+25. **Aus der Analyse** (Archiv Punkt 149) – die Befunde aus [`docs/analyse.md`](docs/analyse.md), veröffentlicht mit `v0.82.0`, am Fernseher angesehen (Nutzer, 2026-12-28). Offen: TypeScript 7 (T4), geprüft am 2026-12-31, wartet auf stabile Werkzeuge von Vue und ESLint (Bedingung im Archiv). Später: letzte Fassung wiederherstellen (B2), Einrichtung mit selbst prüfender Liste (B3), Countdown auf ein festes Datum, große Dateien bei Gelegenheit teilen (C7).
 26. **Wünsche aus dem Forum: Schrift, Größen, Kürzel** (Archiv Punkt 151) – Wünsche von bensteUEM, veröffentlicht mit `v0.83.0`, am Fernseher angesehen (Nutzer, 2026-12-28). Offen: Antworten in #529 (fehlt am Gemeindekopf noch etwas?) und #530 (aus welchem Programm kommen die pt-Werte?). Zurückgestellt: mehrere Designs, eigenes CSS.
 27. **Liedblatt: automatische oder feste Schriftgröße** (Archiv Punkt 153) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen. Der Bühnenmonitor (85 Zoll, 20 m) bräuchte etwa 140 px, vier Zeilen mit Akkorden lassen rund 80 zu; dafür gibt es „Zeilen je Teil“ (Archiv Punkt 159).
 28. **„Ablauf“ ohne laufendes Event: das nächste Event nennen** (Archiv Punkt 154) – veröffentlicht mit `v0.85.0`. Offen: am Fernseher prüfen, auch mit einem Event an einem internen Termin (der Name darf nicht dastehen; auf der Testinstanz gibt es keins).
@@ -46,6 +46,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
 32. **Liedblatt: „Zeilen je Teil“** (Archiv Punkt 159) – **veröffentlicht mit `v0.87.0`**, dazu die ruhigere Handyseite (Entwurf A) und „keine Probe, solange ein Ablauf läuft“. Offen: „Zeilen je Teil“ am Fernseher mit dem Handy durchspielen.
+33. **Sofortmeldung über den ganzen Bildschirm** (Punkt 160) – Designs und Entscheidungen freigegeben am 2027-01-01, Bauplan steht: A Speichern und Player, B Bedienung, C Rückmeldung. Als Nächstes: A.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -563,6 +564,30 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - **Nebenbefund, gilt heute:** Die Freigabeliste für Proben und Klicks liegt in `steuerung`; Musiker könnten sie mit „bearbeiten“ überschreiben. Der Player liest die Klickfreigabe aus den Einstellungen (`effectiveAdvance` in `src/player/click.ts`), die Liste wirkt nur auf die Anzeige am Handy.
       - **Live-Agenda bleibt unabhängig:** Wer sie weiterschaltet, regelt ChurchTools über den Dienst am Termin (`allowControlLiveAgenda`, G83); wir lesen sie nur.
       - **Warum geparkt:** Die Ankündigungen sind ein Punkt im Ablauf, den die Leitung über die Live-Agenda schaltet; während des Gottesdienstes läuft per Terminregel die Gottesdienst-Präsentation, und ein Agendapunkt holt keine andere Präsentation auf den Bildschirm. Folien zum Klicken gibt es für die Leitung also nicht – die eigentliche Lücke wäre „Agendapunkt holt Präsentation“ (unter „Ideen, nicht gewählt“). Ohne Bau geht es schon heute: die Leitungsgruppe zusätzlich als Bandgruppe wählen (dann sieht sie auch Liedteile und „Probe starten“).
+
+160. **Sofortmeldung über den ganzen Bildschirm** *(D2 aus [`docs/analyse.md`](docs/analyse.md); Designs und Entscheidungen vom Nutzer freigegeben am 2027-01-01: „Sieht gut aus! Bitte umsetzen“)*. Je Stück ein PR, ein Release am Ende.
+    - **Zweck:** „Gottesdienst fällt aus“ oder „Bitte Parkplatz räumen“ füllt in etwa 20 Sekunden die gewählten Bildschirme und verschwindet zur Endzeit von selbst. **Nicht dabei:** echte Alarme (steht im Dialog), Signalton, Auslösen von der Handyseite der Musiker, mehrere Meldungen zugleich.
+    - **Riskanteste Annahme:** Die Meldung kommt schnell an, und ältere Player stört sie nicht. Tempo gemessen (G16 „Anfragen je Gerät“: Der Schnellcheck liest `playlists` alle 20 s ganz). Ältere Player: am Lesecode von `v0.87.0` mit einem Test geprüft (2027-01-01) – das unbekannte Dokument wird übersprungen, der Bildschirm lädt weiter; nicht am Fernseher.
+    - **Entscheidungen** *(Nutzer, 2027-01-01)*
+      - Bildschirme mit „Ablauf“ oder „Liedblatt“ sind nicht vorgewählt, weil die Meldung sonst den Liedtext verdeckt; dazuwählen geht.
+      - Endzeit ist Pflicht, vorbelegt 1 Stunde, höchstens 24 Stunden, weil sonst etwas stehen bleibt.
+      - Zwei Aussehen: „Dringend“ (Rot `#b3141c`, weiß, Megafon) und „Hinweis“ (Farben des Designs, Balken oben in der Akzentfarbe, Info-Zeichen). Keine freie Gestaltung.
+      - Alle Gestalter dürfen senden, weil sie auch sonst alles veröffentlichen können; keine neuen Rechte.
+    - **Technik** *(Festlegung beim Planen)*: ein Dokument `kind: 'alert'` mit fester ID in `playlists` (Schema 1.79): `title` (1–80), `text` (bis 300, freiwillig), `look`, `until` als Ortszeit der Gemeinde wie beim Band, `screenIds`. „Beenden“ löscht es. Der Schnellcheck meldet es nur den gewählten Bildschirmen und stößt das gewöhnliche Neuladen an; so liegt es auch in der Offline-Kopie und endet ohne Netz pünktlich.
+    - **A. Speichern und Player** – hängt ab von: –. Fertig, wenn:
+      - [ ] eine gespeicherte Meldung auf genau den gewählten Bildschirmen erscheint, über Folien, Band, Fortschritt und „Schwarz“, und nach `until` oder „Beenden“ die Präsentation weiterläuft;
+      - [ ] die Schrift auch bei 80 und 300 Zeichen quer und hoch ganz auf den Bildschirm passt;
+      - [ ] Videos darunter stumm sind und Tippen am Touch-Bildschirm nichts verstellt;
+      - [ ] zwei Gestalter gleichzeitig sich nicht still überschreiben, und Lese-, Speicher- und Playertests das decken.
+    - **B. Bedienung** – hängt ab von A. Dateien: `NoticesView`, neuer Dialog, `ScreenCard`, Verlauf, `docs/Funktionen.md`. Fertig, wenn:
+      - [ ] „Sofortmeldung“ auf „Hinweise“ den Dialog nach Entwurf öffnet, mit Vorschau und „Auf n Bildschirmen zeigen“, am Handy mit immer sichtbarem Sendeknopf;
+      - [ ] die laufende Meldung oben steht, mit Restzeit, „Ändern“ und „Beenden“, und die Kachel „Sofortmeldung bis 11:30“ samt Bild zeigt;
+      - [ ] der Verlauf Senden, Ändern und Beenden nennt; der Dunkelmodus lesbar ist; e2e-Tests den Weg decken.
+    - **C. Rückmeldung** – hängt ab von B. Das Lebenszeichen nennt die gezeigte Meldung. Fertig, wenn:
+      - [ ] „Angekommen auf n von m“ stimmt und Bildschirme ohne Verbindung mit Namen dastehen;
+      - [ ] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
+      - [ ] kurz nach dem Senden „wird übertragen“ steht statt einer Fehlmeldung.
+    - **Nur echt prüfbar** *(Nutzer, nach dem Release)*: am Fernseher Tempo, Lesbarkeit aus der Entfernung und das Ende zur eingestellten Zeit.
 
 ### Verzeichnis der erledigten Punkte
 
