@@ -306,6 +306,40 @@ describe('ControlView (Plan.md 135 C)', () => {
             wrapper.unmount();
         });
 
+        it('lets a running rehearsal only be ended, not extended', async () => {
+            const rehearsal = { until: '2026-11-26T09:52:00Z', by: 'Anna' };
+            agenda().mockResolvedValue(live);
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ rehearsal, songsheet: { source: 'rehearsal' } }) } });
+            await flushPromises();
+            // The question can be put away: the agenda may be of another room.
+            await wrapper.get('[data-testid="control-agenda-close"]').trigger('click');
+            expect(wrapper.find('[data-testid="control-agenda-ask"]').exists()).toBe(false);
+            await wrapper.get('[data-testid="monitor-band"]').trigger('click');
+            expect(wrapper.find('[data-testid="monitor-extend-1"]').exists()).toBe(false);
+            expect(wrapper.get('[data-testid="monitor-agenda-runs"]').text()).toContain('Verlängern geht erst danach');
+            await wrapper.get('[data-testid="monitor-end"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).toHaveBeenCalledWith(expect.objectContaining({ ended: true }));
+            wrapper.unmount();
+        });
+
+        it('refuses the extension where the agenda began while the sheet was open', async () => {
+            const rehearsal = { until: '2026-11-26T09:52:00Z', by: 'Anna' };
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ rehearsal, songsheet: { source: 'rehearsal' } }) } });
+            await flushPromises();
+            await wrapper.get('[data-testid="monitor-band"]').trigger('click');
+            agenda().mockResolvedValue(live);
+            await wrapper.get('[data-testid="monitor-extend-1"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).not.toHaveBeenCalled();
+            // The page asks instead, and a tap ends the rehearsal.
+            await wrapper.get('[data-testid="control-agenda-end"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).toHaveBeenCalledWith(expect.objectContaining({ ended: true }));
+            expect(wrapper.find('[data-testid="control-agenda-ask"]').exists()).toBe(false);
+            wrapper.unmount();
+        });
+
         it('offers the rehearsal where the agendas cannot be read', async () => {
             vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValue(new Error('403'));
             vi.spyOn(console, 'warn').mockImplementation(() => {});

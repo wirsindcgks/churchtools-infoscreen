@@ -64,9 +64,10 @@ flowchart LR
    stehen dort kurz mit ihrer Tonart, etwa „Standard · G" oder „Neu · A".
 3. Teile antippen oder mit **Vor** und **Zurück** schalten – wie im Gottesdienst. Für das nächste Lied tippst du
    neben dem Titel auf **„Lied wechseln"**.
-4. Länger proben: oben **„Ändern"** tippen, dann **„+1 Std"** oder **„+2 Std"**. Fertig: **„Beenden"** – der Bildschirm zeigt danach wieder sein
+4. Länger proben: oben **„Ändern"** tippen, dann **„+1 Std"** oder **„+2 Std"** – nicht, solange ein Ablauf läuft. Fertig: **„Beenden"** – der Bildschirm zeigt danach wieder sein
    normales Programm.
 
+Läuft schon ein Ablauf, fragt die Seite, ob du **„Probe beenden"** willst; das Kreuz blendet die Frage aus.
 Beginnt laut Plan ein Gottesdienst, endet die Probe von selbst. **„Lied beenden"** nimmt das Lied vom Bildschirm, dann
 steht dort wieder der QR-Code. Der Knopf steht am letzten Teil eines Liedes unter den Kacheln, mitten im Lied findest du
 ihn unter **„Lied wechseln"**.

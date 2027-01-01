@@ -195,6 +195,8 @@ flowchart LR
 - **„Probe starten“** gibt es nur bei freigegebenen Bildschirmen und nicht, während der Bildschirm einen Gottesdienst zeigt oder
   in ChurchTools ein Ablauf läuft (gestartet und noch nicht am Ende) – gleich, was der Bildschirm zeigt. Es zählen alle Abläufe,
   die der Musiker sehen darf, auch aus einem anderen Raum. Darf er keine sehen, bleibt der Knopf da.
+  Eine Probe, die dann schon läuft, lässt sich nur noch beenden, nicht verlängern; die Seite bietet das Beenden an.
+  Der Bildschirm zeigt danach, was sein Zeitplan vorsieht.
 - **An den Enden:** Eine Präsentation beginnt nach der letzten Folie von vorn, auf der ersten bewirkt „Zurück“ nichts. Ein
   Lied bleibt am letzten Teil stehen; weiter geht es über „Danach“ oder „Nächste Folie“.
 - **„Reagiert nicht – ist er an?“** steht dort, wenn der Bildschirm sich eine Minute lang nicht meldet.

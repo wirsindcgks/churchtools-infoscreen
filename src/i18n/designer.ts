@@ -1756,6 +1756,11 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         monitorRehearsalLine: (until: string, by: string | null) => `bis ${until}${by ? ` · ${by}` : ''}`,
         rehearsalStart: 'Probe starten',
         rehearsalAgendaRuns: 'Gerade läuft ein Ablauf. Eine Probe geht erst danach wieder.',
+        rehearsalExtendAgendaRuns: 'Gerade läuft ein Ablauf. Verlängern geht erst danach wieder.',
+        /** A rehearsal runs while an agenda does. Promises nothing of the agenda: the screen goes back to its schedule. */
+        agendaAsk: 'Der Ablauf läuft. Zurück zum Programm?',
+        agendaAskEnd: 'Probe beenden',
+        agendaAskClose: 'Hinweis ausblenden',
         /** The pill in the band while a rehearsal runs: opens the sheet to extend or end it. */
         rehearsalChange: 'Ändern',
         rehearsalServiceNote: 'Ein Gottesdienst laut Zeitplan beendet die Probe.',

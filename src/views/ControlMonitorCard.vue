@@ -21,8 +21,8 @@ const props = defineProps<{
     silent: boolean;
     /** A rehearsal runs at the screen: the band then opens the sheet to extend and end it. */
     rehearsalRunning: boolean;
-    /** An agenda runs in ChurchTools, or it is not known yet: no rehearsal can be started (user, 2027-01-01). */
-    agendaRunning: boolean;
+    /** An agenda runs in ChurchTools (`null` = not known yet): no rehearsal can be started or extended, only ended (user, 2027-01-01). */
+    agendaRunning: boolean | null;
     /** The write of the rehearsal is on its way: the buttons rest. */
     busy: boolean;
     /** Between the tap and the screen taking it: the band says what happens meanwhile (see `useRehearsalControl`). */
@@ -34,7 +34,7 @@ const emit = defineEmits<{ startRehearsal: []; extend: [hours: number]; endRehea
 
 const sheetOpen = ref(false);
 /** Not while a service runs: a tap by mistake must not take the screen away from it (user, 2026-11-27). */
-const canStart = computed(() => !props.readonly && !props.rehearsalRunning && !props.agendaRunning && props.monitor.rehearsal && props.state?.kind !== 'service');
+const canStart = computed(() => !props.readonly && !props.rehearsalRunning && props.agendaRunning === false && props.monitor.rehearsal && props.state?.kind !== 'service');
 const opens = computed(() => props.rehearsalRunning && !props.readonly);
 const visible = computed(() => !!props.state || props.silent || !!props.transfer || canStart.value);
 const kind = computed(() => props.state?.kind ?? 'none');
@@ -71,7 +71,8 @@ function end(): void {
             <button v-else-if="canStart" type="button" class="start" data-testid="monitor-rehearsal" @click="emit('startRehearsal')"><span class="pill">{{ t.control.rehearsalStart }}</span></button>
         </component>
         <ControlSheet v-if="sheetOpen && opens" :title="t.control.rehearsalSheetTitle(monitor.name)" icon="tv" @close="sheetOpen = false">
-            <div class="row">
+            <p v-if="agendaRunning" class="note" data-testid="monitor-agenda-runs">{{ t.control.rehearsalExtendAgendaRuns }}</p>
+            <div v-else class="row">
                 <button v-for="h in EXTEND_HOURS" :key="h" type="button" class="choice" :disabled="busy" :data-testid="`monitor-extend-${h}`" @click="extend(h)">{{ t.control.rehearsalExtend(h) }}</button>
             </div>
             <button type="button" class="choice end" :disabled="busy" data-testid="monitor-end" @click="end">{{ t.control.rehearsalEnd }}</button>
@@ -169,6 +170,9 @@ button.band {
     color: var(--c-text-2);
     font: inherit;
     cursor: pointer;
+}
+.note {
+    color: var(--c-muted);
 }
 .row {
     display: flex;
