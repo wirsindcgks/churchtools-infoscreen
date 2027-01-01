@@ -26,6 +26,9 @@ import { controlMemory } from './control-memory';
 import { CHECK_MS, directDelay, noteLimit, usePoll } from './control-pace';
 import { firstSection, partName, songAfter, stayInSong, type SongEntry } from './song-steps';
 
+/** How long "Wird geladen …" waits where the last visit found nothing. */
+const QUIET_MS = 1500;
+
 const props = defineProps<{
     /** `null` while the page still gets it: what the last visit knew shows meanwhile. */
     repository: ScreenRepository | null;
@@ -49,9 +52,14 @@ const emit = defineEmits<{ info: [info: { eventStartMs: number | null }]; /** An
 
 const failure = ref<string | null>(null);
 const eventsRead = ref(false);
-/** The last visit read the events, also where it found none: a day without a service said "Wird geladen …" on every visit. */
-const knownBefore = controlMemory.events !== null;
-const loaded = computed(() => eventsRead.value || knownBefore || failure.value !== null);
+const loaded = computed(() => eventsRead.value || !!events.value.length || failure.value !== null);
+/**
+ * The last visit found no events: a day without a service said "Wird geladen …" on every visit. Now that line waits a moment; that there is
+ * nothing today the page only says once it has read it (the memory may be of yesterday, or a `429` holds the reading back).
+ */
+const quiet = ref(!!controlMemory.events && !controlMemory.events.length);
+const quietTimer = setTimeout(() => (quiet.value = false), QUIET_MS);
+onBeforeUnmount(() => clearTimeout(quietTimer));
 const events = shallowRef<AgendaEvent[]>(controlMemory.events ?? []);
 const chosenId = ref<number | null>(controlMemory.eventId);
 const eventId = computed(() => props.eventId ?? chosenId.value);
@@ -318,7 +326,9 @@ onMounted(() => void poll.now());
 
 <template>
     <div class="service" data-testid="control-service">
-        <p v-if="!loaded" class="note">{{ t.control.loading }}</p>
+        <template v-if="!loaded">
+            <p v-if="!quiet" class="note">{{ t.control.loading }}</p>
+        </template>
         <p v-else-if="failure && !event" class="note" role="alert">{{ failure }}</p>
         <p v-else-if="!events.length" class="note">{{ t.control.noEvents }}</p>
         <p v-else-if="!event" class="note" data-testid="control-gone">{{ t.control.eventGone }}</p>

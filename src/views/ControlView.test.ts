@@ -94,15 +94,23 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(repository.readPosition).not.toHaveBeenCalled();
     });
 
-    it('does not say "Wird geladen" on a second visit, also on a day without a service', async () => {
-        vi.mocked(churchToolsPlayerData.agendaEvents).mockResolvedValue([]);
+    it('says neither "Wird geladen" nor "kein Ablauf" at once on a second visit after a day without a service', async () => {
+        const events = vi.mocked(churchToolsPlayerData.agendaEvents).mockResolvedValue([]);
         const first = setup({ catalog: catalog({ screens: [] }) });
         await flushPromises();
-        expect(first.wrapper.text()).not.toContain('Wird geladen');
+        expect(first.wrapper.text()).toContain('Heute steht kein Ablauf');
         first.wrapper.unmount();
+        // The memory may be of yesterday: nothing is claimed before it was read, and a slow reading says that it loads.
+        let answer: (list: AgendaEvent[]) => void = () => undefined;
+        events.mockReturnValue(new Promise((resolve) => (answer = resolve)));
         const second = setup({ catalog: catalog({ screens: [] }) });
-        expect(second.wrapper.text()).not.toContain('Wird geladen');
         await flushPromises();
+        expect(second.wrapper.get('[data-testid="control-service"]').text()).toBe('');
+        await vi.advanceTimersByTimeAsync(1600);
+        expect(second.wrapper.text()).toContain('Wird geladen');
+        answer([event]);
+        await flushPromises();
+        expect(second.wrapper.text()).toContain('Segenslied');
         second.wrapper.unmount();
     });
 
