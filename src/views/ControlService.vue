@@ -6,6 +6,7 @@
  * With `eventId` the page follows the event the monitor shows; without it (no screen released) it lets the musician pick the event.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { type ControlDoc, type PartRef } from '../agenda/control';
 import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, pollableEvents, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
 import { MAX_SECTION_LINES, pieceIndex, piecesOf, readingParts, sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
@@ -268,7 +269,7 @@ const poll = usePoll({
     delay: () => directDelay(!!followed.value, props.steering),
     steering: () => props.steering,
     done: () => (failure.value = null),
-    failed: (e) => (failure.value = t.control.failed(e instanceof Error ? e.message : null)),
+    failed: (e) => (failure.value = failureReason(e)),
 });
 watch(() => props.report, takeReport, { immediate: true });
 // The screen begins or stops to report, or this phone begins to steer: the pace changes.

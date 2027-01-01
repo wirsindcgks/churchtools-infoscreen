@@ -8,6 +8,7 @@
  * playlist, against its revision.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { currentPerson, displayName } from '../ct/client';
 import ColorField from '../designer/ColorField.vue';
 import CustomFontsField from '../designer/CustomFontsField.vue';
@@ -151,7 +152,7 @@ async function rename(name: string): Promise<void> {
             templateMessage.value = t.templates.design.conflict(e.current.updatedBy);
             await loadTemplates();
         } else {
-            renameError.value = e instanceof Error ? e.message : String(e);
+            renameError.value = failureReason(e);
         }
     } finally {
         renameBusy.value = false;
@@ -166,7 +167,7 @@ async function removeTemplate(template: TemplateDoc): Promise<void> {
         await repository.value.deleteTemplate(template.id);
     } catch (e) {
         if (e instanceof TemplateInUseError) await notice(e.message);
-        else templateMessage.value = e instanceof Error ? e.message : String(e);
+        else templateMessage.value = failureReason(e);
     }
     await loadTemplates();
 }
@@ -264,7 +265,7 @@ async function save(): Promise<void> {
             message.value = t.design.conflict(e.current.updatedBy);
         } else {
             status.value = 'error';
-            message.value = e instanceof Error ? e.message : String(e);
+            message.value = failureReason(e);
         }
     }
 }
@@ -284,7 +285,7 @@ onMounted(async () => {
         await loadTemplates();
         author.value = displayName(person);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : String(e);
+        error.value = failureReason(e);
     }
     observer = new ResizeObserver(([entry]) => {
         if (entry) previewWidth.value = entry.contentRect.width;

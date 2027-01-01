@@ -4,6 +4,7 @@
  * at a time. The end is required and stored as the church's wall time; a chosen span counts from the click on the button.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import type { AlertDoc, ThemeDoc } from '../model/schema';
 import { SCHEMA_VERSION } from '../model/schema';
@@ -98,7 +99,7 @@ async function load(): Promise<void> {
             screens.filter((s) => (running ? running.screenIds.includes(s.screen.id) : !s.agenda && !s.songsheet)).map((s) => s.screen.id),
         );
     } catch (e) {
-        loadError.value = e instanceof Error ? e.message : String(e);
+        loadError.value = failureReason(e);
     } finally {
         loading.value = false;
         startJson.value = formJson();
@@ -170,7 +171,7 @@ async function send(): Promise<void> {
             stored.value = null;
             ended.value = true;
         } else if (e instanceof ConflictError) conflict.value = e.current;
-        else saveError.value = e instanceof Error ? e.message : String(e);
+        else saveError.value = failureReason(e);
     } finally {
         saving.value = false;
     }

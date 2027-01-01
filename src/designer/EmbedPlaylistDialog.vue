@@ -4,6 +4,7 @@
  * in its own editor only; here it is embedded as one entry.
  */
 import { computed, onMounted, ref } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import { sameStage } from '../model/schema';
 import { getRepository } from '../store/backend';
@@ -34,7 +35,7 @@ onMounted(async () => {
         repository = (await getRepository()).repository;
         playlists.value = await repository.listPlaylists();
     } catch (e) {
-        problem.value = e instanceof Error ? e.message : String(e);
+        problem.value = failureReason(e);
     } finally {
         loading.value = false;
     }
@@ -47,7 +48,7 @@ async function take(): Promise<void> {
         editor.embedPlaylist(await repository.loadPlaylist(chosen.value));
         emit('close');
     } catch (e) {
-        problem.value = e instanceof Error ? e.message : String(e);
+        problem.value = failureReason(e);
     } finally {
         taking.value = false;
     }

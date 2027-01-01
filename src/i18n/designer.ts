@@ -1100,7 +1100,6 @@ export const t = {
 
     /** The start page: tiles of the screens, their dialogs. */
     home: {
-        unreachable: (message: string | null) => `ChurchTools ist gerade nicht erreichbar${message ? ` (${message})` : ''}.`,
         resetDemoConfirm: 'Alle Demo-Bildschirme verwerfen und mit dem Beispiel neu beginnen?',
         deleteConfirm: (name: string, slug: string) =>
             `Bildschirm „${name}" löschen?\n\nEin Gerät, das die Adresse „${slug}" aufruft, zeigt danach eine Fehlermeldung.`,
@@ -1590,7 +1589,6 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         noMatch: 'Zu dieser Auswahl gibt es keine Einträge.',
         unavailable: 'Das Protokoll beginnt nach dem nächsten Besuch eines Administrators in der Einrichtung.',
         unavailableLink: 'Zur Einrichtung',
-        failed: 'Der Verlauf konnte nicht gelesen werden.',
         listLabel: 'Änderungen',
         count: (n: number) => (n === 1 ? '1 Eintrag' : `${n} Einträge`),
         note: 'Die Einträge zeigen, wer eine Änderung gespeichert hat, sind aber nicht fälschungssicher.',
@@ -1835,7 +1833,6 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         slideLine: (number: number, total: number, name: string) => `Folie ${number} von ${total}${name ? ` · ${name}` : ''}`,
         backAria: 'Zurück zu ChurchTools',
         notSaved: 'Nicht gespeichert – bitte noch einmal tippen',
-        failed: (message: string | null) => `ChurchTools ist gerade nicht erreichbar${message ? ` (${message})` : ''}.`,
         limited: 'Gerade fragen sehr viele Geräte zugleich an. Die Anzeige macht eine Pause von ein bis zwei Minuten.',
         search: 'Lied suchen',
         searching: 'Wird gesucht …',

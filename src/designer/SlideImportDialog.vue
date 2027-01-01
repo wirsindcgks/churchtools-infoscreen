@@ -5,6 +5,7 @@
  * choice, linked: the very same slides, a change counts in both (Plan.md 49).
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import { sameStage, type SlideDoc } from '../model/schema';
 import { getRepository } from '../store/backend';
@@ -47,7 +48,7 @@ onMounted(async () => {
         playlists.value = await repository.listPlaylists();
         playlistId.value = candidates.value[0]?.playlist.id ?? '';
     } catch (e) {
-        problem.value = e instanceof Error ? e.message : String(e);
+        problem.value = failureReason(e);
     } finally {
         loading.value = false;
     }
@@ -65,7 +66,7 @@ watch(playlistId, async (id) => {
             sourceShared.value = loaded.sharedWith;
         }
     } catch (e) {
-        problem.value = e instanceof Error ? e.message : String(e);
+        problem.value = failureReason(e);
     }
 });
 

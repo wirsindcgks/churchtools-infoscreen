@@ -8,6 +8,7 @@
  * `groupBanners` does) – so a reload after a conflict finds it again.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import { bannerKey, type Banner, type ThemeDoc } from '../model/schema';
 import { bannerShown } from '../player/banner';
@@ -69,7 +70,7 @@ async function load(): Promise<void> {
             ? new Set(originalIds.value)
             : new Set(overviews.value.filter((o) => o.screens.length > 0).map((o) => o.playlist.id));
     } catch (e) {
-        loadError.value = e instanceof Error ? e.message : String(e);
+        loadError.value = failureReason(e);
     } finally {
         loading.value = false;
         startJson.value = JSON.stringify([banner.value, [...selected.value].sort()]);
@@ -127,7 +128,7 @@ async function save(): Promise<void> {
         emit('saved');
     } catch (e) {
         if (e instanceof ConflictError) conflict.value = e.current;
-        else saveError.value = e instanceof Error ? e.message : String(e);
+        else saveError.value = failureReason(e);
     } finally {
         saving.value = false;
     }

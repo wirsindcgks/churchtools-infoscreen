@@ -6,6 +6,7 @@
  * records once at its start (`beginGesture`).
  */
 import { defineStore } from 'pinia';
+import { failureReason } from './failure-reason';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { blockCalendarIds, DEFAULT_THEME, SCHEMA_VERSION, sameStage, type Block, type ContentBlock, type ContentBlockType, type MediaDoc, type PlaylistBundle, type PlaylistDoc, type SlideDoc, type SlideLayout, type TemplateDoc, type ThemeDoc } from '../model/schema';
 import {
@@ -1008,7 +1009,7 @@ export const useEditorStore = defineStore('editor', () => {
                 edit.conflict = true;
                 edit.error = t.templates.edit.conflict(e.current.updatedBy);
             } else {
-                edit.error = e instanceof Error ? e.message : String(e);
+                edit.error = failureReason(e);
             }
             return false;
         } finally {
@@ -1071,7 +1072,7 @@ export const useEditorStore = defineStore('editor', () => {
             // A locked head stays locked: the lock goes from its blocks to the template, so every slide has it fixed.
             saved = await repo.saveTemplate(chosen.some((x) => x.locked) ? { ...made, locked: true } : made, { expectedRevision: null, updatedBy: author.value });
         } catch (e) {
-            error.value = e instanceof Error ? e.message : String(e);
+            error.value = failureReason(e);
             return false;
         }
         const slideId = target.id;
@@ -1569,7 +1570,7 @@ export const useEditorStore = defineStore('editor', () => {
                 draftsOn.value = false;
                 draftStatus.value = 'off';
             } else {
-                draftError.value = e instanceof Error ? e.message : String(e);
+                draftError.value = failureReason(e);
                 draftStatus.value = 'error';
             }
             return false;
@@ -1702,7 +1703,7 @@ export const useEditorStore = defineStore('editor', () => {
                     attemptAt = e.writtenAt;
                     for (const s of draft.value.slides) if (e.slideIds.includes(s.id)) s.updatedAt = e.writtenAt;
                 }
-                error.value = e instanceof Error ? e.message : String(e);
+                error.value = failureReason(e);
                 status.value = 'error';
             }
             resumeDraft();
@@ -1760,7 +1761,7 @@ export const useEditorStore = defineStore('editor', () => {
             try {
                 await repository.value.drafts.discard(id);
             } catch (e) {
-                draftError.value = e instanceof Error ? e.message : String(e);
+                draftError.value = failureReason(e);
                 draftStatus.value = 'error';
                 return;
             }

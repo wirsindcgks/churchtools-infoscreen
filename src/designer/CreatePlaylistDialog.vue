@@ -5,6 +5,7 @@
  * until a screen's schedule chooses it.
  */
 import { computed, onMounted, ref } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import { STAGE_PRESETS } from '../model/schema';
 import type { ScreenRepository } from '../store/screen-repository';
@@ -38,7 +39,7 @@ async function create(): Promise<void> {
         );
         emit('created', created.id);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : String(e);
+        error.value = failureReason(e);
     } finally {
         busy.value = false;
     }

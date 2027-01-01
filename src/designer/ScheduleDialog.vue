@@ -7,6 +7,7 @@
  * those of its format. Saves the schedule document alone, against its revision.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import { useRouter } from 'vue-router';
 import { zonedDateKey, zonedParts, zonedTimeToInstant } from '../appointments/zoned';
@@ -102,7 +103,7 @@ async function load(): Promise<void> {
         rules.value = cloneJson(loaded.screen.schedule);
         savedJson.value = JSON.stringify([defaultPlaylistId.value, rules.value]);
     } catch (e) {
-        loadError.value = e instanceof Error ? e.message : String(e);
+        loadError.value = failureReason(e);
     } finally {
         loading.value = false;
     }
@@ -129,7 +130,7 @@ async function save(expectedRevision = scheduleRevision.value): Promise<boolean>
         return true;
     } catch (e) {
         if (e instanceof ConflictError) conflict.value = e.current;
-        else saveError.value = e instanceof Error ? e.message : String(e);
+        else saveError.value = failureReason(e);
         return false;
     } finally {
         saving.value = false;
@@ -165,7 +166,7 @@ async function createPlaylist(name: string): Promise<StagedPlaylist | null> {
         allPlaylists.value = [...allPlaylists.value, created];
         return created;
     } catch (e) {
-        saveError.value = e instanceof Error ? e.message : String(e);
+        saveError.value = failureReason(e);
         return null;
     }
 }

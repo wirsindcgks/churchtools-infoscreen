@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import * as v from 'valibot';
+import { failureReason } from './failure-reason';
 import { computed, onMounted, ref, watch } from 'vue';
 import { t } from '../i18n/designer';
 import { Slug } from '../model/schema';
@@ -40,7 +41,7 @@ async function create(): Promise<void> {
         await props.repository.saveScreen(bundle, { expectedRevision: null, updatedBy: props.author });
         emit('created', bundle.screen.defaultPlaylistId);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : String(e);
+        error.value = failureReason(e);
     } finally {
         busy.value = false;
     }

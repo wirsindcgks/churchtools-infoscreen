@@ -5,6 +5,7 @@
  * deletes the files of fonts that left the list after a successful save.
  */
 import { nextTick, ref } from 'vue';
+import { failureReason } from './failure-reason';
 import { t } from '../i18n/designer';
 import { FONT_EXTENSIONS, suggestFontName } from '../media/font';
 import { fetchLinkedFont } from '../media/font-link';
@@ -48,7 +49,7 @@ function ask(to: { key: string; cut: Cut } | null): void {
 }
 
 function errorText(e: unknown): string {
-    return e instanceof Error ? e.message : String(e);
+    return failureReason(e);
 }
 
 function toggleLink(): void {

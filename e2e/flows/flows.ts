@@ -256,3 +256,15 @@ test('„Zurück“ im Browser wirft einen geänderten Zeitplan oder eine Sofort
     await page.goBack();
     await expect(page.getByTestId('open-editor').first()).toBeVisible();
 });
+
+test('fällt ChurchTools aus oder fehlt ein Recht, sagen es die Seiten in verständlichen Worten', async ({ page }) => {
+    state.church = 'offline';
+    for (const path of ['./', './hinweise', './zeitplaene', './steuerung']) {
+        await page.goto(path);
+        await expect(page.getByText('In ChurchTools ist ein Fehler aufgetreten (503)').first()).toBeVisible();
+        await expect(page.locator('body')).not.toContainText('Request failed');
+    }
+    state.church = 'powerless';
+    await page.goto('./steuerung');
+    await expect(page.getByText('Dir fehlt in ChurchTools das Recht dazu').first()).toBeVisible();
+});

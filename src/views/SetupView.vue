@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { churchtoolsClient } from '@churchtools/churchtools-client';
+import { failureReason } from '../designer/failure-reason';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { EXTENSION_KEY } from '../config';
@@ -193,7 +194,7 @@ async function toggleWikiMenu(): Promise<void> {
     try {
         wikiCategory.value = await setCategoryInMenu(wikiCategory.value, !(wikiCategory.value.inMenu ?? true));
     } catch (e) {
-        wikiError.value = e instanceof Error ? e.message : String(e);
+        wikiError.value = failureReason(e);
     } finally {
         wikiBusy.value = false;
     }
@@ -1409,7 +1410,7 @@ function explain(e: unknown): string {
     if (httpStatus(e) === 403) {
         return t.setup.rightsOfOthers;
     }
-    return serverMessage(e) ?? (e instanceof Error ? e.message : String(e));
+    return serverMessage(e) ?? failureReason(e);
 }
 
 /** The name of the data a right is for, to name what a device holds beyond its plan (Plan.md 94 B). */
@@ -1847,7 +1848,7 @@ async function createTvAddress(): Promise<void> {
         device.url = withDeviceLogin(playerUrl(device.slug), login);
         device.personId = login.personId;
     } catch (e) {
-        device.error = e instanceof Error ? e.message : String(e);
+        device.error = failureReason(e);
     } finally {
         device.password = '';
         device.busy = false;

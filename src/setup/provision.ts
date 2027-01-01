@@ -12,6 +12,8 @@
  * granting rights is not – the first run on the test instance is the test.
  */
 import { t } from '../i18n/designer';
+import { failureReason } from '../designer/failure-reason';
+import { serverMessage } from '../ct/client';
 import type { CategoryKey } from '../store/screen-repository';
 import type { AuthCatalog } from './catalog';
 import { ALL_DATA, AUTH, has, type Grant } from './checks';
@@ -446,7 +448,7 @@ export async function provision(
             }
         }
     } catch (e) {
-        result.error = e instanceof Error ? e.message : String(e);
+        result.error = serverMessage(e) ?? failureReason(e);
         result.log.push(t.setup.provision.aborted(result.error));
     }
     return result;
@@ -510,7 +512,7 @@ export async function completePeople(plan: GroupSpec[], peopleGroupId: number, d
         for (const roleId of roles) for (const g of seen) await api.grant(roleId, g.authId, [peopleGroupId, ...(g.dataId ?? [])]);
         result.log.push(t.setup.provision.rightsGranted(seen.length, roles.length, GROUP_NAMES.device));
     } catch (e) {
-        result.error = e instanceof Error ? e.message : String(e);
+        result.error = serverMessage(e) ?? failureReason(e);
         result.log.push(t.setup.provision.aborted(result.error));
     }
     return result;
@@ -549,7 +551,7 @@ export async function provisionPeople(plan: GroupSpec[], groupTypeId: number, de
         for (const roleId of roles) for (const g of seen) await api.grant(roleId, g.authId, [peopleId, ...(g.dataId ?? [])]);
         result.log.push(t.setup.provision.rightsGranted(seen.length, roles.length, GROUP_NAMES.device));
     } catch (e) {
-        result.error = e instanceof Error ? e.message : String(e);
+        result.error = serverMessage(e) ?? failureReason(e);
         result.log.push(t.setup.provision.aborted(result.error));
     }
     return result;
@@ -594,7 +596,7 @@ export async function removeCreatedGroups(
         try {
             outcome = await deleteGroup(id);
         } catch (e) {
-            error = e instanceof Error ? e.message : String(e);
+            error = serverMessage(e) ?? failureReason(e);
             log.push(t.setup.provision.aborted(error));
             break;
         }
@@ -920,7 +922,7 @@ export async function applyRefresh(plan: GroupSpec[], state: RefreshState, api: 
             }
         }
     } catch (e) {
-        result.error = e instanceof Error ? e.message : String(e);
+        result.error = serverMessage(e) ?? failureReason(e);
         result.log.push(t.setup.provision.aborted(result.error));
     }
     return result;

@@ -6,6 +6,7 @@
  * hides them. Without the category or the right to see it the page says when the changelog begins.
  */
 import { computed, onMounted, ref, shallowRef } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { useRoute, useRouter } from 'vue-router';
 import { administrator, isAdministrator } from '../designer/administrator';
 import { relativeWhen } from '../designer/last-edited';
@@ -61,7 +62,7 @@ onMounted(async () => {
         // Tidying up is for whoever may; for everyone else the call ends quietly at the first refused deletion.
         if (list) void repository.changelog.prune().catch(() => undefined);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : t.history.failed;
+        error.value = failureReason(e);
     }
 });
 

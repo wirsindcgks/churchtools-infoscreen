@@ -5,6 +5,7 @@
  * calendars the screen uses.
  */
 import { onBeforeUnmount, reactive, ref, watch, type Ref } from 'vue';
+import { failureReason } from './failure-reason';
 import { pickEvent, POLL_AFTER_MS, type LivePositions } from '../agenda/live';
 import { sampleAgenda, sampleSong } from '../agenda/sample';
 import { fetchCalendars, fetchGroupNames, fetchPersonFields, fetchPublicCalendars, type Calendar } from '../ct/api';
@@ -96,7 +97,7 @@ export function usePreview(
             hiddenCalendars.value = own.filter((c) => !offered(c));
             releasedCalendarIds.value = own.filter((c) => !publicIds.has(c.id) && released.has(c.id)).map((c) => c.id);
         } catch (error) {
-            problem.value = error instanceof Error ? error.message : String(error);
+            problem.value = failureReason(error);
         }
         const read = await settings;
         roomTypeIds = read?.roomTypeIds;
@@ -133,7 +134,7 @@ export function usePreview(
             });
             if (mine === request) context.appointments = list;
         } catch (error) {
-            problem.value = error instanceof Error ? error.message : String(error);
+            problem.value = failureReason(error);
         }
     }
 
@@ -151,7 +152,7 @@ export function usePreview(
             );
             if (mine === postsRequest) context.posts = mergePosts(lists);
         } catch (error) {
-            problem.value = error instanceof Error ? error.message : String(error);
+            problem.value = failureReason(error);
         }
     }
 
@@ -167,7 +168,7 @@ export function usePreview(
             const list = await churchToolsPlayerData.groupHomepages(ids);
             if (mine === groupHomepagesRequest) context.groupHomepages = list;
         } catch (error) {
-            problem.value = error instanceof Error ? error.message : String(error);
+            problem.value = failureReason(error);
         }
     }
 
@@ -198,7 +199,7 @@ export function usePreview(
             );
             if (mine === peopleRequest) context.people = list;
         } catch (error) {
-            problem.value = error instanceof Error ? error.message : String(error);
+            problem.value = failureReason(error);
         }
     }
 
@@ -247,7 +248,7 @@ export function usePreview(
             const list = await churchToolsPlayerData.rooms(resourceIds, window.from, window.to, context.timeZone, roomTypeIds);
             if (mine === roomsRequest) context.rooms = list;
         } catch (error) {
-            problem.value = error instanceof Error ? error.message : String(error);
+            problem.value = failureReason(error);
         }
     }
 
