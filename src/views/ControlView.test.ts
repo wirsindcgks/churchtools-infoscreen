@@ -94,6 +94,26 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(repository.readPosition).not.toHaveBeenCalled();
     });
 
+    it('says neither "Wird geladen" nor "kein Ablauf" at once on a second visit after a day without a service', async () => {
+        const events = vi.mocked(churchToolsPlayerData.agendaEvents).mockResolvedValue([]);
+        const first = setup({ catalog: catalog({ screens: [] }) });
+        await flushPromises();
+        expect(first.wrapper.text()).toContain('Heute steht kein Ablauf');
+        first.wrapper.unmount();
+        // The memory may be of yesterday: nothing is claimed before it was read, and a slow reading says that it loads.
+        let answer: (list: AgendaEvent[]) => void = () => undefined;
+        events.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+        const second = setup({ catalog: catalog({ screens: [] }) });
+        await flushPromises();
+        expect(second.wrapper.get('[data-testid="control-service"]').text()).toBe('');
+        await vi.advanceTimersByTimeAsync(1600);
+        expect(second.wrapper.text()).toContain('Wird geladen');
+        answer([event]);
+        await flushPromises();
+        expect(second.wrapper.text()).toContain('Segenslied');
+        second.wrapper.unmount();
+    });
+
     it('stays at the end of the song: "Vor" grey with the hint, "Danach" leads on', async () => {
         // The service runs: the first song began a minute ago.
         vi.spyOn(churchToolsPlayerData, 'agendaPosition').mockResolvedValue({ index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0, offsetMs: 0 });
