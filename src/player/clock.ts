@@ -18,3 +18,24 @@ export function checkClock(serverDateHeader: string | null | undefined, deviceNo
     const skewMs = server - deviceNow.getTime();
     return { confirmed: Math.abs(skewMs) <= MAX_CLOCK_SKEW_MS, skewMs };
 }
+
+/** The time of ChurchTools by the last check: what an end or a beginning set in the designer is measured by, also where the device's clock is wrong (Plan.md 161). */
+export function serverTime(deviceNow: Date, skewMs: number): Date {
+    return new Date(deviceNow.getTime() + skewMs);
+}
+
+const JUMP_MS = 10_000;
+
+/**
+ * Whether the device's clock was set since the last call: it then moved otherwise than the time since the start of the page. A Raspberry Pi
+ * does that once NTP answers, and the deviation measured before no longer holds. A device that slept looks the same – measuring again is right there, too.
+ */
+export function createJumpWatch(wallMs: () => number = () => Date.now(), runMs: () => number = () => performance.now()): () => boolean {
+    let last = wallMs() - runMs();
+    return () => {
+        const now = wallMs() - runMs();
+        const jumped = Math.abs(now - last) > JUMP_MS;
+        last = now;
+        return jumped;
+    };
+}

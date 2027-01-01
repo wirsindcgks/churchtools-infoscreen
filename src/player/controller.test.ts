@@ -1324,6 +1324,69 @@ describe('the sign of life (Plan.md 59)', () => {
         player.stop();
     });
 
+    it('knows the time of ChurchTools for what ends at a set time, and measures again once the clock was set (Plan.md 161)', async () => {
+        const deps = fakeDeps();
+        // The device is three hours ahead: by its own clock the alert would be over.
+        let off = -3 * 3_600_000;
+        const serverDate = async () => new Date(deps.now().getTime() + off).toUTCString();
+        const until = new Date(NOW.getTime() - 2 * 3_600_000).toISOString().slice(0, 16);
+        const alert = { title: 'Fällt aus', look: 'urgent', until, screenIds: ['demo'], revision: 1, updatedBy: 'Anna', updatedAt: '2026-09-27T07:00:00Z' } as unknown as AlertDoc;
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        const player = createPlayer('demo', fakeData({ reportAlive, serverDate, timeZone: async () => 'UTC', loadScreen: async () => ({ ...loaded(), alert }) }), deps);
+        await player.start();
+        expect(reportAlive.mock.calls.at(-1)![0].alertAt).toBe(alert.updatedAt);
+        off = 0;
+        player.measureClock();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(player.state.clockConfirmed).toBe(true);
+        expect(Math.abs(player.state.clockSkewMs)).toBeLessThan(1000);
+        player.stop();
+    });
+
+    it('knows the time of ChurchTools although the appointments cannot be read (Plan.md 161)', async () => {
+        const deps = fakeDeps();
+        const serverDate = async () => new Date(deps.now().getTime() - 3 * 3_600_000).toUTCString();
+        const player = createPlayer('demo', fakeData({ serverDate, appointments: async () => Promise.reject(new Error('nein')) }), deps);
+        await player.start();
+        expect(player.state.clockSkewMs).toBeLessThan(-2 * 3_600_000);
+        player.stop();
+    });
+
+    it('does not bring back the old deviation once the clock was set: not from a refresh under way, nor while ChurchTools is silent (Plan.md 161)', async () => {
+        const deps = fakeDeps();
+        let wall = NOW.getTime() + 3 * 3_600_000;
+        deps.now = () => new Date(wall);
+        let silent = false;
+        const serverDate = async () => (silent ? Promise.reject(new Error('weg')) : NOW.toUTCString());
+        const slow = deferred<[]>();
+        let wait = false;
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        const player = createPlayer('demo', fakeData({ reportAlive, serverDate, appointments: () => (wait ? slow.promise : Promise.resolve([])) }), deps);
+        await player.start();
+        expect(player.state.clockSkewMs).toBeLessThan(-2 * 3_600_000);
+
+        // A refresh has measured and waits for the appointments; then NTP sets the clock, and the first question fails.
+        wait = true;
+        await vi.advanceTimersByTimeAsync(INTERVALS.dataMs + 1_000);
+        wall = NOW.getTime();
+        silent = true;
+        player.measureClock();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(player.state.clockSkewMs).toBe(0);
+        slow.resolve([]);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(player.state.clockSkewMs).toBe(0);
+
+        // It asks again by itself, and the tile hears at once that the clock is right.
+        silent = false;
+        const before = reportAlive.mock.calls.length;
+        await vi.advanceTimersByTimeAsync(INTERVALS.clockRetryMs);
+        expect(player.state.clockConfirmed).toBe(true);
+        expect(reportAlive.mock.calls.length).toBeGreaterThan(before);
+        expect(reportAlive.mock.calls.at(-1)![0].clockConfirmed).toBe(true);
+        player.stop();
+    });
+
     it('reports a wrong clock at once after a start from the offline copy, too (Plan.md 149)', async () => {
         const deps = fakeDeps({ screen: loaded(), appointments: [], timeZone: 'Europe/Berlin', churchName: '', churchLogo: null, savedAt: NOW.toISOString() });
         const serverDate = async () => new Date(deps.now().getTime() + 3 * 3_600_000).toUTCString();

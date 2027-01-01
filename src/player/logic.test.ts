@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeAppointments } from '../appointments/normalize';
 import { makeScreen } from '../model/testing';
-import { checkClock } from './clock';
+import { createJumpWatch, checkClock } from './clock';
 import { activePlaylistId } from './schedule';
 import { fitStage, fitThumb } from './stage';
 import { backoffDelay, msUntilNightlyReload, TimeoutError, withJitter, withTimeout } from './timing';
@@ -200,5 +200,22 @@ describe('checkClock', () => {
 
     it('stays unconfirmed without a Date header', () => {
         expect(checkClock(null, new Date()).confirmed).toBe(false);
+    });
+});
+
+describe('createJumpWatch (Plan.md 161)', () => {
+    it('tells a clock that was set from time that merely passed', () => {
+        let wall = 1_000_000;
+        let run = 0;
+        const jumped = createJumpWatch(() => wall, () => run);
+        wall += 60_000;
+        run += 60_000;
+        expect(jumped()).toBe(false);
+        wall += 3 * 3_600_000;
+        run += 1000;
+        expect(jumped()).toBe(true);
+        wall += 1000;
+        run += 1000;
+        expect(jumped()).toBe(false);
     });
 });

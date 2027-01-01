@@ -268,3 +268,16 @@ test('fällt ChurchTools aus oder fehlt ein Recht, sagen es die Seiten in verst�
     await page.goto('./steuerung');
     await expect(page.getByText('Dir fehlt in ChurchTools das Recht dazu').first()).toBeVisible();
 });
+
+test('eine Sofortmeldung steht auch auf einem Gerät, dessen Uhr drei Stunden falsch geht', async ({ page }) => {
+    const hour = 3_600_000;
+    const wall = (ms: number) => new Date(ms).toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' }).replace(' ', 'T').slice(0, 16);
+    await addToDemo(page, [
+        { shorty: 'playlists', name: 'Playlists', doc: { kind: 'alert', id: 'alert', title: 'Bitte Parkplatz räumen', look: 'urgent', until: wall(Date.now() + hour), screenIds: ['demo-screen'], revision: 1, updatedBy: 'Anna Beispiel', updatedAt: new Date().toISOString() } },
+    ]);
+    // As ChurchTools does with every answer; the player measures the device's clock by it.
+    await page.route('**/api/info', (route) => route.fulfill({ headers: { date: new Date().toUTCString() }, json: { siteName: 'Gemeinde am Markt' } }));
+    await page.clock.install({ time: Date.now() + 3 * hour });
+    await page.goto('./player?screen=demo');
+    await expect(page.getByTestId('alert')).toContainText('Bitte Parkplatz räumen');
+});
