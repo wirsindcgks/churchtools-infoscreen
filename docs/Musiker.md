@@ -57,8 +57,8 @@ flowchart LR
     C --> D["Beenden"]
 ```
 
-1. In der Zeile oben **„Probe starten"** tippen, die Dauer wählen (1 bis 3 Stunden) und bestätigen. Solange ein
-   Ablauf läuft, gibt es den Knopf nicht – so kann niemand den Bildschirm aus Versehen umschalten.
+1. In der Zeile oben **„Probe starten"** tippen, die Dauer wählen (1 bis 3 Stunden) und bestätigen. Zeigt der
+   Bildschirm einen Gottesdienst oder läuft ein Ablauf, gibt es den Knopf nicht – so kann niemand den Bildschirm aus Versehen umschalten.
    Der Bildschirm braucht **einen kurzen Moment** – solange dreht sich ein Kreis mit „Wechselt zur Probe …".
 2. **„Lied wählen"** tippen, das Lied suchen und antippen. Hat es mehrere Arrangements, wählst du darunter das richtige – sie
    stehen dort kurz mit ihrer Tonart, etwa „Standard · G" oder „Neu · A".
@@ -134,7 +134,7 @@ Seite offen lassen und das Handy entsperrt halten. Die Taste nach vorn wirkt wie
 | „Der Bildschirm meldet sich nicht" | Wie oben – das Handy erreicht ihn gerade nicht. |
 | „Nicht gespeichert – bitte noch einmal tippen" | Kurz keine Verbindung. Noch einmal tippen. |
 | „ChurchTools ist gerade nicht erreichbar" | Internet am Handy prüfen (WLAN oder mobile Daten). |
-| Kein „Probe starten" oben | Gerade läuft ein Ablauf – danach ist der Knopf wieder da. Sonst ist der Bildschirm nicht für Proben freigegeben: beim Admin fragen. |
+| Kein „Probe starten" oben | Der Bildschirm zeigt einen Gottesdienst oder es läuft ein Ablauf – danach ist der Knopf wieder da. Sonst ist der Bildschirm nicht für Proben freigegeben: beim Admin fragen. |
 | Kein Auge oben rechts | Das Auge gibt es nur, während ein Lied läuft – im Gottesdienst oder in der Probe. |
 | „Für dieses Lied gibt es keinen Text zum Mitlesen" | Zum Lied liegen in ChurchTools nur Noten oder ein Scan als PDF oder gar keine Datei. Wer die Lieder pflegt, kann eine Datei mit Text und Akkorden ergänzen. |
 | „Zu diesem Arrangement gibt es keinen Liedtext" | Zum Lied fehlt in ChurchTools die Datei mit dem Text. Wer die Lieder pflegt, kann sie ergänzen – oder ein anderes Arrangement wählen. |

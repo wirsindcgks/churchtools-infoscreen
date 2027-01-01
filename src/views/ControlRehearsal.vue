@@ -97,7 +97,7 @@ const forwardHint = computed(() => (following.value === null || !sheet.value ? '
 /** At the last part "Vor" stays (Plan.md 124): the song changes by the search. */
 const atEnd = computed(() => !!sheet.value && place.value !== null && following.value === null);
 
-/** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
+/** The text of the song between the title and the parts, where there is room and there is one. */
 const showText = computed(() => props.wide && !!sheet.value?.sections.length);
 const labels = computed(() => arrangementLabels(arrangements.value, t.control.arrangement));
 

@@ -119,7 +119,7 @@ const currentText = computed(() => {
 const readingPart = computed(() => (activeSection.value === null ? null : pieceIndex(currentText.value, { section: activeSection.value, line: shown.value?.line })));
 /** Fewer lines than four: one button per part. */
 const grouped = computed(() => lines.value < MAX_SECTION_LINES);
-/** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
+/** The text of the song between the title and the parts, where there is room and there is one. */
 const showText = computed(() => props.wide && !!current.value?.parts.length);
 const upNext = computed(() => songAfter(songs.value, current.value, reached.value));
 const played = (index: number) => index < reached.value;

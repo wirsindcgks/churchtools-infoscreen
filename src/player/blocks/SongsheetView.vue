@@ -8,12 +8,12 @@
  * The block shows one part (Plan.md 121 E): the one the musicians chose (`context.agenda.controls`), without a choice part 1 – also under
  * "Als Nächstes" – one size for the whole song: as large as its largest part fits, up to twice the font size, down to 10 % (user,
  * 2026-11-11: the text filled too little of the block); no columns and no pages; below it, faint, the heading and first line of the next part. Only with `pageByTime` and without a choice the whole text stands in columns.
- * The block shows at most `sectionLines` lines at once (Plan.md 159): the steps come from `piecesOf`, never fewer lines than the
+ * The block shows at most `sectionLines` lines at once (Plan.md 159): the steps come from `shownPieces`, never fewer lines than the
  * musicians step by (`shownLines`); with "Nach Zeit blättern" and no choice the text stays in the parts of the sheet.
  * With `sizing: 'fixed'` (Plan.md 153) the set size counts and stays the same through the song (user, 2026-12-29): lines break, and where a part does not fit, the whole song gets smaller.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { MAX_SECTION_LINES, UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, pieceIndex, piecesOf, rehearsalPick, sheetOf, sheetPage, shownLines, songsheetPick } from '../../agenda/songsheet';
+import { MAX_SECTION_LINES, UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, pieceIndex, rehearsalPick, sheetOf, sheetPage, shownLines, shownPieces, songsheetPick } from '../../agenda/songsheet';
 import type { Block } from '../../model/schema';
 import { themeOf } from '../context';
 import { textStyle } from '../format';
@@ -75,13 +75,13 @@ const lengthSeconds = computed(() => (example.value ? null : (selected.value?.le
 const sheet = computed(() => (item.value ? sheetOf(item.value) : null));
 /** The part the musicians chose, else part 1 of the song shown; `undefined` only with "Nach Zeit blättern" (columns, pages by time). */
 const section = computed(() => (example.value ? undefined : selected.value?.section) ?? (item.value && !byTime.value ? 0 : undefined));
-const lineCount = computed(() => {
-    const choice = !example.value && selected.value?.section !== undefined ? selected.value : null;
-    return shownLines(props.block.sectionLines, choice, context.steerable ?? true);
-});
+const choice = computed(() => (!example.value && selected.value?.section !== undefined ? selected.value : null));
+const lineCount = computed(() => shownLines(props.block.sectionLines, choice.value, context.steerable ?? true));
+/** The lines the musicians step by; `null` without a choice. */
+const stepped = computed(() => (choice.value ? (choice.value.lines ?? MAX_SECTION_LINES) : null));
 /** One part at a time: the steps of the song with their lines; `null` where the whole text stands. */
 const byPart = computed(() => section.value !== undefined);
-const pieces = computed(() => (byPart.value ? piecesOf(sheet.value, lineCount.value) : null));
+const pieces = computed(() => (byPart.value ? shownPieces(sheet.value, lineCount.value, stepped.value) : null));
 /** The step the chosen place lies in. */
 const at = computed(() =>
     section.value === undefined || !pieces.value ? undefined : pieceIndex(pieces.value, { section: section.value, line: example.value ? 0 : selected.value?.line }),

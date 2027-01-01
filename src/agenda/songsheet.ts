@@ -269,6 +269,19 @@ export function shownLines(own: number | undefined, choice: { lines?: number } |
 }
 
 /**
+ * The steps a screen shows of a song (Plan.md 159): those of `lines`, unless the phone's steps of `stepped` lines do not fit into them – ten
+ * lines are 5+5 here and 4+3+3 there, and the second step would miss two lines. Then the whole song follows the phone: nothing sung gets
+ * lost, and the size of the text stays the same through the song. `stepped` `null` – nobody steps.
+ */
+export function shownPieces(sheet: SongSheet | null, lines: number, stepped: number | null): SheetPiece[] {
+    const own = piecesOf(sheet, lines);
+    if (stepped === null || stepped === lines) return own;
+    const steps = piecesOf(sheet, stepped);
+    const begins = new Set(steps.map(({ from }) => `${from.section}:${from.line}`));
+    return own.every(({ from }) => begins.has(`${from.section}:${from.line}`)) ? own : steps;
+}
+
+/**
  * "Misc 1" with "(Bridge)" as its first line is a bridge: the heading is taken from the brackets and the line is dropped.
  * Sections without a line are left out, long ones are split.
  */

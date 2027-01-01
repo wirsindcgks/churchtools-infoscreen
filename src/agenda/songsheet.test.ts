@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ControlDoc } from './control';
 import type { AgendaEvent, AgendaPick, LiveItem, LivePosition } from './live';
 import { liveItems } from './live';
-import { partTiles, readingParts, breakableSegments, applyFlow, arrangementSheet, lineSegments, pickSheetFile, readChordPro, readFlow, readSng, readSongSheet, readTxt, sheetKind, sheetOf, sheetPage, songFileStatus, songsLeft, songsheetPick, rehearsalPick, isRehearsalSheet, rehearsalPlaylists, REHEARSAL_MAX_AGE_MS, transposeSheet, pieceIndex, piecesOf, shownLines, type SheetSection, type SongSheet } from './songsheet';
+import { partTiles, readingParts, breakableSegments, applyFlow, arrangementSheet, lineSegments, pickSheetFile, readChordPro, readFlow, readSng, readSongSheet, readTxt, sheetKind, sheetOf, sheetPage, songFileStatus, songsLeft, songsheetPick, rehearsalPick, isRehearsalSheet, rehearsalPlaylists, REHEARSAL_MAX_AGE_MS, transposeSheet, pieceIndex, piecesOf, shownLines, shownPieces, type SheetSection, type SongSheet } from './songsheet';
 
 // Own texts in the build of the files of SongSelect (G82): sections as `{comment: …}`, bar lines in brackets; `.sng` with byte order mark and `#` head;
 // `.txt` with title and authors above and the block with the CCLI numbers below.
@@ -586,6 +586,29 @@ describe('shownLines (Plan.md 159)', () => {
         expect(shownLines(1, null, false)).toBe(4);
         expect(shownLines(2, { lines: 2 }, false)).toBe(4);
         expect(shownLines(6, null, false)).toBe(6);
+    });
+});
+
+describe('shownPieces (Plan.md 159)', () => {
+    it('shows every line of every step of the phone, whatever both are set to', () => {
+        for (let total = 1; total <= 17; total++) {
+            const sheet = readChordPro(`{comment: Verse 1}\n${Array.from({ length: total }, (_, i) => `Zeile ${i + 1}`).join('\n')}`);
+            for (let stepped = 1; stepped <= 8; stepped++)
+                for (let own = stepped; own <= 8; own++) {
+                    const shown = shownPieces(sheet, own, stepped);
+                    for (const step of piecesOf(sheet, stepped)) {
+                        const texts = shown[pieceIndex(shown, step.from)]!.lines.map((line) => line.text);
+                        expect(texts, `${total} Zeilen, Handy ${stepped}, Bildschirm ${own}`).toEqual(expect.arrayContaining(step.lines.map((line) => line.text)));
+                    }
+                }
+        }
+    });
+
+    it('keeps its own steps where those of the phone fit into them, and without a choice', () => {
+        const sheet = readChordPro(`{comment: Verse 1}\n${Array.from({ length: 8 }, (_, i) => `Zeile ${i + 1}`).join('\n')}`);
+        expect(shownPieces(sheet, 4, 2)).toHaveLength(2);
+        expect(shownPieces(sheet, 4, 3)).toHaveLength(3);
+        expect(shownPieces(sheet, 6, null)).toHaveLength(2);
     });
 });
 

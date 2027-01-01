@@ -199,7 +199,7 @@ const agendaRuns = ref(false);
 /** A rehearsal still runs although an agenda does: the page asks whether to end it (user, 2027-01-01). Put away with the cross – the agenda may be of another room. */
 const askPutAway = ref(false);
 const askToEnd = computed(() => rehearsalRunning.value && agenda.running.value === true && !readingOn.value && !askPutAway.value);
-/** From the tap until it is written, the question for the agenda included. */
+/** From the tap until it is written, the question for the agenda included. Ending a rehearsal never waits for it. */
 const starting = ref(false);
 watch(agenda.running, (on) => {
     if (!on) agendaRuns.value = askPutAway.value = false;
@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
                     :silent="positionRead && !position"
                     :rehearsal-running="rehearsalRunning"
                     :agenda-running="agenda.running.value"
-                    :busy="starting || rehearsal.busy.value"
+                    :busy="rehearsal.busy.value"
                     :transfer="rehearsal.transfer.value"
                     :readonly="readingOn"
                     @start-rehearsal="sheetOpen = true"
@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
                 <p v-if="agendaRuns" class="warn" role="alert" data-testid="control-agenda-runs">{{ t.control.rehearsalAgendaRuns }}</p>
                 <div v-if="askToEnd" class="ask" role="status" data-testid="control-agenda-ask">
                     <span class="ask-text">{{ t.control.agendaAsk }}</span>
-                    <button type="button" class="ask-end" :disabled="starting || rehearsal.busy.value" data-testid="control-agenda-end" @click="endRehearsal">{{ t.control.agendaAskEnd }}</button>
+                    <button type="button" class="ask-end" :disabled="rehearsal.busy.value" data-testid="control-agenda-end" @click="endRehearsal">{{ t.control.agendaAskEnd }}</button>
                     <button type="button" class="ask-close" :aria-label="t.control.agendaAskClose" data-testid="control-agenda-close" @click="askPutAway = true"><Icon name="close" :size="18" /></button>
                 </div>
                 <p v-if="limited" class="warn" role="alert" data-testid="control-limited">{{ t.control.limited }}</p>
