@@ -2,7 +2,7 @@
 /**
  * The tour behind the card "Neu hier?" (Plan.md 81): a ring around one place of the editor, the rest of the page
  * dimmed, and a speech bubble beside it. It opens and changes nothing; a place that is missing is skipped. Escape
- * and × close it (Escape is taken in the editor's `onKey`, where the keys belong to the open tour), a click beside
+ * and × close it (`v-modal`), a click beside
  * does nothing. The focus starts on "Weiter" and returns to where it was.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -10,6 +10,7 @@ import { t } from '../i18n/designer';
 import Icon from './Icon.vue';
 import { INTRO_STEPS, bubblePlace, firstVisible, type Box, type IntroStepId } from './intro';
 import { vTip } from './tip';
+import { vModal } from './modal';
 
 const props = defineProps<{ drafts: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -22,7 +23,6 @@ const target = ref<Box | null>(null);
 const bubble = ref<HTMLElement | null>(null);
 const bubbleSize = ref({ width: 320, height: 160 });
 const nextButton = ref<HTMLButtonElement | null>(null);
-let before: HTMLElement | null = null;
 
 function boxOf(el: Element): Box {
     const r = el.getBoundingClientRect();
@@ -58,7 +58,6 @@ function go(to: number): void {
 }
 
 onMounted(() => {
-    before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     steps.value = resolveSteps();
     if (!steps.value.length) {
         emit('close');
@@ -72,7 +71,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
     window.removeEventListener('resize', measure);
     window.removeEventListener('scroll', measure, true);
-    before?.focus();
 });
 
 const current = computed(() => steps.value[index.value]);
@@ -100,7 +98,7 @@ function next(): void {
 </script>
 
 <template>
-    <div v-if="current && copy" class="intro-tour" role="dialog" aria-modal="true" aria-labelledby="intro-tour-title" :aria-label="t.intro.tourLabel" data-testid="intro-tour">
+    <div v-if="current && copy" v-modal="() => emit('close')" class="intro-tour" role="dialog" aria-modal="true" aria-labelledby="intro-tour-title" :aria-label="t.intro.tourLabel" data-testid="intro-tour">
         <div v-if="ring" class="focus-ring" :style="ring" />
         <div v-else class="dim" />
         <div ref="bubble" class="bubble" :style="place">

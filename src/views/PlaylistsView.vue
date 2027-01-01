@@ -31,6 +31,7 @@ import { t } from '../i18n/designer';
 import { LOCALE } from '../i18n/player';
 import { bumpSectionCount, setSectionCount } from '../designer/section-counts';
 import { useConfirm } from '../designer/useConfirm';
+import { vModal } from '../designer/modal';
 
 const { confirm, notice } = useConfirm();
 
@@ -227,6 +228,7 @@ async function remove(overview: PlaylistOverview): Promise<void> {
 
         <div
             v-if="duplicating"
+            v-modal="() => (duplicating = null)"
             class="d-dialog-backdrop"
             role="dialog"
             aria-modal="true"

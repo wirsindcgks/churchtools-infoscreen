@@ -22,6 +22,7 @@ import FilterChips from './FilterChips.vue';
 import Icon from './Icon.vue';
 import { LOCALE } from '../i18n/player';
 import { vTip } from './tip';
+import { vModal } from './modal';
 
 const props = defineProps<{ items: MediaItem[]; fileId: number; actionLabel?: string; notice?: string }>();
 const emit = defineEmits<{ 'update:fileId': [number]; action: [MediaItem]; close: [] }>();
@@ -56,15 +57,11 @@ function go(target: MediaItem | undefined): void {
 }
 
 /**
- * Escape and the arrow keys. A document listener, not a handler on the dialog: WebKit does not focus a button on
- * click (see ModuleSidebar). The keys are stopped here – the editor listens on the window, and its Escape would
- * close the media library behind the preview as well.
+ * The arrow keys (Escape: `v-modal`). A document listener, not a handler on the dialog: WebKit does not focus a button on
+ * click (see ModuleSidebar).
  */
 function onKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-        event.stopPropagation();
-        emit('close');
-    } else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.altKey && !event.ctrlKey && !event.metaKey) {
         // On the video's own controls the arrows seek.
         if (event.target instanceof HTMLVideoElement) return;
         event.stopPropagation();
@@ -74,20 +71,17 @@ function onKey(event: KeyboardEvent): void {
 }
 
 const closeButton = ref<HTMLButtonElement | null>(null);
-let opener: Element | null = null;
 onMounted(() => {
-    opener = document.activeElement;
     closeButton.value?.focus();
     document.addEventListener('keydown', onKey);
 });
 onBeforeUnmount(() => {
     document.removeEventListener('keydown', onKey);
-    if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
 });
 </script>
 
 <template>
-    <div v-if="item" class="backdrop" role="dialog" aria-modal="true" :aria-label="t.media.preview.title" data-testid="media-preview" @click.self="emit('close')">
+    <div v-if="item" v-modal="() => emit('close')" class="backdrop" role="dialog" aria-modal="true" :aria-label="t.media.preview.title" data-testid="media-preview" @click.self="emit('close')">
         <div class="preview">
             <header>
                 <button

@@ -7,6 +7,7 @@ import { onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
 import QrCode from './QrCode.vue';
 import { controlUrl } from './player-url';
+import { vModal } from './modal';
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -36,8 +37,8 @@ function openHere(): void {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
-        <div class="d-dialog control-qr" role="dialog" aria-modal="true" aria-labelledby="control-qr-title" data-testid="control-qr-dialog">
+    <div class="d-dialog-backdrop" @click.self="emit('close')">
+        <div v-modal="() => emit('close')" class="d-dialog control-qr" role="dialog" aria-modal="true" aria-labelledby="control-qr-title" data-testid="control-qr-dialog">
             <h2 id="control-qr-title">{{ t.controlQr.title }}</h2>
             <QrCode :value="address" :size="200" :label="t.controlQr.codeLabel" class="code" />
             <p>{{ t.controlQr.hint }}</p>

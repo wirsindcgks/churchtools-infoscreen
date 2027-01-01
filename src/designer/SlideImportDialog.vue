@@ -14,6 +14,7 @@ import { useEditorStore } from './editor-store';
 import SelectMenu from './SelectMenu.vue';
 import SlideThumb from './SlideThumb.vue';
 import Tile from './Tile.vue';
+import { vModal } from './modal';
 
 const emit = defineEmits<{ close: [] }>();
 const editor = useEditorStore();
@@ -98,7 +99,7 @@ function take(): void {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-title" @click.self="emit('close')">
+    <div v-modal="() => emit('close')" class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-title" @click.self="emit('close')">
         <div class="d-dialog import" data-testid="slide-import">
             <h2 id="import-title">{{ t.editor.import.title }}</h2>
             <fieldset class="mode" data-testid="slide-import-mode">

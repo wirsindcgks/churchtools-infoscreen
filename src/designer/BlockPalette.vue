@@ -8,7 +8,7 @@
  * On a phone the bar above the stage is gone (Plan.md 79, C2): "+ Baustein", "Einfügen" and the guides live in the bar at
  * the bottom (`PhoneBar.vue`); only the sheet stays here.
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { t } from '../i18n/designer';
 import { LOCALE } from '../i18n/player';
 import { sameStage, type ContentBlockType } from '../model/schema';
@@ -22,6 +22,7 @@ import { KEYS, withKeys } from './shortcuts';
 import { GRID_SIZES } from './snap';
 import { usePhone } from './usePhone';
 import { vTip } from './tip';
+import { vModal } from './modal';
 
 const editor = useEditorStore();
 const phone = usePhone();
@@ -36,18 +37,6 @@ const pasteTitle = computed(() => {
     return t.editor.palette.pasteWhat(BLOCK_LABELS[first.type]);
 });
 
-/**
- * Escape here closes the sheet only – not the editor's own key handler,
- * which would otherwise also deselect the block just inserted (Plan.md 44,
- * M3). `stopPropagation` keeps that from happening: a bubbling key event
- * reaches `document` before it reaches `window`, where the editor listens,
- * so stopping it here is enough and needs no coordination with the editor.
- */
-function closeOnEscape(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    closeSheet();
-}
 function openSheet(): void {
     editor.blockSheetOpen = true;
 }
@@ -73,21 +62,24 @@ const templatesFirst = computed(() => editor.targetRegion?.id === 'header' || ed
 watch(sheetOpen, async (open) => {
     if (!open) editor.targetRegion = null;
     if (open) {
-        document.addEventListener('keydown', closeOnEscape);
         query.value = '';
         await nextTick();
         if (window.matchMedia('(min-width: 48.0625rem)').matches) sheet.value?.querySelector('input')?.focus();
-    } else document.removeEventListener('keydown', closeOnEscape);
+    }
 });
+/** After inserting, the keys belong to the new block: with the focus back on "+ Baustein", Enter would open the sheet again. */
+function inserted(): void {
+    closeSheet();
+    void nextTick(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+}
 function addFromSheet(type: ContentBlockType): void {
     editor.addBlock(type);
-    closeSheet();
+    inserted();
 }
 function addTemplateFromSheet(id: string): void {
     editor.addTemplate(id);
-    closeSheet();
+    inserted();
 }
-onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
 const gridOptions = GRID_SIZES.map((size) => ({ value: size, label: size ? `${size} px` : t.editor.palette.gridOff }));
 </script>
 
@@ -131,6 +123,7 @@ const gridOptions = GRID_SIZES.map((size) => ({ value: size, label: size ? `${si
 
         <div
             v-if="sheetOpen"
+            v-modal="closeSheet"
             class="d-dialog-backdrop block-sheet-backdrop"
             role="dialog"
             aria-modal="true"

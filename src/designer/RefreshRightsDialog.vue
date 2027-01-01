@@ -8,6 +8,7 @@
 import { onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
 import type { RefreshGroup, RefreshItem } from '../setup/provision';
+import { vModal } from './modal';
 
 const props = defineProps<{
     groups: RefreshGroup[];
@@ -24,8 +25,9 @@ function lines(items: RefreshItem[]): string[] {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
+    <div class="d-dialog-backdrop" @click.self="emit('close')">
         <form
+            v-modal="() => emit('close')"
             class="d-dialog refresh"
             role="dialog"
             aria-modal="true"

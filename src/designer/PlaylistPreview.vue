@@ -21,6 +21,7 @@ import StageView from '../player/StageView.vue';
 import { t } from '../i18n/designer';
 import Icon from './Icon.vue';
 import { vTip } from './tip';
+import { vModal } from './modal';
 
 const props = defineProps<{
     slides: SlideDoc[];
@@ -126,9 +127,10 @@ function wake(): void {
 }
 
 function onKey(event: KeyboardEvent): void {
+    wake();
+    if (event.key === 'Tab') return; // `v-modal` keeps it in the preview
     // The editor's keys must not reach the slide behind the preview.
     event.stopPropagation();
-    wake();
     if (event.key === 'Escape') emit('close');
     else if (event.key === 'ArrowRight') rotation.step(1);
     else if (event.key === 'ArrowLeft') rotation.step(-1);
@@ -156,6 +158,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div
+        v-modal
         class="preview"
         :class="{ idle }"
         role="dialog"

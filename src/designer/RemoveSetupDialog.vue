@@ -15,6 +15,7 @@ import { computed, onMounted, ref } from 'vue';
 import { REPOSITORY_URL } from '../about/changelog';
 import { t } from '../i18n/designer';
 import { GROUP_NAMES } from '../setup/provision';
+import { vModal } from './modal';
 
 export interface RemoveGroupInfo {
     id: number;
@@ -63,8 +64,9 @@ function confirm(): void {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
+    <div class="d-dialog-backdrop" @click.self="emit('close')">
         <form
+            v-modal="() => emit('close')"
             class="d-dialog remove"
             role="dialog"
             aria-modal="true"

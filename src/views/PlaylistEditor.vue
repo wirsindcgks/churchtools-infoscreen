@@ -48,6 +48,7 @@ import { t } from '../i18n/designer';
 import { LOCALE } from '../i18n/player';
 import { vTip } from '../designer/tip';
 import { useConfirm } from '../designer/useConfirm';
+import { vModal } from '../designer/modal';
 
 const { confirm } = useConfirm();
 
@@ -706,31 +707,13 @@ const draftConflictWhen = computed(() => {
 });
 
 function onKey(event: KeyboardEvent): void {
-    // The "…" menu blocks other keys while open, like the dialogs below: only Escape does anything.
+    // The "…" menu blocks other keys while open, like a dialog (`v-modal`, whose keys never come here): only Escape does anything.
     if (moreMenuOpen.value) {
         if (event.key === 'Escape') moreMenuOpen.value = false;
         return;
     }
     if (helpMenuOpen.value) {
         if (event.key === 'Escape') helpMenuOpen.value = false;
-        return;
-    }
-    // The tour owns the keys while it is open.
-    if (introOpen.value) {
-        if (event.key === 'Escape') introOpen.value = false;
-        return;
-    }
-    if (slidesSheetOpen.value) {
-        if (event.key === 'Escape') slidesSheetOpen.value = false;
-        return;
-    }
-    // With a dialog open, keys belong to the dialog – Delete must not hit the block behind it.
-    if (shortcutsOpen.value) {
-        if (event.key === 'Escape') shortcutsOpen.value = false;
-        return;
-    }
-    if (libraryFor.value) {
-        if (event.key === 'Escape') libraryFor.value = null;
         return;
     }
     if (previewing.value) return; // the preview has its own keys
@@ -763,17 +746,17 @@ function onKey(event: KeyboardEvent): void {
     } else if (mod && event.key.toLowerCase() === 'y') {
         event.preventDefault();
         editor.redo();
-    } else if (mod && !editor.blockSheetOpen && event.key.toLowerCase() === 'a') {
+    } else if (mod && event.key.toLowerCase() === 'a') {
         // All blocks of the slide (Plan.md 79, D2); the page's own "select all" would mark its texts.
         event.preventDefault();
         editor.selectAll();
-    } else if (mod && !editor.blockSheetOpen && event.key.toLowerCase() === 'g') {
+    } else if (mod && event.key.toLowerCase() === 'g') {
         // Group and ungroup (Plan.md 79, D9); the browser's own G is "find next".
         event.preventDefault();
         if (event.shiftKey) {
             if (editor.canUngroup) editor.ungroupBlocks(editor.selectedBlockIds);
         } else if (editor.canGroup) editor.groupBlocks(editor.selectedBlockIds);
-    } else if (mod && !editor.blockSheetOpen && 'cxvd'.includes(event.key.toLowerCase()) && event.key.length === 1) {
+    } else if (mod && 'cxvd'.includes(event.key.toLowerCase()) && event.key.length === 1) {
         // Copy, cut, paste, duplicate (Plan.md 79, A5); D would otherwise set a bookmark.
         const key = event.key.toLowerCase();
         if (key === 'v') {
@@ -792,7 +775,7 @@ function onKey(event: KeyboardEvent): void {
     } else if (editor.selection.length && (event.key === 'Delete' || event.key === 'Backspace')) {
         event.preventDefault();
         editor.removeBlocks(editor.selectedBlockIds);
-    } else if (event.key === 'Enter' && !mod && editor.block?.type === 'text' && !editor.block.locked && !editor.blockSheetOpen && !target?.closest('button, a, summary')) {
+    } else if (event.key === 'Enter' && !mod && editor.block?.type === 'text' && !editor.block.locked && !target?.closest('button, a, summary')) {
         // Writes the chosen text on the stage (Plan.md 79, C4); the key must not reach the new field as a line break.
         event.preventDefault();
         editor.startTextEdit(editor.block.id);
@@ -1160,6 +1143,7 @@ function onKey(event: KeyboardEvent): void {
         />
         <div
             v-if="phone && slidesSheetOpen && !templatePage"
+            v-modal="() => (slidesSheetOpen = false)"
             class="d-dialog-backdrop slides-sheet-backdrop"
             role="dialog"
             aria-modal="true"
@@ -1218,7 +1202,7 @@ function onKey(event: KeyboardEvent): void {
             @close="libraryFor = null"
         />
 
-        <div v-if="editor.status === 'conflict' && editor.slideConflict" class="d-dialog-backdrop" role="dialog" aria-modal="true">
+        <div v-if="editor.status === 'conflict' && editor.slideConflict" v-modal class="d-dialog-backdrop" role="dialog" aria-modal="true">
             <div class="d-dialog" data-testid="slide-conflict-dialog">
                 <h2>{{ t.editor.slideConflict.title }}</h2>
                 <p>{{ slideConflictText }}</p>
@@ -1233,7 +1217,7 @@ function onKey(event: KeyboardEvent): void {
             </div>
         </div>
 
-        <div v-if="editor.draftStatus === 'conflict' && editor.draftConflict" class="d-dialog-backdrop" role="dialog" aria-modal="true">
+        <div v-if="editor.draftStatus === 'conflict' && editor.draftConflict" v-modal class="d-dialog-backdrop" role="dialog" aria-modal="true">
             <div class="d-dialog" data-testid="draft-conflict-dialog">
                 <h2>{{ t.editor.draftConflict.title }}</h2>
                 <p>
@@ -1258,7 +1242,7 @@ function onKey(event: KeyboardEvent): void {
             </div>
         </div>
 
-        <div v-if="editor.status === 'conflict' && editor.conflict" class="d-dialog-backdrop" role="dialog" aria-modal="true">
+        <div v-if="editor.status === 'conflict' && editor.conflict" v-modal class="d-dialog-backdrop" role="dialog" aria-modal="true">
             <div class="d-dialog" data-testid="conflict-dialog">
                 <h2>{{ t.editor.conflict.title }}</h2>
                 <p>
