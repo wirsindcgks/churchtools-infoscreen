@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import {
+    readAlert,
     InvalidDocumentError,
     MAX_VALUE_LENGTH,
     readDraft,
@@ -17,7 +18,7 @@ import {
     withOwnFonts,
 } from './read';
 import { DEFAULT_FONT } from '../player/fonts';
-import { Block, isVideo, MediaDoc, PlaylistDoc, PlaylistDraftDoc, SCHEMA_VERSION, SettingsDoc, THEME_ID, type SlideDoc } from './schema';
+import { ALERT_ID, Block, isVideo, MediaDoc, PlaylistDoc, PlaylistDraftDoc, SCHEMA_VERSION, SettingsDoc, THEME_ID, type SlideDoc } from './schema';
 import { makePlaylist, makeSlide, makeScreen, makeTemplate, templateBlock, textBlock } from './testing';
 
 describe('readSlide – tolerant towards newer data', () => {
@@ -1146,5 +1147,26 @@ describe('the people block and the group of the settings (schema 1.51, Plan.md 1
         // Since 1.58 (Plan.md 114 D): the picture as a circle or a square; missing is a circle.
         expect(v.parse(Block, { ...block, imageShape: 'square' })).toMatchObject({ imageShape: 'square' });
         expect(v.safeParse(Block, { ...block, imageShape: 'oval' }).success).toBe(false);
+    });
+});
+
+describe('the immediate alert (schema 1.79, Plan.md 160)', () => {
+    const alert = { schema: { ...SCHEMA_VERSION }, kind: 'alert', id: ALERT_ID, title: 'Gottesdienst fällt aus', look: 'urgent', until: '2027-01-03T11:30', screenIds: ['a'], revision: 1, updatedBy: 'Anna' };
+
+    it('reads it beside the other documents of its category and writes it', () => {
+        const { doc } = readPlaylistOrSchedule({ ...alert, unknown: true });
+        expect(doc).toEqual(alert);
+        expect(JSON.parse(serialize(readAlert(alert)))).toEqual(alert);
+    });
+
+    it('holds the limits of title, text, time and screens', () => {
+        expect(() => readAlert({ ...alert, title: 'x'.repeat(80), text: 'y'.repeat(300) })).not.toThrow();
+        for (const wrong of [{ title: '' }, { title: 'x'.repeat(81) }, { text: 'y'.repeat(301) }, { until: '11:30' }, { screenIds: [] }, { id: 'other' }]) {
+            expect(() => readAlert({ ...alert, ...wrong })).toThrow();
+        }
+    });
+
+    it('fails only this document for a look it does not know', () => {
+        expect(() => readPlaylistOrSchedule({ ...alert, look: 'party' })).toThrow('look');
     });
 });

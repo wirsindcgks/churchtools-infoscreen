@@ -9,6 +9,7 @@
  */
 import * as v from 'valibot';
 import {
+    AlertDoc,
     Block,
     ChangeDoc,
     ContentBlock,
@@ -174,6 +175,11 @@ export function readTheme(raw: unknown): ThemeDoc {
     return parseStrict(ThemeDoc, raw, 'theme');
 }
 
+export function readAlert(raw: unknown): AlertDoc {
+    checkVersion(raw);
+    return parseStrict(AlertDoc, raw, 'alert');
+}
+
 /** Blocks are parsed one by one so that one unknown block cannot take the document down. */
 function readBlocks<S extends v.GenericSchema>(
     schema: S,
@@ -211,14 +217,15 @@ export function readTemplate(raw: unknown): ReadResult<TemplateDoc> {
 }
 
 /**
- * The category `playlists` holds playlists, since schema 1.2 schedule documents, since 1.9 the theme and since
- * 1.41 templates. The issues are those of a template's skipped blocks.
+ * The category `playlists` holds playlists, since schema 1.2 schedule documents, since 1.9 the theme, since
+ * 1.41 templates and since 1.79 the immediate alert. The issues are those of a template's skipped blocks.
  */
-export function readPlaylistOrSchedule(raw: unknown): ReadResult<PlaylistDoc | ScheduleDoc | ThemeDoc | TemplateDoc> {
+export function readPlaylistOrSchedule(raw: unknown): ReadResult<PlaylistDoc | ScheduleDoc | ThemeDoc | TemplateDoc | AlertDoc> {
     const kind = (raw as { kind?: unknown } | null)?.kind;
     if (kind === 'schedule') return { doc: readSchedule(raw), issues: [] };
     if (kind === 'theme') return { doc: readTheme(raw), issues: [] };
     if (kind === 'template') return readTemplate(raw);
+    if (kind === 'alert') return { doc: readAlert(raw), issues: [] };
     return { doc: readPlaylist(raw), issues: [] };
 }
 
@@ -295,6 +302,7 @@ export function serialize(doc: AnyDoc | ChangeDoc): string {
         settings: SettingsDoc,
         theme: ThemeDoc,
         template: TemplateDoc,
+        alert: AlertDoc,
         'playlist-draft': PlaylistDraftDoc,
         'slide-draft': SlideDraftDoc,
         change: ChangeDoc,

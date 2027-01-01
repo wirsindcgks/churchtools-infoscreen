@@ -25,6 +25,8 @@ import { INTERVALS } from '../player/timing';
 import { slideShown } from '../player/slide-time';
 import { fitStage } from '../player/stage';
 import { loadingVars } from '../player/theme';
+import { alertShown } from '../player/alert';
+import AlertView from '../player/AlertView.vue';
 import { bandInset, bannerShown } from '../player/banner';
 import BannerView from '../player/BannerView.vue';
 import { fontStack } from '../player/fonts';
@@ -212,6 +214,13 @@ const banner = computed(() => {
     const band = playlist.value?.banner;
     return bannerShown(band, context.now, context.timeZone) ? band : null;
 });
+
+/** The immediate alert for this screen (Plan.md 160), until its time is up; the presentation runs on below it. */
+const alert = computed(() => {
+    const stored = state?.screen?.alert;
+    return alertShown(stored, context.now, context.timeZone) ? stored : null;
+});
+watchEffect(() => (context.hushed = !!alert.value));
 
 const { index, current, scheduleNext, startedAt, heldAt, seconds, step, setPaused } = useRotation(
     slides,
@@ -508,6 +517,10 @@ onBeforeUnmount(() => {
                     </div>
                 </template>
                 <div v-if="black" class="stage-black" data-testid="stage-black" />
+                <!-- Over everything, taps included: nothing below is paged while it stands. -->
+                <Transition name="fade">
+                    <AlertView v-if="alert" :alert="alert" :theme="themeOf(context)" :width="stage.width" :height="stage.height" />
+                </Transition>
             </StageView>
             <!-- Old content with a discreet marker beats a black screen. -->
             <span v-if="state.staleSince" class="stale" data-testid="stale" :title="tp.noConnection" />

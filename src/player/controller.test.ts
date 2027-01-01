@@ -3,7 +3,7 @@ import { NotAuthenticatedError, WrongPersonError } from '../ct/client';
 import type { Appointment } from '../appointments/normalize';
 import { SchemaTooNewError } from '../model/read';
 import { DEMO_BUNDLE } from '../dev/demo';
-import { DEFAULT_THEME, type Block } from '../model/schema';
+import { DEFAULT_THEME, type Block, type AlertDoc, SCHEMA_VERSION } from '../model/schema';
 import { makeTemplate } from '../model/testing';
 import type { Group, HomepageGroups } from '../groups/normalize';
 import type { Post } from '../posts/normalize';
@@ -1787,5 +1787,37 @@ describe('the click steering (Plan.md 124 C)', () => {
             await vi.advanceTimersByTimeAsync(1_000);
             expect(reportPosition).not.toHaveBeenCalled();
         });
+    });
+});
+
+describe('the immediate alert (Plan.md 160)', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const alert = (updatedAt: string): AlertDoc => ({ schema: { ...SCHEMA_VERSION }, kind: 'alert', id: 'alert', title: 'Fällt aus', look: 'urgent', until: '2099-01-01T00:00', screenIds: ['demo-screen'], revision: 1, updatedBy: 'Anna', updatedAt });
+    const revisions = (mark: string | null) => ({ schedule: null, playlists: { 'demo-playlist': 1 }, alert: mark });
+
+    it('is noticed by the quick check when sent, changed and ended', () => {
+        const shown = { ...loaded(), alert: alert('a') };
+        expect(contentChanged(loaded(), revisions(null))).toBe(false);
+        expect(contentChanged(loaded(), revisions('a'))).toBe(true);
+        expect(contentChanged(shown, revisions('a'))).toBe(false);
+        expect(contentChanged(shown, revisions('b'))).toBe(true);
+        expect(contentChanged(shown, revisions(null))).toBe(true);
+    });
+
+    it.each([
+        ['sent', null, 'a'],
+        ['ended', 'a', null],
+    ])('keeps the offline copy right after it was %s, also when the calendar data fails', async (_what, before, after) => {
+        const screen = (mark: string | null): LoadedScreen => ({ ...loaded(), alert: mark ? alert(mark) : null });
+        const cached: CachedState = { screen: screen(before), appointments: [], timeZone: 'Europe/Berlin', churchName: 'Gemeinde', savedAt: '2026-10-03T20:00:00Z' };
+        const deps = fakeDeps(cached);
+        const data = fakeData({ loadScreen: vi.fn(async () => screen(after)), timeZone: vi.fn(async () => Promise.reject(new Error('Network Error'))) });
+        const player = createPlayer('demo', data, deps);
+        await player.start();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(deps.saved.at(-1)?.screen.alert?.updatedAt ?? null).toBe(after);
+        player.stop();
     });
 });

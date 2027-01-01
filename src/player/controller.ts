@@ -138,7 +138,7 @@ export const browserDeps: PlayerDeps = {
  * the designers' schedule revision (schema 1.2) and the revisions of the
  * playlists it shows (1.4) – a save of content touches only those.
  */
-/** Whether designers saved something the loaded screen does not show yet – content, schedule, the theme (1.9) or a template it uses (1.41). */
+/** Whether designers saved something the loaded screen does not show yet – content, schedule, the theme (1.9), a template it uses (1.41) or the immediate alert (1.79). */
 export function contentChanged(loaded: LoadedScreen, revisions: ContentRevisions): boolean {
     if ((loaded.schedule?.revision ?? null) !== revisions.schedule) return true;
     if (revisions.theme !== undefined && themeRevision(loaded) !== revisions.theme) return true;
@@ -146,6 +146,7 @@ export function contentChanged(loaded: LoadedScreen, revisions: ContentRevisions
         const current = revisions.templates;
         if ((loaded.templates ?? []).some((t) => current[t.id] !== t.revision)) return true;
     }
+    if (revisions.alert !== undefined && alertStand(loaded) !== revisions.alert) return true;
     return loaded.playlists.some((p) => (revisions.playlists[p.id] ?? -1) !== (p.revision ?? 0));
 }
 
@@ -153,11 +154,16 @@ function themeRevision(loaded: LoadedScreen): number | null {
     return loaded.theme ? (loaded.theme.revision ?? 0) : null;
 }
 
+/** Which immediate alert the loaded screen has; not its revision, which starts over after one was ended. */
+function alertStand(loaded: LoadedScreen): string | null {
+    return loaded.alert?.updatedAt ?? null;
+}
+
 function configVersion(loaded: LoadedScreen | null): string | undefined {
     if (!loaded) return undefined;
     const playlists = loaded.playlists.map((p) => `${p.id}:${p.revision ?? 0}`).join(',');
     const templates = (loaded.templates ?? []).map((t) => `${t.id}:${t.revision}`).join(',');
-    return `${loaded.screen.revision}/${loaded.schedule?.revision ?? 0}/${playlists}/${themeRevision(loaded) ?? '-'}/${templates}`;
+    return `${loaded.screen.revision}/${loaded.schedule?.revision ?? 0}/${playlists}/${themeRevision(loaded) ?? '-'}/${templates}/${alertStand(loaded) ?? '-'}`;
 }
 
 export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = browserDeps) {
@@ -486,6 +492,18 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         });
     }
 
+    /**
+     * The immediate alert (Plan.md 160) into the offline copy even when the calendar data failed: a restart without network
+     * must neither miss one that was sent nor show one that was ended. After a successful refresh there is nothing to do.
+     */
+    async function keepAlertOffline(): Promise<void> {
+        const loaded = state.screen;
+        if (!loaded) return;
+        const cached = await deps.loadCached(slug);
+        if (!cached || alertStand(cached.screen) === alertStand(loaded)) return;
+        await deps.saveCached(slug, { ...cached, screen: { ...cached.screen, alert: loaded.alert ?? null } });
+    }
+
     async function configCycle(): Promise<void> {
         try {
             const before = configVersion(state.screen);
@@ -499,6 +517,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             try {
                 if (recovered || configVersion(state.screen) !== before) await refreshData();
             } finally {
+                if (adopted) await keepAlertOffline();
                 // The configuration is there; whether the calendar data came is none of the sign of life's business.
                 startAlive();
                 // Say at once which state the screen shows now (Plan.md 111); the beat after it stays.

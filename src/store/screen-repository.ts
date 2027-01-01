@@ -40,6 +40,7 @@ import { playlistStand } from '../model/stand';
 import { agendaRuleCalendars } from '../player/schedule';
 import { expandTemplates, templateIdsOf } from '../model/templates';
 import {
+    ALERT_ID,
     bannerKey,
     blockCalendarIds,
     CUSTOM_FONT_PREFIX,
@@ -51,6 +52,7 @@ import {
     stampBanner,
     withPlaylistDefaults,
     withSchedule,
+    type AlertDoc,
     type AnyDoc,
     type Banner,
     type MediaDoc,
@@ -285,6 +287,11 @@ export interface ContentRevisions {
     theme?: number | null;
     /** Revision of every template of the category (schema 1.41), by id. Missing from older designers' data. */
     templates?: Record<string, number>;
+    /**
+     * `updatedAt` of the immediate alert (schema 1.79) if it is meant for this screen, else null. Not its revision: that
+     * starts at 1 again after the alert was ended. Missing from older designers' data.
+     */
+    alert?: string | null;
 }
 
 export interface LoadedScreen extends ScreenBundle {
@@ -303,6 +310,11 @@ export interface LoadedScreen extends ScreenBundle {
      * player's quick check. An offline copy of an older player lacks it.
      */
     templates?: TemplateDoc[];
+    /**
+     * The immediate alert (schema 1.79, Plan.md 160), only where this screen is among the chosen ones; its time may be over.
+     * Missing = none; an offline copy of an older player lacks it.
+     */
+    alert?: AlertDoc | null;
     /**
      * The screens and presentations the musicians may override (Plan.md 125 B); missing = nothing released; an offline copy of an older
      * player lacks them. Set only where this screen is released.
@@ -378,6 +390,8 @@ export interface SaveOptions {
     changedSlideIds?: readonly string[];
     /** {@link ScreenRepository.savePlaylist} only: `writtenAt` of the try that broke off before this one. */
     attemptAt?: string;
+    /** {@link ScreenRepository.saveAlert} only: the stored one's time is over – for the changelog this is a new one. */
+    replacesExpired?: boolean;
 }
 
 export class ScreenRepository {
@@ -952,7 +966,7 @@ export class ScreenRepository {
         const rehearsalSheetIds = rehearsalPlaylistIds.filter((id) => withSheet.has(id));
         const allowedServiceIds = settings?.allowedServiceIds ?? [];
         const roomTypeIds = settings?.roomTypeIds;
-        return { screen, schedule, playlists, slides, media, theme: running.theme?.doc ?? null, templates, allowedServiceIds, roomTypeIds, screenCalendarIds: settings?.screenCalendarIds, peopleGroupId: settings?.peopleGroupId, peopleDeviceIds: settings?.peopleDeviceIds, peopleGroupIds: settings?.peopleGroupIds, personFieldKeys: settings?.personFields ?? settings?.personFieldKeys, ...(released ? { rehearsalScreenIds: settings!.rehearsalScreenIds, rehearsalPlaylistIds: rehearsalSheetIds } : {}), ...(clickReleased ? { clickScreenIds: settings!.clickScreenIds } : {}), issues };
+        return { screen, schedule, playlists, slides, media, theme: running.theme?.doc ?? null, templates, alert: alertFor(running.alerts[0]?.doc, screen.id), allowedServiceIds, roomTypeIds, screenCalendarIds: settings?.screenCalendarIds, peopleGroupId: settings?.peopleGroupId, peopleDeviceIds: settings?.peopleDeviceIds, peopleGroupIds: settings?.peopleGroupIds, personFieldKeys: settings?.personFields ?? settings?.personFieldKeys, ...(released ? { rehearsalScreenIds: settings!.rehearsalScreenIds, rehearsalPlaylistIds: rehearsalSheetIds } : {}), ...(clickReleased ? { clickScreenIds: settings!.clickScreenIds } : {}), issues };
     }
 
     /**
@@ -1015,8 +1029,9 @@ export class ScreenRepository {
      * something changed does the player load the whole screen.
      */
     async contentRevisions(screenId: string): Promise<ContentRevisions> {
-        const { playlists, schedules, theme, templates } = await this.readPlaylistCategory();
+        const { playlists, schedules, theme, templates, alerts } = await this.readPlaylistCategory();
         return {
+            alert: alertFor(alerts[0]?.doc, screenId)?.updatedAt ?? null,
             schedule: schedules.find((s) => s.doc.screenId === screenId)?.doc.revision ?? null,
             playlists: Object.fromEntries(playlists.map((p) => [p.doc.id, p.doc.revision ?? 0])),
             theme: theme ? (theme.doc.revision ?? 0) : null,
@@ -1151,6 +1166,88 @@ export class ScreenRepository {
         await this.upsert(ids.playlists, stored?.valueId, text);
         this.log({ area: 'theme', targetId: THEME_ID, targetName: tr.themeName, action: 'saved', by: options.updatedBy, now: options.now });
         return doc;
+    }
+
+    /** The stored immediate alert (schema 1.79, Plan.md 160), whether its time is over or not; null without one. */
+    async loadAlert(): Promise<AlertDoc | null> {
+        return (await this.readPlaylistCategory()).alerts[0]?.doc ?? null;
+    }
+
+    /**
+     * Sends or changes the immediate alert (Plan.md 160), against its revision like the theme: `expectedRevision` is null
+     * while there is none. One whose time is over is replaced against its revision like any other.
+     */
+    async saveAlert(
+        alert: Omit<AlertDoc, 'schema' | 'kind' | 'id' | 'revision' | 'updatedBy' | 'updatedAt'>,
+        options: SaveOptions,
+    ): Promise<AlertDoc> {
+        const stored = (await this.readPlaylistCategory()).alerts[0];
+        const current = stored ? stored.doc.revision : null;
+        if (current !== options.expectedRevision) throw alertConflict(stored?.doc, alert.title);
+        const doc: AlertDoc = {
+            ...alert,
+            schema: { ...SCHEMA_VERSION },
+            kind: 'alert',
+            id: ALERT_ID,
+            revision: (current ?? 0) + 1,
+            updatedBy: options.updatedBy,
+            updatedAt: (options.now ?? new Date()).toISOString(),
+        };
+        const text = serialize(doc);
+        const ids = await this.ensureCategories();
+        if (stored) await this.kv.updateValue(ids.playlists, stored.valueId, text);
+        else await this.createAlert(ids.playlists, text, doc.title);
+        this.log({
+            area: 'alert',
+            targetId: ALERT_ID,
+            targetName: doc.title,
+            action: stored && !options.replacesExpired ? 'saved' : 'created',
+            by: options.updatedBy,
+            now: options.now,
+        });
+        return doc;
+    }
+
+    /** Ends the immediate alert by deleting it; without one nothing happens. Doubles of a simultaneous first send go too. */
+    async endAlert(options: { expectedRevision: number; updatedBy: string; now?: Date }): Promise<void> {
+        const { alerts } = await this.readPlaylistCategory();
+        const stored = alerts[0];
+        if (!stored) return;
+        if (stored.doc.revision !== options.expectedRevision) throw alertConflict(stored.doc, stored.doc.title);
+        const ids = await this.ensureCategories();
+        try {
+            for (const { valueId } of alerts) await this.kv.deleteValue(ids.playlists, valueId);
+        } catch (error) {
+            // Someone else ended it at the same time: nothing is left to end, and they wrote the line of the changelog.
+            if ((await this.readPlaylistCategory()).alerts.length) throw error;
+            return;
+        }
+        this.log({ area: 'alert', targetId: ALERT_ID, targetName: stored.doc.title, action: 'deleted', by: options.updatedBy, now: options.now });
+    }
+
+    /**
+     * The first send: two designers may both have found none. Reading again tells each where they stand – whose value is
+     * not the one shown takes it back and gets a {@link ConflictError}, the one shown removes the other doubles.
+     */
+    private async createAlert(categoryId: number, text: string, title: string): Promise<void> {
+        const own = (await this.kv.createValue(categoryId, text)).id;
+        const { alerts } = await this.readPlaylistCategory();
+        const shown = alerts[0];
+        if (!shown) return;
+        if (shown.valueId !== own) {
+            await this.deleteAlertValue(categoryId, own);
+            throw alertConflict(shown.doc, title);
+        }
+        for (const { valueId } of alerts.slice(1)) await this.deleteAlertValue(categoryId, valueId);
+    }
+
+    /** Deletes a double of the alert; that the other designer was quicker with it is no error. */
+    private async deleteAlertValue(categoryId: number, valueId: number): Promise<void> {
+        try {
+            await this.kv.deleteValue(categoryId, valueId);
+        } catch (error) {
+            if ((await this.readPlaylistCategory()).alerts.some((a) => a.valueId === valueId)) throw error;
+        }
     }
 
     /** Every playlist with what the playlists page shows of it, sorted by name. */
@@ -1894,20 +1991,24 @@ export class ScreenRepository {
         return this.readAll('screens', readScreen);
     }
 
-    /** The category `playlists`, split into playlists, schedule documents (schema 1.2), the theme (1.9) and templates (1.41). */
+    /** The category `playlists`, split into playlists, schedule documents (schema 1.2), the theme (1.9), templates (1.41) and the immediate alert (1.79). */
     private async readPlaylistCategory() {
         const read = await this.readAllResults('playlists', readPlaylistOrSchedule);
         const playlists: Stored<PlaylistDoc>[] = [];
         const schedules: Stored<ScheduleDoc>[] = [];
         const templates: Stored<TemplateDoc>[] = [];
+        const alerts: Stored<AlertDoc>[] = [];
         let theme: Stored<ThemeDoc> | null = null;
         for (const stored of read.docs) {
             if (stored.doc.kind === 'schedule') schedules.push(stored as Stored<ScheduleDoc>);
             else if (stored.doc.kind === 'theme') theme = { ...stored, doc: this.mediaOrigins.length ? withOwnFonts(stored.doc, this.mediaOrigins) : stored.doc };
             else if (stored.doc.kind === 'template') templates.push(stored as Stored<TemplateDoc>);
+            else if (stored.doc.kind === 'alert') alerts.push(stored as Stored<AlertDoc>);
             else playlists.push(stored as Stored<PlaylistDoc>);
         }
-        return { playlists, schedules, theme, templates, issues: read.issues };
+        // The first of doubles counts: whoever read back their own and found it alone keeps it.
+        alerts.sort((a, b) => a.valueId - b.valueId);
+        return { playlists, schedules, theme, templates, alerts, issues: read.issues };
     }
 
     /** The screens with their schedule documents applied – what devices show and designers edit. */
@@ -1923,6 +2024,7 @@ export class ScreenRepository {
             schedules: category.schedules,
             theme: category.theme,
             templates: category.templates,
+            alerts: category.alerts,
             issues: [...screens.issues, ...category.issues],
         };
     }
@@ -1989,6 +2091,19 @@ export class ScreenRepository {
         }
         return result;
     }
+}
+
+function alertFor(alert: AlertDoc | undefined, screenId: string): AlertDoc | null {
+    return alert?.screenIds.includes(screenId) ? alert : null;
+}
+
+function alertConflict(stored: AlertDoc | undefined, title: string): ConflictError {
+    return new ConflictError({
+        name: stored?.title ?? title,
+        revision: stored?.revision ?? 0,
+        updatedBy: stored?.updatedBy,
+        updatedAt: stored?.updatedAt,
+    });
 }
 
 function referencedMedia(slide: Pick<SlideDoc, 'blocks'> & Partial<Pick<SlideDoc, 'background'>>): string[] {
