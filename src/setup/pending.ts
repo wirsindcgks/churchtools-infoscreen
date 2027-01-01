@@ -131,7 +131,7 @@ async function compute(): Promise<boolean | null> {
     const publicIds = publicCalendars.map((c) => c.id);
     const publicSet = new Set(publicIds);
     const internal = new Set(calendars.filter((c) => !publicSet.has(c.id)).map((c) => c.id));
-    // Like SetupView.vue (`sortedIds`): the release as stored, only calendars and groups that still exist.
+    // Like the settings (`sortedIds` in views/setup/lists.ts): the release as stored, only calendars and groups that still exist.
     const released = [...new Set(settings?.screenCalendarIds ?? [])].filter((id) => internal.has(id));
     const groupIds = new Set(groups.map((g) => g.id));
     const releasedPeople = [...new Set(settings?.peopleGroupIds ?? [])].filter((id) => groupIds.has(id));

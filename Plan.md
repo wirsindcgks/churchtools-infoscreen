@@ -577,7 +577,7 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
     - **F. Lesbarkeit und Begriffe** – Kontrast der grünen Knöpfe; „Hinweis“ heißt zweierlei; laufende Sofortmeldung auch in „Zeitpläne“ und „Steuerung“. Die „Neu“-Knöpfe haben jetzt das dunklere Grün der anderen ChurchTools-Erweiterungen mit weißer Schrift (Kontrast 3,2:1 statt 2,2:1) *(Nutzer, 2027-01-01)*.
     - **G. Testlauf** – der Gesamtlauf stieß an die Anfragegrenze (G16, zehn falsche Fehler am 2027-01-01). Jetzt läuft er in der erfundenen Gemeinde, rund 4 statt 17 Minuten; nur zehn Tests brauchen noch die Testinstanz (`npm run smoke:instanz`). `flows` ist seit 2027-01-02 Pflichtprüfung *(Nutzer)*.
     - **H. Letzte Fassung wiederherstellen** – im Editor unter „…“ „Vorherige Fassung laden“: holt den Stand vor dem letzten Veröffentlichen als Entwurf, veröffentlicht wird von Hand. Eine Fassung je Präsentation, in der Kategorie der Entwürfe (Schema 1.80).
-    - **I. Einstellungen aufteilen** – `SetupView.vue` je Unterseite, mit Tests.
+    - **I. Einstellungen aufteilen** – `SetupView.vue` (2820 Zeilen) ist je Unterseite aufgeteilt, in `src/views/setup/`, mit Tests für Formulare, Übersicht und Rückfragen; Verhalten und Aussehen sind gleich. Ohne Unit-Test bleiben der Assistent und die Nachfrage nach neuen Rechten beim Speichern.
 
 ### Verzeichnis der erledigten Punkte
 

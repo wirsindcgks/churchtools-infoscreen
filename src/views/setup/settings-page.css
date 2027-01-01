@@ -1,0 +1,68 @@
+/*
+ * What more than one of the settings pages (and their shell, `SetupView`) style alike. Each of them takes it in
+ * with `<style scoped src>`, so that it applies as if written there.
+ */
+/* What stands in a card (`SettingsCard`): its gap alone spaces it. */
+.card p {
+    margin: 0;
+}
+.plan ul,
+.log {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+}
+.warn {
+    color: var(--d-text);
+}
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+/* In the grid, margins add to the gap instead of collapsing: its gap alone spaces the page. */
+.setup > .actions,
+.setup > p {
+    margin: 0;
+}
+.muted {
+    color: var(--d-text-muted);
+}
+.empty {
+    margin: 0;
+    color: var(--d-text-muted);
+    font-size: var(--d-size-sm);
+}
+.small {
+    font-size: var(--d-size-sm);
+}
+.error {
+    color: var(--d-danger);
+}
+/* Choices with short names stand side by side, as many as fit. */
+.tiles {
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+.card h3 {
+    margin: var(--d-space-2) 0 0;
+    font-size: 1em;
+    font-weight: var(--d-weight-heading);
+}
+.meanings,
+.closed-fields ul {
+    display: grid;
+    gap: var(--d-space-1);
+    margin: 0;
+    padding-left: 20px;
+}
+.closed-fields summary {
+    width: fit-content;
+    color: var(--d-text-muted);
+    cursor: pointer;
+}
+.closed-fields ul {
+    margin-top: var(--d-space-2);
+}
+.actions {
+    flex-wrap: wrap;
+}
