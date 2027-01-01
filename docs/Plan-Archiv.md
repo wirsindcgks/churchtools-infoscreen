@@ -1585,3 +1585,16 @@ In ungefährer Reihenfolge des Nutzens:
       - [x] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
       - [x] kurz nach dem Senden „wird übertragen“ steht statt einer Fehlmeldung.
     - **Nur echt prüfbar** *(Nutzer, nach dem Release)*: am Fernseher Tempo, Lesbarkeit aus der Entfernung und das Ende zur eingestellten Zeit.
+
+161. **Aus der Bestandsaufnahme** *(Nutzer, 2027-01-01: „durchgehen, planen und in der empfohlenen Reihenfolge beheben“; geprüft wurde `v0.88.0`)*. Je Paket ein PR, ein Release am Ende. **Veröffentlicht mit `v0.89.0`** (gebaut am 2027-01-01 und 2027-01-02, PRs 583 bis 591).
+    - **Abnahme durch Dritte wartet** *(Nutzer, 2027-01-01)*: „Ablauf“, Probe und „Liedblatt“ werden noch geschliffen, bevor sie in den Gottesdienst kommen. Kein Stopp für neue Funktionen; die Abnahme steht vor der Einführung.
+    - **Entscheidungen** *(Empfehlungen aus dem Bericht, mit dem Auftrag übernommen)*: Serverzeit für Sofortmeldung, Band und Zeitraum der Folie, nicht nur für die Meldung; `flows` wird Pflichtprüfung; es wird nur die letzte veröffentlichte Fassung aufgehoben; beim Kontrast der grünen Knöpfe zuerst in ChurchTools messen.
+    - **A. Steuerung: schnelle Taps** – zwei Taps konnten sich überholen, der Bildschirm blieb dann auf dem ersten stehen (mit verzögertem Schreiben nachgestellt, im Betrieb nicht gesehen). Jetzt schreibt ein Handy nacheinander; was im Warten überholt wird, entfällt. Gilt je Handy, nicht zwischen zweien.
+    - **B. Nichts geht still verloren** – Änderungen, während das Design gespeichert wird; „Zurück“ im Browser bei offenem Zeitplan, Hinweis und Sofortmeldung.
+    - **C. Verständliche Fehler** – `failureReason` auf allen Seiten statt „Request failed with status code …“.
+    - **D. Uhr des Geräts** – Sofortmeldung, Band und Zeitraum der Folie rechnen mit der Serverzeit.
+    - **E. Dialoge** – Tastatur bleibt im Dialog, Escape schließt überall, danach steht der Fokus wieder am Auslöser.
+    - **F. Lesbarkeit und Begriffe** – Kontrast der grünen Knöpfe; „Hinweis“ heißt zweierlei; laufende Sofortmeldung auch in „Zeitpläne“ und „Steuerung“. Die „Neu“-Knöpfe haben jetzt das dunklere Grün der anderen ChurchTools-Erweiterungen mit weißer Schrift (Kontrast 3,2:1 statt 2,2:1) *(Nutzer, 2027-01-01)*.
+    - **G. Testlauf** – der Gesamtlauf stieß an die Anfragegrenze (G16, zehn falsche Fehler am 2027-01-01). Jetzt läuft er in der erfundenen Gemeinde, rund 4 statt 17 Minuten; nur zehn Tests brauchen noch die Testinstanz (`npm run smoke:instanz`). `flows` ist seit 2027-01-02 Pflichtprüfung *(Nutzer)*.
+    - **H. Letzte Fassung wiederherstellen** – im Editor unter „…“ „Vorherige Fassung laden“: holt den Stand vor dem letzten Veröffentlichen als Entwurf, veröffentlicht wird von Hand. Eine Fassung je Präsentation, in der Kategorie der Entwürfe (Schema 1.80).
+    - **I. Einstellungen aufteilen** – `SetupView.vue` (2820 Zeilen) ist je Unterseite aufgeteilt, in `src/views/setup/`, mit Tests für Formulare, Übersicht und Rückfragen; Verhalten und Aussehen sind gleich. Ohne Unit-Test bleiben der Assistent und die Nachfrage nach neuen Rechten beim Speichern.

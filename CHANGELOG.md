@@ -4,6 +4,33 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.89.0] – 2027-01-02
+
+### Neu
+
+- **Vorherige Fassung laden** (Plan.md 161). Hast du etwas Falsches veröffentlicht? Im Editor holt „…“ → „Vorherige Fassung
+  laden“ den Stand vor dem letzten Veröffentlichen zurück. Die Bildschirme ändern sich erst, wenn du selbst veröffentlichst,
+  und „Rückgängig“ führt zurück. Aufgehoben wird eine Fassung je Präsentation, ab dem ersten Veröffentlichen mit dieser
+  Version.
+- **Die Sofortmeldung steht auch in „Zeitpläne“ und „Steuerung“** (Plan.md 161). „Zeitpläne“ sagt auch, wenn sie nicht
+  angekommen ist. Am Handy sehen die Musiker, bis wann sie über der Präsentation steht.
+
+### Geändert
+
+- **Grüne Knöpfe sind besser zu lesen** (Plan.md 161). „Neu“ und „Baustein“ haben ein dunkleres Grün.
+- **Die Sofortmeldung „Hinweis“ heißt jetzt „Information“** (Plan.md 161), damit man sie nicht mit den Hinweisen am Bildrand
+  verwechselt.
+- **Fehlermeldungen sagen, was los ist und was hilft** (Plan.md 161), auf allen Seiten und auf Deutsch.
+
+### Behoben
+
+- **Schnelles Tippen in der „Steuerung“** (Plan.md 161). Zwei schnelle Taps konnten sich überholen; der Bildschirm blieb dann
+  auf dem ersten stehen.
+- **Nichts geht mehr still verloren** (Plan.md 161). Änderungen, während das Design gespeichert wird, bleiben erhalten.
+  „Zurück“ im Browser fragt nach, wenn ein Zeitplan, ein Hinweis oder eine Sofortmeldung noch nicht gespeichert ist.
+- **Sofortmeldung, Hinweise und Folien mit Zeitraum enden pünktlich** (Plan.md 161), auch wenn die Uhr des Geräts falsch geht.
+- **Dialoge lassen sich mit der Tastatur bedienen** (Plan.md 161). Escape schließt, und danach geht es dort weiter, wo du warst.
+
 ## [0.88.0] – 2027-01-01
 
 ### Neu
@@ -2700,6 +2727,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.89.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.89.0
 [0.88.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.88.0
 [0.87.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.87.0
 [0.86.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.2
