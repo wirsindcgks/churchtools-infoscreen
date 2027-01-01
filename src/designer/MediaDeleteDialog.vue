@@ -4,11 +4,12 @@
  * deleted without saying so: it is listed with every place it runs, and with unused files beside it the dialog
  * offers to delete only those.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
 import { usageLines, type MediaItem } from '../media/library';
 import { sizedImageUrl } from '../player/format';
 import Icon from './Icon.vue';
+import { vModal } from './modal';
 
 const props = defineProps<{ items: MediaItem[] }>();
 const emit = defineEmits<{ confirm: [MediaItem[]]; close: [] }>();
@@ -19,22 +20,12 @@ const title = computed(() =>
     props.items.length === 1 ? t.media.delete.titleOne(props.items[0]!.name) : t.media.delete.titleMany(props.items.length),
 );
 
-/** A document listener like the preview's: WebKit does not focus a button on click. */
-function onKey(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    emit('close');
-}
 const cancel = ref<HTMLButtonElement | null>(null);
-onMounted(() => {
-    cancel.value?.focus();
-    document.addEventListener('keydown', onKey);
-});
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
+onMounted(() => cancel.value?.focus());
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="media-delete-title" @click.self="emit('close')">
+    <div v-modal="() => emit('close')" class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="media-delete-title" @click.self="emit('close')">
         <div class="d-dialog" data-testid="media-delete-dialog">
             <h2 id="media-delete-title">{{ title }}</h2>
             <p class="lead">{{ t.media.delete.lead }}</p>

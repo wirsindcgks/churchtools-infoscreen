@@ -281,3 +281,31 @@ test('eine Sofortmeldung steht auch auf einem Gerät, dessen Uhr drei Stunden fa
     await page.goto('./player?screen=demo');
     await expect(page.getByTestId('alert')).toContainText('Bitte Parkplatz räumen');
 });
+
+test('ein Fenster hält die Tastatur bei sich, schließt mit Escape und gibt den Fokus zurück', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('sidebar-playlists').click();
+    const opener = page.getByTestId('playlist-menu').first();
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await page.getByTestId('duplicate-playlist').focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByTestId('duplicate-dialog');
+    await expect(dialog).toBeVisible();
+    for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+        await page.keyboard.press(key);
+        expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+});
+
+test('nach dem Einfügen schreibt die Eingabetaste im neuen Baustein und öffnet nicht wieder die Auswahl', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('open-editor').first().click();
+    await addBlock(page, 'text');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('block-sheet')).toHaveCount(0);
+    await expect(page.locator('[contenteditable="true"], textarea:focus').first()).toBeVisible();
+});

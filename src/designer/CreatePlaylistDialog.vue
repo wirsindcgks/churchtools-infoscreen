@@ -10,6 +10,7 @@ import { t } from '../i18n/designer';
 import { STAGE_PRESETS } from '../model/schema';
 import type { ScreenRepository } from '../store/screen-repository';
 import Icon from './Icon.vue';
+import { vModal } from './modal';
 
 const props = defineProps<{ repository: ScreenRepository; author: string }>();
 const emit = defineEmits<{ close: []; created: [id: string] }>();
@@ -47,8 +48,9 @@ async function create(): Promise<void> {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
+    <div class="d-dialog-backdrop" @click.self="emit('close')">
         <form
+            v-modal="() => emit('close')"
             class="d-dialog create"
             role="dialog"
             aria-modal="true"

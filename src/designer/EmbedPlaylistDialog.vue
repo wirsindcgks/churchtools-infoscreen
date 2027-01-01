@@ -12,6 +12,7 @@ import type { PlaylistOverview, ScreenRepository } from '../store/screen-reposit
 import { useEditorStore } from './editor-store';
 import SlideThumb from './SlideThumb.vue';
 import Tile from './Tile.vue';
+import { vModal } from './modal';
 
 const emit = defineEmits<{ close: [] }>();
 const editor = useEditorStore();
@@ -56,7 +57,7 @@ async function take(): Promise<void> {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="embed-title" @click.self="emit('close')">
+    <div v-modal="() => emit('close')" class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="embed-title" @click.self="emit('close')">
         <div class="d-dialog embed" data-testid="embed-dialog">
             <h2 id="embed-title">{{ t.editor.embed.title }}</h2>
             <p class="hint">{{ t.editor.embed.hint }}</p>

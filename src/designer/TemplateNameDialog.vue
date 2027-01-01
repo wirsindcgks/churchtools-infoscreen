@@ -6,6 +6,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
 import { TEMPLATE_NAME_MAX } from './templates';
+import { vModal } from './modal';
 
 const props = defineProps<{ title: string; name?: string; error?: string | null; busy?: boolean }>();
 const emit = defineEmits<{ close: []; save: [name: string] }>();
@@ -25,8 +26,9 @@ function save(): void {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
+    <div class="d-dialog-backdrop" @click.self="emit('close')">
         <form
+            v-modal="() => emit('close')"
             class="d-dialog template-name"
             role="dialog"
             aria-modal="true"

@@ -4,9 +4,10 @@
  * a tap beside it and with Escape. "Probe starten" and the search of a song use it. The page itself lies fixed, so the sheet needs no
  * `Teleport` – it covers the same window.
  */
-import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue';
+import { onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import Icon, { type IconName } from '../designer/Icon.vue';
 import { t } from '../i18n/designer';
+import { vModal } from '../designer/modal';
 
 /**
  * `icon`: a symbol before the title – the TV where the sheet is about a screen. `top`: the sheet hangs from the top, "Abbrechen" beside its
@@ -16,11 +17,6 @@ defineProps<{ title: string; icon?: IconName; top?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const titleId = useId();
-const panel = useTemplateRef<HTMLElement>('panel');
-
-function onKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') emit('close');
-}
 
 /**
  * The visible part of the window: with the keyboard open, iOS shifts and shrinks it, and a sheet fixed to the bottom of the whole window
@@ -34,15 +30,11 @@ function follow(): void {
 }
 
 onMounted(() => {
-    document.addEventListener('keydown', onKey);
     follow();
     window.visualViewport?.addEventListener('resize', follow);
     window.visualViewport?.addEventListener('scroll', follow);
-    // Where nothing in the sheet asks for the focus (the search field does), the sheet takes it.
-    if (!panel.value?.contains(document.activeElement)) panel.value?.focus({ preventScroll: true });
 });
 onBeforeUnmount(() => {
-    document.removeEventListener('keydown', onKey);
     window.visualViewport?.removeEventListener('resize', follow);
     window.visualViewport?.removeEventListener('scroll', follow);
 });
@@ -50,7 +42,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="backdrop" :class="{ top }" :style="visible ? { ...visible, bottom: 'auto' } : undefined" data-testid="control-sheet-backdrop" @click.self="emit('close')">
-        <section ref="panel" class="sheet" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1" data-testid="control-sheet">
+        <section v-modal="() => emit('close')" class="sheet" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1" data-testid="control-sheet">
             <div class="sheet-head">
                 <h2 :id="titleId" class="sheet-title"><Icon v-if="icon" :name="icon" :size="22" class="sheet-icon" />{{ title }}</h2>
                 <button v-if="top" type="button" class="cancel" data-testid="control-sheet-cancel" @click="emit('close')">{{ t.control.sheetCancel }}</button>

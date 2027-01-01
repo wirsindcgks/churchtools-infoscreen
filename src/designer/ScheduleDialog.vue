@@ -37,6 +37,7 @@ import {
     type AppointmentRule,
     type TimeRule,
 } from './schedule-ops';
+import { vModal } from './modal';
 
 const props = defineProps<{ slug: string; repository: ScreenRepository; author: string }>();
 const emit = defineEmits<{ close: []; saved: [] }>();
@@ -314,6 +315,7 @@ function segmentLabel(segment: { start: number; end: number; playlistId: string 
     <div class="d-dialog-backdrop" @click.self="close">
         <section
             ref="dialog"
+            v-modal="close"
             :inert="saving || undefined"
             class="d-dialog schedule"
             role="dialog"
@@ -321,7 +323,6 @@ function segmentLabel(segment: { start: number; end: number; playlistId: string 
             aria-labelledby="schedule-title"
             tabindex="-1"
             data-testid="schedule-dialog"
-            @keydown.esc="close"
         >
             <header class="head">
                 <h2 id="schedule-title">{{ screen ? t.schedules.dialog.titleFor(screen.name) : t.schedules.title }}</h2>

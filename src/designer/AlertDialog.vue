@@ -21,6 +21,7 @@ import { useConfirm } from './useConfirm';
 import { useUnsavedGuard } from './useUnsavedGuard';
 import { useHeartbeats } from './useHeartbeats';
 import { vTip } from './tip';
+import { vModal } from './modal';
 
 const { confirm } = useConfirm();
 
@@ -221,6 +222,7 @@ onBeforeUnmount(() => observer?.disconnect());
     <div class="d-dialog-backdrop" @click.self="close">
         <section
             ref="dialog"
+            v-modal="close"
             :inert="saving || undefined"
             class="d-dialog alert-dialog"
             role="dialog"
@@ -228,7 +230,6 @@ onBeforeUnmount(() => observer?.disconnect());
             aria-labelledby="alert-dialog-title"
             tabindex="-1"
             data-testid="alert-dialog"
-            @keydown.esc="close"
         >
             <header class="head">
                 <h2 id="alert-dialog-title">{{ t.alert.title }}</h2>

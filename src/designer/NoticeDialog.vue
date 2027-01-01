@@ -22,6 +22,7 @@ import { cloneJson, createBanner } from './ops';
 import { useConfirm } from './useConfirm';
 import { useUnsavedGuard } from './useUnsavedGuard';
 import { vTip } from './tip';
+import { vModal } from './modal';
 
 const { confirm } = useConfirm();
 
@@ -165,6 +166,7 @@ function observe(el: unknown): void {
     <div class="d-dialog-backdrop" @click.self="close">
         <section
             ref="dialog"
+            v-modal="close"
             :inert="saving || undefined"
             class="d-dialog notice"
             role="dialog"
@@ -172,7 +174,6 @@ function observe(el: unknown): void {
             aria-labelledby="notice-title"
             tabindex="-1"
             data-testid="notice-dialog"
-            @keydown.esc="close"
         >
             <header class="head">
                 <h2 id="notice-title">{{ editing ? t.notices.dialog.edit : t.notices.new }}</h2>

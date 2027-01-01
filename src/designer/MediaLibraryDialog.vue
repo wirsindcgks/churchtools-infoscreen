@@ -15,6 +15,7 @@ import type { MediaDoc } from '../model/schema';
 import MediaGrid from './MediaGrid.vue';
 import MediaPreview from './MediaPreview.vue';
 import { useMediaLibrary } from './useMediaLibrary';
+import { vModal } from './modal';
 
 const props = withDefaults(
     defineProps<{ screen: { slug: string; name: string }; selectedMediaId?: string; multiple?: boolean; max?: number; kind?: 'image' | 'video' }>(),
@@ -93,7 +94,7 @@ async function picked(): Promise<void> {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="library-title" @click.self="onBackdrop">
+    <div v-modal="() => emit('close')" class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="library-title" @click.self="onBackdrop">
         <div class="d-dialog library" :class="{ 'library--drop': dragOver }" data-testid="media-library" v-on="dropZone">
             <h2 id="library-title">{{ t.media.title }}</h2>
             <p class="hint">{{ t.media.dialog.hintBefore(noun) }} <code>{{ screen.slug }}</code>{{ t.media.dialog.hintAfter }}</p>

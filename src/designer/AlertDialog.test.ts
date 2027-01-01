@@ -36,6 +36,7 @@ describe('the dialog of the immediate alert (Plan.md 160)', () => {
 
     async function open() {
         const wrapper = mount(AlertDialog, {
+            attachTo: document.body,
             props: { repository: repo, author: 'Anna', theme: DEFAULT_THEME, timeZone: 'Europe/Berlin' },
             global: { stubs: { StageView: true } },
         });
@@ -71,7 +72,7 @@ describe('the dialog of the immediate alert (Plan.md 160)', () => {
         });
         await get('alert-send').trigger('click');
         expect(get('alert-dialog').attributes('inert')).toBeDefined();
-        await get('alert-dialog').trigger('keydown.esc');
+        await get('alert-dialog').trigger('keydown', { key: 'Escape' });
         expect(wrapper.emitted('close')).toBeUndefined();
         goOn();
         await flushPromises();

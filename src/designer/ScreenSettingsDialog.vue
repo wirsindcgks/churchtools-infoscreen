@@ -13,6 +13,7 @@ import { failureReason } from './failure-reason';
 import InspectorSection from './InspectorSection.vue';
 import ToggleField from './inspector/fields/ToggleField.vue';
 import { ConflictError, type ScreenRepository } from '../store/screen-repository';
+import { vModal } from './modal';
 
 const props = withDefaults(defineProps<{ screen: ScreenDoc; repository: ScreenRepository; author: string; mode?: 'settings' | 'rename' }>(), {
     mode: 'settings',
@@ -74,8 +75,9 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
+    <div class="d-dialog-backdrop" @click.self="emit('close')">
         <form
+            v-modal="() => emit('close')"
             class="d-dialog settings"
             role="dialog"
             aria-modal="true"

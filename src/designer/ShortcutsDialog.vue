@@ -3,9 +3,10 @@
  * The overview of the editor's handles behind the "?" (Plan.md 79, B3), in the style of `ConfirmDialog`: Escape
  * and a click beside it close it, the focus starts on "Schließen" and returns to where it was. A Mac shows ⌘.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
 import { shortcutGroups } from './shortcuts';
+import { vModal } from './modal';
 
 // Without `mac` the keyboard decides; Vue would turn a missing boolean into `false`, so say so.
 const props = withDefaults(defineProps<{ mac?: boolean }>(), { mac: undefined });
@@ -13,17 +14,12 @@ const emit = defineEmits<{ close: [] }>();
 
 const groups = computed(() => shortcutGroups(props.mac));
 const closeButton = ref<HTMLButtonElement | null>(null);
-let before: HTMLElement | null = null;
 
-onMounted(() => {
-    before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButton.value?.focus();
-});
-onBeforeUnmount(() => before?.focus());
+onMounted(() => closeButton.value?.focus());
 </script>
 
 <template>
-    <div class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" @click.self="emit('close')">
+    <div v-modal="() => emit('close')" class="d-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" @click.self="emit('close')">
         <div class="d-dialog shortcuts" data-testid="shortcuts-dialog" @keydown.esc.stop.prevent="emit('close')">
             <h2 id="shortcuts-title">{{ t.shortcuts.title }}</h2>
             <p class="intro">{{ t.shortcuts.intro }}</p>

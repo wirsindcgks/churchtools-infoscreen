@@ -32,13 +32,14 @@ describe('RefreshRightsDialog (Plan.md 62)', () => {
     });
 
     it('confirms with "Übernehmen" and closes on cancel and on Escape', async () => {
-        const wrapper = mount(RefreshRightsDialog, { props: { groups } });
+        const wrapper = mount(RefreshRightsDialog, { props: { groups }, attachTo: document.body });
         await wrapper.get('form').trigger('submit');
         expect(wrapper.emitted('confirm')).toHaveLength(1);
         expect(wrapper.get('[data-testid="refresh-rights-confirm"]').text()).toBe('Übernehmen');
         await wrapper.get('.d-dialog-actions button[type="button"]').trigger('click');
         expect(wrapper.emitted('close')).toHaveLength(1);
-        await wrapper.get('.d-dialog-backdrop').trigger('keydown.esc');
+        await wrapper.get('.d-dialog-backdrop').trigger('keydown', { key: 'Escape' });
         expect(wrapper.emitted('close')).toHaveLength(2);
+        wrapper.unmount();
     });
 });
