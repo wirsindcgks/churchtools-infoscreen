@@ -426,7 +426,7 @@ describe('ControlView (Plan.md 135 C)', () => {
             const card = wrapper.get('[data-testid="rehearsal-song"]');
             expect(card.get('[data-testid="song-title"]').text()).toBe('Lied');
             // Name and key in one row, the way to another song beside them, in words (user, 2026-12-30).
-            expect(card.get('[data-testid="song-title"]').element.parentElement!.querySelector('[data-testid="rehearsal-other"]')).not.toBeNull();
+            expect(card.get('[data-testid="song-title"]').element.closest('header')!.querySelector('[data-testid="rehearsal-other"]')).not.toBeNull();
             expect(card.get('[data-testid="rehearsal-other"]').text()).toBe('Lied wechseln');
             // The parts are in the card, not squeezed out of it.
             expect(card.findAll('.part').map((b) => b.text())).toEqual(['Strophe', 'Refrain']);
