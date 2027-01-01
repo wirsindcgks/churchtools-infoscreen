@@ -14,6 +14,11 @@ describe('readHeartbeat (Plan.md 59, 111)', () => {
         }
     });
 
+    it('reads which alert the screen shows only as a string (Plan.md 160)', () => {
+        expect(readHeartbeat({ ...raw, alertAt: '2026-10-05T10:00:00Z' })?.alertAt).toBe('2026-10-05T10:00:00Z');
+        for (const alertAt of [undefined, '', 5, null, {}]) expect(readHeartbeat({ ...raw, alertAt })).not.toHaveProperty('alertAt');
+    });
+
     it('reads the deviation of the clock only as a number and only while the clock is wrong', () => {
         expect(readHeartbeat({ ...raw, clockConfirmed: false, clockSkewMs: 3_600_000 })?.clockSkewMs).toBe(3_600_000);
         expect(readHeartbeat({ ...raw, clockSkewMs: 3_600_000 })).not.toHaveProperty('clockSkewMs');

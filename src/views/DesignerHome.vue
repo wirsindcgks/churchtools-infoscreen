@@ -13,6 +13,7 @@ import { currentPerson, displayName, NotAuthenticatedError } from '../ct/client'
 import { aliveState } from '../designer/alive';
 import { useHeartbeats } from '../designer/useHeartbeats';
 import { useAlert } from '../designer/useAlert';
+import { alertArrival, arrivalSummary } from '../designer/alert-arrival';
 import { useOwnEvents } from '../designer/useOwnEvents';
 import CreateScreenDialog from '../designer/CreateScreenDialog.vue';
 import FilterChips from '../designer/FilterChips.vue';
@@ -97,22 +98,6 @@ const firstSlides = computed(() =>
     ),
 );
 
-/** The signs of life by screen slug (Plan.md 59); null while this person cannot see them or loading failed. */
-const { heartbeats, now, refreshHeartbeats } = useHeartbeats(repository);
-/** What this person sees where a screen sees no events (Plan.md 156). */
-const ownEvents = useOwnEvents(heartbeats, now, () => context.timeZone);
-
-const aliveOf = (o: ScreenOverview) => {
-    if (!heartbeats.value) return null;
-    const heartbeat = heartbeats.value.get(o.screen.slug);
-    const published = heartbeat?.playlistId ? (o.playlists[heartbeat.playlistId]?.editedAt ?? null) : null;
-    return aliveState(heartbeat, now.value, context.timeZone, published, undefined, ownEvents.value);
-};
-
-/** The immediate alert (Plan.md 160); the tiles of its screens show it while its time runs. */
-const { alert, refreshAlert } = useAlert(repository);
-const alertOf = (o: ScreenOverview) => (alert.value?.screenIds.includes(o.screen.id) ? alert.value : null);
-
 /** The latest override per screen id by the musicians (Plan.md 125 D); read only while a screen is released for rehearsals. */
 const overrides = ref<Record<string, OverrideDoc>>({});
 const OVERRIDE_REFRESH_MS = 60_000;
@@ -163,6 +148,34 @@ const { context } = usePreview(
 );
 useTemplatesIn(context, templates);
 
+/** The immediate alert (Plan.md 160); the tiles of its screens show it while its time runs. */
+const { alert, refreshAlert } = useAlert(repository);
+const alertOf = (o: ScreenOverview) => (alert.value?.screenIds.includes(o.screen.id) ? alert.value : null);
+/** Whether it has arrived on the screen; null without one or without the signs of life. */
+const arrivalOf = (o: ScreenOverview) => {
+    const meant = alertOf(o);
+    return meant && heartbeats.value ? alertArrival(meant, heartbeats.value.get(o.screen.slug), now.value, context.timeZone) : null;
+};
+
+/** The signs of life by screen slug (Plan.md 59); null while this person cannot see them or loading failed. */
+const { heartbeats, now, refreshHeartbeats } = useHeartbeats(
+    repository,
+    (signs, at) => {
+        const screens = overviews.value.map((o) => o.screen);
+        return !!arrivalSummary(alert.value, screens, signs, at, context.timeZone)?.names.pending.length;
+    },
+    refreshAlert,
+);
+/** What this person sees where a screen sees no events (Plan.md 156). */
+const ownEvents = useOwnEvents(heartbeats, now, () => context.timeZone);
+
+const aliveOf = (o: ScreenOverview) => {
+    if (!heartbeats.value) return null;
+    const heartbeat = heartbeats.value.get(o.screen.slug);
+    const published = heartbeat?.playlistId ? (o.playlists[heartbeat.playlistId]?.editedAt ?? null) : null;
+    return aliveState(heartbeat, now.value, context.timeZone, published, undefined, ownEvents.value);
+};
+
 async function refresh(): Promise<void> {
     if (!repository.value) return;
     const [list, stored, storedTemplates] = await Promise.all([
@@ -170,8 +183,8 @@ async function refresh(): Promise<void> {
         // The tiles show the theme; without it they show the defaults.
         repository.value.loadTheme().catch(() => null),
         repository.value.listTemplates().catch(() => []),
+        // Reads the alert, too.
         refreshHeartbeats(),
-        refreshAlert(),
     ]);
     overviews.value = list;
     await refreshOverrides();
@@ -325,6 +338,7 @@ async function remove(overview: ScreenOverview): Promise<void> {
                         :running="runningNow(o.screen, context, overrideOf(o))"
                         :alive="aliveOf(o)"
                         :alert="alertOf(o)"
+                        :arrival="arrivalOf(o)"
                         @remove="remove(o)"
                         @settings="configuring = { screen: o.screen, mode: 'settings' }"
                         @rename="configuring = { screen: o.screen, mode: 'rename' }"

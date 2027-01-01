@@ -46,7 +46,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
 32. **Liedblatt: „Zeilen je Teil“** (Archiv Punkt 159) – **veröffentlicht mit `v0.87.0`**, dazu die ruhigere Handyseite (Entwurf A) und „keine Probe, solange ein Ablauf läuft“. Offen: „Zeilen je Teil“ am Fernseher mit dem Handy durchspielen.
-33. **Sofortmeldung über den ganzen Bildschirm** (Punkt 160) – Designs und Entscheidungen freigegeben am 2027-01-01, Bauplan steht: A Speichern und Player, B Bedienung, C Rückmeldung. A und B gebaut (unveröffentlicht), als Nächstes: C.
+33. **Sofortmeldung über den ganzen Bildschirm** (Punkt 160) – Designs und Entscheidungen freigegeben am 2027-01-01, Bauplan steht: A Speichern und Player, B Bedienung, C Rückmeldung. A, B und C gebaut (unveröffentlicht), als Nächstes: Release.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -583,10 +583,10 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - [x] „Sofortmeldung“ auf „Hinweise“ den Dialog nach Entwurf öffnet, mit Vorschau und „Auf n Bildschirmen zeigen“, am Handy mit immer sichtbarem Sendeknopf;
       - [x] die laufende Meldung oben steht, mit Restzeit, „Ändern“ und „Beenden“, und die Kachel „Sofortmeldung bis 11:30“ samt Bild zeigt;
       - [x] der Verlauf Senden, Ändern und Beenden nennt; der Dunkelmodus lesbar ist; e2e-Tests den Weg decken.
-    - **C. Rückmeldung** – hängt ab von B. Das Lebenszeichen nennt die gezeigte Meldung. Fertig, wenn:
-      - [ ] „Angekommen auf n von m“ stimmt und Bildschirme ohne Verbindung mit Namen dastehen;
-      - [ ] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
-      - [ ] kurz nach dem Senden „wird übertragen“ steht statt einer Fehlmeldung.
+    - **C. Rückmeldung** – hängt ab von B. Gebaut am 2027-01-01, unveröffentlicht. Zustände: angekommen, wird übertragen (bis 2 Minuten), keine Verbindung, nicht angekommen, keine Rückmeldung (nie gemeldet). Das Lebenszeichen nennt die gezeigte Meldung. Fertig, wenn:
+      - [x] „Angekommen auf n von m“ stimmt und Bildschirme ohne Verbindung mit Namen dastehen;
+      - [x] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
+      - [x] kurz nach dem Senden „wird übertragen“ steht statt einer Fehlmeldung.
     - **Nur echt prüfbar** *(Nutzer, nach dem Release)*: am Fernseher Tempo, Lesbarkeit aus der Entfernung und das Ende zur eingestellten Zeit.
 
 ### Verzeichnis der erledigten Punkte

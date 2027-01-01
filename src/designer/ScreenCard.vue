@@ -12,6 +12,7 @@ import { themeOf, useStageContext } from '../player/context';
 import type { AlertDoc } from '../model/schema';
 import { alertShown } from '../player/alert';
 import { whenWords } from './alert-time';
+import type { Arrival } from './alert-arrival';
 import AlertThumb from './AlertThumb.vue';
 import { OVERRIDE_MAX_MS } from '../player/schedule';
 import type { ScreenOverview } from '../store/screen-repository';
@@ -29,13 +30,26 @@ import { vTip } from './tip';
  * `running`: what the schedule shows now (Plan.md 17); without it, the default playlist.
  * `alive`: the sign of life (Plan.md 59); null while this person cannot see it – then the tile has no line for it.
  * `alert`: the immediate alert meant for this screen (Plan.md 160); it covers the picture while its time runs.
+ * `arrival`: whether it is really there; null while this person cannot see the signs of life.
  */
-const props = defineProps<{ overview: ScreenOverview; admin?: boolean; running?: Running; alive?: AliveState | null; alert?: AlertDoc | null }>();
+const props = defineProps<{ overview: ScreenOverview; admin?: boolean; running?: Running; alive?: AliveState | null; alert?: AlertDoc | null; arrival?: Arrival | null }>();
 const emit = defineEmits<{ remove: []; settings: []; rename: []; schedule: [] }>();
 
 const screen = computed(() => props.overview.screen);
 const context = useStageContext();
 const covering = computed(() => (alertShown(props.alert, context.now, context.timeZone) ? props.alert : null));
+/** Not there (yet): the tile says so and keeps the picture of the presentation. */
+const notThere = computed(() => {
+    if (!covering.value) return null;
+    if (props.arrival === 'pending') return 'pending';
+    return props.arrival === 'offline' || props.arrival === 'missing' ? 'missed' : null;
+});
+const alertLine = computed(() => {
+    if (!covering.value) return null;
+    if (notThere.value === 'pending') return { text: t.alert.tileSending, title: t.alert.tileSendingTip };
+    if (notThere.value === 'missed') return { text: t.alert.tileMissed, title: t.alert.tileMissedTip };
+    return { text: t.alert.tile(whenWords(covering.value.until, context.now, context.timeZone)), title: props.arrival === 'unknown' ? t.alert.tileUnknownTip : t.alert.tileTip };
+});
 /** When and by whom the screen or its schedule was last saved (Plan.md 66). */
 const edited = computed(() => lastEdited(screen.value.updatedAt, screen.value.updatedBy, context.timeZone, t.home.card.screenChanged));
 const portrait = computed(() => screen.value.stage.height > screen.value.stage.width);
@@ -80,7 +94,7 @@ const scheduleLabel = computed(() => {
                 :aria-label="t.home.card.edit(shown?.name ?? screen.name)"
                 data-testid="open-editor"
             >
-                <AlertThumb v-if="covering" :alert="covering" :theme="themeOf(context)" :stage="screen.stage" />
+                <AlertThumb v-if="covering && !notThere" :alert="covering" :theme="themeOf(context)" :stage="screen.stage" />
                 <SlideThumb v-else :slide="shown?.firstSlide ?? null" :stage="screen.stage" />
             </RouterLink>
         </template>
@@ -163,9 +177,9 @@ const scheduleLabel = computed(() => {
         </section>
         <section class="d-tile-section">
             <ul class="d-facts">
-                <li v-if="covering" v-tip="t.alert.tileTip" class="alert-line" data-testid="screen-alert">
+                <li v-if="alertLine" v-tip="alertLine.title" class="alert-line" data-testid="screen-alert">
                     <Icon name="megaphone" :size="16" />
-                    <span>{{ t.alert.tile(whenWords(covering.until, context.now, context.timeZone)) }}</span>
+                    <span>{{ alertLine.text }}</span>
                 </li>
                 <li v-if="rehearsal" v-tip="t.home.card.rehearsalTitle(shown?.slideCount ?? 0)" class="by-rule" data-testid="screen-playlist">
                     <Icon name="list" :size="16" />

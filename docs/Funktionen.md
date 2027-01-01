@@ -265,7 +265,8 @@ eingestellten Zeit von selbst; eine Zeitleiste zeigt, wann es auf welchem Fernse
 Für alles, was sofort alle sehen sollen, gibt es die **Sofortmeldung**: „Gottesdienst fällt heute aus" füllt nach etwa
 20 Sekunden den ganzen Bildschirm, als **Dringend** (rot) oder als **Hinweis** in deinen Farben. Du wählst die
 Bildschirme und wie lange sie steht, höchstens 24 Stunden; dann verschwindet sie von selbst. Ändern und beenden kannst du
-sie auf derselben Seite. Für Notfälle ist sie nicht gedacht: Ohne Netz kommt sie nicht an.
+sie auf derselben Seite. Dort und auf der Startseite siehst du, auf welchen Bildschirmen sie angekommen ist. Für
+Notfälle ist sie nicht gedacht: Ohne Netz kommt sie nicht an.
 
 ## Mediathek
 

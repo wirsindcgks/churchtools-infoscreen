@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils';
+import { mount, RouterLinkStub } from '@vue/test-utils';
 import { defineComponent, h, reactive } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { makeScreen } from '../model/testing';
@@ -6,6 +6,8 @@ import { provideStageContext, type StageContext } from '../player/context';
 import type { ScreenOverview } from '../store/screen-repository';
 import type { AliveState } from './alive';
 import type { Running } from './running';
+import { SCHEMA_VERSION, type AlertDoc } from '../model/schema';
+import type { Arrival } from './alert-arrival';
 import ScreenCard from './ScreenCard.vue';
 
 const overview: ScreenOverview = {
@@ -17,7 +19,7 @@ const overview: ScreenOverview = {
     playlists: {},
 };
 
-function card(alive?: AliveState | null, running?: Running, shown: ScreenOverview = overview) {
+function card(alive?: AliveState | null, running?: Running, shown: ScreenOverview = overview, alert?: AlertDoc, arrival?: Arrival | null) {
     const context = reactive<StageContext>({
         now: new Date('2026-10-04T08:00:00Z'),
         timeZone: 'Europe/Berlin',
@@ -29,10 +31,10 @@ function card(alive?: AliveState | null, running?: Running, shown: ScreenOvervie
     const Host = defineComponent({
         setup() {
             provideStageContext(context);
-            return () => h(ScreenCard, { overview: shown, alive, running });
+            return () => h(ScreenCard, { overview: shown, alive, running, alert, arrival });
         },
     });
-    return mount(Host, { global: { stubs: { RouterLink: true, SlideThumb: true } } });
+    return mount(Host, { global: { stubs: { RouterLink: RouterLinkStub, SlideThumb: true, AlertThumb: true } } });
 }
 
 // The line of the sign of life on a screen tile (Plan.md 59).
@@ -140,5 +142,23 @@ describe('ScreenCard – rehearsal', () => {
             'Probe: Bandprobe bis 12:30',
         );
         expect(card(null, { ruleIndex: -1, playlistId: 'probe' }, withProbe).find('[data-testid="screen-rehearsal"]').exists()).toBe(false);
+    });
+});
+
+// The immediate alert on the tile (Plan.md 160).
+describe('ScreenCard – alert', () => {
+    const alert: AlertDoc = { schema: { ...SCHEMA_VERSION }, kind: 'alert', id: 'alert', title: 'Fällt aus', look: 'urgent', until: '2026-10-04T11:30', screenIds: ['screen-1'], revision: 1, updatedBy: 'Anna', updatedAt: '2026-10-04T07:55:00Z' };
+    it.each([
+        [null, 'Sofortmeldung bis 11:30', true],
+        ['arrived', 'Sofortmeldung bis 11:30', true],
+        ['unknown', 'Sofortmeldung bis 11:30', true],
+        ['pending', 'Sofortmeldung wird übertragen', false],
+        ['offline', 'Sofortmeldung nicht angekommen', false],
+        ['missing', 'Sofortmeldung nicht angekommen', false],
+    ] as const)('%s: says „%s“', (arrival, text, covered) => {
+        const wrapper = card(null, undefined, overview, alert, arrival);
+        expect(wrapper.get('[data-testid="screen-alert"]').text()).toBe(text);
+        expect(wrapper.find('alert-thumb-stub').exists()).toBe(covered);
+        expect(wrapper.find('slide-thumb-stub').exists()).toBe(!covered);
     });
 });

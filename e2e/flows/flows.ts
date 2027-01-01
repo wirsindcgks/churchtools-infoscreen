@@ -215,6 +215,7 @@ test('eine Sofortmeldung über die Oberfläche senden, ändern und beenden', asy
     await expect(page.getByTestId('screen-alert').first()).toContainText('Sofortmeldung bis');
 
     await page.goto('./hinweise');
+    await expect(card.getByTestId('alert-card-unknown')).toContainText('keine Rückmeldung');
     await page.getByTestId('alert-edit').click();
     await expect(dialog.getByTestId('alert-title')).toHaveValue('Gottesdienst fällt aus');
     await dialog.getByTestId('alert-title').fill('Bitte Parkplatz räumen');

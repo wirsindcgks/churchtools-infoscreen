@@ -1,18 +1,20 @@
 <script setup lang="ts">
 /**
  * The running immediate alert at the top of "Hinweise" (Plan.md 160): what it looks like, until when, who sent it and where
- * it stands. Gone as soon as its time is up.
+ * it stands – and on which screens it has really arrived. Gone as soon as its time is up.
  */
 import { computed } from 'vue';
 import { t } from '../i18n/designer';
 import type { AlertDoc, ScreenDoc, ThemeDoc } from '../model/schema';
 import { alertShown } from '../player/alert';
 import { wallTime } from '../player/banner';
+import type { ArrivalSummary } from './alert-arrival';
 import { minutesLeft, whenWords } from './alert-time';
 import AlertThumb from './AlertThumb.vue';
 import Icon from './Icon.vue';
 
-const props = defineProps<{ alert: AlertDoc | null; theme: ThemeDoc; timeZone: string; now: Date; screens: ScreenDoc[] }>();
+/** `arrival`: null while the signs of life cannot be read – then the card says nothing about it. */
+const props = defineProps<{ alert: AlertDoc | null; theme: ThemeDoc; timeZone: string; now: Date; screens: ScreenDoc[]; arrival?: ArrivalSummary | null }>();
 const emit = defineEmits<{ edit: []; end: [] }>();
 
 const running = computed(() => (alertShown(props.alert, props.now, props.timeZone) ? props.alert : null));
@@ -26,6 +28,13 @@ const sent = computed(() => {
 });
 const names = computed(() =>
     (running.value?.screenIds ?? []).flatMap((id) => props.screens.find((s) => s.id === id)?.name ?? []).join(', '),
+);
+/** A line each for the screens that do not show it, as far as one can tell. */
+const trouble = computed(() =>
+    (['offline', 'missing', 'unknown'] as const).flatMap((state) => {
+        const who = props.arrival?.names[state] ?? [];
+        return who.length ? [{ state, text: t.alert.notThere[state](who.join(', ')) }] : [];
+    }),
 );
 </script>
 
@@ -42,7 +51,13 @@ const names = computed(() =>
             <ul class="d-facts">
                 <li data-testid="alert-card-until"><Icon name="clock" :size="16" /><span>{{ until }}, {{ left }}</span></li>
                 <li data-testid="alert-card-sent"><Icon name="person" :size="16" /><span>{{ sent }}</span></li>
+                <li v-if="arrival?.total" data-testid="alert-card-arrived">
+                    <Icon name="check" :size="16" /><span>{{ t.alert.arrived(arrival.arrived, arrival.total, arrival.names.pending.length > 0) }}</span>
+                </li>
                 <li class="screens" data-testid="alert-card-screens"><Icon name="tv" :size="16" /><span>{{ names || t.common.onNoScreen }}</span></li>
+                <li v-for="line in trouble" :key="line.state" class="screens" :class="line.state" :data-testid="`alert-card-${line.state}`">
+                    <Icon name="tv" :size="16" /><span>{{ line.text }}</span>
+                </li>
             </ul>
             <div class="actions">
                 <button class="d-btn" type="button" data-testid="alert-edit" @click="emit('edit')">
@@ -112,6 +127,14 @@ h2 {
 }
 .facts .d-facts > .screens {
     flex-basis: 100%;
+    overflow-wrap: anywhere;
+}
+.facts .d-facts > .offline,
+.facts .d-facts > .missing {
+    color: var(--d-danger-ink);
+}
+.facts .d-facts > .unknown {
+    color: var(--d-text-muted);
 }
 .actions {
     display: flex;
