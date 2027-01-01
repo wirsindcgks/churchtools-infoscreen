@@ -61,6 +61,23 @@ describe('the dialog of the immediate alert (Plan.md 160)', () => {
         expect(wrapper.emitted('saved')).toHaveLength(1);
     });
 
+    it('takes no typing and does not close while it is being sent (Plan.md 161)', async () => {
+        const { wrapper, get } = await open();
+        await get('alert-title').setValue('Fällt aus');
+        let goOn: () => void = () => undefined;
+        vi.spyOn(repo, 'saveAlert').mockImplementationOnce(async () => {
+            await new Promise<void>((resolve) => (goOn = resolve));
+            throw new Error('weg');
+        });
+        await get('alert-send').trigger('click');
+        expect(get('alert-dialog').attributes('inert')).toBeDefined();
+        await get('alert-dialog').trigger('keydown.esc');
+        expect(wrapper.emitted('close')).toBeUndefined();
+        goOn();
+        await flushPromises();
+        expect(get('alert-dialog').attributes('inert')).toBeUndefined();
+    });
+
     it('stays locked without a screen, and with an end that is over or more than a day away', async () => {
         const { get, locked, wrapper } = await open();
         await get('alert-title').setValue('Fällt aus');

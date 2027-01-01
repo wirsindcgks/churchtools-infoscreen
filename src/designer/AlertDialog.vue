@@ -3,7 +3,7 @@
  * The immediate alert (Plan.md 160): sent to the chosen screens in one go, or – while one runs – changed. There is only one
  * at a time. The end is required and stored as the church's wall time; a chosen span counts from the click on the button.
  */
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { t } from '../i18n/designer';
 import type { AlertDoc, ThemeDoc } from '../model/schema';
 import { SCHEMA_VERSION } from '../model/schema';
@@ -17,6 +17,7 @@ import { untilAfter, untilProblem, wallWords, whenWords } from './alert-time';
 import { aliveState } from './alive';
 import Icon from './Icon.vue';
 import { useConfirm } from './useConfirm';
+import { useUnsavedGuard } from './useUnsavedGuard';
 import { useHeartbeats } from './useHeartbeats';
 import { vTip } from './tip';
 
@@ -175,7 +176,13 @@ async function send(): Promise<void> {
     }
 }
 
+useUnsavedGuard(() => dirty.value, t.alert.discard);
+
+// Nothing is typed or closed while it is being written; the focus the lock took comes back (Plan.md 161).
+watch(saving, (on) => on || void nextTick(() => dialog.value?.focus()));
+
 async function close(): Promise<void> {
+    if (saving.value) return;
     if (dirty.value && !(await confirm({ message: t.alert.discard, confirmLabel: t.common.discard, danger: true }))) return;
     emit('close');
 }
@@ -213,6 +220,7 @@ onBeforeUnmount(() => observer?.disconnect());
     <div class="d-dialog-backdrop" @click.self="close">
         <section
             ref="dialog"
+            :inert="saving || undefined"
             class="d-dialog alert-dialog"
             role="dialog"
             aria-modal="true"
