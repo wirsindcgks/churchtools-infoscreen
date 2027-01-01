@@ -4,6 +4,18 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.88.0] – 2027-01-01
+
+### Neu
+
+- **Sofortmeldung über den ganzen Bildschirm** (Plan.md 160). „Gottesdienst fällt heute aus“ steht nach etwa 20 Sekunden
+  groß auf den gewählten Bildschirmen. Du findest sie unter „Hinweise“, wählst „Dringend“ (rot) oder „Hinweis“ (in deinen
+  Farben) und wie lange sie steht, höchstens 24 Stunden. Danach verschwindet sie von selbst.
+- **Du siehst, ob die Sofortmeldung angekommen ist** (Plan.md 160). Unter „Hinweise“ steht „Angekommen auf 2 von 3“ und
+  welcher Bildschirm keine Verbindung hat. Die Kacheln auf der Startseite zeigen es auch.
+- **Bildschirme mit „Ablauf“ oder „Liedblatt“ sind nicht vorgewählt** (Plan.md 160), damit die Meldung den Musikern nicht den
+  Text verdeckt. Dazuwählen geht. Für Notfälle ist die Sofortmeldung nicht gedacht: Ohne Netz kommt sie nicht an.
+
 ## [0.87.0] – 2027-01-01
 
 ### Neu
@@ -2688,6 +2700,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.88.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.88.0
 [0.87.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.87.0
 [0.86.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.2
 [0.86.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.1

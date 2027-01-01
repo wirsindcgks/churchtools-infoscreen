@@ -1561,3 +1561,27 @@ In ungefährer Reihenfolge des Nutzens:
     - **Keine Probe, solange ein Ablauf läuft** *(Nutzer, 2027-01-01)*: Die Seite fragt ChurchTools selbst (alle 30 s und vor dem Schreiben), gleich, was der Bildschirm zeigt. Starten und Verlängern sind gesperrt; läuft noch eine Probe, bietet ein Hinweis „Probe beenden“ an. Grenzen: Es zählen alle Abläufe, die der Musiker sehen darf; ohne Leserecht gibt es keine Sperre.
     - **Bekannte Grenze:** Ohne Akkorde kann ein Schritt leer sein, wenn das Lied an der Stelle nur Akkorde hat.
     - **Mit echtem Ablauf geprüft** *(2027-01-01, Testinstanz 3.140.2, Konto des Test-Musikers; eigener Testtermin mit drei Punkten, danach gelöscht)*: Vor dem Start gibt es „Probe starten“; beginnt der Ablauf bei offenem Blatt, lehnt die Seite ab; nach dem Ende kommt der Knopf nach 30 s zurück; eine laufende Probe lässt sich nur noch beenden.
+
+160. **Sofortmeldung über den ganzen Bildschirm** *(D2 aus [`docs/analyse.md`](analyse.md); Designs und Entscheidungen vom Nutzer freigegeben am 2027-01-01: „Sieht gut aus! Bitte umsetzen“)*. **Veröffentlicht mit `v0.88.0`** (gebaut am 2027-01-01).
+    - **Zweck:** „Gottesdienst fällt aus“ oder „Bitte Parkplatz räumen“ füllt in etwa 20 Sekunden die gewählten Bildschirme und verschwindet zur Endzeit von selbst. **Nicht dabei:** echte Alarme (steht im Dialog), Signalton, Auslösen von der Handyseite der Musiker, mehrere Meldungen zugleich.
+    - **Riskanteste Annahme:** Die Meldung kommt schnell an, und ältere Player stört sie nicht. Tempo gemessen (G16 „Anfragen je Gerät“: Der Schnellcheck liest `playlists` alle 20 s ganz). Ältere Player: am Lesecode von `v0.87.0` mit einem Test geprüft (2027-01-01) – das unbekannte Dokument wird übersprungen, der Bildschirm lädt weiter; nicht am Fernseher.
+    - **Entscheidungen** *(Nutzer, 2027-01-01)*
+      - Bildschirme mit „Ablauf“ oder „Liedblatt“ sind nicht vorgewählt, weil die Meldung sonst den Liedtext verdeckt; dazuwählen geht.
+      - Endzeit ist Pflicht, vorbelegt 1 Stunde, höchstens 24 Stunden, weil sonst etwas stehen bleibt.
+      - Zwei Aussehen: „Dringend“ (Rot `#b3141c`, weiß, Megafon) und „Hinweis“ (Farben des Designs, Balken oben in der Akzentfarbe, Info-Zeichen). Keine freie Gestaltung.
+      - Alle Gestalter dürfen senden, weil sie auch sonst alles veröffentlichen können; keine neuen Rechte.
+    - **Technik** *(Festlegung beim Planen)*: ein Dokument `kind: 'alert'` mit fester ID in `playlists` (Schema 1.79): `title` (1–80), `text` (bis 300, freiwillig), `look`, `until` als Ortszeit der Gemeinde wie beim Band, `screenIds`. „Beenden“ löscht es. Der Schnellcheck meldet es nur den gewählten Bildschirmen und stößt das gewöhnliche Neuladen an; so liegt es auch in der Offline-Kopie und endet ohne Netz pünktlich.
+    - **A. Speichern und Player** – hängt ab von: –. Gebaut am 2027-01-01. Nicht geprüft: Ton beim Ende der Meldung in einem echten Browser. Ton eingebetteter Webseiten lässt sich nicht abschalten. Fertig, wenn:
+      - [x] eine gespeicherte Meldung auf genau den gewählten Bildschirmen erscheint, über Folien, Band, Fortschritt und „Schwarz“, und nach `until` oder „Beenden“ die Präsentation weiterläuft;
+      - [x] die Schrift auch bei 80 und 300 Zeichen quer und hoch ganz auf den Bildschirm passt;
+      - [x] Videos darunter stumm sind und Tippen am Touch-Bildschirm nichts verstellt;
+      - [x] zwei Gestalter gleichzeitig sich nicht still überschreiben, und Lese-, Speicher- und Playertests das decken.
+    - **B. Bedienung** – hängt ab von A. Gebaut am 2027-01-01. Beim Bauen entschieden: Hat jemand die Meldung beendet, während ein anderer sie ändert, bleibt dessen Text stehen und der nächste Klick sendet sie neu. Nicht geprüft: echte Instanz. Bekannt: In der Nacht der Herbstumstellung kann „30 Min.“ eine Stunde länger stehen. Noch ohne Meldung: „Steuerung“ am Handy und „Zeitpläne“. Dateien: `NoticesView`, neuer Dialog, `ScreenCard`, Verlauf, `docs/Funktionen.md`. Fertig, wenn:
+      - [x] „Sofortmeldung“ auf „Hinweise“ den Dialog nach Entwurf öffnet, mit Vorschau und „Auf n Bildschirmen zeigen“, am Handy mit immer sichtbarem Sendeknopf;
+      - [x] die laufende Meldung oben steht, mit Restzeit, „Ändern“ und „Beenden“, und die Kachel „Sofortmeldung bis 11:30“ samt Bild zeigt;
+      - [x] der Verlauf Senden, Ändern und Beenden nennt; der Dunkelmodus lesbar ist; e2e-Tests den Weg decken.
+    - **C. Rückmeldung** – hängt ab von B. Gebaut am 2027-01-01. Zustände: angekommen, wird übertragen (bis 2 Minuten), keine Verbindung, nicht angekommen, keine Rückmeldung (nie gemeldet). Das Lebenszeichen nennt die gezeigte Meldung. Fertig, wenn:
+      - [x] „Angekommen auf n von m“ stimmt und Bildschirme ohne Verbindung mit Namen dastehen;
+      - [x] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
+      - [x] kurz nach dem Senden „wird übertragen“ steht statt einer Fehlmeldung.
+    - **Nur echt prüfbar** *(Nutzer, nach dem Release)*: am Fernseher Tempo, Lesbarkeit aus der Entfernung und das Ende zur eingestellten Zeit.
