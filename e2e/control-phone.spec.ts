@@ -36,9 +36,9 @@ async function seedRehearsal(page: Page, section: number): Promise<void> {
     }, section);
 }
 
-async function answerSong(page: Page, parts: number): Promise<void> {
+async function answerSong(page: Page, parts: number, title = 'Halleluja'): Promise<void> {
     await page.route('**/api/songs/9**', (route) =>
-        route.fulfill({ json: { data: { id: 9, name: 'Halleluja', arrangements: [{ id: 4, name: 'Standard', isDefault: true, key: 'C', files: [{ name: 'halleluja.chordpro', fileUrl: 'http://localhost/files/halleluja.chordpro' }] }] } } }),
+        route.fulfill({ json: { data: { id: 9, name: title, arrangements: [{ id: 4, name: 'Standard', isDefault: true, key: 'C', files: [{ name: 'halleluja.chordpro', fileUrl: 'http://localhost/files/halleluja.chordpro' }] }] } } }),
     );
     await page.route('**/files/halleluja.chordpro', (route) => route.fulfill({ contentType: 'text/plain', body: chordPro(parts) }));
 }
@@ -171,6 +171,35 @@ test.describe('the search of a song', () => {
         await page.getByTestId('control-sheet-cancel').click();
         await expect(page.getByTestId('control-sheet')).toHaveCount(0);
     });
+});
+
+// A long word in the title does not break beside the buttons (user, 2027-01-01: "Zufluchtsor/t"); where it does not fit, they go below it.
+test.describe('the title of the song on a small phone', () => {
+    test.use({ viewport: { width: 375, height: 667 } });
+
+    for (const [title, below] of [
+        ['Zufluchtsort', false],
+        ['Barmherzigkeitsgeschichte', true],
+    ] as const) {
+        test(`"${title}" stays in one line, steering and reading`, async ({ page }) => {
+            await answerSong(page, 4, title);
+            await seedRehearsal(page, 0);
+            await page.goto('steuerung');
+            for (const button of ['rehearsal-other', 'reader-smaller']) {
+                await expect(page.getByTestId('song-title')).toHaveText(title);
+                const name = await box(page, '[data-testid="song-title"]');
+                const beside = await box(page, `[data-testid="${button}"]`);
+                expect(name.height).toBeLessThan(36);
+                if (below) expect(beside.y).toBeGreaterThanOrEqual(name.y + name.height);
+                else expect(beside.y).toBeLessThan(name.y + name.height);
+                expect(beside.x + beside.width).toBeLessThanOrEqual(375);
+                if (button === 'rehearsal-other') {
+                    await page.getByTestId('control-read').click();
+                    await expect(page.getByTestId('reader-smaller')).toBeVisible();
+                }
+            }
+        });
+    }
 });
 
 // The reading mode (Plan.md 138): the sheet with chords instead of the tiles and the bar; the page itself does not scroll.

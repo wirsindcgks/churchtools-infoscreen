@@ -25,9 +25,10 @@ const emit = defineEmits<{ choose: [section: number] }>();
 <template>
     <section class="song-card" :class="{ fill: !hideParts }">
         <header class="song-head">
-            <h2 class="song-title" data-testid="song-title">{{ title }}</h2>
-            <span v-if="songKey" class="song-key" data-testid="song-key">{{ songKey }}</span>
-            <span class="song-gap" />
+            <div class="song-name">
+                <h2 class="song-title" data-testid="song-title">{{ title }}</h2>
+                <span v-if="songKey" class="song-key" data-testid="song-key">{{ songKey }}</span>
+            </div>
             <slot name="action" />
         </header>
         <slot name="sub" />
@@ -57,18 +58,29 @@ const emit = defineEmits<{ choose: [section: number] }>();
 .song-head {
     flex: none;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 12px;
+}
+/* As in the reading mode (ControlReader.vue): no break inside a word, the button goes to a row of its own instead. */
+.song-name {
+    flex: 1 1 min-content;
+    min-width: 0;
+    display: flex;
     align-items: center;
     gap: 12px;
 }
 .song-title {
     flex: 0 1 auto;
+    /* Only a word wider than the whole row (beside the key) breaks. */
     min-width: 0;
     margin: 0;
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
     color: var(--c-text);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -83,9 +95,6 @@ const emit = defineEmits<{ choose: [section: number] }>();
 }
 .song-key::before {
     content: '· ';
-}
-.song-gap {
-    flex: 1;
 }
 .song-parts {
     flex: 1 1 auto;

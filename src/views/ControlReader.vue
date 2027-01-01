@@ -123,15 +123,16 @@ async function setScale(index: number): Promise<void> {
     <section class="reader" :class="{ below }" data-testid="control-reader">
         <header class="reader-head">
             <h3 v-if="below" class="reader-word">{{ t.control.readerText }}</h3>
-            <h2 v-else class="reader-title" data-testid="song-title">{{ title ?? t.control.readerNoSong }}</h2>
-            <span v-if="!below && title !== null && songKey" class="reader-key" data-testid="song-key">{{ songKey }}</span>
-            <span class="reader-gap" />
-            <template v-if="title !== null && parts.length">
+            <div v-else class="reader-name">
+                <h2 class="reader-title" data-testid="song-title">{{ title ?? t.control.readerNoSong }}</h2>
+                <span v-if="title !== null && songKey" class="reader-key" data-testid="song-key">{{ songKey }}</span>
+            </div>
+            <div v-if="title !== null && parts.length" class="sizes">
                 <button type="button" class="size" :aria-label="t.control.readerSmaller" :disabled="scaleIndex === 0" data-testid="reader-smaller" @click="step(-1)"><Icon name="minus" :size="22" /></button>
                 <!-- The size as it is; a tap sets it back to 100 % (user, 2026-11-27: how does one get back to the default?). -->
                 <button type="button" class="size size-reset" :aria-label="t.control.readerReset(percent)" :disabled="scaleIndex === DEFAULT_INDEX" data-testid="reader-reset" @click="setScale(DEFAULT_INDEX)">{{ percent }}</button>
                 <button type="button" class="size" :aria-label="t.control.readerLarger" :disabled="scaleIndex === scaleSteps.length - 1" data-testid="reader-larger" @click="step(1)"><Icon name="plus" :size="22" /></button>
-            </template>
+            </div>
         </header>
         <p v-if="title !== null && !parts.length" class="none" data-testid="reader-none">{{ t.control.readerNone }}</p>
         <div v-else-if="title !== null" class="body">
@@ -170,18 +171,35 @@ async function setScale(index: number): Promise<void> {
 .reader-head {
     flex: none;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+/* As wide as its longest word at least: where that does not fit beside the buttons, they go to a row of their own – no break inside a word. */
+.reader-name {
+    flex: 1 1 min-content;
+    min-width: 0;
+    display: flex;
     align-items: center;
     gap: 12px;
 }
+.sizes {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
 .reader-title {
     flex: 0 1 auto;
+    /* Only a word wider than the whole row (beside the key) breaks. */
     min-width: 0;
     margin: 0;
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
     color: var(--c-text);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 .reader-word {
     margin: 0;
@@ -196,9 +214,6 @@ async function setScale(index: number): Promise<void> {
 }
 .reader-key::before {
     content: '· ';
-}
-.reader-gap {
-    flex: 1;
 }
 /* Flat 44 × 44 like the magnifier. */
 .size {
