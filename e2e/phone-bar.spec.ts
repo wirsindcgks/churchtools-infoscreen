@@ -1,14 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
-import { addBlock, openInspector, openSection, openSlides } from './helpers';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
+import { addBlock, openEditor, openInspector, openSection, openSlides } from './helpers';
 
 // The bar at the bottom of a phone (Plan.md 79, C2): the slide or the chosen block, in one place.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-
-async function openEditor(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByTestId('open-editor').first().click();
-    await expect(page.getByTestId('save-status')).toHaveText('Alles veröffentlicht');
-}
 
 /** The stage lies whole in the window and no bar covers any of it. */
 async function expectStageClear(page: Page): Promise<void> {

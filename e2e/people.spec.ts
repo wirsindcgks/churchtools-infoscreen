@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, choose, chosen, openSection, pickOption } from './helpers';
 
 // The people block (Plan.md 112, Stück 1): in the demo there is no group at all, so the block says so calmly

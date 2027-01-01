@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('a designer without upload rights is told which right is missing', async ({ page }) => {
+test('a designer without upload rights is told which right is missing', { tag: '@instanz' }, async ({ page }) => {
     // The real answer of the instance, minus the right to edit any wiki category.
     await page.route('**/api/permissions/global', async (route) => {
         const response = await route.fetch();
@@ -26,7 +26,7 @@ test('a designer with all rights sees no notice', async ({ page }) => {
     await expect(page.getByTestId('missing-rights')).toHaveCount(0);
 });
 
-test('only administrators see the settings and configure screens; everyone else is told whose job it is', async ({ page }) => {
+test('only administrators see the settings and configure screens; everyone else is told whose job it is', { tag: '@instanz' }, async ({ page }) => {
     // The real answer of the instance, minus the right to manage persons and permissions.
     await page.route('**/api/permissions/global', async (route) => {
         const response = await route.fetch();

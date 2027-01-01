@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 
 // The phone page "Steuerung" while a rehearsal runs (Plan.md 135, second test with the phone, user, 2026-11-27): the song gets the space –
 // all its parts stand in the card without rolling, the bar below is whole, the page does not scroll. Measured on the sizes of the phones.
@@ -30,8 +31,8 @@ async function seedRehearsal(page: Page, section: number): Promise<void> {
         const add = (target: { id: number; value: string }[], doc: unknown) => target.push({ id: state.nextId++, value: JSON.stringify(doc) });
         const control = list('steuerung', 'Steuerung');
         add(control, { kind: 'rehearsalCatalog', screens: [{ id: 's1', name: 'Confidence' }, { id: 's2', name: 'Foyer' }], playlists: [{ id: 'p1', name: 'Probenblatt' }], clickScreens: [], at: now });
-        add(control, { kind: 'rehearsal', songId: 9, arrangementId: 4, section: chosen, at: now, by: 'Tobias Nikola' });
-        add(list('status', 'Status'), { kind: 'position', screenId: 's1', playlistId: 'p1', playlistName: 'Probenblatt', advance: 'time', rehearsal: { until, by: 'Tobias Nikola' }, songsheet: { source: 'rehearsal' }, seq: 0, at: now });
+        add(control, { kind: 'rehearsal', songId: 9, arrangementId: 4, section: chosen, at: now, by: 'Anna Beispiel' });
+        add(list('status', 'Status'), { kind: 'position', screenId: 's1', playlistId: 'p1', playlistName: 'Probenblatt', advance: 'time', rehearsal: { until, by: 'Anna Beispiel' }, songsheet: { source: 'rehearsal' }, seq: 0, at: now });
         localStorage.setItem(key, JSON.stringify(state));
     }, section);
 }

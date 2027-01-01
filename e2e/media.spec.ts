@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -11,7 +11,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 const ONE_ROTATION_AND_MORE = 40_000;
 
 // Writes to the wiki category "Infoscreen" of the test instance and cleans up after itself.
-test('upload an image, place it, and get warned before deleting it', async ({ page }, info) => {
+test('upload an image, place it, and get warned before deleting it', { tag: '@instanz' }, async ({ page }, info) => {
     test.setTimeout(150_000);
     // A unique name per run: browsers run in parallel against the same wiki page.
     const name = `e2e-${info.project.name}-${Date.now()}.png`;

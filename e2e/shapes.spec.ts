@@ -1,15 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
-import { addBlock, choose } from './helpers';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
+import { addBlock, choose, openEditor } from './helpers';
 
 // Line and shape (Plan.md F1): a new line, its thickness in the short menu, and a shape turned into an ellipse.
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-async function openEditor(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByTestId('open-editor').first().click();
-    await expect(page.getByTestId('slide-item')).toHaveCount(3);
-    // A fresh slide, so nothing else stands on the stage.
+/** A fresh slide, so nothing else stands on the stage. */
+async function openFreshSlide(page: Page): Promise<void> {
+    await openEditor(page);
     await page.getByTestId('add-slide').click();
 }
 
@@ -18,7 +17,7 @@ function chip(page: Page, name: string | RegExp) {
 }
 
 test('a line comes in with two handles and gets thicker from the short menu', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'line');
     await expect(page.getByTestId('frame-line')).toBeVisible();
     await expect(page.locator('.frame--selected .handle')).toHaveCount(2);
@@ -33,7 +32,7 @@ test('a line comes in with two handles and gets thicker from the short menu', as
 });
 
 test('a shape turned into an ellipse is drawn with 50 % rounding', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     await chip(page, /^Form/).click();
     await choose(page.getByTestId('quick-popover'), 'shape-form', 'ellipse');
@@ -58,7 +57,7 @@ async function turnQuarter(page: Page): Promise<void> {
 }
 
 test('the rotate handle turns the block by 90°, one step undoes it, and "Drehen zurücksetzen" resets it', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     await expect(page.locator('.frame--selected .handle')).toHaveCount(8);
     await turnQuarter(page);
@@ -83,7 +82,7 @@ test.describe('at a tablet', () => {
     test.use({ hasTouch: true, viewport: { width: 1366, height: 1024 } });
 
     test('the short menu keeps clear of the rotate handle of a flat block', async ({ page }) => {
-        await openEditor(page);
+        await openFreshSlide(page);
         await addBlock(page, 'line');
         // Flat for a finger: the handles stand outside, the rotate handle higher up (user at the iPad, 2026-10-10).
         await expect(page.locator('.frame--selected')).toHaveClass(/frame--tight/);

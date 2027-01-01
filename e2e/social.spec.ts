@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock } from './helpers';
 
 // The social media block (Plan.md 80): a link from the short menu gives its mark and its name on the stage.

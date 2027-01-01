@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, expectSlides, openInspector, openSection } from './helpers';
 
 // The division of a slide (Plan.md 87 B): dashed areas as a guide, a "+" in an empty one – in demo mode.

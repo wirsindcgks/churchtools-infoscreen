@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page, type Request } from '@playwright/test';
 
+/** Opens the first presentation of the overview in the editor and waits for its slides. */
+export async function openEditor(page: Page): Promise<void> {
+    await page.goto('./');
+    await page.getByTestId('open-editor').first().click();
+    await expectSlides(page);
+}
+
 /** Adds a block through the "+ Baustein" sheet, the only way since Plan.md 47. */
 export async function addBlock(page: Page, type: string): Promise<void> {
     await page.getByTestId('add-block-menu').click();

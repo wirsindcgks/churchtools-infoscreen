@@ -1,13 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
-import { addBlock, openSection, openSlides } from './helpers';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
+import { addBlock, openEditor, openSection, openSlides } from './helpers';
 
 // The list of the slide's blocks, "Mehrere auswählen" at the finger, and the sheet of slides sorted on the grid (Plan.md 79, D6, D7).
-
-async function openEditor(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByTestId('open-editor').first().click();
-    await expect(page.getByTestId('save-status')).toHaveText('Alles veröffentlicht');
-}
 
 /** A fresh, empty slide, then `count` shapes on it, the last one chosen. On a phone the slide is added from the sheet of slides. */
 async function freshSlideWith(page: Page, count: number): Promise<void> {

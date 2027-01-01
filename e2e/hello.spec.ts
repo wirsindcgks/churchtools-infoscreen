@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 
 test('unknown paths show an explanation instead of an empty page', async ({ page }) => {
     await page.goto('./gibt-es-nicht');

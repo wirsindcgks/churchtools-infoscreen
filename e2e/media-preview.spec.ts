@@ -1,4 +1,5 @@
-import { devices, expect, test, type Page, type Route } from '@playwright/test';
+import { devices, type Page, type Route } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });

@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 
 /**
  * One grid and one tile for screens, playlists, media, schedules and notices and notices (Plan.md 67, 68, 69), in demo mode: the same width in

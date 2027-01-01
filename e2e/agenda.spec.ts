@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, choose, expectSlides, openSection } from './helpers';
 
 // The block "Ablauf" (Plan.md 118, Stück 1): in the designer it reads the live agenda with the designer's rights and falls back
@@ -6,7 +7,13 @@ import { addBlock, choose, expectSlides, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
+/** No service in the calendar: the blocks then show their built-in example. */
+async function withoutServices(page: Page): Promise<void> {
+    await page.route('**/api/events**', (route) => route.fulfill({ json: { data: [] } }));
+}
+
 test('the agenda block shows the current and the next point, and its inspector keeps its sections in order', async ({ page }) => {
+    await withoutServices(page);
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
     await expect(page.getByTestId('slide-item')).toHaveCount(3);
@@ -78,6 +85,7 @@ test('the own look of the agenda block shows cards, with tile, service, people a
 });
 
 test('the own look of the agenda block lets the service groups be chosen (Plan.md 119)', async ({ page }) => {
+    await withoutServices(page);
     await page.route('**/api/services', (route) => route.fulfill({ json: { data: [] } }));
     await page.route('**/api/servicegroups', (route) =>
         route.fulfill({ json: { data: [{ id: 1, name: 'Programm', viewAll: true }, { id: 2, name: 'Technik', viewAll: true }, { id: 3, name: 'Musik', viewAll: true }] } }),
@@ -127,6 +135,7 @@ test('without the list of service groups the menu says so instead of standing em
 });
 
 test('the block "Liedblatt" shows the next song of the example with chords, and the chords can be switched off (Plan.md 121 B)', async ({ page }) => {
+    await withoutServices(page);
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
     await expect(page.getByTestId('slide-item')).toHaveCount(3);
@@ -190,6 +199,7 @@ test('the font size of the block "Liedblatt" counts as set once it is fixed (Pla
 });
 
 test('the block "Liedblatt" shows as many lines as set, with larger text (Plan.md 159)', async ({ page }) => {
+    await withoutServices(page);
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
     await expect(page.getByTestId('slide-item')).toHaveCount(3);

@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, choose, openSection } from './helpers';
 
 // Effects of a text (Plan.md F3): shadow and band behind the lines from the short menu, line height in the inspector.
@@ -122,7 +123,7 @@ test('a group card measures its description again when the details grow (Plan.md
             const group = { id: 41, name: 'Bibelkreis', maxMemberCount: null, currentMemberCount: 0, requestedSeatsCount: 0, allowWaitinglist: false, information };
             return json({ showLeaders: false, showGroupImages: false, groups: [group] });
         }
-        return route.continue();
+        return route.fallback();
     });
     await newText(page);
     await addBlock(page, 'groups');

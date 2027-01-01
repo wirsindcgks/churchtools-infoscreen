@@ -7,7 +7,8 @@
  * never reaches the instance. Skipped in the normal test run.
  */
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addToDemo, answerService, fakeChurch, releasedScreen } from './fake-church';
 import { addBlock, choose, openSection, openSlides } from './helpers';
 

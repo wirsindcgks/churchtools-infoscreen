@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, chosen, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -36,7 +37,7 @@ async function fakeLibrary(page: Page, baseURL: string | undefined, answer: 'hol
     const downloads: string[] = [];
     let release = () => {};
     const released = new Promise<void>((resolve) => (release = resolve));
-    // The church logo is asked for at the dev proxy, which would pass it on to the instance.
+    // No church logo: this test is about the videos.
     await page.route('**/logo**', (route) => route.fulfill({ status: 404 }));
     await page.route('**/images/**', (route) => {
         const id = Number(/\/images\/(\d+)\//.exec(route.request().url())?.[1]);

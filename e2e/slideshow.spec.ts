@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, chosen, choose, dragRow, expectSlides, nudgeRow, openInspectorOnPhone, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -60,7 +61,7 @@ async function fakeLibrary(page: Page, baseURL: string | undefined, count: numbe
                 churchwiki: { view: true, 'view category': [WIKI], 'edit category': [WIKI] },
             });
         }
-        return route.continue();
+        return route.fallback();
     });
 }
 

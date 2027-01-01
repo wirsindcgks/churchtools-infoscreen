@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 
 // The button "Steuerung" in the designer and the head of the phone page (Plan.md 121) for those who may steer the song sheet. The test
 // login is an administrator: its visit creates the category `steuerung` in the demo store, so the button shows. Pure designers do not

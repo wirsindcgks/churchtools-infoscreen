@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 
 /** Nothing sticks out sideways: a page that scrolls horizontally is broken on a phone. */
 async function expectNoSidewaysScroll(page: Page): Promise<void> {

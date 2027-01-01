@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, choose, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -30,7 +31,7 @@ async function fakeLibrary(page: Page, baseURL: string | undefined): Promise<voi
         if (path === '/permissions/global') {
             return json({ churchcore: { 'administer persons': true }, churchwiki: { view: true, 'view category': [WIKI], 'edit category': [WIKI] } });
         }
-        return route.continue();
+        return route.fallback();
     });
 }
 

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { expectSlides, openSection } from './helpers';
 
 // A whole presentation inside another (Plan.md 120), in demo mode.

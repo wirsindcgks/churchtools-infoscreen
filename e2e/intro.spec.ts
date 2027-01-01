@@ -1,13 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './church-test';
+import { openEditor } from './helpers';
 
 // The other tests start with the card marked as seen (playwright.config.ts); these start fresh (Plan.md 81).
 test.use({ viewport: { width: 1440, height: 900 }, storageState: { cookies: [], origins: [] } });
-
-async function openEditor(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByTestId('open-editor').first().click();
-    await expect(page.getByTestId('slide-item')).toHaveCount(3);
-}
 
 test('the card shows on first opening, "Nicht jetzt" closes it and a reload keeps it away', async ({ page }) => {
     await openEditor(page);

@@ -3,7 +3,7 @@
 Dieses Repository entwickelt den **ChurchTools Infoscreen Designer**, ein ChurchTools Custom Module (CCM).
 **Das Modul ist veröffentlicht und läuft seit Oktober 2026 auf Fernsehern im Foyer.** Welche Version wo läuft und was offen
 ist, steht in `Plan.md`, „Auf einen Blick“. `npm run dev` läuft gegen die Testinstanz über den Vite-Proxy; `npm test`,
-`npm run flows` und `npm run crawl` brauchen keine Instanz, `npm run smoke` schon.
+`npm run flows`, `npm run crawl` und `npm run smoke` brauchen keine Instanz, `npm run smoke:instanz` schon.
 Einrichten, Starten, Beenden und Testen beschreibt [`LocalTests.md`](LocalTests.md).
 
 ## Die vier Dokumente
@@ -131,8 +131,8 @@ nicht die Änderungen, sondern lange Sitzungen, Testläufe, Bilder und Berichte.
   lesen.
 - **Am Ende eines Pakets, vor dem Merge:** die betroffenen e2e-Dateien ganz, in Chromium und WebKit, und
   `npm run docs:screenshots` – nicht in jeder Runde.
-- **Ein roter Test wird einmal einzeln wiederholt,** nicht die ganze Datei. Die Testinstanz bremst über 600 Anfragen je
-  Minute (`429`, G16); `editor.spec.ts` am Stück stößt daran.
+- **Ein roter Test wird einmal einzeln wiederholt,** nicht die ganze Datei. Nur `@instanz`-Tests fragen die Testinstanz;
+  sie bremst über 600 Anfragen je Minute (`429`, G16).
 - **Berichte des Umsetzers höchstens 25 Zeilen:** was gebaut, was vom Auftrag abweicht, was rot ist, offene Fragen.
 - **Bilder sparsam:** je Runde höchstens ein Bild ansehen, das die Änderung zeigt.
 - **Rückmeldungen gebündelt:** eine Liste je Runde statt einzelner Wünsche nacheinander.
@@ -214,8 +214,8 @@ veröffentlichen“.*
   Aufzeichnung davor; Ausgang 2 heißt „etwas geändert“. Dann die gemeldeten Felder im Code nachsehen und das Ergebnis
   als Befund eintragen (wie G85) *(seit 2026-11-27, Nutzer)*.
 - **Browser-Tests vor jedem Release** *(seit 2026-12-31, Nutzer)*: bevor der Versions-PR entsteht, auf dem Stand, der
-  veröffentlicht wird, `npm run smoke -- --project chromium --reporter=line` im Hintergrund (rund 17 Minuten, Ausgabe in
-  eine Datei). Ein Test davon lädt ein Bild auf die Testinstanz und löscht es wieder (`LocalTests.md`, „e2e-Tests“). Rotes einmal wiederholen mit `--last-failed`; bleibt etwas rot, vor dem Release klären: Test veraltet oder
+  veröffentlicht wird, `npm run smoke -- --project=chromium` im Hintergrund (rund 5 Minuten, Ausgabe in
+  eine Datei), danach `npm run smoke:instanz -- --project=chromium`. Ein Test davon lädt ein Bild auf die Testinstanz und löscht es wieder (`LocalTests.md`, „e2e-Tests“). Rotes einmal wiederholen mit `--last-failed`; bleibt etwas rot, vor dem Release klären: Test veraltet oder
   Fehler im Produkt. Port 5173 muss frei sein – ein Server eines anderen Projekts dort wird nicht beendet, sondern gemeldet.
 - **Prüfen:** `npm run release:check -- vX.Y.Z`.
 - **Tag:** leichtgewichtig, `git tag vX.Y.Z`. Workflow `release.yml`, Asset `infoscreen-designer-vX.Y.Z.zip`.

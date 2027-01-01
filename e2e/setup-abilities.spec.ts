@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { pickOption } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 900 } });
@@ -35,7 +36,7 @@ async function answerGroupRights(page: Page, churchgroup: Record<string, unknown
     });
 }
 
-test('without group rights the buttons are greyed out and name what is missing', async ({ page }) => {
+test('without group rights the buttons are greyed out and name what is missing', { tag: '@instanz' }, async ({ page }) => {
     await answerGroupRights(page, {});
     await withCreatedGroups(page);
     await page.goto('./einstellungen/gruppen');
@@ -46,7 +47,7 @@ test('without group rights the buttons are greyed out and name what is missing',
     await expect(page.getByTestId('ability-hint-remove')).toContainText('Gruppen verwalten');
 });
 
-test('"Gruppen verwalten" greys out nothing', async ({ page }) => {
+test('"Gruppen verwalten" greys out nothing', { tag: '@instanz' }, async ({ page }) => {
     await answerGroupRights(page, { 'administer groups': true });
     await withCreatedGroups(page);
     await page.goto('./einstellungen/gruppen');

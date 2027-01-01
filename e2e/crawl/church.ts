@@ -2,7 +2,7 @@
  * What the click test needs beyond the made-up church of the pictures (`../fake-church.ts`): groups with roles, members and
  * rights for the setup, songs to search, person fields – and a church without rights or one that does not answer.
  */
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { addToDemo, answerService, DOC_NOW, fakeChurch, releasedScreen, type DemoDoc } from '../fake-church';
 
 /** `offline`: ChurchTools answers every request with 503. `powerless`: signed in, but without any right. */
@@ -101,7 +101,8 @@ function answer(path: string): unknown {
 }
 
 /** The church in the state wanted (it may change while a page is open); `onUnknown` gets every path nobody made up. Nothing leaves the browser. */
-export async function answerChurch(page: Page, origin: string, state: { church: Church }, onUnknown: (path: string) => void): Promise<void> {
+/** For a page or, with its further windows, for a whole browser context. */
+export async function answerChurch(page: Page | BrowserContext, origin: string, state: { church: Church }, onUnknown: (path: string) => void): Promise<void> {
     // Whatever is not asked for below ends here: no request reaches another host.
     await page.route((url) => url.origin !== origin, (route) => route.abort());
     await fakeChurch(page, origin, onUnknown);
