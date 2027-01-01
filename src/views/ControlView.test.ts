@@ -94,6 +94,18 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(repository.readPosition).not.toHaveBeenCalled();
     });
 
+    it('does not say "Wird geladen" on a second visit, also on a day without a service', async () => {
+        vi.mocked(churchToolsPlayerData.agendaEvents).mockResolvedValue([]);
+        const first = setup({ catalog: catalog({ screens: [] }) });
+        await flushPromises();
+        expect(first.wrapper.text()).not.toContain('Wird geladen');
+        first.wrapper.unmount();
+        const second = setup({ catalog: catalog({ screens: [] }) });
+        expect(second.wrapper.text()).not.toContain('Wird geladen');
+        await flushPromises();
+        second.wrapper.unmount();
+    });
+
     it('stays at the end of the song: "Vor" grey with the hint, "Danach" leads on', async () => {
         // The service runs: the first song began a minute ago.
         vi.spyOn(churchToolsPlayerData, 'agendaPosition').mockResolvedValue({ index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0, offsetMs: 0 });

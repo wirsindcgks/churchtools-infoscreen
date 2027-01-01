@@ -49,7 +49,9 @@ const emit = defineEmits<{ info: [info: { eventStartMs: number | null }]; /** An
 
 const failure = ref<string | null>(null);
 const eventsRead = ref(false);
-const loaded = computed(() => eventsRead.value || !!events.value.length || failure.value !== null);
+/** The last visit read the events, also where it found none: a day without a service said "Wird geladen …" on every visit. */
+const knownBefore = controlMemory.events !== null;
+const loaded = computed(() => eventsRead.value || knownBefore || failure.value !== null);
 const events = shallowRef<AgendaEvent[]>(controlMemory.events ?? []);
 const chosenId = ref<number | null>(controlMemory.eventId);
 const eventId = computed(() => props.eventId ?? chosenId.value);
