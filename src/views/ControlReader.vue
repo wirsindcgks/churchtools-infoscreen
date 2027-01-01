@@ -192,7 +192,7 @@ async function setScale(index: number): Promise<void> {
 }
 .reader-title {
     flex: 0 1 auto;
-    /* Only a word wider than the whole row breaks. */
+    /* Only a word wider than the whole row (beside the key) breaks. */
     min-width: 0;
     margin: 0;
     font-size: 24px;
