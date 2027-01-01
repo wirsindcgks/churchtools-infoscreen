@@ -1,3 +1,4 @@
+import { objectOf } from '../model/json-object';
 import type { AgendaEvent } from './live';
 import { MAX_SECTION_LINES, piecesOf, sheetOf, type SongSheet } from './songsheet';
 
@@ -49,16 +50,8 @@ function readPlace(r: Record<string, unknown>): Pick<ControlDoc, 'line' | 'lines
 
 /** Reads one value (a JSON string or the object) tolerantly: `null` for anything that is not a usable choice; never throws. */
 export function readControl(raw: unknown): ControlDoc | null {
-    let value = raw;
-    if (typeof value === 'string') {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return null;
-        }
-    }
-    if (typeof value !== 'object' || value === null) return null;
-    const r = value as Record<string, unknown>;
+    const r = objectOf(raw);
+    if (!r) return null;
     const eventId = whole(r.eventId, 1);
     const itemIndex = whole(r.itemIndex, 0);
     const section = whole(r.section, 0);
@@ -164,16 +157,8 @@ export interface RehearsalDoc {
 
 /** Reads one value tolerantly: `null` for anything that is no rehearsal choice (a choice per event included); never throws. */
 export function readRehearsal(raw: unknown): RehearsalDoc | null {
-    let value = raw;
-    if (typeof value === 'string') {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return null;
-        }
-    }
-    if (typeof value !== 'object' || value === null) return null;
-    const r = value as Record<string, unknown>;
+    const r = objectOf(raw);
+    if (!r) return null;
     if (r.kind !== 'rehearsal') return null;
     if (r.ended === true) {
         if (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at))) return null;
@@ -227,16 +212,8 @@ function isoTime(value: unknown): value is string {
 
 /** Reads one value tolerantly: `null` for anything that is no override; never throws. */
 export function readOverride(raw: unknown): OverrideDoc | null {
-    let value = raw;
-    if (typeof value === 'string') {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return null;
-        }
-    }
-    if (typeof value !== 'object' || value === null) return null;
-    const r = value as Record<string, unknown>;
+    const r = objectOf(raw);
+    if (!r) return null;
     if (r.kind !== 'override') return null;
     if (typeof r.screenId !== 'string' || !r.screenId || !isoTime(r.at)) return null;
     let doc: OverrideDoc;
@@ -330,16 +307,8 @@ export interface ClickDoc {
 
 /** Reads one value tolerantly: `null` for anything that is no click value; damaged actions are left out; never throws. */
 export function readClick(raw: unknown): ClickDoc | null {
-    let value = raw;
-    if (typeof value === 'string') {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return null;
-        }
-    }
-    if (typeof value !== 'object' || value === null) return null;
-    const r = value as Record<string, unknown>;
+    const r = objectOf(raw);
+    if (!r) return null;
     if (r.kind !== 'click') return null;
     if (typeof r.screenId !== 'string' || !r.screenId || typeof r.playlistId !== 'string' || !r.playlistId || !isoTime(r.at)) return null;
     const actions: ClickAction[] = [];
@@ -438,16 +407,8 @@ function namedIds(raw: unknown): { id: string; name: string }[] | null {
 
 /** Reads one value tolerantly: `null` for anything that is no catalog (the other values of `steuerung` included); never throws. Entries without an id are left out. */
 export function readRehearsalCatalog(raw: unknown): RehearsalCatalogDoc | null {
-    let value = raw;
-    if (typeof value === 'string') {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return null;
-        }
-    }
-    if (typeof value !== 'object' || value === null) return null;
-    const r = value as Record<string, unknown>;
+    const r = objectOf(raw);
+    if (!r) return null;
     if (r.kind !== 'rehearsalCatalog') return null;
     if (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at))) return null;
     const screens = namedIds(r.screens);

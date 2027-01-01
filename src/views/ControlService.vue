@@ -293,7 +293,9 @@ async function choose(part: PartRef): Promise<void> {
     } catch (error) {
         console.warn('Die Wahl konnte nicht gespeichert werden:', error);
         noteLimit(error);
-        if (local.value === doc) local.value = null;
+        // A later tap is on its way: what became of this one no longer matters.
+        if (local.value !== doc) return;
+        local.value = null;
         notSaved.value = true;
     }
 }

@@ -10,7 +10,7 @@ import { usePresenterKeys } from '../player/presenter-keys';
 import type { ClickPosition } from '../model/position';
 import type { ScreenRepository } from '../store/screen-repository';
 import ControlBar from './ControlBar.vue';
-import { buildClick, createQueue, movedSlide, OPTIMISTIC_MAX_MS, positionSettled } from './click-steering';
+import { movedSlide, OPTIMISTIC_MAX_MS, positionSettled, sendClick } from './click-steering';
 import { lastClickText } from './monitor-state';
 
 const props = defineProps<{
@@ -28,7 +28,6 @@ const notSaved = ref(false);
 /** A second of its own for "vor 5 s". */
 const tick = ref(Date.now());
 let ticker: ReturnType<typeof setInterval> | undefined;
-const enqueue = createQueue();
 
 /** What the own last click makes of the display until the screen reports it (`position.seq` ≥ `seq`); `seq` is known once the click is written. */
 interface Pending {
@@ -83,8 +82,8 @@ const forwardHint = computed(() => {
     return id ? (shown.value.slides.find((s) => s.id === id)?.name ?? '') : '';
 });
 
-/** Writes the click value of the screen: reads it first, adds the action, writes it – one after the other (`enqueue`), so that no `seq` is given twice. */
-function sendClick(action: { do: 'next' | 'previous' } | { do: 'goto'; slideId: string }, over: Omit<Pending, 'token' | 'seq' | 'at'>): void {
+/** Writes the click and lays it over the display until the screen reports it. */
+function click(action: { do: 'next' | 'previous' } | { do: 'goto'; slideId: string }, over: Omit<Pending, 'token' | 'seq' | 'at'>): void {
     const p = props.position;
     const id = props.screenId;
     const mine = ++token;
@@ -92,12 +91,7 @@ function sendClick(action: { do: 'next' | 'previous' } | { do: 'goto'; slideId: 
     notSaved.value = false;
     const at = new Date().toISOString();
     emit('clicked');
-    void enqueue(async () => {
-        const current = await props.repository.readClick(id);
-        const doc = buildClick(current, { screenId: id, playlistId: p.playlistId, action, at, by: props.author || undefined });
-        await props.repository.writeClick(doc);
-        return doc.actions[doc.actions.length - 1]!.seq;
-    }).then(
+    void sendClick(props.repository, { screenId: id, playlistId: p.playlistId, action, at, by: props.author || undefined }).then(
         (seq) => {
             if (pending.value?.token === mine) pending.value = { ...pending.value, seq };
             // A reading that came in between may already have caught up.
@@ -130,12 +124,12 @@ function after(step: { do: 'next' | 'previous' } | { do: 'goto'; slideId: string
 
 function step(by: 1 | -1): void {
     const action = { do: by === 1 ? ('next' as const) : ('previous' as const) };
-    sendClick(action, after(action));
+    click(action, after(action));
 }
 
 function goto(slideId: string): void {
     const action = { do: 'goto' as const, slideId };
-    sendClick(action, after(action));
+    click(action, after(action));
 }
 
 const presenter = usePresenterKeys(step);

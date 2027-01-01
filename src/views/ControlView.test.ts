@@ -6,6 +6,7 @@ import type { PositionDoc } from '../model/position';
 import { churchToolsPlayerData } from '../player/data';
 import type { SongResponse } from '../ct/api';
 import * as ctApi from '../ct/api';
+import { t } from '../i18n/designer';
 import ControlView from './ControlView.vue';
 import { controlMemory } from './control-memory';
 import { limitedUntil } from './control-pace';
@@ -180,6 +181,24 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(repository.writeClick).toHaveBeenCalledWith(
             expect.objectContaining({ kind: 'click', screenId: 's1', playlistId: 'p1', actions: [expect.objectContaining({ seq: 1, do: 'goto', slideId: 'c' })], by: 'Max' }),
         );
+    });
+
+    it('says nothing about a failed tap once a later one is on its way, but does about the last one (Plan.md 161)', async () => {
+        vi.spyOn(churchToolsPlayerData, 'agendaPosition').mockResolvedValue({ index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0, offsetMs: 0 });
+        const { wrapper, repository } = setup({ catalog: null });
+        await flushPromises();
+        let failFirst: (error: Error) => void = () => undefined;
+        repository.writeControl.mockImplementationOnce(() => new Promise((_resolve, reject) => (failFirst = reject)));
+        await wrapper.get('[data-testid="step-forward"]').trigger('click');
+        await wrapper.get('[data-testid="step-back"]').trigger('click');
+        expect(repository.writeControl).toHaveBeenCalledTimes(2);
+        failFirst(new Error('weg'));
+        await flushPromises();
+        expect(wrapper.text()).not.toContain(t.control.notSaved);
+        repository.writeControl.mockRejectedValueOnce(new Error('weg'));
+        await wrapper.get('[data-testid="step-forward"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.text()).toContain(t.control.notSaved);
     });
 
     it('shows no line to the next slide on the last slide or without slides', async () => {

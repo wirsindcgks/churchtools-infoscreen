@@ -1,5 +1,6 @@
 import { readControl, readRehearsal, type ControlDoc, type RehearsalDoc } from '../agenda/control';
 import type { LivePosition } from '../agenda/live';
+import { objectOf } from './json-object';
 import { MAX_VALUE_LENGTH } from './read';
 
 /**
@@ -103,16 +104,8 @@ function readLive(raw: unknown): ReportedLive | null | undefined {
 
 /** Reads one value tolerantly: `null` for anything that is not a usable position; entries of `slides` without an id are left out; never throws. */
 export function readPosition(raw: unknown): PositionDoc | null {
-    let value = raw;
-    if (typeof value === 'string') {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return null;
-        }
-    }
-    if (typeof value !== 'object' || value === null) return null;
-    const r = value as Record<string, unknown>;
+    const r = objectOf(raw);
+    if (!r) return null;
     if (r.kind !== 'position') return null;
     if (typeof r.screenId !== 'string' || !r.screenId || typeof r.playlistId !== 'string' || !r.playlistId) return null;
     if (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at))) return null;

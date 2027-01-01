@@ -158,6 +158,22 @@ watch(query, (text) => {
     }, SEARCH_MS);
 });
 
+let lastWritten: RehearsalDoc | null = null;
+async function write(doc: RehearsalDoc): Promise<void> {
+    lastWritten = doc;
+    appliedAt = Date.parse(doc.at);
+    notSaved.value = false;
+    emit('tapped');
+    try {
+        await props.repository.writeRehearsal(doc);
+    } catch (error) {
+        console.warn('Die Wahl konnte nicht gespeichert werden:', error);
+        noteLimit(error);
+        // A later tap is on its way: what became of this one no longer matters.
+        if (lastWritten === doc) notSaved.value = true;
+    }
+}
+
 async function choose(n: number): Promise<void> {
     if (!song.value?.id || arrangementId.value === null) return;
     const from = pieces.value[n]?.from ?? { section: n, line: 0 };
@@ -172,16 +188,7 @@ async function choose(n: number): Promise<void> {
     if (from.line > 0) doc.line = from.line;
     if (lineCount.value !== MAX_SECTION_LINES) doc.lines = lineCount.value;
     if (props.author) doc.by = props.author;
-    appliedAt = Date.parse(doc.at);
-    notSaved.value = false;
-    emit('tapped');
-    try {
-        await props.repository.writeRehearsal(doc);
-    } catch (error) {
-        console.warn('Die Wahl konnte nicht gespeichert werden:', error);
-        noteLimit(error);
-        notSaved.value = true;
-    }
+    await write(doc);
 }
 
 /** Back to the search, without a song: what "Lied beenden" leaves on this page. */
@@ -200,16 +207,7 @@ async function endSong(): Promise<void> {
     clearSong();
     const doc: RehearsalDoc = { kind: 'rehearsal', songId: 0, arrangementId: 0, section: 0, at: new Date().toISOString(), ended: true };
     if (props.author) doc.by = props.author;
-    appliedAt = Date.parse(doc.at);
-    notSaved.value = false;
-    emit('tapped');
-    try {
-        await props.repository.writeRehearsal(doc);
-    } catch (error) {
-        console.warn('Die Wahl konnte nicht gespeichert werden:', error);
-        noteLimit(error);
-        notSaved.value = true;
-    }
+    await write(doc);
 }
 
 /** Takes over what another musician chose later than this page knows. */
