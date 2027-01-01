@@ -14,13 +14,13 @@ const beat: HeartbeatDoc = {
     clockConfirmed: true,
 };
 
-function host(listHeartbeats: () => Promise<Map<string, HeartbeatDoc> | null>, withRepository = true) {
+function host(listHeartbeats: () => Promise<Map<string, HeartbeatDoc> | null>, withRepository = true, fast?: () => boolean, before?: () => Promise<void>) {
     const repository = shallowRef<ScreenRepository | null>(withRepository ? ({ listHeartbeats } as unknown as ScreenRepository) : null);
     let exposed!: ReturnType<typeof useHeartbeats>;
     const wrapper = mount(
         defineComponent({
             setup() {
-                exposed = useHeartbeats(repository);
+                exposed = useHeartbeats(repository, fast, before);
                 return () => h('div');
             },
         }),
@@ -59,6 +59,30 @@ describe('useHeartbeats (Plan.md 77)', () => {
         const { exposed } = host(vi.fn().mockRejectedValue(new Error('403')));
         await exposed.refreshHeartbeats();
         expect(exposed.heartbeats.value).toBeNull();
+    });
+
+    it('reads every ten seconds while asked to, and every minute again afterwards (Plan.md 160)', async () => {
+        const list = vi.fn().mockResolvedValue(new Map([['foyer', beat]]));
+        const waiting = shallowRef(true);
+        host(list, true, () => waiting.value);
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(list).toHaveBeenCalledTimes(2);
+        waiting.value = false;
+        await vi.advanceTimersByTimeAsync(50_000);
+        expect(list).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(list).toHaveBeenCalledTimes(3);
+    });
+
+    it('reads what the signs of life are compared with ahead of them', async () => {
+        const order: string[] = [];
+        const { exposed } = host(async () => (order.push('signs'), new Map()), true, undefined, async () => {
+            await Promise.resolve();
+            order.push('alert');
+        });
+        await exposed.refreshHeartbeats();
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(order).toEqual(['alert', 'signs', 'alert', 'signs']);
     });
 
     it('does nothing without a repository', async () => {

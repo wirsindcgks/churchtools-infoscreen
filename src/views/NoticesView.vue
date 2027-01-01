@@ -15,6 +15,8 @@ import { currentPerson, displayName } from '../ct/client';
 import AlertCard from '../designer/AlertCard.vue';
 import AlertDialog from '../designer/AlertDialog.vue';
 import { useAlert } from '../designer/useAlert';
+import { useHeartbeats } from '../designer/useHeartbeats';
+import { arrivalSummary } from '../designer/alert-arrival';
 import { alertShown } from '../player/alert';
 import GroupCard from '../designer/GroupCard.vue';
 import Icon from '../designer/Icon.vue';
@@ -65,6 +67,14 @@ const groups = computed(() => groupBanners(overviews.value, context.now, context
 const running = computed(() => groups.value.filter((g) => !g.expired));
 const expired = computed(() => groups.value.filter((g) => g.expired));
 const { alert, refreshAlert } = useAlert(repository);
+const arrivalFrom = (signs: Parameters<typeof arrivalSummary>[2], at: Date) => arrivalSummary(alert.value, screens.value, signs, at, context.timeZone);
+const { heartbeats, now: heartbeatNow, refreshHeartbeats } = useHeartbeats(
+    repository,
+    (signs, at) => !!arrivalFrom(signs, at)?.names.pending.length,
+    refreshAlert,
+);
+/** On which screens the alert has arrived (Plan.md 160). */
+const arrival = computed(() => arrivalFrom(heartbeats.value, heartbeatNow.value));
 const alertDialogOpen = ref(false);
 /** How many things run: the notices and the immediate alert. */
 const runningCount = computed(() => running.value.length + (alertShown(alert.value, context.now, context.timeZone) ? 1 : 0));
@@ -100,7 +110,8 @@ async function refresh(): Promise<void> {
         repository.value.listScreens(),
         // The preview and new notices start in the theme's colours; without it the defaults apply.
         repository.value.loadTheme().catch(() => null),
-        refreshAlert(),
+        // Reads the alert, too.
+        refreshHeartbeats(),
     ]);
     overviews.value = list;
     screens.value = screenList;
@@ -211,7 +222,7 @@ async function alertSaved(): Promise<void> {
     // The clock of the page ticks only every half minute: the card would count from before the click.
     context.now = new Date();
     alertDialogOpen.value = false;
-    await refreshAlert();
+    await refreshHeartbeats();
 }
 
 async function endAlert(): Promise<void> {
@@ -264,6 +275,7 @@ async function end(group: BannerGroup): Promise<void> {
                 :time-zone="context.timeZone"
                 :now="context.now"
                 :screens="screens"
+                :arrival="arrival"
                 @edit="alertDialogOpen = true"
                 @end="endAlert"
             />

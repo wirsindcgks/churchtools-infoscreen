@@ -19,4 +19,22 @@ describe('the card of the running alert (Plan.md 160)', () => {
         await wrapper.setProps({ now: new Date('2027-01-03T10:30:00Z') });
         expect(wrapper.find('[data-testid="alert-card"]').exists()).toBe(false);
     });
+
+    it('says where it has arrived, and names the screens that do not show it', async () => {
+        const wrapper = mount(AlertCard, {
+            props: { alert, theme: DEFAULT_THEME, timeZone: 'Europe/Berlin', now: new Date('2027-01-03T09:30:00Z'), screens: [] },
+            global: { stubs: { AlertThumb: true } },
+        });
+        expect(wrapper.find('[data-testid="alert-card-arrived"]').exists()).toBe(false);
+        const names = { arrived: ['Foyer'], pending: ['Café'], offline: ['Jugendraum', 'Küche'], missing: ['Saal'], unknown: ['Büro'] };
+        await wrapper.setProps({ arrival: { arrived: 1, total: 6, names } });
+        const line = (state: string) => wrapper.get(`[data-testid="alert-card-${state}"]`).text();
+        expect(line('arrived')).toBe('Angekommen auf 1 von 6, wird übertragen');
+        expect(line('offline')).toBe('Jugendraum, Küche: keine Verbindung');
+        expect(line('missing')).toBe('Saal: nicht angekommen');
+        expect(line('unknown')).toBe('Büro: keine Rückmeldung');
+        await wrapper.setProps({ arrival: { arrived: 1, total: 1, names: { arrived: ['Foyer'], pending: [], offline: [], missing: [], unknown: [] } } });
+        expect(line('arrived')).toBe('Angekommen auf 1 von 1');
+        expect(wrapper.find('[data-testid="alert-card-offline"]').exists()).toBe(false);
+    });
 });

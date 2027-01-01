@@ -1374,8 +1374,19 @@ export const t = {
         change: 'Ändern',
         end: 'Beenden',
         endConfirm: (title: string) => `Sofortmeldung „${title}“ beenden?`,
+        arrived: (n: number, m: number, sending: boolean) => `Angekommen auf ${n} von ${m}${sending ? ', wird übertragen' : ''}`,
+        notThere: {
+            offline: (names: string) => `${names}: keine Verbindung`,
+            missing: (names: string) => `${names}: nicht angekommen`,
+            unknown: (names: string) => `${names}: keine Rückmeldung`,
+        },
         tile: (when: string) => `Sofortmeldung bis ${when}`,
         tileTip: 'Steht gerade über der Präsentation. Ändern oder beenden unter „Hinweise“.',
+        tileUnknownTip: 'Ob er sie zeigt, ist nicht bekannt: Der Bildschirm hat sich noch nie gemeldet.',
+        tileSending: 'Sofortmeldung wird übertragen',
+        tileSendingTip: 'Der Bildschirm hat sie noch nicht bestätigt.',
+        tileMissed: 'Sofortmeldung nicht angekommen',
+        tileMissedTip: 'Der Bildschirm hat sie nicht bestätigt. Prüfe, ob er an ist und Netz hat.',
     },
 
     /** The notices page, its dialog and the form of the band. */

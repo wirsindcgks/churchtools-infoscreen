@@ -282,6 +282,10 @@ Beides stellst du an der Kachel des Bildschirms ein: **„…“ → „Einstell
 - **Kein Alarmwerkzeug:** Ein Fernseher ohne Netz erfährt nichts von ihr.
 - **Gespeichert wird sie wie eine Präsentation** (Kategorie `playlists`). Wer gestalten darf, darf sie senden; neue
   Rechte gibt es nicht.
+- **Ob sie angekommen ist,** meldet der Bildschirm mit seinem Lebenszeichen; es braucht also dessen Recht.
+- **„Keine Rückmeldung“** heißt: Der Bildschirm hat sich noch nie gemeldet. Er war nie an, läuft ohne Geräte-Anmeldung
+  in einem Browser, oder das Recht fehlt.
+- **„Nicht angekommen“** steht erst zwei Minuten nach dem Senden, solange heißt es „wird übertragen“.
 
 ## Rechte aktualisieren und Updates
 

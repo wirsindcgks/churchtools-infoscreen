@@ -1,12 +1,11 @@
-import { onBeforeUnmount, shallowRef, type Ref } from 'vue';
+import { shallowRef, type Ref } from 'vue';
 import type { AlertDoc } from '../model/schema';
 import type { ScreenRepository } from '../store/screen-repository';
 
-const ALERT_REFRESH_MS = 60_000;
-
 /**
- * The stored immediate alert (Plan.md 160), whether its time is over or not – reloaded every minute while the page stands,
- * so that a second designer sees what runs. A failure keeps the last one. Without a repository yet, a reload does nothing.
+ * The stored immediate alert (Plan.md 160), whether its time is over or not. It has no timer of its own: the pages hand
+ * `refreshAlert` to `useHeartbeats`, which reads it ahead of the signs of life, so that a second designer sees what runs.
+ * A failure keeps the last one. Without a repository yet, a reload does nothing.
  */
 export function useAlert(repository: Ref<ScreenRepository | null>) {
     const alert = shallowRef<AlertDoc | null>(null);
@@ -19,9 +18,6 @@ export function useAlert(repository: Ref<ScreenRepository | null>) {
             console.warn('Die Sofortmeldung konnte nicht gelesen werden:', error);
         }
     }
-
-    const timer = setInterval(() => void refreshAlert(), ALERT_REFRESH_MS);
-    onBeforeUnmount(() => clearInterval(timer));
 
     return { alert, refreshAlert };
 }

@@ -1806,6 +1806,80 @@ describe('the immediate alert (Plan.md 160)', () => {
         expect(contentChanged(shown, revisions(null))).toBe(true);
     });
 
+    it('names the alert it shows in the sign of life, and no longer once it is ended or over', async () => {
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        let stored: AlertDoc | null = alert('a');
+        const deps = fakeDeps();
+        const player = createPlayer('demo', fakeData({ reportAlive, loadScreen: vi.fn(async () => ({ ...loaded(), alert: stored })), contentRevisions: vi.fn(async () => revisions(stored?.updatedAt ?? null)) }), deps);
+        await player.start();
+        expect(reportAlive.mock.calls.at(-1)![0].alertAt).toBe('a');
+        stored = null;
+        await vi.advanceTimersByTimeAsync(INTERVALS.quickCheckMs * 1.5);
+        expect(reportAlive.mock.calls.at(-1)![0]).not.toHaveProperty('alertAt');
+        stored = { ...alert('b'), until: '2000-01-01T00:00' };
+        await vi.advanceTimersByTimeAsync(INTERVALS.quickCheckMs * 1.5);
+        expect(player.state.screen?.alert?.updatedAt).toBe('b');
+        expect(reportAlive.mock.calls.at(-1)![0]).not.toHaveProperty('alertAt');
+        player.stop();
+    });
+
+    it('makes up for a sign of life asked for while one is under way, once', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+        let stored: AlertDoc | null = null;
+        let release = () => {};
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(() => new Promise<void>((resolve) => (release = resolve)));
+        const player = createPlayer('demo', fakeData({ reportAlive, loadScreen: vi.fn(async () => ({ ...loaded(), alert: stored })), contentRevisions: vi.fn(async () => revisions(stored?.updatedAt ?? null)) }), fakeDeps());
+        await player.start();
+        expect(reportAlive).toHaveBeenCalledTimes(1);
+        for (const mark of ['a', 'b']) {
+            stored = alert(mark);
+            await vi.advanceTimersByTimeAsync(INTERVALS.quickCheckMs * 1.5);
+        }
+        expect(reportAlive).toHaveBeenCalledTimes(1);
+        release();
+        await vi.advanceTimersByTimeAsync(10);
+        expect(reportAlive).toHaveBeenCalledTimes(2);
+        expect(reportAlive.mock.calls[1]![0].alertAt).toBe('b');
+        release();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(reportAlive).toHaveBeenCalledTimes(2);
+        player.stop();
+    });
+
+    it('tries again soon when the word that the alert has arrived got lost, then goes on as usual', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+        let stored: AlertDoc | null = null;
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(async () => {});
+        const player = createPlayer('demo', fakeData({ reportAlive, loadScreen: vi.fn(async () => ({ ...loaded(), alert: stored })), contentRevisions: vi.fn(async () => revisions(stored?.updatedAt ?? null)) }), fakeDeps());
+        await player.start();
+        stored = alert('a');
+        reportAlive.mockRejectedValueOnce(new Error('Network Error'));
+        await vi.advanceTimersByTimeAsync(INTERVALS.quickCheckMs * 1.5);
+        expect(reportAlive).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(31_000);
+        expect(reportAlive).toHaveBeenCalledTimes(3);
+        expect(reportAlive.mock.calls[2]![0].alertAt).toBe('a');
+        await vi.advanceTimersByTimeAsync(INTERVALS.aliveMs - 60_000);
+        expect(reportAlive).toHaveBeenCalledTimes(3);
+        player.stop();
+    });
+
+    it('does not make up for it after a refused sign of life', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+        let stored: AlertDoc | null = null;
+        let refuse = () => {};
+        const forbidden = Object.assign(new Error('403'), { response: { status: 403 } });
+        const reportAlive = vi.fn<PlayerData['reportAlive']>(() => new Promise<void>((_resolve, reject) => (refuse = () => reject(forbidden))));
+        const player = createPlayer('demo', fakeData({ reportAlive, loadScreen: vi.fn(async () => ({ ...loaded(), alert: stored })), contentRevisions: vi.fn(async () => revisions(stored?.updatedAt ?? null)) }), fakeDeps());
+        await player.start();
+        stored = alert('a');
+        await vi.advanceTimersByTimeAsync(INTERVALS.quickCheckMs * 1.5);
+        refuse();
+        await vi.advanceTimersByTimeAsync(INTERVALS.aliveForbiddenMs - 60_000);
+        expect(reportAlive).toHaveBeenCalledTimes(1);
+        player.stop();
+    });
+
     it.each([
         ['sent', null, 'a'],
         ['ended', 'a', null],

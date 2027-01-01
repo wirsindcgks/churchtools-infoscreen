@@ -11,6 +11,7 @@ import { isRehearsalSheet, REHEARSAL_MAX_AGE_MS, type RehearsalState } from '../
 import type { Appointment } from '../appointments/normalize';
 import { pendingClicks, type ClickAction, type OverrideDoc, type RehearsalDoc } from '../agenda/control';
 import type { PositionDoc } from '../model/position';
+import { alertShown } from './alert';
 import { effectiveAdvance, reportsPosition } from './click';
 import { httpStatus, NotAuthenticatedError, retryAfterMs, WrongPersonError } from '../ct/client';
 import { SchemaTooNewError } from '../model/read';
@@ -204,6 +205,11 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
     let aliveTimer: ReturnType<typeof setTimeout> | undefined;
     /** True while a sign of life is on its way, and during the pause after a 403 – no extra one then. */
     let aliveBusy = false;
+    /** A `beatNow` that came while a beat was under way: one more right after it. */
+    let beatAgain = false;
+    /** The alert the last sign of life that got through named, and how often one failed since. */
+    let alertReported: string | undefined;
+    let aliveFailures = 0;
     /** Start of the current run of failures, per cycle; null while it succeeds. */
     const failingSince: Record<'config' | 'data', Date | null> = { config: null, data: null };
 
@@ -519,9 +525,10 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             } finally {
                 if (adopted) await keepAlertOffline();
                 // The configuration is there; whether the calendar data came is none of the sign of life's business.
+                const beating = aliveStarted;
                 startAlive();
                 // Say at once which state the screen shows now (Plan.md 111); the beat after it stays.
-                if (adopted) beatNow();
+                if (adopted && beating) beatNow();
             }
             scheduleConfig(withJitter(INTERVALS.configMs));
         } catch (error) {
@@ -539,6 +546,8 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
     async function aliveCycle(): Promise<void> {
         let wait = withJitter(INTERVALS.aliveMs);
         aliveBusy = true;
+        beatAgain = false;
+        let alertAt: string | undefined;
         try {
             const loaded = state.screen;
             if (loaded && !blocked) {
@@ -550,6 +559,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 // The live position has a right of its own (331, G81); `null` = refused.
                 const noPosition = !!state.agenda?.events.some((e) => state.agenda?.positions[e.eventId] === null);
                 const agenda: AgendaReport | null = agendaReport && noPosition ? { denied: 'agendas', ...agendaReport } : agendaReport;
+                alertAt = alertShown(loaded.alert, now, state.timeZone) ? loaded.alert.updatedAt : undefined;
                 await data.reportAlive({
                     kind: 'heartbeat',
                     screen: slug,
@@ -560,21 +570,32 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                     // Without a measured deviation (no answer yet) nothing is known to be wrong.
                     ...(!state.clockConfirmed && clockSkewMs ? { clockSkewMs } : {}),
                     ...(contentAt ? { contentAt } : {}),
+                    ...(alertAt ? { alertAt } : {}),
                     ...(broken.length ? { faults: broken } : {}),
                     ...(agenda ? { agenda } : {}),
                 });
+                alertReported = alertAt;
+                aliveFailures = 0;
             }
         } catch (error) {
             // 403: the right to write it is not granted yet – no point in asking every five minutes.
             if (httpStatus(error) === 403) wait = INTERVALS.aliveForbiddenMs;
+            // The designer waits two minutes for the word that an alert has arrived (Plan.md 160): try again soon.
+            else if (alertAt && alertAt !== alertReported) wait = Math.min(wait, backoffDelay(30_000, ++aliveFailures, retryAfterMs(error)));
         }
         aliveBusy = wait === INTERVALS.aliveForbiddenMs;
+        // Else the designer would learn of a new alert only with the next regular beat.
+        if (!aliveBusy && beatAgain) wait = 0;
         aliveTimer = later(wait, aliveCycle);
     }
 
     /** An extra sign of life now: the pending beat is replaced, so the regular rhythm is not doubled. */
     function beatNow(): void {
-        if (!aliveStarted || stopped || aliveBusy) return;
+        if (!aliveStarted || stopped) return;
+        if (aliveBusy) {
+            beatAgain = true;
+            return;
+        }
         if (aliveTimer) {
             clearTimeout(aliveTimer);
             timers.delete(aliveTimer);
