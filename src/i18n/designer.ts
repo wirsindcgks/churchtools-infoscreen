@@ -1728,10 +1728,9 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         after: 'Danach',
         /** The pill at the right of the "Danach" row: jumps to the next song. */
         afterGo: 'Weiter',
-        nowLabel: 'Jetzt',
-        nowAria: 'Auf dem Bildschirm',
         nowOf: (number: number, total: number) => `${number} von ${total}`,
         slideNumber: (number: number) => `Folie ${number}`,
+        slideOf: (number: number, total: number) => `Folie ${number} von ${total}`,
         nextSlide: (name: string) => `Nächste Folie: ${name} ›`,
         eventGone: 'Der Termin dieses Bildschirms ist nicht zu finden.',
         stepEnd: 'Letzter Teil – nächstes Lied über „Danach“.',

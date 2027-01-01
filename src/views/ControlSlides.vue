@@ -11,7 +11,6 @@ import type { ClickPosition } from '../model/position';
 import type { ScreenRepository } from '../store/screen-repository';
 import ControlBar from './ControlBar.vue';
 import { buildClick, createQueue, movedSlide, OPTIMISTIC_MAX_MS, positionSettled } from './click-steering';
-import ControlNow from './ControlNow.vue';
 import { lastClickText } from './monitor-state';
 
 const props = defineProps<{
@@ -53,12 +52,11 @@ const lastClick = computed(() => {
     if (over) return { by: props.author || null, at: over.at };
     return props.position.clickAt ? { by: props.position.by ?? null, at: Date.parse(props.position.clickAt) } : null;
 });
-/** The "Jetzt" row (Plan.md 137 B): the running slide by its name or its number, and where it stands. */
-const now = computed(() => {
-    const id = shown.value.slideId;
-    const at = shown.value.slides.findIndex((s) => s.id === id);
-    // A screen that is black (set at its device) says so; a click on "Vor" lifts it (Plan.md 137 C).
-    return { title: shown.value.black ? t.control.nowBlack : shown.value.slides[at]?.name || t.control.slideNumber(shown.value.number), number: shown.value.number, total: shown.value.total };
+/** A long presentation: the screen reports only the first slides (`fitPosition`), the running one may not be among them – then a line says where it stands. */
+const beyond = computed(() => {
+    const now = shown.value;
+    if (now.slides.some((s) => s.id === now.slideId)) return null;
+    return `${t.control.slideOf(now.number, now.total)}${now.black ? ` · ${t.control.nowBlack}` : ''}`;
 });
 const lastText = computed(() => (lastClick.value ? lastClickText(lastClick.value.by, lastClick.value.at, tick.value) : null));
 
@@ -160,7 +158,7 @@ onBeforeUnmount(() => clearInterval(ticker));
 <template>
     <div class="slides" data-testid="control-slides">
         <p v-if="notSaved" class="warn" role="alert">{{ t.control.notSaved }}</p>
-        <ControlNow :title="now.title" :number="now.number" :total="now.total" />
+        <p v-if="beyond" data-testid="slides-beyond">{{ beyond }}</p>
         <p v-if="lastText" class="last" data-testid="slides-last">{{ lastText }}</p>
         <ul ref="list" class="slide-list" data-testid="slide-list">
             <li v-for="(s, i) in shown.slides" :key="s.id">
@@ -171,6 +169,8 @@ onBeforeUnmount(() => clearInterval(ticker));
                     @click="goto(s.id)"
                 >
                     <span class="n">{{ i + 1 }}</span>{{ s.name || t.control.slideNumber(i + 1) }}
+                    <!-- Set at its device; a click on "Vor" lifts it (Plan.md 137 C). -->
+                    <span v-if="shown.black && s.id === shown.slideId" class="black" data-testid="slides-black">{{ t.control.nowBlack }}</span>
                 </button>
             </li>
         </ul>
@@ -206,9 +206,7 @@ p {
     border-radius: 8px;
     background: #4a2020;
 }
-/* Right under the "Jetzt" row, closer to it than to the list. */
 .last {
-    margin-top: -8px;
     font-size: 13px;
     color: var(--c-faint);
 }
@@ -257,6 +255,13 @@ button.active {
     background: var(--c-accent-fill);
     font-size: 18px;
     font-weight: 600;
+}
+.black {
+    flex: none;
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.85;
 }
 button.active .n {
     color: inherit;

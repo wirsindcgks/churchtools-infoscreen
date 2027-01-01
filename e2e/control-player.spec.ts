@@ -65,10 +65,10 @@ test('a tap on one phone reaches the screen, and a second phone through the scre
     await expect.poll(async () => (await reported())?.live?.index, { timeout: 15_000 }).toBe(2);
     await first.goto('steuerung');
     await second.goto('steuerung');
-    await expect(second.getByTestId('control-now')).toContainText('Strophe 1');
+    await expect(second.locator('.part.active')).toContainText('Strophe 1');
     await first.getByTestId('control-current').getByRole('button', { name: 'Refrain' }).click();
     await expect.poll(async () => (await reported())?.choice?.section, { timeout: 10_000 }).toBe(1);
-    await expect(second.getByTestId('control-now')).toContainText('Refrain', { timeout: 10_000 });
+    await expect(second.locator('.part.active')).toContainText('Refrain', { timeout: 10_000 });
     expect(asked).toBeLessThanOrEqual(2);
 });
 
@@ -84,16 +84,16 @@ test('with one line per part the phone steps as the screen shows it, and no line
     await seed(phone, 1);
     await openPlayer(player);
     await phone.goto('steuerung');
-    const now = phone.getByTestId('control-now');
+    const now = phone.locator('.part.active');
     const part = player.getByTestId('songsheet-part').first();
-    await expect(now).toContainText('Strophe 1 (1/2)', { timeout: 15_000 });
+    await expect(now).toHaveText(/Strophe 1\s*1 von 2/, { timeout: 15_000 });
     await expect(part).toContainText('Strophe 1 (1/2)');
     const first = await part.locator('.line').innerText();
     await phone.getByTestId('step-forward').click();
-    await expect(now).toContainText('Strophe 1 (2/2)');
+    await expect(now).toHaveText(/Strophe 1\s*2 von 2/);
     await expect(part).toContainText('Strophe 1 (2/2)', { timeout: 10_000 });
     await expect(part.locator('.line')).toHaveCount(1);
     expect(await part.locator('.line').innerText()).not.toBe(first);
     // One button per part, whatever the number of steps.
-    await expect(phone.getByTestId('control-current').getByRole('button', { name: 'Strophe 1', exact: true })).toHaveCount(1);
+    await expect(phone.getByTestId('control-current').getByRole('button', { name: /^Strophe 1/ })).toHaveCount(1);
 });

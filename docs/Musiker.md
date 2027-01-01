@@ -23,18 +23,17 @@ Solange die Seite offen ist, geht das Gerät nicht in den Ruhezustand – auch n
 
 ## Die Seite auf einen Blick
 
-<img src="bilder/steuerung.png" alt="Die Handyseite: oben der Name des Bildschirms und das Band „Bühne“ mit „Gottesdienst“, in der Mitte das Lied mit seinen Teilen, unten der Pfeil „Zurück“ und das große „Vor“" width="320">
+<img src="bilder/steuerung.png" alt="Die Handyseite: oben der Name des Bildschirms und darunter „Gottesdienst“, in der Mitte das Lied mit seinen Teilen, unten der Pfeil „Zurück“ und das große „Vor“" width="320">
 
 Die Seite hat drei Teile:
 
 1. **Oben – der Bildschirm.** Links der Pfeil zurück zu ChurchTools, daneben der **Name des Bildschirms** mit einem kleinen
    Fernseher. Gibt es mehrere Bildschirme, tippst du auf den Namen (mit dem kleinen Pfeil) und wählst einen anderen.
-   Rechts das **Auge** für den [Lesemodus](#mitlesen--der-lesemodus). Darunter sagt ein farbiges **Band**, was der Bildschirm
+   Rechts das **Auge** für den [Lesemodus](#mitlesen--der-lesemodus). Darunter sagt eine Zeile mit farbigem **Punkt**, was der Bildschirm
    gerade zeigt: grün **Gottesdienst**, gelb **Probe**, lila **Präsentation**, grau **Zeitplan**.
-2. **Mitte – das Lied.** Die blaue **„Jetzt“-Zeile** sagt, welcher Teil gerade läuft („Refrain · 3 von 5“). Darunter
-   alle Teile als große Kacheln; die blaue läuft gerade. Tippe eine an, und der Bildschirm springt dorthin. Bei einer
-   Präsentation stehen hier stattdessen die Folien als Zeilen. Zeigt der Bildschirm
-   nur wenige Zeilen auf einmal, geht „Vor“ einen Teil in Schritten durch, etwa „Refrain (1/2)“.
+2. **Mitte – das Lied.** Alle Teile stehen als große Kacheln da; die **blaue** läuft gerade. Tippe eine an, und der
+   Bildschirm springt dorthin. Bei einer Präsentation stehen hier stattdessen die Folien als Zeilen. Zeigt der Bildschirm
+   nur wenige Zeilen auf einmal, geht „Vor“ einen Teil in Schritten durch; auf der blauen Kachel steht dann „1 von 2“.
 3. **Unten – Zurück und Vor.** Links das schmale **Zurück**, rechts das große helle **Vor**; darauf steht klein „Als Nächstes: …".
 
 **Wichtig:** Alle Bildschirme zeigen dasselbe. Tippt jemand anderes in der Band, siehst du das auch auf deinem Handy.
@@ -58,14 +57,14 @@ flowchart LR
     C --> D["Beenden"]
 ```
 
-1. Im Band oben **„Probe starten"** tippen, die Dauer wählen (1 bis 3 Stunden) und bestätigen. Während eines
+1. In der Zeile oben **„Probe starten"** tippen, die Dauer wählen (1 bis 3 Stunden) und bestätigen. Während eines
    Gottesdienstes gibt es den Knopf nicht – so kann niemand den Bildschirm aus Versehen umschalten.
    Der Bildschirm braucht **einen kurzen Moment** – solange dreht sich ein Kreis mit „Wechselt zur Probe …".
 2. **„Lied wählen"** tippen, das Lied suchen und antippen. Hat es mehrere Arrangements, wählst du darunter das richtige – sie
    stehen dort kurz mit ihrer Tonart, etwa „Standard · G" oder „Neu · A".
 3. Teile antippen oder mit **Vor** und **Zurück** schalten – wie im Gottesdienst. Für das nächste Lied tippst du
    neben dem Titel auf **„Lied wechseln"**.
-4. Länger proben: im Band **„Ändern"** tippen, dann **„+1 Std"** oder **„+2 Std"**. Fertig: **„Beenden"** – der Bildschirm zeigt danach wieder sein
+4. Länger proben: oben **„Ändern"** tippen, dann **„+1 Std"** oder **„+2 Std"**. Fertig: **„Beenden"** – der Bildschirm zeigt danach wieder sein
    normales Programm.
 
 Beginnt laut Plan ein Gottesdienst, endet die Probe von selbst. **„Lied beenden"** nimmt das Lied vom Bildschirm, dann
@@ -74,11 +73,11 @@ ihn unter **„Lied wechseln"**.
 
 ## Auf Tablet und Computer: mit Liedtext
 
-Ist Platz, steht zwischen „Jetzt" und den Kacheln der **Liedtext mit Akkorden**. Er läuft mit, während du umschaltest. Im
+Ist Platz, steht zwischen dem Titel und den Kacheln der **Liedtext mit Akkorden**. Er läuft mit, während du umschaltest. Im
 Querformat steht er links, die Kacheln rechts. Mit **−** und **+** änderst du die Schrift, ein Tipp auf die Prozentzahl
 stellt wieder 100 % ein.
 
-<img src="bilder/steuerung-tablet-text.png" alt="Die Steuerung auf einem Tablet hochkant: oben „Jetzt“ mit dem Refrain, darunter der Liedtext mit Akkorden, dann die Kacheln, unten Zurück und Vor" width="420">
+<img src="bilder/steuerung-tablet-text.png" alt="Die Steuerung auf einem Tablet hochkant: oben der Titel, darunter der Liedtext mit Akkorden, dann die Kacheln, unten Zurück und Vor" width="420">
 
 Willst du nur lesen und nichts aus Versehen umschalten, nimm den Lesemodus.
 
@@ -87,7 +86,7 @@ Willst du nur lesen und nichts aus Versehen umschalten, nimm den Lesemodus.
 Du möchtest Text und Akkorde vor dir haben? Tippe oben rechts auf das **Auge**. Dann zeigt dein Handy oder Tablet das
 ganze Lied:
 
-<img src="bilder/steuerung-lesen.png" alt="Der Lesemodus am Handy: oben Bildschirm und Band, darunter das Lied mit Akkorden über dem Text, der laufende Refrain hell, die anderen Teile blass" width="300">
+<img src="bilder/steuerung-lesen.png" alt="Der Lesemodus am Handy: oben der Bildschirm, darunter das Lied mit Akkorden über dem Text, der laufende Refrain hell, die anderen Teile blass" width="300">
 
 - **Es läuft mit.** Der Teil, der gerade dran ist, steht hell oben; die anderen Teile sind blass. Schaltet jemand weiter,
   rollt die Seite von selbst zum nächsten Teil.
@@ -134,7 +133,7 @@ Seite offen lassen und das Handy entsperrt halten. Die Taste nach vorn wirkt wie
 | „Der Bildschirm meldet sich nicht" | Wie oben – das Handy erreicht ihn gerade nicht. |
 | „Nicht gespeichert – bitte noch einmal tippen" | Kurz keine Verbindung. Noch einmal tippen. |
 | „ChurchTools ist gerade nicht erreichbar" | Internet am Handy prüfen (WLAN oder mobile Daten). |
-| Kein „Probe starten" im Band | Dieser Bildschirm ist nicht für Proben freigegeben – beim Admin fragen. |
+| Kein „Probe starten" oben | Dieser Bildschirm ist nicht für Proben freigegeben – beim Admin fragen. |
 | Kein Auge oben rechts | Das Auge gibt es nur, während ein Lied läuft – im Gottesdienst oder in der Probe. |
 | „Für dieses Lied gibt es keinen Text zum Mitlesen" | Zum Lied liegen in ChurchTools nur Noten oder ein Scan als PDF oder gar keine Datei. Wer die Lieder pflegt, kann eine Datei mit Text und Akkorden ergänzen. |
 | „Zu diesem Arrangement gibt es keinen Liedtext" | Zum Lied fehlt in ChurchTools die Datei mit dem Text. Wer die Lieder pflegt, kann sie ergänzen – oder ein anderes Arrangement wählen. |

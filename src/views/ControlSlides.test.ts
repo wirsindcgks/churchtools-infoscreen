@@ -42,8 +42,8 @@ function mountWith(initial: ClickPosition, click: ClickDoc | null = null) {
     const reads = async (next: ClickPosition) => {
         await wrapper.setProps({ position: next, readAt: Date.now() });
     };
-    /** The "Jetzt" row: the running slide and where it stands. */
-    const now = () => `${wrapper.get('[data-testid="control-now-title"]').text()} ${wrapper.get('[data-testid="control-now-of"]').text()}`;
+    /** The running slide in the list: its number and its name. */
+    const now = () => wrapper.get('[data-testid="slide-list"] [aria-current="true"]').text();
     return { wrapper, repository, reads, now };
 }
 
@@ -60,7 +60,7 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
         expect(wrapper.findAll('[data-testid="slide-list"] button')).toHaveLength(3);
         expect(wrapper.get('[data-testid="slide-list"] button.active').text()).toContain('Lieder');
         expect(wrapper.get('[data-testid="step-hint"]').text()).toBe('Als Nächstes: Segen');
-        expect(now()).toBe('Lieder 2 von 3');
+        expect(now()).toBe('2Lieder');
         expect(wrapper.get('[data-testid="slides-last"]').text()).toBe('zuletzt Anna, vor 5 s');
     });
 
@@ -68,17 +68,17 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
         const { wrapper, repository, reads, now } = mountWith(position());
         await wrapper.get('[data-testid="step-forward"]').trigger('click');
         // Shown at once, before anything is written.
-        expect(now()).toBe('Segen 3 von 3');
+        expect(now()).toBe('3Segen');
         expect(wrapper.emitted('clicked')).toBeTruthy();
         await flushPromises();
         expect(repository.writeClick.mock.calls[0]![0]).toMatchObject({ screenId: 's1', playlistId: 'p1', by: 'Max', actions: [{ seq: 1, do: 'next' }] });
         // The screen has not reported yet: the own click holds, with the author as the last one.
         await reads(position());
-        expect(now()).toBe('Segen 3 von 3');
+        expect(now()).toBe('3Segen');
         expect(wrapper.get('[data-testid="slides-last"]').text()).toBe('zuletzt Max, vor 0 s');
         // It has: the position counts again.
         await reads(position({ slideId: 'c', number: 3, seq: 1, by: 'Max', clickAt: NOW.toISOString() }));
-        expect(now()).toBe('Segen 3 von 3');
+        expect(now()).toBe('3Segen');
         expect(wrapper.get('[data-testid="slide-list"] button.active').text()).toContain('Segen');
     });
 
@@ -88,7 +88,7 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
         await flushPromises();
         await vi.advanceTimersByTimeAsync(21_000);
         await reads(position());
-        expect(now()).toBe('Lieder 2 von 3');
+        expect(now()).toBe('2Lieder');
     });
 
     it('clicks in order, each with its own seq', async () => {
@@ -105,10 +105,10 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
 
     it('says "Schwarz" where the screen is black, and lifts it with the next click, which then moves nothing', async () => {
         const { wrapper, repository, now } = mountWith(position({ black: true }));
-        expect(now()).toBe('Schwarz 2 von 3');
+        expect(now()).toMatch(/^2Lieder\s*Schwarz$/);
         expect(wrapper.find('[data-testid="step-black"]').exists()).toBe(false);
         await wrapper.get('[data-testid="step-forward"]').trigger('click');
-        expect(now()).toBe('Lieder 2 von 3');
+        expect(now()).toBe('2Lieder');
         await flushPromises();
         expect(repository.writeClick).toHaveBeenCalledTimes(1);
     });
@@ -127,7 +127,7 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
         await wrapper.get('[data-testid="step-forward"]').trigger('click');
         await flushPromises();
         expect(wrapper.text()).toContain('Nicht gespeichert');
-        expect(now()).toBe('Lieder 2 von 3');
+        expect(now()).toBe('2Lieder');
     });
 
     it('starts over after the last slide: "Vor" names the first and moves the display there (user, 2026-11-27)', async () => {
@@ -138,7 +138,7 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
         await forward.trigger('click');
         await flushPromises();
         expect(repository.writeClick.mock.calls[0]![0].actions).toEqual([{ seq: 1, do: 'next' }]);
-        expect(now()).toBe('Begrüßung 1 von 3');
+        expect(now()).toBe('1Begrüßung');
     });
 
     it('keeps "Zurück" usable on the first slide and does not move the display there (the player decides)', async () => {
@@ -146,7 +146,16 @@ describe('ControlSlides (Plan.md 124 D, 135 C)', () => {
         await wrapper.get('[data-testid="step-back"]').trigger('click');
         await flushPromises();
         expect(repository.writeClick.mock.calls[0]![0].actions).toEqual([{ seq: 1, do: 'previous' }]);
-        expect(now()).toBe('Begrüßung 1 von 3');
+        expect(now()).toBe('1Begrüßung');
+    });
+
+    it('says where the screen stands when a long presentation leaves the running slide out of the list (Plan.md 159)', async () => {
+        const { wrapper, reads } = mountWith(position({ slideId: 'z', number: 42, total: 60 }));
+        expect(wrapper.get('[data-testid="slides-beyond"]').text()).toBe('Folie 42 von 60');
+        await reads(position({ slideId: 'z', number: 42, total: 60, black: true }));
+        expect(wrapper.get('[data-testid="slides-beyond"]').text()).toBe('Folie 42 von 60 · Schwarz');
+        await reads(position());
+        expect(wrapper.find('[data-testid="slides-beyond"]').exists()).toBe(false);
     });
 
     it('takes a presenter key like the button', async () => {

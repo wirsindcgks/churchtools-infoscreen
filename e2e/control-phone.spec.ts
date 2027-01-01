@@ -81,9 +81,8 @@ for (const [name, viewport] of [
                     expect(b.y + b.height).toBeLessThanOrEqual(card.y + card.height);
                 }
 
-                // The "Jetzt" row names the running part, the tiles are 68 px (Plan.md 137 B).
-                await expect(page.getByTestId('control-now')).toBeVisible();
-                await expect(page.getByTestId('control-now-of')).toHaveText(`1 von ${parts}`);
+                // One tile is the running part, the tiles are 68 px (Plan.md 137 B, 159).
+                await expect(page.locator('[data-testid="rehearsal-song"] .part[aria-current="true"]')).toHaveCount(1);
                 const tile = await box(page, '[data-testid="rehearsal-song"] .part');
                 expect(Math.round(tile.height)).toBe(68);
 
@@ -228,7 +227,7 @@ for (const [name, viewport, layout] of [
     test.describe(`the text of the song on a ${name}`, () => {
         test.use({ viewport });
 
-        test(layout ? `stands between "Jetzt" and the parts (${layout}), over nothing else, and follows the part` : 'is not there', async ({ page }) => {
+        test(layout ? `stands between the title and the parts (${layout}), over nothing else, and follows the part` : 'is not there', async ({ page }) => {
             await answerSong(page, 8);
             await seedRehearsal(page, 0);
             await page.goto('steuerung');
@@ -239,11 +238,11 @@ for (const [name, viewport, layout] of [
             }
             await expect(page.getByTestId('reader-chord').first()).toBeVisible();
             await expect(page.getByTestId('song-title')).toHaveCount(1);
-            const now = await box(page, '[data-testid="control-now"]');
+            const title = await box(page, '[data-testid="song-title"]');
             const text = await box(page, '[data-testid="reader-scroller"]');
             const parts = await box(page, '.song-parts');
             const bar = await box(page, '[data-testid="control-bar"]');
-            expect(text.y).toBeGreaterThanOrEqual(now.y + now.height);
+            expect(text.y).toBeGreaterThanOrEqual(title.y + title.height);
             if (layout === 'below') expect(text.y + text.height).toBeLessThanOrEqual(parts.y);
             else expect(text.x + text.width).toBeLessThanOrEqual(parts.x);
             expect(text.height).toBeGreaterThan(150);

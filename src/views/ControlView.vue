@@ -413,19 +413,16 @@ onBeforeUnmount(() => {
     --c-accent-2: #1e56c8;
     --c-accent-fill: #2f6fed;
 }
-/* The band stays in the reading mode (ControlMonitorCard.vue): light, it gets a pale ground and a dark word. */
+/* The line of the monitor stays in the reading mode (ControlMonitorCard.vue): on white, its dot and word are darker. */
 .control.light :deep(.tone-rehearsal) {
-    --band: #fdf3c4;
     --dot: #ca8a04;
     --word: #854d0e;
 }
 .control.light :deep(.tone-presentation) {
-    --band: #ede9fe;
     --dot: #7c3aed;
     --word: #5b21b6;
 }
 .control.light :deep(.tone-service) {
-    --band: #dcfce7;
     --dot: #16a34a;
     --word: #166534;
 }
@@ -451,7 +448,7 @@ h1 {
     align-items: center;
     min-width: 0;
     gap: 8px;
-    padding: var(--edge) var(--gutter) 12px;
+    padding: var(--edge) var(--gutter) 4px;
 }
 /* Head (Plan.md 137 A): the back button with the arrow alone, 44 × 44, in the frame of the editor's "zurück" (user, 2026-11-26), in the dark of this page. */
 .back {
@@ -577,7 +574,8 @@ button {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 0 var(--gutter) 12px;
+    /* 8 px above: the line of the monitor reaches into it (its tap area), and what rolls is cut off here. */
+    padding: 8px var(--gutter) 12px;
 }
 /* Without the bar (the reading mode) the middle keeps the edge below itself. */
 .control:has(.bar:empty) .middle {

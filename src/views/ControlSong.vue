@@ -36,6 +36,8 @@ watch(
 /** The buttons lead to the first step of their part; the parts outside the flow stand apart below (Plan.md 121 H). */
 const buttons = computed(() => partTiles(props.parts, props.grouped ?? false).map((part) => ({ part, n: part.first })));
 const isActive = (tile: PartTile) => props.active !== null && props.active >= tile.first && props.active <= tile.last;
+/** Where the running part has several steps: which of them the screen shows ("1 von 2"). */
+const stepOf = (tile: PartTile) => (isActive(tile) && tile.last > tile.first ? t.control.nowOf(props.active! - tile.first + 1, tile.last - tile.first + 1) : null);
 const inFlow = computed(() => buttons.value.filter(({ part }) => !part.extra));
 const outside = computed(() => buttons.value.filter(({ part }) => part.extra));
 </script>
@@ -56,10 +58,12 @@ const outside = computed(() => buttons.value.filter(({ part }) => part.extra));
                         type="button"
                         class="part"
                         :class="{ active: isActive(part) }"
+                        :aria-current="isActive(part) || undefined"
                         :disabled="disabled"
                         @click="emit('choose', n)"
                     >
-                        {{ part.label || t.control.part(n + 1) }}
+                        <span class="name" :class="{ single: stepOf(part) }">{{ part.label || t.control.part(n + 1) }}</span>
+                        <span v-if="stepOf(part)" class="step" data-testid="part-step">{{ stepOf(part) }}</span>
                     </button>
                 </div>
                 <template v-if="outside.length">
@@ -71,10 +75,12 @@ const outside = computed(() => buttons.value.filter(({ part }) => part.extra));
                             type="button"
                             class="part"
                             :class="{ active: isActive(part) }"
+                            :aria-current="isActive(part) || undefined"
                             :disabled="disabled"
                             @click="emit('choose', n)"
                         >
-                            {{ part.label || t.control.part(n + 1) }}
+                            <span class="name" :class="{ single: stepOf(part) }">{{ part.label || t.control.part(n + 1) }}</span>
+                            <span v-if="stepOf(part)" class="step" data-testid="part-step">{{ stepOf(part) }}</span>
                         </button>
                     </div>
                 </template>
@@ -135,6 +141,10 @@ button:disabled {
     gap: 10px;
 }
 .part {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     height: 68px;
     min-height: 68px;
     padding: 6px 8px;
@@ -142,8 +152,27 @@ button:disabled {
     border-radius: 14px;
     background: var(--c-band);
     font-size: 20px;
+    line-height: 1.2;
     overflow: hidden;
-    text-overflow: ellipsis;
+}
+.name {
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+/* The step takes the second line. */
+.name.single {
+    -webkit-line-clamp: 1;
+}
+.step {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
 }
 .part.active {
     background: var(--c-accent-fill);

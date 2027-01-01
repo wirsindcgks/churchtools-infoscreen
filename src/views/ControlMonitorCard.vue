@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The band under the head of the phone page (Plan.md 137 A): one coloured line that says what the screen shows – the word of the kind in bold
- * (Probe, Präsentation, Gottesdienst, Zeitplan), behind it the details. While a rehearsal runs the whole band is a button that opens a sheet
+ * The line under the head of the phone page (Plan.md 137 A, without a background since 159): one line that says what the screen shows – the word of the kind in bold
+ * (Probe, Präsentation, Gottesdienst, Zeitplan), behind it the details. While a rehearsal runs the whole line is a button that opens a sheet
  * with "+1 Std", "+2 Std" and "Beenden"; where the screen is released for rehearsals, "Probe starten" stands at its right. Notes of the
  * transfer and of a silent screen take the place of the details.
  */
@@ -87,9 +87,8 @@ function end(): void {
 p {
     margin: 0;
 }
-/* The colours of the drafts (Plan.md 137 A): background, dot, word. */
+/* The colours of the drafts (Plan.md 137 A): dot and word. */
 .band {
-    --band: var(--c-band);
     --dot: var(--c-faint);
     --word: var(--c-text-2);
     display: flex;
@@ -97,11 +96,12 @@ p {
     gap: 10px;
     box-sizing: border-box;
     width: 100%;
+    /* Looks 28 px high, but is 44 px to the finger. */
     min-height: 44px;
-    padding: 0 14px;
+    margin: -8px 0;
+    padding: 0 2px;
     border: 0;
-    border-radius: 12px;
-    background: var(--band);
+    background: none;
     color: var(--c-text);
     font: inherit;
     font-size: 15px;
@@ -111,17 +111,14 @@ button.band {
     cursor: pointer;
 }
 .tone-rehearsal {
-    --band: #2b2610;
     --dot: #facc15;
     --word: #facc15;
 }
 .tone-presentation {
-    --band: #231d3a;
     --dot: #a78bfa;
     --word: #c4b5fd;
 }
 .tone-service {
-    --band: #12301f;
     --dot: #4ade80;
     --word: #86efac;
 }
@@ -163,8 +160,8 @@ button.band {
     align-self: stretch;
     display: flex;
     align-items: center;
-    margin: 0 -8px 0 0;
-    padding: 0 8px;
+    margin: 0 -2px 0 0;
+    padding: 0 0 0 8px;
     border: 0;
     background: none;
     color: var(--c-text-2);
