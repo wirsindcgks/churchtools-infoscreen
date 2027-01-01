@@ -386,13 +386,13 @@ export const th = {
             term: i.songsheetLines,
             text:
                 'Der Liedtext erscheint in Teilen mit höchstens so vielen Zeilen. Bei weniger Zeilen wird die Schrift größer, dafür ' +
-                'schalten die Musiker öfter weiter. Mehr als doppelt so groß wie die „Größe“ unter „Schrift“ wird sie nicht. ' +
+                'schalten die Musiker öfter weiter. Lange Zeilen begrenzt die Breite. ' +
                 'Bei „Nach Zeit blättern“ gilt es erst, sobald ein Musiker wählt.',
         },
         sizing: {
             term: i.sizing,
             text:
-                '„Automatisch“ macht den Text so groß wie möglich, höchstens doppelt so groß wie unter „Größe“. Alle Teile eines Liedes sind ' +
+                '„Automatisch“ macht den Text so groß wie möglich, höchstens doppelt so groß wie unter „Größe“. Bei weniger als 4 „Zeilen je Teil“ darf er weiter wachsen. Alle Teile eines Liedes sind ' +
                 'dann gleich groß, der längste bestimmt die Größe. Bei „Feste Größe“ gilt dein Wert ' +
                 'im ganzen Lied; lange Zeilen brechen um. Passt ein Teil damit nicht auf den Bildschirm, wird das ganze Lied kleiner. ' +
                 'Beides gilt auch für die Anzeige „Kein Lied gewählt“.',

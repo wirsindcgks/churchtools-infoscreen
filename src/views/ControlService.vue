@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { type ControlDoc, type PartRef } from '../agenda/control';
 import { agendaDisplay, clockText, pickEvent, POLL_AFTER_MS, pollableEvents, type AgendaEvent, type AgendaPick, type LivePosition } from '../agenda/live';
-import { MAX_SECTION_LINES, pieceIndex, piecesOf, sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
+import { MAX_SECTION_LINES, pieceIndex, piecesOf, readingParts, sheetOf, songsLeft, songsheetPick } from '../agenda/songsheet';
 import { fetchCalendars } from '../ct/api';
 import { httpStatus } from '../ct/client';
 import { t } from '../i18n/designer';
@@ -114,8 +114,11 @@ const current = computed(() => songs.value.find((s) => s.index === shownIndex.va
 /** The text is read in the parts of the sheet: headings for every few lines would only disturb (Plan.md 159). */
 const currentText = computed(() => {
     const item = current.value && event.value?.items[current.value.index];
-    return (item && sheetOf(item)?.sections) || [];
+    return item ? readingParts(sheetOf(item), lines.value) : [];
 });
+const readingPart = computed(() => (activeSection.value === null ? null : pieceIndex(currentText.value, { section: activeSection.value, line: shown.value?.line })));
+/** Fewer lines than four: one button per part. */
+const grouped = computed(() => lines.value < MAX_SECTION_LINES);
 /** The text of the song between "Jetzt" and the parts, where there is room and there is one. */
 const showText = computed(() => props.wide && !!current.value?.parts.length);
 const upNext = computed(() => songAfter(songs.value, current.value, reached.value));
@@ -343,7 +346,7 @@ onMounted(() => void poll.now());
                 :title="current?.title ?? null"
                 :song-key="current?.key"
                 :parts="currentText"
-                :active="current ? activeSection : null"
+                :active="current ? readingPart : null"
                 class="reader"
             />
             <div v-else class="steer" :class="{ 'with-text': showText }">
@@ -352,13 +355,14 @@ onMounted(() => void poll.now());
                         :title="current.title"
                         :song-key="current.key"
                         :parts="current.parts"
+                        :grouped="grouped"
                         :active="activePart?.itemIndex === current.index ? activePart.section : null"
                         :disabled="!stepping"
                         @choose="(n) => choose({ itemIndex: current!.index, section: n })"
                     >
                         <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
                         <template v-if="showText" #text>
-                            <ControlReader below :title="current.title" :parts="currentText" :active="activeSection" class="song-text" />
+                            <ControlReader below :title="current.title" :parts="currentText" :active="readingPart" class="song-text" />
                         </template>
                         <template v-if="atEnd" #foot>
                             <p class="note small" data-testid="control-end">{{ t.control.stepEnd }}</p>
@@ -378,6 +382,7 @@ onMounted(() => void poll.now());
                             v-for="song in songs"
                             :key="song.index"
                             :title="song.title"
+                            :grouped="grouped"
                             :song-key="song.key"
                             :parts="song.parts"
                             :open="opened === song.index"

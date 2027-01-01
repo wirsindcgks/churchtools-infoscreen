@@ -688,7 +688,7 @@ export const t = {
         pageByTime: 'Nach Zeit blättern',
         songsheetLines: 'Zeilen je Teil',
         songsheetLinesSummary: (n: number) => (n === 1 ? '1 Zeile' : `${n} Zeilen`),
-        songsheetLinesHint: 'Gilt auf Bildschirmen, die unter Einstellungen → „Musiker“ freigegeben sind. Auf anderen stehen 4 Zeilen.',
+        songsheetLinesHint: 'Weniger als 4 Zeilen zeigen nur Bildschirme, die unter Einstellungen → „Musiker“ freigegeben sind.',
         songsheetLead: '„Als Nächstes“ erst vor Ende',
         songsheetLeadMinutes: 'Minuten vor Ende',
         songsheetLeadSummary: (n: number) => `Nächstes ${n} Min. vor Ende`,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ControlDoc } from './control';
 import type { AgendaEvent, AgendaPick, LiveItem, LivePosition } from './live';
 import { liveItems } from './live';
-import { breakableSegments, applyFlow, arrangementSheet, lineSegments, pickSheetFile, readChordPro, readFlow, readSng, readSongSheet, readTxt, sheetKind, sheetOf, sheetPage, songFileStatus, songsLeft, songsheetPick, rehearsalPick, isRehearsalSheet, rehearsalPlaylists, REHEARSAL_MAX_AGE_MS, transposeSheet, pieceIndex, piecesOf, shownLines, type SheetSection, type SongSheet } from './songsheet';
+import { partTiles, readingParts, breakableSegments, applyFlow, arrangementSheet, lineSegments, pickSheetFile, readChordPro, readFlow, readSng, readSongSheet, readTxt, sheetKind, sheetOf, sheetPage, songFileStatus, songsLeft, songsheetPick, rehearsalPick, isRehearsalSheet, rehearsalPlaylists, REHEARSAL_MAX_AGE_MS, transposeSheet, pieceIndex, piecesOf, shownLines, type SheetSection, type SongSheet } from './songsheet';
 
 // Own texts in the build of the files of SongSelect (G82): sections as `{comment: …}`, bar lines in brackets; `.sng` with byte order mark and `#` head;
 // `.txt` with title and authors above and the block with the CCLI numbers below.
@@ -598,5 +598,27 @@ describe('rehearsalPick – line and lines of the choice (Plan.md 159)', () => {
         expect(rehearsalPick({ doc: doc(1), item }, NOW)).toMatchObject({ section: 1, line: 2, lines: 2 });
         expect(rehearsalPick({ doc: doc(9), item }, NOW)!.line).toBeUndefined();
         expect(rehearsalPick({ doc: doc(9), item }, NOW)).toMatchObject({ section: 1, lines: 2 });
+    });
+});
+
+describe('the buttons and the text to read along (Plan.md 159)', () => {
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ chords: [], text: `${i}` }));
+    const sheet: SongSheet = { sections: [{ label: 'Strophe 1', lines: rows(4) }, { label: 'Refrain 2×', lines: rows(3) }, { label: '', lines: rows(4) }, { label: 'Bridge', lines: rows(2), extra: true }] };
+
+    it('grouped, one button stands for all steps of a part; one without a name keeps its steps', () => {
+        expect(partTiles(piecesOf(sheet, 2), true)).toEqual([
+            { label: 'Strophe 1', first: 0, last: 1 },
+            { label: 'Refrain 2×', first: 2, last: 3 },
+            { label: '', first: 4, last: 4 },
+            { label: '', first: 5, last: 5 },
+            { label: 'Bridge', first: 6, last: 6, extra: true },
+        ]);
+        expect(partTiles(piecesOf(sheet, 2), false)).toHaveLength(7);
+    });
+
+    it('the text stays in the parts of the sheet, and follows a screen that shows more', () => {
+        const long: SongSheet = { sections: readTxt('T\n\nVerse 1\n1\n2\n3\n4\n5\n6').sections };
+        expect(readingParts(long, 2).map((p) => p.label)).toEqual(['Strophe 1 (1/2)', 'Strophe 1 (2/2)']);
+        expect(readingParts(long, 8).map((p) => p.label)).toEqual(['Strophe 1']);
     });
 });

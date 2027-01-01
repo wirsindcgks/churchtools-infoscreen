@@ -19,6 +19,8 @@ const props = defineProps<{
     disabled: boolean;
     /** Without the parts: the sheet is not there (yet) and the page says why. */
     hideParts?: boolean;
+    /** One button per part, not per step (Plan.md 159). */
+    grouped?: boolean;
 }>();
 const emit = defineEmits<{ choose: [section: number] }>();
 
@@ -44,7 +46,7 @@ const now = computed(() => {
         <slot name="text" />
         <div v-if="!hideParts" class="song-parts">
             <ul class="song-list">
-                <ControlSong :title="title" :song-key="songKey" :parts="parts" open bare :active="active" :disabled="disabled" @choose="(n) => emit('choose', n)" />
+                <ControlSong :title="title" :song-key="songKey" :parts="parts" :grouped="grouped" open bare :active="active" :disabled="disabled" @choose="(n) => emit('choose', n)" />
             </ul>
         </div>
         <slot name="foot" />

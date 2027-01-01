@@ -210,12 +210,43 @@ export function piecesOf(sheet: SongSheet | null, lines = MAX_SECTION_LINES): Sh
                 label: pieceLabel(first, n, parts.length),
                 lines: part.map((row) => row.line),
                 ...(first.extra ? { extra: true } : {}),
+                ...(parts.length > 1 ? { piece: { n: n + 1, of: parts.length } } : {}),
                 from: part[0]?.from ?? { section: i, line: 0 },
             }),
         );
         i += count;
     }
     return pieces;
+}
+
+/** A button of the phone page: its name and the pieces it stands for, `first` to `last` in the list. */
+export interface PartTile {
+    label: string;
+    extra?: boolean;
+    first: number;
+    last: number;
+}
+
+/**
+ * The buttons for the steps of a song. `grouped` – one per part, however many steps it takes (Plan.md 159): with two lines a song had
+ * twice as many buttons, and the refrain was hard to find. A part without a name keeps one per step, as they are told apart by number.
+ */
+export function partTiles(parts: readonly SheetSection[], grouped: boolean): PartTile[] {
+    const tiles: PartTile[] = [];
+    parts.forEach((part, i) => {
+        const last = tiles.at(-1);
+        if (grouped && part.label && part.piece && part.piece.n > 1 && last) last.last = i;
+        else {
+            const label = grouped && part.piece ? part.label.replace(` (${part.piece.n}/${part.piece.of})`, '') : part.label;
+            tiles.push({ label, first: i, last: i, ...(part.extra ? { extra: true } : {}) });
+        }
+    });
+    return tiles;
+}
+
+/** The parts to read along (Plan.md 159): those of the sheet, as headings every few lines would only disturb – larger ones where the screen shows more. */
+export function readingParts(sheet: SongSheet | null, lines: number): SheetPiece[] {
+    return piecesOf(sheet, Math.max(MAX_SECTION_LINES, lines));
 }
 
 /** The piece a place lies in: the last one that begins at or before it; 0 where there is none. */

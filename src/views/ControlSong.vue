@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** One song on the phone page of the musicians (Plan.md 121 E): its name and key, opened with a button for each of its parts. */
 import { computed, nextTick, useTemplateRef, watch } from 'vue';
-import type { SheetSection } from '../agenda/songsheet';
+import { partTiles, type PartTile, type SheetSection } from '../agenda/songsheet';
 import { t } from '../i18n/designer';
 
 const props = defineProps<{
@@ -16,6 +16,8 @@ const props = defineProps<{
     disabled: boolean;
     /** Only the parts: the rehearsal page sets the title as its own heading (Plan.md 121, "Proben"). */
     bare?: boolean;
+    /** One button per part, not per step: the monitor shows fewer than four lines (Plan.md 159). */
+    grouped?: boolean;
 }>();
 const emit = defineEmits<{ toggle: []; choose: [section: number] }>();
 const root = useTemplateRef<HTMLElement>('root');
@@ -31,8 +33,9 @@ watch(
     { immediate: true },
 );
 
-/** The buttons keep the index of their part in the sheet; the parts outside the flow stand apart below (Plan.md 121 H). */
-const buttons = computed(() => props.parts.map((part, n) => ({ part, n })));
+/** The buttons lead to the first step of their part; the parts outside the flow stand apart below (Plan.md 121 H). */
+const buttons = computed(() => partTiles(props.parts, props.grouped ?? false).map((part) => ({ part, n: part.first })));
+const isActive = (tile: PartTile) => props.active !== null && props.active >= tile.first && props.active <= tile.last;
 const inFlow = computed(() => buttons.value.filter(({ part }) => !part.extra));
 const outside = computed(() => buttons.value.filter(({ part }) => part.extra));
 </script>
@@ -52,7 +55,7 @@ const outside = computed(() => buttons.value.filter(({ part }) => part.extra));
                         :key="n"
                         type="button"
                         class="part"
-                        :class="{ active: active === n }"
+                        :class="{ active: isActive(part) }"
                         :disabled="disabled"
                         @click="emit('choose', n)"
                     >
@@ -67,7 +70,7 @@ const outside = computed(() => buttons.value.filter(({ part }) => part.extra));
                             :key="n"
                             type="button"
                             class="part"
-                            :class="{ active: active === n }"
+                            :class="{ active: isActive(part) }"
                             :disabled="disabled"
                             @click="emit('choose', n)"
                         >

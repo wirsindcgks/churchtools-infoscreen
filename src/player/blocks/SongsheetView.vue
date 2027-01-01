@@ -13,7 +13,7 @@
  * With `sizing: 'fixed'` (Plan.md 153) the set size counts and stays the same through the song (user, 2026-12-29): lines break, and where a part does not fit, the whole song gets smaller.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, pieceIndex, piecesOf, rehearsalPick, sheetOf, sheetPage, shownLines, songsheetPick } from '../../agenda/songsheet';
+import { MAX_SECTION_LINES, UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, pieceIndex, piecesOf, rehearsalPick, sheetOf, sheetPage, shownLines, songsheetPick } from '../../agenda/songsheet';
 import type { Block } from '../../model/schema';
 import { themeOf } from '../context';
 import { textStyle } from '../format';
@@ -129,6 +129,8 @@ const MIN_SCALE = 0.3;
 const MIN_PART_SCALE = 0.1;
 /** Up to twice the set size: a part of four lines left most of a stage monitor empty (user, 2026-11-11). */
 const MAX_SCALE = 2;
+/** Fewer lines than four may grow further in turn (Plan.md 159): who sets two wants them large, not half the block empty. */
+const maxPartScale = computed(() => (MAX_SCALE * MAX_SECTION_LINES) / Math.min(MAX_SECTION_LINES, lineCount.value));
 
 /** The height a part takes unbroken: its heading and lines with their margins – also where the columns broke it (multicol fragments). */
 function naturalHeight(section: Element): number {
@@ -172,7 +174,7 @@ async function fit(): Promise<void> {
         const over = overflow();
         if (over !== null && !(fixed.value && over <= 1.005)) {
             let low = MIN_PART_SCALE;
-            let high = fixed.value ? 1 : MAX_SCALE;
+            let high = fixed.value ? 1 : maxPartScale.value;
             for (let i = 0; i < 10 && run === fitRun; i++) {
                 const mid = (low + high) / 2;
                 scale.value = mid;

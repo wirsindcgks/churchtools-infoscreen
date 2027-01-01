@@ -33,8 +33,8 @@ Die Seite hat drei Teile:
    gerade zeigt: grün **Gottesdienst**, gelb **Probe**, lila **Präsentation**, grau **Zeitplan**.
 2. **Mitte – das Lied.** Die blaue **„Jetzt“-Zeile** sagt, welcher Teil gerade läuft („Refrain · 3 von 5“). Darunter
    alle Teile als große Kacheln; die blaue läuft gerade. Tippe eine an, und der Bildschirm springt dorthin. Bei einer
-   Präsentation stehen hier stattdessen die Folien als Zeilen. Wie viele Zeilen eine Kachel umfasst, richtet sich nach dem
-   Bildschirm – zeigt er wenige auf einmal, gibt es mehr Kacheln.
+   Präsentation stehen hier stattdessen die Folien als Zeilen. Zeigt der Bildschirm
+   nur wenige Zeilen auf einmal, geht „Vor“ einen Teil in Schritten durch, etwa „Refrain (1/2)“.
 3. **Unten – Zurück und Vor.** Links das schmale **Zurück**, rechts das große helle **Vor**; darauf steht klein „Als Nächstes: …".
 
 **Wichtig:** Alle Bildschirme zeigen dasselbe. Tippt jemand anderes in der Band, siehst du das auch auf deinem Handy.

@@ -15,10 +15,10 @@ async function openPlayer(page: Page): Promise<void> {
 }
 
 /** The demo screen shows a songsheet and is released for rehearsals. */
-async function seed(page: Page): Promise<void> {
+async function seed(page: Page, sectionLines?: number): Promise<void> {
     await page.goto('./');
     await page.waitForFunction(() => localStorage.getItem('infoscreen-designer.demo-store') !== null);
-    await page.evaluate(() => {
+    await page.evaluate((sectionLines) => {
         const key = 'infoscreen-designer.demo-store';
         const state = JSON.parse(localStorage.getItem(key)!) as { nextId: number; categories: { id: number; shorty: string; name: string }[]; values: [number, { id: number; value: string }[]][] };
         const docs = state.values.flatMap(([, list]) => list).map((entry) => ({ entry, doc: JSON.parse(entry.value) as Record<string, unknown> & { schema?: unknown; id?: string; kind?: string; blocks?: Record<string, unknown>[] } }));
@@ -26,7 +26,7 @@ async function seed(page: Page): Promise<void> {
         for (const { entry, doc } of docs) {
             if (doc.kind !== 'slide') continue;
             const style = doc.blocks!.find((b) => b.style)?.style ?? { fontSize: 44 };
-            doc.blocks = [{ id: `sheet-${doc.id}`, type: 'songsheet', x: 80, y: 80, width: 1700, height: 900, calendarIds: [1], showChords: true, pageByTime: false, nextLeadMinutes: 3, style }];
+            doc.blocks = [{ id: `sheet-${doc.id}`, type: 'songsheet', x: 80, y: 80, width: 1700, height: 900, calendarIds: [1], showChords: true, pageByTime: false, nextLeadMinutes: 3, sectionLines, style }];
             entry.value = JSON.stringify(doc);
         }
         const put = (shorty: string, doc: unknown) => {
@@ -40,7 +40,7 @@ async function seed(page: Page): Promise<void> {
         put('steuerung', { kind: 'rehearsalCatalog', screens: [{ id: 'demo-screen', name: 'Bühne' }], playlists: [], clickScreens: [], at: new Date().toISOString() });
         put('status', { kind: 'heartbeat' });
         localStorage.setItem(key, JSON.stringify(state));
-    });
+    }, sectionLines);
 }
 
 test('a tap on one phone reaches the screen, and a second phone through the screen, without asking for the agenda itself', async ({ context, baseURL }) => {
@@ -70,4 +70,30 @@ test('a tap on one phone reaches the screen, and a second phone through the scre
     await expect.poll(async () => (await reported())?.choice?.section, { timeout: 10_000 }).toBe(1);
     await expect(second.getByTestId('control-now')).toContainText('Refrain', { timeout: 10_000 });
     expect(asked).toBeLessThanOrEqual(2);
+});
+
+test('with one line per part the phone steps as the screen shows it, and no line is skipped (Plan.md 159)', async ({ context, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    const [player, phone] = [await context.newPage(), await context.newPage()];
+    for (const page of [player, phone]) {
+        await fakeChurch(page, origin);
+        await page.route('**/logo', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
+        await answerService(page);
+        await page.route('**/files/lied-*.chordpro', (route) => route.fulfill({ contentType: 'text/plain', body: '{title: Lied}\n{key: C}\n{comment: Strophe 1}\n[C]Gott segne [G]dich\n[F]Er geht vor [C]dir\n{comment: Refrain}\n[F]Halle[C]luja' }));
+    }
+    await seed(phone, 1);
+    await openPlayer(player);
+    await phone.goto('steuerung');
+    const now = phone.getByTestId('control-now');
+    const part = player.getByTestId('songsheet-part').first();
+    await expect(now).toContainText('Strophe 1 (1/2)', { timeout: 15_000 });
+    await expect(part).toContainText('Strophe 1 (1/2)');
+    const first = await part.locator('.line').innerText();
+    await phone.getByTestId('step-forward').click();
+    await expect(now).toContainText('Strophe 1 (2/2)');
+    await expect(part).toContainText('Strophe 1 (2/2)', { timeout: 10_000 });
+    await expect(part.locator('.line')).toHaveCount(1);
+    expect(await part.locator('.line').innerText()).not.toBe(first);
+    // One button per part, whatever the number of steps.
+    await expect(phone.getByTestId('control-current').getByRole('button', { name: 'Strophe 1', exact: true })).toHaveCount(1);
 });

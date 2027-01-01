@@ -200,9 +200,6 @@ test('the block "Liedblatt" shows as many lines as set, with larger text (Plan.m
     const inspector = page.getByTestId('block-inspector');
     const size = () => block.locator('.columns .line').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     await expect(block.getByTestId('songsheet-label')).toHaveText('Strophe 1');
-    // A large "Größe": at the small one of a new block the text already stands at its limit of twice that.
-    await openSection(page, 'font');
-    await inspector.getByTestId('font-size').locator('input').or(inspector.getByTestId('font-size')).fill('150');
     // The size is searched after the render: wait until it stands.
     await page.waitForTimeout(500);
     const before = await size();
@@ -214,6 +211,8 @@ test('the block "Liedblatt" shows as many lines as set, with larger text (Plan.m
     await expect(block.locator('.columns .line')).toHaveCount(1);
     await expect.poll(size).toBeGreaterThan(before);
     await expect(inspector.getByTestId('songsheet-lines-hint')).toBeVisible();
+    // The hint belongs to the inspector, not into the short bar above the block.
+    await expect(page.getByTestId('songsheet-lines-hint')).toHaveCount(1);
     await block.screenshot({ path: 'test-results/editor-songsheet-lines.png' });
 });
 

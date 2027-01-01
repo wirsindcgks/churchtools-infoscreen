@@ -115,7 +115,10 @@ describe('ControlView (Plan.md 135 C)', () => {
         vi.spyOn(churchToolsPlayerData, 'agendaEvents').mockResolvedValue([{ ...event, items: [items[0]!, { ...items[1]!, sheet }] }]);
         const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'agenda', eventId: 7, lines: 2 } }) } });
         await flushPromises();
-        expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Strophe 1 (2/2)');
+        expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Strophe 1 (1/2)');
+        // One button for the part; "Vor" goes through its steps.
+        expect(wrapper.findAll('[data-testid="control-current"] .part').map((b) => b.text())).toEqual(['Strophe 1']);
+        expect(wrapper.get('[data-testid="step-forward"]').text()).toContain('Strophe 1 (2/2)');
         await wrapper.get('[data-testid="step-forward"]').trigger('click');
         await flushPromises();
         expect(repository.writeControl).toHaveBeenCalledWith(expect.objectContaining({ itemIndex: 1, section: 0, line: 2, lines: 2 }));

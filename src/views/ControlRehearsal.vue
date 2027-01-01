@@ -7,7 +7,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { stepSection, type RehearsalDoc } from '../agenda/control';
-import { MAX_SECTION_LINES, REHEARSAL_MAX_AGE_MS, pieceIndex, piecesOf, type SheetPlace, type SongSheet } from '../agenda/songsheet';
+import { MAX_SECTION_LINES, REHEARSAL_MAX_AGE_MS, pieceIndex, piecesOf, readingParts, type SheetPlace, type SongSheet } from '../agenda/songsheet';
 import { fetchSong, searchSongs, type SongArrangementResponse, type SongResponse } from '../ct/api';
 import { t } from '../i18n/designer';
 import { loadArrangementSheet } from '../player/data';
@@ -80,6 +80,9 @@ function closeSearch(): void {
 const arrangements = computed(() => (song.value?.arrangements ?? []).filter((a): a is SongArrangementResponse & { id: number } => typeof a.id === 'number'));
 const lineCount = computed(() => props.lines ?? MAX_SECTION_LINES);
 const pieces = computed(() => piecesOf(sheet.value, lineCount.value));
+/** The text to read along, and the part of it that runs. */
+const text = computed(() => readingParts(sheet.value, lineCount.value));
+const readingPart = computed(() => (place.value ? pieceIndex(text.value, place.value) : null));
 const active = computed(() => (place.value && pieces.value.length ? pieceIndex(pieces.value, place.value) : null));
 const previous = computed(() => (sheet.value ? stepSection(sheet.value, active.value, -1, lineCount.value) : null));
 const following = computed(() => (sheet.value ? stepSection(sheet.value, active.value, 1, lineCount.value) : null));
@@ -287,7 +290,7 @@ onBeforeUnmount(() => {
         <p v-if="notSaved" class="warn" role="alert">{{ t.control.notSaved }}</p>
         <template v-if="reading">
             <p v-if="sheetLoading" class="note">{{ t.control.rehearsalLoading }}</p>
-            <ControlReader v-else :title="song ? (song.name ?? '') : null" :song-key="sheet?.key" :parts="sheet?.sections ?? []" :active="place?.section ?? null" class="reader" />
+            <ControlReader v-else :title="song ? (song.name ?? '') : null" :song-key="sheet?.key" :parts="text" :active="readingPart" class="reader" />
         </template>
         <template v-else>
             <ControlSheet v-if="searchOpen" top :title="t.control.chooseSong" @close="closeSearch">
@@ -315,7 +318,7 @@ onBeforeUnmount(() => {
             </ControlSheet>
             <div v-if="song" class="steer" :class="{ 'with-text': showText }">
                 <div class="song song-box" :class="{ fill: !!sheet }" data-testid="rehearsal-song">
-                    <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="pieces" :active="active" :disabled="false" :hide-parts="!sheet" @choose="choose">
+                    <ControlSongCard :title="song.name ?? ''" :song-key="sheet?.key" :parts="pieces" :grouped="lineCount < MAX_SECTION_LINES" :active="active" :disabled="false" :hide-parts="!sheet" @choose="choose">
                         <template #action>
                             <button type="button" class="pick" data-testid="rehearsal-other" @click="openSearch"><Icon name="search" :size="20" />{{ t.control.changeSong }}</button>
                         </template>
@@ -328,7 +331,7 @@ onBeforeUnmount(() => {
                         </template>
                         <!-- Loaded anyway, so it costs no request (Plan.md 148). -->
                         <template v-if="showText" #text>
-                            <ControlReader below :title="song.name ?? ''" :parts="sheet!.sections" :active="place?.section ?? null" class="song-text" />
+                            <ControlReader below :title="song.name ?? ''" :parts="text" :active="readingPart" class="song-text" />
                         </template>
                         <template v-if="atEnd && sheet && !sheetLoading" #foot>
                             <!-- At the last part "Lied beenden" stands in sight, a word in a frame like "Ändern" in the band (user, 2026-11-27); the sheet of the search keeps it for the middle of a song. -->
