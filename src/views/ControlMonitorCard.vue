@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The band under the head of the phone page (Plan.md 137 A): one coloured line that says what the screen shows – the word of the kind in bold
- * (Probe, Präsentation, Gottesdienst, Zeitplan), behind it the details. While a rehearsal runs the whole band is a button that opens a sheet
+ * The line under the head of the phone page (Plan.md 137 A, without a background since 159): one line that says what the screen shows – the word of the kind in bold
+ * (Probe, Präsentation, Gottesdienst, Zeitplan), behind it the details. While a rehearsal runs the whole line is a button that opens a sheet
  * with "+1 Std", "+2 Std" and "Beenden"; where the screen is released for rehearsals, "Probe starten" stands at its right. Notes of the
  * transfer and of a silent screen take the place of the details.
  */
@@ -21,6 +21,8 @@ const props = defineProps<{
     silent: boolean;
     /** A rehearsal runs at the screen: the band then opens the sheet to extend and end it. */
     rehearsalRunning: boolean;
+    /** An agenda runs in ChurchTools (`null` = not known yet): no rehearsal can be started or extended, only ended (user, 2027-01-01). */
+    agendaRunning: boolean | null;
     /** The write of the rehearsal is on its way: the buttons rest. */
     busy: boolean;
     /** Between the tap and the screen taking it: the band says what happens meanwhile (see `useRehearsalControl`). */
@@ -32,7 +34,7 @@ const emit = defineEmits<{ startRehearsal: []; extend: [hours: number]; endRehea
 
 const sheetOpen = ref(false);
 /** Not while a service runs: a tap by mistake must not take the screen away from it (user, 2026-11-27). */
-const canStart = computed(() => !props.readonly && !props.rehearsalRunning && props.monitor.rehearsal && props.state?.kind !== 'service');
+const canStart = computed(() => !props.readonly && !props.rehearsalRunning && props.agendaRunning === false && props.monitor.rehearsal && props.state?.kind !== 'service');
 const opens = computed(() => props.rehearsalRunning && !props.readonly);
 const visible = computed(() => !!props.state || props.silent || !!props.transfer || canStart.value);
 const kind = computed(() => props.state?.kind ?? 'none');
@@ -69,7 +71,8 @@ function end(): void {
             <button v-else-if="canStart" type="button" class="start" data-testid="monitor-rehearsal" @click="emit('startRehearsal')"><span class="pill">{{ t.control.rehearsalStart }}</span></button>
         </component>
         <ControlSheet v-if="sheetOpen && opens" :title="t.control.rehearsalSheetTitle(monitor.name)" icon="tv" @close="sheetOpen = false">
-            <div class="row">
+            <p v-if="agendaRunning" class="note" data-testid="monitor-agenda-runs">{{ t.control.rehearsalExtendAgendaRuns }}</p>
+            <div v-else class="row">
                 <button v-for="h in EXTEND_HOURS" :key="h" type="button" class="choice" :disabled="busy" :data-testid="`monitor-extend-${h}`" @click="extend(h)">{{ t.control.rehearsalExtend(h) }}</button>
             </div>
             <button type="button" class="choice end" :disabled="busy" data-testid="monitor-end" @click="end">{{ t.control.rehearsalEnd }}</button>
@@ -87,9 +90,8 @@ function end(): void {
 p {
     margin: 0;
 }
-/* The colours of the drafts (Plan.md 137 A): background, dot, word. */
+/* The colours of the drafts (Plan.md 137 A): dot and word. */
 .band {
-    --band: var(--c-band);
     --dot: var(--c-faint);
     --word: var(--c-text-2);
     display: flex;
@@ -97,11 +99,12 @@ p {
     gap: 10px;
     box-sizing: border-box;
     width: 100%;
+    /* Looks 28 px high, but is 44 px to the finger. */
     min-height: 44px;
-    padding: 0 14px;
+    margin: -8px 0;
+    padding: 0 2px;
     border: 0;
-    border-radius: 12px;
-    background: var(--band);
+    background: none;
     color: var(--c-text);
     font: inherit;
     font-size: 15px;
@@ -111,17 +114,14 @@ button.band {
     cursor: pointer;
 }
 .tone-rehearsal {
-    --band: #2b2610;
     --dot: #facc15;
     --word: #facc15;
 }
 .tone-presentation {
-    --band: #231d3a;
     --dot: #a78bfa;
     --word: #c4b5fd;
 }
 .tone-service {
-    --band: #12301f;
     --dot: #4ade80;
     --word: #86efac;
 }
@@ -163,13 +163,16 @@ button.band {
     align-self: stretch;
     display: flex;
     align-items: center;
-    margin: 0 -8px 0 0;
-    padding: 0 8px;
+    margin: 0 -2px 0 0;
+    padding: 0 0 0 8px;
     border: 0;
     background: none;
     color: var(--c-text-2);
     font: inherit;
     cursor: pointer;
+}
+.note {
+    color: var(--c-muted);
 }
 .row {
     display: flex;

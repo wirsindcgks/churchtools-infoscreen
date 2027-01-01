@@ -1,4 +1,4 @@
-import { isRehearsalSheet } from '../agenda/songsheet';
+import { MAX_SECTION_LINES, isRehearsalSheet } from '../agenda/songsheet';
 import type { ControlDoc, RehearsalDoc } from '../agenda/control';
 import type { AgendaFeed } from '../agenda/live';
 import type { PositionDoc, PositionSongsheet } from '../model/position';
@@ -22,9 +22,10 @@ export function effectiveAdvance(playlist: Pick<PlaylistDoc, 'advance'> | null |
 export function songsheetOf(slide: Pick<SlideDoc, 'blocks'>, events: Readonly<Record<string, number>>): PositionSongsheet | undefined {
     const block = slide.blocks.find((b): b is Extract<typeof b, { type: 'songsheet' }> => b.type === 'songsheet');
     if (!block) return undefined;
-    if (isRehearsalSheet(block)) return { source: 'rehearsal' };
+    const lines = block.sectionLines !== undefined && block.sectionLines !== MAX_SECTION_LINES ? { lines: block.sectionLines } : {};
+    if (isRehearsalSheet(block)) return { source: 'rehearsal', ...lines };
     const eventId = events[block.id];
-    return eventId === undefined ? true : { source: 'agenda', eventId };
+    return eventId === undefined ? true : { source: 'agenda', eventId, ...lines };
 }
 
 /**

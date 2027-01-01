@@ -16,7 +16,7 @@ import { createVideoCache } from '../player/video-cache';
 import { screenVideoUrls } from '../player/video';
 import { createPreloader } from '../player/preload';
 import { turnsWithin } from '../player/paging';
-import { canStepSlide, effectiveAdvance, songsheetOf, songOf, songsheetOfSlides } from '../player/click';
+import { canStepSlide, effectiveAdvance, songsheetOf, songOf, songsheetOfSlides, reportsPosition } from '../player/click';
 import { presenterAction } from '../player/presenter-keys';
 import { placeInRotation, useRotation } from '../player/rotation';
 import { activeOverride, activePlaylistId, type ScheduleContext } from '../player/schedule';
@@ -148,6 +148,7 @@ watch(
         context.rooms = state.rooms;
         context.media = new Map((state.screen?.media ?? []).map((m) => [m.id, m]));
         context.theme = state.screen?.theme ?? null;
+        context.steerable = state.screen ? reportsPosition(state.screen.screen.id, state.screen.rehearsalScreenIds, state.screen.clickScreenIds) : undefined;
         // The church's own fonts (Plan.md 103): without a copy and without a network the text keeps drawing in Lato.
         void applyCustomFonts(state.screen?.theme);
     },

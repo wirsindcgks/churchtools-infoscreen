@@ -29,6 +29,7 @@ import { controlMemory } from './control-memory';
 import { isSteering, limitLeft, usePoll } from './control-pace';
 import { monitorList, monitorState, pickMonitor, rehearsalWithoutSheet, type Monitor } from './monitor-state';
 import { useRehearsalControl } from './useRehearsalControl';
+import { useRunningAgenda } from './useRunningAgenda';
 import { readLight, readReading, writeLight, writeReading } from './reader-scale';
 import { useWakeLock } from './useWakeLock';
 import { useWide } from './useWide';
@@ -96,6 +97,11 @@ const middle = computed(() => (monitor.value ? (positionRead.value ? (state.valu
 const serviceEventId = computed(() => {
     const sheet = position.value?.songsheet;
     return monitor.value && sheet && sheet !== true && sheet.source === 'agenda' ? sheet.eventId : undefined;
+});
+/** The lines the monitor shows of a part of the rehearsal song (Plan.md 159). */
+const rehearsalLines = computed(() => {
+    const sheet = position.value?.songsheet;
+    return sheet && sheet !== true && sheet.source === 'rehearsal' ? sheet.lines : undefined;
 });
 const slidesPosition = computed(() => (position.value && hasSlides(position.value) ? position.value : null));
 watch(middle, () => (info.value = { eventStartMs: null }));
@@ -182,15 +188,59 @@ async function goNextSlide(): Promise<void> {
     }
 }
 
-/** The sheet closes once the write went through; where it did not, it stays and says so. */
-async function startRehearsal(playlistId: string, hours: number): Promise<void> {
-    clicked();
-    if (await rehearsal.start(playlistId, hours)) sheetOpen.value = false;
+/** Only where a rehearsal could be started or extended: the songs of a service on the screen rule it out anyway, and reading changes nothing. */
+const agenda = useRunningAgenda({
+    active: computed(() => !!repository.value && !!monitor.value?.rehearsal && positionRead.value && middle.value !== 'service' && !readingOn.value),
+    timeZone,
+    steering,
+});
+/** An agenda began meanwhile and refused the start: the page says so. */
+const agendaRuns = ref(false);
+/** A rehearsal still runs although an agenda does: the page asks whether to end it (user, 2027-01-01). Put away with the cross – the agenda may be of another room. */
+const askPutAway = ref(false);
+const askToEnd = computed(() => rehearsalRunning.value && agenda.running.value === true && !readingOn.value && !askPutAway.value);
+/** From the tap until it is written, the question for the agenda included. Ending a rehearsal never waits for it. */
+const starting = ref(false);
+watch(agenda.running, (on) => {
+    if (!on) agendaRuns.value = askPutAway.value = false;
+    else if (sheetOpen.value) refuseRehearsal();
+});
+function refuseRehearsal(): void {
+    sheetOpen.value = false;
+    agendaRuns.value = true;
 }
 
-function extendRehearsal(hours: number): void {
-    clicked();
-    void rehearsal.extend(hours);
+/** The sheet closes once the write went through; where it did not, it stays and says so. An agenda that runs by now refuses it. */
+async function startRehearsal(playlistId: string, hours: number): Promise<void> {
+    if (starting.value) return;
+    const r = run;
+    starting.value = true;
+    try {
+        if (await agenda.check()) return refuseRehearsal();
+        // Another screen was chosen meanwhile, or the sheet was closed.
+        if (r !== run || !sheetOpen.value) return;
+        clicked();
+        if (await rehearsal.start(playlistId, hours)) sheetOpen.value = false;
+    } finally {
+        starting.value = false;
+    }
+}
+
+async function extendRehearsal(hours: number): Promise<void> {
+    if (starting.value) return;
+    const r = run;
+    starting.value = true;
+    try {
+        if (await agenda.check()) {
+            askPutAway.value = false;
+            return;
+        }
+        if (r !== run) return;
+        clicked();
+        await rehearsal.extend(hours);
+    } finally {
+        starting.value = false;
+    }
 }
 function endRehearsal(): void {
     clicked();
@@ -220,6 +270,7 @@ watch(
         positionRead.value = false;
         info.value = { eventStartMs: null };
         sheetOpen.value = false;
+        agendaRuns.value = askPutAway.value = false;
         rehearsal.reset();
         failure.value = null;
         void poll.now();
@@ -299,6 +350,7 @@ onBeforeUnmount(() => {
                     :state="state"
                     :silent="positionRead && !position"
                     :rehearsal-running="rehearsalRunning"
+                    :agenda-running="agenda.running.value"
                     :busy="rehearsal.busy.value"
                     :transfer="rehearsal.transfer.value"
                     :readonly="readingOn"
@@ -310,16 +362,22 @@ onBeforeUnmount(() => {
                     v-if="sheetOpen && monitor && !readingOn"
                     :monitor-name="monitor.name"
                     :playlists="catalog?.playlists ?? []"
-                    :busy="rehearsal.busy.value"
+                    :busy="starting || rehearsal.busy.value"
                     :not-saved="rehearsal.notSaved.value"
                     @close="sheetOpen = false"
                     @start="startRehearsal"
                 />
                 <p v-if="rehearsal.notSaved.value && !sheetOpen" class="warn" role="alert">{{ t.control.notSaved }}</p>
+                <p v-if="agendaRuns" class="warn" role="alert" data-testid="control-agenda-runs">{{ t.control.rehearsalAgendaRuns }}</p>
+                <div v-if="askToEnd" class="ask" role="status" data-testid="control-agenda-ask">
+                    <span class="ask-text">{{ t.control.agendaAsk }}</span>
+                    <button type="button" class="ask-end" :disabled="rehearsal.busy.value" data-testid="control-agenda-end" @click="endRehearsal">{{ t.control.agendaAskEnd }}</button>
+                    <button type="button" class="ask-close" :aria-label="t.control.agendaAskClose" data-testid="control-agenda-close" @click="askPutAway = true"><Icon name="close" :size="18" /></button>
+                </div>
                 <p v-if="limited" class="warn" role="alert" data-testid="control-limited">{{ t.control.limited }}</p>
                 <p v-else-if="failure" class="warn" role="alert">{{ failure }}</p>
                 <ControlService v-if="middle === 'service'" :repository="repository" :author="author" :time-zone="timeZone" :event-id="serviceEventId" :show-plan="!monitor" :reading="readingOn" :report="position" :steering="steering" :wide="wide" @info="(next) => (info = next)" @tapped="clicked" />
-                <ControlRehearsal v-else-if="middle === 'rehearsal' && repository" :repository="repository" :author="author" :reading="readingOn" :report="position?.song" :steering="steering" :wide="wide" @tapped="clicked" />
+                <ControlRehearsal v-else-if="middle === 'rehearsal' && repository" :repository="repository" :author="author" :reading="readingOn" :report="position?.song" :lines="rehearsalLines" :steering="steering" :wide="wide" @tapped="clicked" />
                 <button v-if="nextSlide && !readingOn" type="button" class="next-slide" data-testid="control-next-slide" @click="goNextSlide">{{ t.control.nextSlide(nextSlide.name) }}</button>
                 <p v-if="nextSlide && !readingOn && nextSlideNotSaved" class="warn" role="alert">{{ t.control.notSaved }}</p>
                 <p v-else-if="noProbeSheet" class="note" data-testid="monitor-no-sheet">{{ t.control.noProbeSheet }}</p>
@@ -408,19 +466,16 @@ onBeforeUnmount(() => {
     --c-accent-2: #1e56c8;
     --c-accent-fill: #2f6fed;
 }
-/* The band stays in the reading mode (ControlMonitorCard.vue): light, it gets a pale ground and a dark word. */
+/* The line of the monitor stays in the reading mode (ControlMonitorCard.vue): on white, its dot and word are darker. */
 .control.light :deep(.tone-rehearsal) {
-    --band: #fdf3c4;
     --dot: #ca8a04;
     --word: #854d0e;
 }
 .control.light :deep(.tone-presentation) {
-    --band: #ede9fe;
     --dot: #7c3aed;
     --word: #5b21b6;
 }
 .control.light :deep(.tone-service) {
-    --band: #dcfce7;
     --dot: #16a34a;
     --word: #166534;
 }
@@ -446,7 +501,7 @@ h1 {
     align-items: center;
     min-width: 0;
     gap: 8px;
-    padding: var(--edge) var(--gutter) 12px;
+    padding: var(--edge) var(--gutter) 4px;
 }
 /* Head (Plan.md 137 A): the back button with the arrow alone, 44 × 44, in the frame of the editor's "zurück" (user, 2026-11-26), in the dark of this page. */
 .back {
@@ -572,7 +627,8 @@ button {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 0 var(--gutter) 12px;
+    /* 8 px above: the line of the monitor reaches into it (its tap area), and what rolls is cut off here. */
+    padding: 8px var(--gutter) 12px;
 }
 /* Without the bar (the reading mode) the middle keeps the edge below itself. */
 .control:has(.bar:empty) .middle {
@@ -601,6 +657,42 @@ p {
     padding: 10px 12px;
     border-radius: 8px;
     background: #4a2020;
+}
+/* An agenda runs beside the rehearsal: one row, the yellow of the rehearsal it asks to end. */
+.ask {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 4px 14px;
+    border-radius: 12px;
+    background: #2b2610;
+}
+.ask-text {
+    flex: 1 1 auto;
+    font-size: 15px;
+    line-height: 1.3;
+}
+.ask button {
+    flex: none;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: #facc15;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ask button:disabled {
+    opacity: 0.4;
+}
+.ask .ask-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    color: var(--c-text-2);
 }
 /* Like "Danach" below the song: a flat row, one tap away (Plan.md 137 B) – the next slide of a presentation by click (Plan.md 135, choice b). */
 .next-slide {

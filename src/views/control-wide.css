@@ -1,9 +1,9 @@
 /*
- * The song on a tablet or a computer, with its text (Plan.md 148; user, 2026-12-23: the text after "Jetzt" and before the parts). The song card
+ * The song on a tablet or a computer, with its text (Plan.md 148; user, 2026-12-23: the text before the parts). The song card
  * gives up its box here, so that its rows and those of the page stand in one layout. Not scoped: the rows belong to several components.
  *
- * Upright: one below the other – title, "Jetzt", text, parts, "Danach". Across there is no height for that; the same order runs from left to
- * right: title and "Jetzt" on top, below them the text and the parts.
+ * Upright: one below the other – title, text, parts, "Danach". Across there is no height for that; the same order runs from left to
+ * right: title and text on the left, the parts on the right.
  */
 .control .steer.with-text > .song-box,
 .control .steer.with-text .song-card {
@@ -40,10 +40,6 @@
         grid-area: 1 / 1;
         margin-top: 0;
     }
-    .control .steer.with-text .song-card > .now {
-        grid-area: 1 / 2;
-        margin-top: 0;
-    }
     .control .steer.with-text .song-card > .arrangements {
         grid-area: 2 / 1;
     }
@@ -52,6 +48,7 @@
         min-height: 0;
     }
     .control .steer.with-text .song-card > .song-parts {
-        grid-area: 2 / 2 / 4 / 3;
+        grid-area: 1 / 2 / 4 / 3;
+        margin-top: 0;
     }
 }

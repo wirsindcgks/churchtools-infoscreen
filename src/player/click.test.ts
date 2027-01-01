@@ -22,6 +22,14 @@ describe('songsheetOf (Plan.md 124 D)', () => {
     });
 });
 
+describe('songsheetOf: lines per part (Plan.md 159)', () => {
+    it('says how many lines the block shows, four unsaid', () => {
+        expect(songsheetOf({ blocks: [block('a', 'songsheet', { sectionLines: 2 })] }, { a: 3 })).toEqual({ source: 'agenda', eventId: 3, lines: 2 });
+        expect(songsheetOf({ blocks: [block('a', 'songsheet', { source: 'rehearsal', sectionLines: 6 })] }, {})).toEqual({ source: 'rehearsal', lines: 6 });
+        expect(songsheetOf({ blocks: [block('a', 'songsheet', { sectionLines: 4 })] }, { a: 3 })).toEqual({ source: 'agenda', eventId: 3 });
+    });
+});
+
 describe('songsheetOfSlides (Plan.md 135 B)', () => {
     const slides = [{ blocks: [block('t', 'text')] }, { blocks: [block('a', 'songsheet')] }, { blocks: [block('b', 'songsheet', { source: 'rehearsal' })] }];
 

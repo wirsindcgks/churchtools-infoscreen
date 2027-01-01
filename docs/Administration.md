@@ -192,7 +192,11 @@ flowchart LR
   zeigt.
 - **Welcher Bildschirm?** Bei mehreren wählt man oben am Namen; die Seite merkt sich den letzten. Ist keiner freigegeben,
   zeigt sie nur den Gottesdienst nach dem Ablauf, ohne Band.
-- **„Probe starten“** gibt es nur bei freigegebenen Bildschirmen und nicht, während der Bildschirm einen Gottesdienst zeigt.
+- **„Probe starten“** gibt es nur bei freigegebenen Bildschirmen und nicht, während der Bildschirm einen Gottesdienst zeigt oder
+  in ChurchTools ein Ablauf läuft (gestartet und noch nicht am Ende) – gleich, was der Bildschirm zeigt. Es zählen alle Abläufe,
+  die der Musiker sehen darf, auch aus einem anderen Raum. Darf er keine sehen, bleibt der Knopf da.
+  Eine Probe, die dann schon läuft, lässt sich nur noch beenden, nicht verlängern; die Seite bietet das Beenden an.
+  Der Bildschirm zeigt danach, was sein Zeitplan vorsieht.
 - **An den Enden:** Eine Präsentation beginnt nach der letzten Folie von vorn, auf der ersten bewirkt „Zurück“ nichts. Ein
   Lied bleibt am letzten Teil stehen; weiter geht es über „Danach“ oder „Nächste Folie“.
 - **„Reagiert nicht – ist er an?“** steht dort, wenn der Bildschirm sich eine Minute lang nicht meldet.
@@ -248,7 +252,8 @@ Der Text kommt aus einer Datei am **Arrangement** des Liedes in ChurchTools:
 - **Reihenfolge der Teile:** aus Kürzeln wie „V1, C, V2, C, B“ in der **Bemerkung am Lied-Punkt** im Ablaufplan, sonst in der
   **Beschreibung des Arrangements**. Möglich sind auch „Pre“, „Intro“, „Tag“ und „Schluss“. Derselbe Teil zweimal
   hintereinander ist ein Schritt („Bridge 2×“). Teile außerhalb des Ablaufs stehen auf dem Handy unter „Nicht im Ablauf“.
-- **Lange Teile** mit mehr als vier Zeilen werden aufgeteilt („Refrain (1/2)“).
+- **Lange Teile** mit mehr als vier Zeilen werden aufgeteilt („Refrain (1/2)“). Mit „Zeilen je Teil“ am Baustein stellst du
+  die Zahl um; weniger als vier gilt nur auf Bildschirmen, die unter „Musiker“ freigegeben sind.
 - **Schriftgröße „Automatisch“:** für das ganze Lied gleich, so groß, dass der größte Teil passt, höchstens doppelt so groß
   wie die „Größe“ unter „Schrift“. Ein Teil mit langen Zeilen macht deshalb das ganze Lied kleiner.
 - **Schriftgröße „Feste Größe“:** Die „Größe“ gilt im ganzen Lied, lange Zeilen brechen um. Passt ein Teil damit nicht, wird

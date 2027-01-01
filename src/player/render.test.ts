@@ -1390,6 +1390,19 @@ describe('the block "Liedblatt" (schema 1.63, Plan.md 121 B)', () => {
         expect(chosen.get('[data-testid="songsheet-part"]').text()).toContain('Refrain');
     });
 
+    it('shows as many lines as set, never fewer than the phone steps by (Plan.md 159)', () => {
+        const item = { ...sampleSong(), sheet: { sections: [{ label: 'Strophe', lines: ['eins', 'zwei', 'drei', 'vier'].map((text) => ({ chords: [], text })) }] } };
+        const part = (place: Record<string, unknown>, context: Partial<StageContext> = {}) => {
+            const doc = { kind: 'rehearsal' as const, songId: 1, arrangementId: 2, section: 0, at: new Date().toISOString(), ...place };
+            return draw(songsheet({ source: 'rehearsal', sectionLines: 2 }), { rehearsal: { doc, item }, ...context }).get('[data-testid="songsheet-part"]').text();
+        };
+        expect(part({ lines: 2 })).toBe('Strophe (1/2)einszwei');
+        expect(part({ lines: 2, line: 2 })).toBe('Strophe (2/2)dreivier');
+        // A choice without `lines` comes from a phone that steps by four.
+        expect(part({})).toBe('Stropheeinszweidreivier');
+        expect(part({ lines: 2 }, { steerable: false })).toBe('Stropheeinszweidreivier');
+    });
+
     it('measures every part for the automatic and the fixed size, so that neither changes from part to part, and marks the QR code (schema 1.77, Plan.md 153)', () => {
         const parts = (extra: Record<string, unknown>) => draw(songsheet(extra), { agenda: feed() }).findAll('.sizer .section').length;
         expect(parts({})).toBeGreaterThan(1);

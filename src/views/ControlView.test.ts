@@ -110,6 +110,23 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(repository.writeControl).toHaveBeenLastCalledWith(expect.objectContaining({ itemIndex: 2, section: 0 }));
     });
 
+    it('steps by as many lines as the monitor shows and keeps the place in the parts of the sheet (Plan.md 159)', async () => {
+        const sheet = { sections: [{ label: 'Strophe 1', lines: ['a', 'b', 'c', 'd'].map((text) => ({ text, chords: [] })) }] };
+        vi.spyOn(churchToolsPlayerData, 'agendaEvents').mockResolvedValue([{ ...event, items: [items[0]!, { ...items[1]!, sheet }] }]);
+        // The service runs: before it a choice does not count yet.
+        vi.spyOn(churchToolsPlayerData, 'agendaPosition').mockResolvedValue({ index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0, offsetMs: 0 });
+        const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'agenda', eventId: 7, lines: 2 } }) } });
+        await flushPromises();
+        expect(wrapper.get('[data-testid="part-step"]').text()).toBe('1 von 2');
+        // One button for the part; "Vor" goes through its steps.
+        expect(wrapper.findAll('[data-testid="control-current"] .part').map((b) => b.get('.name').text())).toEqual(['Strophe 1']);
+        expect(wrapper.get('[data-testid="step-forward"]').text()).toContain('Strophe 1 (2/2)');
+        await wrapper.get('[data-testid="step-forward"]').trigger('click');
+        await flushPromises();
+        expect(repository.writeControl).toHaveBeenCalledWith(expect.objectContaining({ itemIndex: 1, section: 0, line: 2, lines: 2 }));
+        expect(wrapper.get('[data-testid="part-step"]').text()).toBe('2 von 2');
+    });
+
     it('shows the card with the chip of the service and its song, for the event the screen follows', async () => {
         const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ songsheet: { source: 'agenda', eventId: 7 } }) } });
         await flushPromises();
@@ -123,7 +140,7 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Segenslied');
         // The plan stands in the card, not as a card of its own; one screen: no "Wechseln".
         expect(wrapper.find('[data-testid="control-plan"]').exists()).toBe(false);
-        // The line under the band is gone: what runs stands in the "Jetzt" row (Plan.md 137 B).
+        // The line under the band is gone: what runs is the blue tile (Plan.md 159).
         expect(wrapper.find('[data-testid="monitor-line"]').exists()).toBe(false);
         expect(wrapper.find('[data-testid="monitor-switch"]').exists()).toBe(false);
         expect(repository.readPosition).toHaveBeenCalledWith('s1');
@@ -159,7 +176,7 @@ describe('ControlView (Plan.md 135 C)', () => {
         const { wrapper } = setup({ catalog: catalog({ screens: [], clickScreens: [{ id: 's1', name: 'Bühne' }] }), positions: { s1: position(slides) } });
         await flushPromises();
         expect(wrapper.get('[data-testid="monitor-band"]').text()).toBe('Präsentation · Ablauf');
-        expect(wrapper.get('[data-testid="control-now"]').text()).toBe('JetztLieder2 von 3');
+        expect(wrapper.get('[data-testid="slide-list"] [aria-current="true"]').text()).toBe('2Lieder');
         expect(wrapper.findAll('[data-testid="slide-list"] button')).toHaveLength(3);
         expect(wrapper.find('[data-testid="control-current"]').exists()).toBe(false);
         expect(wrapper.find('[data-testid="control-rehearsal"]').exists()).toBe(false);
@@ -255,6 +272,82 @@ describe('ControlView (Plan.md 135 C)', () => {
         expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(false);
         // Until the screen reports it, the card says that it switches (user, 2026-11-27: "es passiert nichts").
         expect(wrapper.get('[data-testid="monitor-transfer"]').text()).toBe('Wechselt zur Probe …');
+    });
+
+    describe('while an agenda runs in ChurchTools (user, 2027-01-01)', () => {
+        const live = { index: 1, set: true, switchMs: NOW.getTime() - 60_000, addSeconds: 0, offsetMs: 0 };
+        const agenda = () => vi.mocked(churchToolsPlayerData.agendaPosition);
+
+        it.each([
+            ['slides', slides],
+            ['a schedule', {}],
+        ])('offers no rehearsal, although the screen shows %s, and offers it again after the end', async (_, shown) => {
+            agenda().mockResolvedValue(live);
+            const { wrapper } = setup({ catalog: catalog(), positions: { s1: position(shown) } });
+            await flushPromises();
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(false);
+            agenda().mockResolvedValue({ ...live, index: 3 });
+            await vi.advanceTimersByTimeAsync(31_000);
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(true);
+            wrapper.unmount();
+        });
+
+        it('refuses the start where the agenda began while the sheet was open, and says why', async () => {
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position() } });
+            await flushPromises();
+            await wrapper.get('[data-testid="monitor-rehearsal"]').trigger('click');
+            agenda().mockResolvedValue(live);
+            await wrapper.get('[data-testid="rehearsal-sheet-start"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).not.toHaveBeenCalled();
+            expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+            expect(wrapper.get('[data-testid="control-agenda-runs"]').text()).toContain('Gerade läuft ein Ablauf');
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('lets a running rehearsal only be ended, not extended', async () => {
+            const rehearsal = { until: '2026-11-26T09:52:00Z', by: 'Anna' };
+            agenda().mockResolvedValue(live);
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ rehearsal, songsheet: { source: 'rehearsal' } }) } });
+            await flushPromises();
+            // The question can be put away: the agenda may be of another room.
+            await wrapper.get('[data-testid="control-agenda-close"]').trigger('click');
+            expect(wrapper.find('[data-testid="control-agenda-ask"]').exists()).toBe(false);
+            await wrapper.get('[data-testid="monitor-band"]').trigger('click');
+            expect(wrapper.find('[data-testid="monitor-extend-1"]').exists()).toBe(false);
+            expect(wrapper.get('[data-testid="monitor-agenda-runs"]').text()).toContain('Verlängern geht erst danach');
+            await wrapper.get('[data-testid="monitor-end"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).toHaveBeenCalledWith(expect.objectContaining({ ended: true }));
+            wrapper.unmount();
+        });
+
+        it('refuses the extension where the agenda began while the sheet was open', async () => {
+            const rehearsal = { until: '2026-11-26T09:52:00Z', by: 'Anna' };
+            const { wrapper, repository } = setup({ catalog: catalog(), positions: { s1: position({ rehearsal, songsheet: { source: 'rehearsal' } }) } });
+            await flushPromises();
+            await wrapper.get('[data-testid="monitor-band"]').trigger('click');
+            agenda().mockResolvedValue(live);
+            await wrapper.get('[data-testid="monitor-extend-1"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).not.toHaveBeenCalled();
+            // The page asks instead, and a tap ends the rehearsal.
+            await wrapper.get('[data-testid="control-agenda-end"]').trigger('click');
+            await flushPromises();
+            expect(repository.writeOverride).toHaveBeenCalledWith(expect.objectContaining({ ended: true }));
+            expect(wrapper.find('[data-testid="control-agenda-ask"]').exists()).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('offers the rehearsal where the agendas cannot be read', async () => {
+            vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValue(new Error('403'));
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const { wrapper } = setup({ catalog: catalog(), positions: { s1: position() } });
+            await flushPromises();
+            expect(wrapper.find('[data-testid="monitor-rehearsal"]').exists()).toBe(true);
+            wrapper.unmount();
+        });
     });
 
     it('keeps the sheet open and says so where the write fails', async () => {
@@ -416,7 +509,7 @@ describe('ControlView (Plan.md 135 C)', () => {
         repository.readPosition.mockRejectedValueOnce(new Error('weg'));
         await vi.advanceTimersByTimeAsync(3100);
         expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
-        expect(wrapper.get('[data-testid="control-now"]').text()).toContain('2 von 3');
+        expect(wrapper.get('[data-testid="slide-list"] [aria-current="true"]').text()).toBe('2Lieder');
     });
 
     describe('how often it asks (Plan.md 148)', () => {
@@ -454,11 +547,11 @@ describe('ControlView (Plan.md 135 C)', () => {
             const positions = { s1: service() };
             const { wrapper, repository } = setup({ catalog: catalog(), positions });
             await flushPromises();
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Strophe 1');
+            expect(wrapper.get('.part.active').text()).toContain('Strophe 1');
             const own = repository.readControls.mock.calls.length;
             positions.s1 = service({ choice });
             await vi.advanceTimersByTimeAsync(3100);
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(wrapper.get('.part.active').text()).toContain('Refrain');
             expect(repository.readControls.mock.calls.length).toBe(own);
             wrapper.unmount();
         });
@@ -470,7 +563,7 @@ describe('ControlView (Plan.md 135 C)', () => {
             await flushPromises();
             positions.s1 = position({ songsheet: { source: 'rehearsal' }, song });
             await vi.advanceTimersByTimeAsync(3100);
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(wrapper.get('.part.active').text()).toContain('Refrain');
             positions.s1 = position({ songsheet: { source: 'rehearsal' }, song: { ...song, songId: 0, arrangementId: 0, section: 0, ended: true, at: new Date().toISOString() } });
             await vi.advanceTimersByTimeAsync(3100);
             expect(wrapper.find('[data-testid="rehearsal-song"]').exists()).toBe(false);
@@ -483,11 +576,11 @@ describe('ControlView (Plan.md 135 C)', () => {
             repository.readControls.mockResolvedValue({ 7: choice } as never);
             await flushPromises();
             // The own reading knows a choice the screen has not reported.
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(wrapper.get('.part.active').text()).toContain('Refrain');
             const before = repository.readControls.mock.calls.length;
             await vi.advanceTimersByTimeAsync(20_000);
             expect(repository.readControls.mock.calls.length - before).toBe(5);
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(wrapper.get('.part.active').text()).toContain('Refrain');
             positions.s1 = service({ choice });
             await vi.advanceTimersByTimeAsync(8000);
             const caughtUp = repository.readControls.mock.calls.length;
@@ -501,9 +594,9 @@ describe('ControlView (Plan.md 135 C)', () => {
             const { wrapper, repository } = setup({ catalog: catalog(), positions });
             await flushPromises();
             await wrapper.get('[data-testid="step-forward"]').trigger('click');
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(wrapper.get('.part.active').text()).toContain('Refrain');
             await vi.advanceTimersByTimeAsync(5000);
-            expect(wrapper.get('[data-testid="control-now"]').text()).toContain('Refrain');
+            expect(wrapper.get('.part.active').text()).toContain('Refrain');
             expect(repository.writeControl).toHaveBeenCalledTimes(1);
             wrapper.unmount();
         });

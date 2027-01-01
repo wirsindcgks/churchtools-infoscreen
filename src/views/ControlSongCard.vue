@@ -1,16 +1,13 @@
 <script setup lang="ts">
 /**
  * The song on the phone page, flat on the page (Plan.md 135 C, D, 137 B): its name and key in one row above (with a button to the right and
- * small chips below where the page puts them), the "Jetzt" row with the running part, the parts as tiles – the running one blue – and a small
+ * small chips below where the page puts them), the parts as tiles – the running one blue, with its step (Plan.md 159) – and a small
  * line under them (slot `foot`). It fills what is left of the middle; only the tiles roll, the running part is brought into view.
  */
 import type { SheetSection } from '../agenda/songsheet';
-import { computed } from 'vue';
-import { t } from '../i18n/designer';
-import ControlNow from './ControlNow.vue';
 import ControlSong from './ControlSong.vue';
 
-const props = defineProps<{
+defineProps<{
     title: string;
     songKey?: string;
     parts: SheetSection[];
@@ -19,15 +16,10 @@ const props = defineProps<{
     disabled: boolean;
     /** Without the parts: the sheet is not there (yet) and the page says why. */
     hideParts?: boolean;
+    /** One button per part, not per step (Plan.md 159). */
+    grouped?: boolean;
 }>();
 const emit = defineEmits<{ choose: [section: number] }>();
-
-/** The running part by the name on its tile; "n von m" counts the parts of the sheet. */
-const now = computed(() => {
-    const at = props.active;
-    const part = at === null ? null : props.parts[at];
-    return at !== null && part ? { title: part.label || t.control.part(at + 1), number: at + 1, total: props.parts.length } : null;
-});
 </script>
 
 <template>
@@ -39,12 +31,11 @@ const now = computed(() => {
             <slot name="action" />
         </header>
         <slot name="sub" />
-        <ControlNow v-if="!hideParts && now" :title="now.title" :number="now.number" :total="now.total" />
         <!-- Where there is room: the text of the song (`control-wide.css`). -->
         <slot name="text" />
         <div v-if="!hideParts" class="song-parts">
             <ul class="song-list">
-                <ControlSong :title="title" :song-key="songKey" :parts="parts" open bare :active="active" :disabled="disabled" @choose="(n) => emit('choose', n)" />
+                <ControlSong :title="title" :song-key="songKey" :parts="parts" :grouped="grouped" open bare :active="active" :disabled="disabled" @choose="(n) => emit('choose', n)" />
             </ul>
         </div>
         <slot name="foot" />

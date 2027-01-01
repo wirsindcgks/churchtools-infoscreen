@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 77 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 78 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -371,6 +371,11 @@ export const SongsheetBlock = v.object({
      * automatic: one size for the whole song, as large as its largest part fits. Older players show the automatic one.
      */
     sizing: v.optional(v.picklist(['fixed'])),
+    /**
+     * Since 1.78 (Plan.md 159): the most lines of a part shown at once. Missing = 4. Fewer count only on screens the musicians are
+     * released for (`shownLines`); older players show four.
+     */
+    sectionLines: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(8))),
     style: TextStyle,
 });
 

@@ -8,10 +8,12 @@
  * The block shows one part (Plan.md 121 E): the one the musicians chose (`context.agenda.controls`), without a choice part 1 – also under
  * "Als Nächstes" – one size for the whole song: as large as its largest part fits, up to twice the font size, down to 10 % (user,
  * 2026-11-11: the text filled too little of the block); no columns and no pages; below it, faint, the heading and first line of the next part. Only with `pageByTime` and without a choice the whole text stands in columns.
+ * The block shows at most `sectionLines` lines at once (Plan.md 159): the steps come from `shownPieces`, never fewer lines than the
+ * musicians step by (`shownLines`); with "Nach Zeit blättern" and no choice the text stays in the parts of the sheet.
  * With `sizing: 'fixed'` (Plan.md 153) the set size counts and stays the same through the song (user, 2026-12-29): lines break, and where a part does not fit, the whole song gets smaller.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, rehearsalPick, sheetOf, sheetPage, songsheetPick } from '../../agenda/songsheet';
+import { MAX_SECTION_LINES, UNTIMED_PAGE_SECONDS, breakableSegments, isRehearsalSheet, lineSegments, pieceIndex, rehearsalPick, sheetOf, sheetPage, shownLines, shownPieces, songsheetPick } from '../../agenda/songsheet';
 import type { Block } from '../../model/schema';
 import { themeOf } from '../context';
 import { textStyle } from '../format';
@@ -73,6 +75,17 @@ const lengthSeconds = computed(() => (example.value ? null : (selected.value?.le
 const sheet = computed(() => (item.value ? sheetOf(item.value) : null));
 /** The part the musicians chose, else part 1 of the song shown; `undefined` only with "Nach Zeit blättern" (columns, pages by time). */
 const section = computed(() => (example.value ? undefined : selected.value?.section) ?? (item.value && !byTime.value ? 0 : undefined));
+const choice = computed(() => (!example.value && selected.value?.section !== undefined ? selected.value : null));
+const lineCount = computed(() => shownLines(props.block.sectionLines, choice.value, context.steerable ?? true));
+/** The lines the musicians step by; `null` without a choice. */
+const stepped = computed(() => (choice.value ? (choice.value.lines ?? MAX_SECTION_LINES) : null));
+/** One part at a time: the steps of the song with their lines; `null` where the whole text stands. */
+const byPart = computed(() => section.value !== undefined);
+const pieces = computed(() => (byPart.value ? shownPieces(sheet.value, lineCount.value, stepped.value) : null));
+/** The step the chosen place lies in. */
+const at = computed(() =>
+    section.value === undefined || !pieces.value ? undefined : pieceIndex(pieces.value, { section: section.value, line: example.value ? 0 : selected.value?.line }),
+);
 const showChords = computed(() => props.block.showChords);
 const fixed = computed(() => props.block.sizing === 'fixed');
 
@@ -84,7 +97,7 @@ const meta = computed(() => {
 
 /** The sections to draw, empty ones kept (their place is the index of a chosen part): without chords the lines that carry nothing else are left out (instrumental parts). */
 const allSections = computed(() =>
-    (sheet.value?.sections ?? []).map((part) => ({
+    (pieces.value ?? sheet.value?.sections ?? []).map((part) => ({
         label: part.label,
         extra: part.extra,
         lines: part.lines
@@ -98,10 +111,10 @@ const hasLines = computed(() => sections.value.length > 0);
 // --- a chosen part ---
 
 /** The chosen part; a part that would be empty without chords shows its heading only. */
-const part = computed(() => (section.value === undefined ? null : (allSections.value[section.value] ?? null)));
+const part = computed(() => (at.value === undefined ? null : (allSections.value[at.value] ?? null)));
 /** Heading and first line of the part after it, without chords; nothing after the last. */
 const preview = computed(() => {
-    const next = part.value && section.value !== undefined ? allSections.value[section.value + 1] : undefined;
+    const next = part.value && at.value !== undefined ? allSections.value[at.value + 1] : undefined;
     // A part outside the flow is no "next" (Plan.md 121 H).
     return next && !next.extra ? { label: next.label, text: next.lines.find((line) => line.text.trim() !== '')?.text ?? '' } : null;
 });
@@ -116,6 +129,8 @@ const MIN_SCALE = 0.3;
 const MIN_PART_SCALE = 0.1;
 /** Up to twice the set size: a part of four lines left most of a stage monitor empty (user, 2026-11-11). */
 const MAX_SCALE = 2;
+/** Fewer lines than four may grow further in turn (Plan.md 159): who sets two wants them large, not half the block empty. */
+const maxPartScale = computed(() => (MAX_SCALE * MAX_SECTION_LINES) / Math.min(MAX_SECTION_LINES, lineCount.value));
 
 /** The height a part takes unbroken: its heading and lines with their margins – also where the columns broke it (multicol fragments). */
 function naturalHeight(section: Element): number {
@@ -159,7 +174,7 @@ async function fit(): Promise<void> {
         const over = overflow();
         if (over !== null && !(fixed.value && over <= 1.005)) {
             let low = MIN_PART_SCALE;
-            let high = fixed.value ? 1 : MAX_SCALE;
+            let high = fixed.value ? 1 : maxPartScale.value;
             for (let i = 0; i < 10 && run === fitRun; i++) {
                 const mid = (low + high) / 2;
                 scale.value = mid;
@@ -251,7 +266,8 @@ watch(
     [
         songId,
         sheet,
-        () => section.value === undefined,
+        byPart,
+        lineCount,
         fixed,
         showChords,
         () => props.block.style.fontFamily,

@@ -34,6 +34,7 @@ const rehearsal = computed(() => isRehearsalSheet(props.block));
 const look = computed(() =>
     [
         props.block.showChords ? t.inspector.showChords : t.inspector.songsheetNoChords,
+        props.block.sectionLines && props.block.sectionLines !== 4 ? t.inspector.songsheetLinesSummary(props.block.sectionLines) : '',
         !rehearsal.value && props.block.nextLeadMinutes ? t.inspector.songsheetLeadSummary(props.block.nextLeadMinutes) : '',
         !rehearsal.value && props.block.pageByTime ? t.inspector.pageByTime : '',
     ]
@@ -93,7 +94,7 @@ const days = computed(() => {
 });
 
 useGeneralHelp(() => [th.songsheet.source]);
-const help = { intro: th.songsheet.intro, items: [th.songsheet.chords, th.songsheet.lead, th.songsheet.pageByTime] };
+const help = { intro: th.songsheet.intro, items: [th.songsheet.chords, th.songsheet.lines, th.songsheet.lead, th.songsheet.pageByTime] };
 const songsHelp = { intro: th.songsheet.intro, items: [th.songsheet.songs] };
 </script>
 
@@ -103,6 +104,8 @@ const songsHelp = { intro: th.songsheet.intro, items: [th.songsheet.songs] };
     <CalendarField v-if="!rehearsal" quick :calendars="calendars" :chosen-ids="block.calendarIds" :hidden="hidden" :released="released" :extra-intro="t.inspector.songsheetInfo" @toggle="toggleCalendar" />
     <InspectorSection id="appearance" :title="t.inspector.appearance" :summary="look" :help="help">
         <ToggleField :model-value="block.showChords" :label="t.inspector.showChords" testid="songsheet-show-chords" @update:model-value="setBlock({ showChords: $event })" />
+        <NumberField :model-value="block.sectionLines ?? 4" :label="t.inspector.songsheetLines" :min="1" :max="8" testid="songsheet-lines" @update:model-value="setBlock({ sectionLines: $event === 4 ? undefined : $event })" />
+        <p v-if="full && (block.sectionLines ?? 4) < 4" class="hint" data-testid="songsheet-lines-hint">{{ t.inspector.songsheetLinesHint }}</p>
         <ToggleField v-if="!rehearsal" :model-value="block.nextLeadMinutes !== undefined" :label="t.inspector.songsheetLead" testid="songsheet-lead" @update:model-value="setBlock({ nextLeadMinutes: $event ? 3 : undefined })" />
         <NumberField v-if="!rehearsal && block.nextLeadMinutes !== undefined" :model-value="block.nextLeadMinutes" :label="t.inspector.songsheetLeadMinutes" unit="Minuten" :min="1" :max="30" testid="songsheet-lead-minutes" @update:model-value="setBlock({ nextLeadMinutes: $event })" />
         <ToggleField v-if="!rehearsal" :model-value="block.pageByTime" :label="t.inspector.pageByTime" testid="songsheet-page-by-time" @update:model-value="setBlock({ pageByTime: $event })" />

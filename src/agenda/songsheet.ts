@@ -25,6 +25,19 @@ export interface SheetSection {
     lines: SheetLine[];
     /** Not in the flow of the song (Plan.md 121 H): appended behind it, reached by choice only, never by "Weiter". */
     extra?: boolean;
+    /** Which piece of a split part this is, from 1; missing = the part is whole (also a sheet stored before Plan.md 159). */
+    piece?: { n: number; of: number };
+}
+
+/** A place in a song (Plan.md 159): the index into `sheet.sections` and the first line in it, missing = 0. */
+export interface SheetPlace {
+    section: number;
+    line?: number;
+}
+
+/** A step of a song with a chosen number of lines; `from` is its first line in `sheet.sections`. */
+export interface SheetPiece extends SheetSection {
+    from: { section: number; line: number };
 }
 
 export interface SongSheet {
@@ -146,21 +159,126 @@ function footerLine(copyright: string | undefined, song: string | undefined, lic
 /** The most lines a step of the stage monitor holds; a longer part is split (admin colleague: 32–44 pt; user 2026-11-11: four lines). */
 export const MAX_SECTION_LINES = 4;
 
+/** Pieces of equal size with at most `most` entries each: 10 by 4 are 4 + 3 + 3, the first pieces take the rest. */
+function chunks<T>(items: readonly T[], most: number): T[][] {
+    const count = Math.ceil(items.length / most);
+    if (count < 2) return [[...items]];
+    const size = Math.floor(items.length / count);
+    const rest = items.length % count;
+    const start = (i: number) => i * size + Math.min(i, rest);
+    return Array.from({ length: count }, (_, i) => items.slice(start(i), start(i + 1)));
+}
+
 /**
  * A part longer than {@link MAX_SECTION_LINES} becomes pieces of equal size, "Refrain (1/2)", "Refrain (2/2)" – while reading the
  * file, so that the phone and every screen count the same steps; the screen does not know its size on the phone (Plan.md 121 G).
  */
 function split(section: SheetSection): SheetSection[] {
-    const count = Math.ceil(section.lines.length / MAX_SECTION_LINES);
-    if (count < 2) return [section];
-    // 10 lines are 4 + 3 + 3: the first pieces take the rest.
-    const size = Math.floor(section.lines.length / count);
-    const rest = section.lines.length % count;
-    const start = (i: number) => i * size + Math.min(i, rest);
-    return Array.from({ length: count }, (_, i) => ({
-        label: section.label ? `${section.label} (${i + 1}/${count})` : '',
-        lines: section.lines.slice(start(i), start(i + 1)),
+    const pieces = chunks(section.lines, MAX_SECTION_LINES);
+    if (pieces.length < 2) return [section];
+    return pieces.map((lines, i) => ({
+        label: section.label ? `${section.label} (${i + 1}/${pieces.length})` : '',
+        lines,
+        piece: { n: i + 1, of: pieces.length },
     }));
+}
+
+/** The heading of piece `n` (from 0) of `of`, made from that of a piece of the file: "Bridge (1/2) 2×". */
+function pieceLabel(section: SheetSection, n: number, of: number): string {
+    const [, head = '', times = ''] = /^(.*?)( \d+×)?$/.exec(section.label) ?? [];
+    const name = section.piece ? head.replace(` (${section.piece.n}/${section.piece.of})`, '') : head;
+    return `${name}${name && of > 1 ? ` (${n + 1}/${of})` : ''}${times}`;
+}
+
+/**
+ * The steps of a song with at most `lines` lines each (Plan.md 159). With {@link MAX_SECTION_LINES} they are the parts of the sheet;
+ * else the pieces a long part was split into are put together again and divided anew.
+ */
+export function piecesOf(sheet: SongSheet | null, lines = MAX_SECTION_LINES): SheetPiece[] {
+    const sections = sheet?.sections ?? [];
+    if (lines === MAX_SECTION_LINES) return sections.map((section, index) => ({ ...section, from: { section: index, line: 0 } }));
+    const pieces: SheetPiece[] = [];
+    for (let i = 0; i < sections.length; ) {
+        const first = sections[i]!;
+        const of = first.piece?.n === 1 ? first.piece.of : 1;
+        let count = 1;
+        while (count < of && sections[i + count]?.piece?.n === count + 1) count++;
+        const rows = sections.slice(i, i + count).flatMap((section, k) => section.lines.map((line, at) => ({ line, from: { section: i + k, line: at } })));
+        const parts = chunks(rows, lines);
+        parts.forEach((part, n) =>
+            pieces.push({
+                label: pieceLabel(first, n, parts.length),
+                lines: part.map((row) => row.line),
+                ...(first.extra ? { extra: true } : {}),
+                ...(parts.length > 1 ? { piece: { n: n + 1, of: parts.length } } : {}),
+                from: part[0]?.from ?? { section: i, line: 0 },
+            }),
+        );
+        i += count;
+    }
+    return pieces;
+}
+
+/** A button of the phone page: its name and the pieces it stands for, `first` to `last` in the list. */
+export interface PartTile {
+    label: string;
+    extra?: boolean;
+    first: number;
+    last: number;
+}
+
+/**
+ * The buttons for the steps of a song. `grouped` – one per part, however many steps it takes (Plan.md 159): with two lines a song had
+ * twice as many buttons, and the refrain was hard to find. A part without a name keeps one per step, as they are told apart by number.
+ */
+export function partTiles(parts: readonly SheetSection[], grouped: boolean): PartTile[] {
+    const tiles: PartTile[] = [];
+    parts.forEach((part, i) => {
+        const last = tiles.at(-1);
+        if (grouped && part.label && part.piece && part.piece.n > 1 && last) last.last = i;
+        else {
+            const label = grouped && part.piece ? part.label.replace(` (${part.piece.n}/${part.piece.of})`, '') : part.label;
+            tiles.push({ label, first: i, last: i, ...(part.extra ? { extra: true } : {}) });
+        }
+    });
+    return tiles;
+}
+
+/** The parts to read along (Plan.md 159): those of the sheet, as headings every few lines would only disturb – larger ones where the screen shows more. */
+export function readingParts(sheet: SongSheet | null, lines: number): SheetPiece[] {
+    return piecesOf(sheet, Math.max(MAX_SECTION_LINES, lines));
+}
+
+/** The piece a place lies in: the last one that begins at or before it; 0 where there is none. */
+export function pieceIndex(pieces: readonly SheetPiece[], place: SheetPlace): number {
+    const line = place.line ?? 0;
+    let index = 0;
+    pieces.forEach(({ from }, i) => {
+        if (from.section < place.section || (from.section === place.section && from.line <= line)) index = i;
+    });
+    return index;
+}
+
+/**
+ * How many lines a screen shows at once (Plan.md 159): never fewer than the phone steps over at once, so that no text gets lost.
+ * `own` – the setting of the block; `choice` – that of the musicians, without `lines` from a phone that steps by four; a screen that is
+ * not `steerable` (not released, the phone does not learn its number) shows four at least.
+ */
+export function shownLines(own: number | undefined, choice: { lines?: number } | null, steerable: boolean): number {
+    return Math.max(own ?? MAX_SECTION_LINES, choice ? (choice.lines ?? MAX_SECTION_LINES) : 0, steerable ? 0 : MAX_SECTION_LINES);
+}
+
+/**
+ * The steps a screen shows of a song (Plan.md 159): those of `lines`, unless the phone's steps of `stepped` lines do not fit into them – ten
+ * lines are 5+5 here and 4+3+3 there, and the second step would miss two lines. Then the whole song follows the phone: nothing sung gets
+ * lost, and the size of the text stays the same through the song. `stepped` `null` – nobody steps.
+ */
+export function shownPieces(sheet: SongSheet | null, lines: number, stepped: number | null): SheetPiece[] {
+    const own = piecesOf(sheet, lines);
+    if (stepped === null || stepped === lines) return own;
+    const steps = piecesOf(sheet, stepped);
+    const begins = new Set(steps.map(({ from }) => `${from.section}:${from.line}`));
+    return own.every(({ from }) => begins.has(`${from.section}:${from.line}`)) ? own : steps;
 }
 
 /**
@@ -520,6 +638,19 @@ export interface SongsheetPick {
     id: string;
     /** Chosen by the musicians (Plan.md 121 E): the index of the part to show big, clamped to the sheet where it is known. */
     section?: number;
+    /** The first line of the chosen place in that part and the lines the phone steps by (Plan.md 159), as chosen. */
+    line?: number;
+    lines?: number;
+}
+
+/** The chosen place for the sheet drawn now: a part past its end is clamped, its line then counts no more. */
+function chosenPlace(doc: Pick<ControlDoc, 'section' | 'line' | 'lines'>, sheet: SongSheet | null): Pick<SongsheetPick, 'section' | 'line' | 'lines'> {
+    const section = sheet ? Math.max(0, Math.min(doc.section, sheet.sections.length - 1)) : doc.section;
+    return {
+        section,
+        ...(doc.line !== undefined && section === doc.section ? { line: doc.line } : {}),
+        ...(doc.lines !== undefined ? { lines: doc.lines } : {}),
+    };
 }
 
 /**
@@ -539,13 +670,12 @@ export function songsheetPick(pick: AgendaPick | null, control?: ControlDoc): So
     if (!songsLeft(pick)) return null;
     const chosen = control && controlItem(pick, control);
     if (chosen) {
-        const sheet = sheetOf(chosen);
         return {
             item: chosen,
             upcoming: false,
             lengthSeconds: null,
             id: `${event.eventId}:${control.itemIndex}`,
-            section: sheet ? Math.max(0, Math.min(control.section, sheet.sections.length - 1)) : control.section,
+            ...chosenPlace(control, sheetOf(chosen)),
         };
     }
     const started = phase !== 'upcoming' && !!position && position.index > 0;
@@ -601,13 +731,12 @@ export function rehearsalPick(rehearsal: RehearsalState | null | undefined, nowM
     if (!rehearsal?.item || rehearsal.doc.ended) return null;
     const { doc, item } = rehearsal;
     if (!(nowMs - Date.parse(doc.at) <= REHEARSAL_MAX_AGE_MS)) return null;
-    const sheet = sheetOf(item);
     return {
         item,
         upcoming: false,
         lengthSeconds: null,
         id: `rehearsal:${doc.songId}:${doc.arrangementId}`,
-        section: sheet ? Math.max(0, Math.min(doc.section, sheet.sections.length - 1)) : doc.section,
+        ...chosenPlace(doc, sheetOf(item)),
     };
 }
 
