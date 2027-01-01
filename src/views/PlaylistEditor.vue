@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { anchored } from '../designer/floating';
+import { failureReason } from '../designer/failure-reason';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { currentPerson, displayName, instanceBaseUrl } from '../ct/client';
@@ -629,7 +630,7 @@ onMounted(async () => {
         void refreshHeartbeats();
         await editor.refreshMedia();
     } catch (e) {
-        loadError.value = e instanceof Error ? e.message : String(e);
+        loadError.value = failureReason(e);
     }
     await loadChoices(loadSettingsFn);
 });

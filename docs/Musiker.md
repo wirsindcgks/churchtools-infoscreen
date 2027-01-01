@@ -133,7 +133,7 @@ Seite offen lassen und das Handy entsperrt halten. Die Taste nach vorn wirkt wie
 | „Reagiert nicht – ist er an?" | Ist der Bildschirm eingeschaltet und im Netz? Sonst dem Technikteam Bescheid geben. |
 | „Der Bildschirm meldet sich nicht" | Wie oben – das Handy erreicht ihn gerade nicht. |
 | „Nicht gespeichert – bitte noch einmal tippen" | Kurz keine Verbindung. Noch einmal tippen. |
-| „ChurchTools ist gerade nicht erreichbar" | Internet am Handy prüfen (WLAN oder mobile Daten). |
+| „Keine Verbindung zu ChurchTools“ | Internet am Handy prüfen (WLAN oder mobile Daten). |
 | Kein „Probe starten" oben | Der Bildschirm zeigt einen Gottesdienst oder es läuft ein Ablauf – danach ist der Knopf wieder da. Sonst ist der Bildschirm nicht für Proben freigegeben: beim Admin fragen. |
 | Kein Auge oben rechts | Das Auge gibt es nur, während ein Lied läuft – im Gottesdienst oder in der Probe. |
 | „Für dieses Lied gibt es keinen Text zum Mitlesen" | Zum Lied liegen in ChurchTools nur Noten oder ein Scan als PDF oder gar keine Datei. Wer die Lieder pflegt, kann eine Datei mit Text und Akkorden ergänzen. |

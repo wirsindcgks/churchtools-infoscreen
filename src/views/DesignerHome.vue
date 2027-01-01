@@ -6,10 +6,11 @@
  * 48rem the filters become a row to swipe and the tiles one or two columns.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import type { OverrideDoc } from '../agenda/control';
 import { applyCustomFonts } from '../player/custom-fonts';
 import { useRoute, useRouter } from 'vue-router';
-import { currentPerson, displayName, NotAuthenticatedError } from '../ct/client';
+import { currentPerson, displayName } from '../ct/client';
 import { aliveState } from '../designer/alive';
 import { useHeartbeats } from '../designer/useHeartbeats';
 import { useAlert } from '../designer/useAlert';
@@ -232,10 +233,7 @@ onMounted(async () => {
         }
         author.value = displayName(signedIn);
     } catch (e) {
-        error.value =
-            e instanceof NotAuthenticatedError
-                ? e.message
-                : t.home.unreachable(e instanceof Error ? e.message : null);
+        error.value = failureReason(e);
     }
 });
 

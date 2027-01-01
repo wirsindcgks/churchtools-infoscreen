@@ -9,6 +9,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { t } from '../i18n/designer';
 import { INTERACTION_WAIT_SECONDS, type ScreenDoc } from '../model/schema';
+import { failureReason } from './failure-reason';
 import InspectorSection from './InspectorSection.vue';
 import ToggleField from './inspector/fields/ToggleField.vue';
 import { ConflictError, type ScreenRepository } from '../store/screen-repository';
@@ -65,12 +66,7 @@ async function save(): Promise<void> {
         );
         emit('saved');
     } catch (e) {
-        error.value =
-            e instanceof ConflictError
-                ? t.home.settings.conflict(e.current.updatedBy)
-                : e instanceof Error
-                  ? e.message
-                  : String(e);
+        error.value = e instanceof ConflictError ? t.home.settings.conflict(e.current.updatedBy) : failureReason(e);
     } finally {
         busy.value = false;
     }

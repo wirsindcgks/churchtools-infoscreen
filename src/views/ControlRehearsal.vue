@@ -6,6 +6,7 @@
  * as many lines as the monitor shows (Plan.md 159).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { stepSection, type RehearsalDoc } from '../agenda/control';
 import { MAX_SECTION_LINES, REHEARSAL_MAX_AGE_MS, pieceIndex, piecesOf, readingParts, type SheetPlace, type SongSheet } from '../agenda/songsheet';
 import { fetchSong, searchSongs, type SongArrangementResponse, type SongResponse } from '../ct/api';
@@ -151,7 +152,7 @@ watch(query, (text) => {
             searched.value = true;
             failure.value = null;
         } catch (e) {
-            if (run === searchRun) failure.value = t.control.failed(e instanceof Error ? e.message : null);
+            if (run === searchRun) failure.value = failureReason(e);
         } finally {
             if (run === searchRun) searching.value = false;
         }
@@ -259,7 +260,7 @@ async function refresh(): Promise<void> {
 }
 
 const done = () => (failure.value = null);
-const failed = (e: unknown) => (failure.value = t.control.failed(e instanceof Error ? e.message : null));
+const failed = (e: unknown) => (failure.value = failureReason(e));
 const poll = usePoll({
     read: refresh,
     delay: () => directDelay(props.report !== undefined && !behind.value, props.steering),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PartialPublishError } from '../store/screen-repository';
 import { failureReason } from './failure-reason';
 
 /** What the ChurchTools client throws: an English message, and the answer if there was one. */
@@ -20,5 +21,14 @@ describe('failureReason', () => {
     ])('%s', (_, error, text) => {
         expect(failureReason(error)).toContain(text);
         expect(failureReason(error)).not.toContain('Request failed');
+    });
+
+    it.each([
+        ['nothing arrived yet', [], 'Dir fehlt in ChurchTools das Recht dazu'],
+        ['some slides did', ['a'], 'Nur ein Teil der Folien wurde veröffentlicht (Dir fehlt in ChurchTools das Recht dazu'],
+    ])('a publish that broke off: %s', (_, slideIds, text) => {
+        const reason = failureReason(new PartialPublishError(slideIds, '2027-01-01T09:00:00Z', failed(403, {})));
+        expect(reason.startsWith(text)).toBe(true);
+        expect(reason).not.toContain('Request failed');
     });
 });

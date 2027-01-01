@@ -27,6 +27,8 @@ vi.mock('../player/data', async (importOriginal) => ({
 }));
 vi.mock('../store/backend', () => ({ getRepository: vi.fn(async () => ({ repository: store.repository })) }));
 
+/** What the ChurchTools client throws without a network. */
+const noAnswer = Object.assign(new Error('Network Error'), { isAxiosError: true });
 const NOW = new Date('2026-11-26T09:00:00Z');
 const items = [
     { title: '', duration: 0, song: false, beforeEvent: true } as LiveItem,
@@ -545,9 +547,9 @@ describe('ControlView (Plan.md 135 C)', () => {
     it('keeps the last position and says so when a reading fails', async () => {
         const { wrapper, repository } = setup({ catalog: catalog({ screens: [], clickScreens: [{ id: 's1', name: 'Bühne' }] }), positions: { s1: position(slides) } });
         await flushPromises();
-        repository.readPosition.mockRejectedValueOnce(new Error('weg'));
+        repository.readPosition.mockRejectedValueOnce(noAnswer);
         await vi.advanceTimersByTimeAsync(3100);
-        expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
+        expect(wrapper.get('[role="alert"]').text()).toContain('Keine Verbindung zu ChurchTools');
         expect(wrapper.get('[data-testid="slide-list"] [aria-current="true"]').text()).toBe('2Lieder');
     });
 
@@ -705,13 +707,13 @@ describe('ControlView (Plan.md 135 C)', () => {
         });
 
         it('tries again after half a minute where the events could not be read, not with every reading', async () => {
-            vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValueOnce(new Error('weg'));
+            vi.mocked(churchToolsPlayerData.agendaEvents).mockRejectedValueOnce(noAnswer);
             const { wrapper } = setup({ catalog: null });
             await flushPromises();
-            expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
+            expect(wrapper.get('[role="alert"]').text()).toContain('Keine Verbindung zu ChurchTools');
             await vi.advanceTimersByTimeAsync(20_000);
             expect(churchToolsPlayerData.agendaEvents).toHaveBeenCalledTimes(1);
-            expect(wrapper.get('[role="alert"]').text()).toContain('nicht erreichbar');
+            expect(wrapper.get('[role="alert"]').text()).toContain('Keine Verbindung zu ChurchTools');
             await vi.advanceTimersByTimeAsync(16_000);
             expect(wrapper.get('[data-testid="control-current"]').text()).toContain('Segenslied');
             wrapper.unmount();

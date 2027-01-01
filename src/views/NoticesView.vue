@@ -8,6 +8,7 @@
  * a message over the whole screen, one at a time.
  */
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { applyCustomFonts } from '../player/custom-fonts';
 import { setSectionCount } from '../designer/section-counts';
 import { zonedDateKey, zonedParts } from '../appointments/zoned';
@@ -129,7 +130,7 @@ onMounted(async () => {
         await refresh();
         author.value = displayName(person);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : String(e);
+        error.value = failureReason(e);
     }
 });
 
@@ -213,7 +214,7 @@ async function clear(group: BannerGroup): Promise<void> {
             { updatedBy: author.value ?? '' },
         );
     } catch (e) {
-        await notice(e instanceof Error ? e.message : String(e));
+        await notice(failureReason(e));
     }
     await refresh();
 }
@@ -232,7 +233,7 @@ async function endAlert(): Promise<void> {
     try {
         await repository.value.endAlert({ expectedRevision: shown.revision, expectedUpdatedAt: shown.updatedAt, updatedBy: author.value ?? '' });
     } catch (e) {
-        await notice(e instanceof Error ? e.message : String(e));
+        await notice(failureReason(e));
     }
     await refreshAlert();
 }

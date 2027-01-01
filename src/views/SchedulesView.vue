@@ -8,6 +8,7 @@
  * is about schedules; the playlist's name in the "Jetzt" section leads to its editor.
  */
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { applyCustomFonts } from '../player/custom-fonts';
 import { zonedDateKey, zonedParts } from '../appointments/zoned';
 import { currentPerson, displayName } from '../ct/client';
@@ -206,7 +207,7 @@ onMounted(async () => {
         await refresh();
         author.value = displayName(person);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : String(e);
+        error.value = failureReason(e);
     }
 });
 </script>

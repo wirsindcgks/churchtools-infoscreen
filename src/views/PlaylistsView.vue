@@ -6,6 +6,7 @@
  * and delete playlists here – a playlist still shown somewhere stays.
  */
 import { computed, onMounted, ref, shallowRef } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import { applyCustomFonts } from '../player/custom-fonts';
 import { useRouter } from 'vue-router';
 import { currentPerson, displayName } from '../ct/client';
@@ -119,7 +120,7 @@ onMounted(async () => {
         await refresh();
         author.value = displayName(person);
     } catch (e) {
-        error.value = e instanceof Error ? e.message : String(e);
+        error.value = failureReason(e);
     }
 });
 
@@ -147,7 +148,7 @@ async function duplicate(overview: PlaylistOverview, linked: boolean): Promise<v
         bumpSectionCount('playlists', 1);
         await router.push({ name: 'editor', params: { id: copy.id } });
     } catch (e) {
-        await notice(e instanceof Error ? e.message : String(e));
+        await notice(failureReason(e));
     }
 }
 
@@ -157,7 +158,7 @@ async function remove(overview: PlaylistOverview): Promise<void> {
     try {
         await repository.value.deletePlaylist(overview.playlist.id);
     } catch (e) {
-        await notice(e instanceof Error ? e.message : String(e));
+        await notice(failureReason(e));
     }
     await refresh();
 }

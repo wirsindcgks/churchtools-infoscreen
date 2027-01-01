@@ -7,6 +7,7 @@
  * Built for a dark stage, thumbs and a narrow screen.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { failureReason } from '../designer/failure-reason';
 import type { RehearsalCatalogDoc } from '../agenda/control';
 import { useRouter } from 'vue-router';
 import { fetchTimeZone } from '../ct/api';
@@ -148,7 +149,7 @@ const poll = usePoll({
     steering: () => steering.value,
     done: () => (failure.value = null),
     // The last position stays.
-    failed: (e) => (failure.value = t.control.failed(e instanceof Error ? e.message : null)),
+    failed: (e) => (failure.value = failureReason(e)),
 });
 
 function clicked(): void {
@@ -299,7 +300,7 @@ onMounted(async () => {
         // The monitor of the memory is still there, so its watcher does not read: read here.
         if (monitor.value && monitor.value.id === before) await poll.now();
     } catch (e) {
-        failure.value = t.control.failed(e instanceof Error ? e.message : null);
+        failure.value = failureReason(e);
     } finally {
         loading.value = false;
     }

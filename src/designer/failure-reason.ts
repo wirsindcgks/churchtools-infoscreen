@@ -4,8 +4,15 @@
  */
 import { httpStatus, serverMessage } from '../ct/client';
 import { t } from '../i18n/designer';
+import { tr } from '../i18n/repository';
+import { PartialPublishError } from '../store/screen-repository';
 
 export function failureReason(error: unknown): string {
+    // A publish that broke off wraps what ChurchTools answered; its own message quotes the client.
+    if (error instanceof PartialPublishError) {
+        const reason = failureReason(error.cause);
+        return error.slideIds.length ? tr.partlyPublished(reason) : reason;
+    }
     const status = httpStatus(error);
     if (status === null) {
         const e = error as { isAxiosError?: unknown; code?: unknown } | null;
