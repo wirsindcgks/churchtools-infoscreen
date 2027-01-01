@@ -8,7 +8,6 @@
  * playlist, against its revision.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { onBeforeRouteLeave } from 'vue-router';
 import { currentPerson, displayName } from '../ct/client';
 import ColorField from '../designer/ColorField.vue';
 import CustomFontsField from '../designer/CustomFontsField.vue';
@@ -21,6 +20,7 @@ import ModulePage from '../designer/ModulePage.vue';
 import PageHeader from '../designer/PageHeader.vue';
 import { t } from '../i18n/designer';
 import { useConfirm } from '../designer/useConfirm';
+import { useUnsavedGuard } from '../designer/useUnsavedGuard';
 import { usePreview, useTemplatesIn } from '../designer/usePreview';
 import SlideThumb from '../designer/SlideThumb.vue';
 import TemplateNameDialog from '../designer/TemplateNameDialog.vue';
@@ -94,12 +94,7 @@ function onKey(event: KeyboardEvent): void {
 }
 window.addEventListener('keydown', onKey);
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
-onBeforeRouteLeave(async () => !dirty.value || (await confirm({ message: t.editor.discardChanges, confirmLabel: t.common.discard, danger: true })));
-function onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (dirty.value) event.preventDefault();
-}
-window.addEventListener('beforeunload', onBeforeUnload);
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload));
+useUnsavedGuard(() => dirty.value);
 const theme = computed<ThemeDoc>(() => ({ ...DEFAULT_THEME, ...look.value }));
 
 // The preview: real appointments of the first calendars, shown as the TV would show them.
@@ -251,16 +246,18 @@ async function save(): Promise<void> {
     if (!repository.value || !author.value) return;
     status.value = 'saving';
     message.value = null;
+    // What is changed while this is being written stays unsaved (Plan.md 161).
+    const written = copyLook(look.value);
     try {
-        const stored = await repository.value.saveTheme(look.value, {
+        const stored = await repository.value.saveTheme(written, {
             expectedRevision: revision.value,
             updatedBy: author.value,
         });
         revision.value = stored.revision ?? 0;
         const before = saved.value;
-        saved.value = copyLook(look.value);
+        saved.value = written;
         status.value = 'saved';
-        void removeFiles(before, saved.value);
+        void removeFiles(before, written);
     } catch (e) {
         if (e instanceof ConflictError) {
             status.value = 'conflict';

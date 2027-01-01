@@ -7,7 +7,7 @@
  * band, matched against freshly loaded playlists (`bannerKey`, as
  * `groupBanners` does) – so a reload after a conflict finds it again.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { t } from '../i18n/designer';
 import { bannerKey, type Banner, type ThemeDoc } from '../model/schema';
 import { bannerShown } from '../player/banner';
@@ -19,6 +19,7 @@ import BannerEditor from './BannerEditor.vue';
 import Icon from './Icon.vue';
 import { cloneJson, createBanner } from './ops';
 import { useConfirm } from './useConfirm';
+import { useUnsavedGuard } from './useUnsavedGuard';
 import { vTip } from './tip';
 
 const { confirm } = useConfirm();
@@ -49,7 +50,7 @@ const selected = ref<Set<string>>(new Set());
 /** What `load` set up, to tell an actual edit from the form just having opened. */
 const startJson = ref('');
 
-const dirty = computed(() => JSON.stringify([banner.value, [...selected.value].sort()]) !== startJson.value);
+const dirty = computed(() => !loading.value && JSON.stringify([banner.value, [...selected.value].sort()]) !== startJson.value);
 const canSave = computed(() => dirty.value && banner.value.text.trim() !== '' && !saving.value && !loading.value);
 
 async function load(): Promise<void> {
@@ -132,7 +133,13 @@ async function save(): Promise<void> {
     }
 }
 
+useUnsavedGuard(() => dirty.value, t.notices.dialog.discard);
+
+// Nothing is typed or closed while it is being written; the focus the lock took comes back (Plan.md 161).
+watch(saving, (on) => on || void nextTick(() => dialog.value?.focus()));
+
 async function close(): Promise<void> {
+    if (saving.value) return;
     if (dirty.value && !(await confirm({ message: t.notices.dialog.discard, confirmLabel: t.common.discard, danger: true }))) return;
     emit('close');
 }
@@ -157,6 +164,7 @@ function observe(el: unknown): void {
     <div class="d-dialog-backdrop" @click.self="close">
         <section
             ref="dialog"
+            :inert="saving || undefined"
             class="d-dialog notice"
             role="dialog"
             aria-modal="true"

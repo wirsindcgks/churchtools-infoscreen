@@ -230,3 +230,29 @@ test('eine Sofortmeldung über die Oberfläche senden, ändern und beenden', asy
     await expect(page.getByText('Herzlich willkommen!')).toBeVisible();
     await expect(alert).toHaveCount(0);
 });
+
+test('„Zurück“ im Browser wirft einen geänderten Zeitplan oder eine Sofortmeldung nicht ungefragt weg', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('sidebar-schedules').click();
+    await page.getByTestId('schedule-preview').first().click();
+    const dialog = page.getByTestId('schedule-dialog');
+    await dialog.getByTestId('add-time-rule').click();
+    await page.goBack();
+    await page.getByTestId('confirm-cancel').click();
+    await expect(dialog.getByTestId('schedule-rule')).toHaveCount(1);
+    await expect(page).toHaveURL(/zeitplaene/);
+    await page.goBack();
+    await page.getByTestId('confirm-ok').click();
+    await expect(page.getByTestId('open-editor').first()).toBeVisible();
+
+    await page.getByTestId('sidebar-notices').click();
+    await page.getByTestId('new-alert').click();
+    await page.getByTestId('alert-title').fill('Gottesdienst fällt aus');
+    await page.goBack();
+    await page.getByTestId('confirm-cancel').click();
+    await expect(page.getByTestId('alert-title')).toHaveValue('Gottesdienst fällt aus');
+    // Nothing typed: no question.
+    await page.getByTestId('alert-title').fill('');
+    await page.goBack();
+    await expect(page.getByTestId('open-editor').first()).toBeVisible();
+});

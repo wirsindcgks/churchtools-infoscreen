@@ -6,7 +6,7 @@
  * Playlists stand on their own (schema 1.4); the screen only chooses among
  * those of its format. Saves the schedule document alone, against its revision.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { t } from '../i18n/designer';
 import { useRouter } from 'vue-router';
 import { zonedDateKey, zonedParts, zonedTimeToInstant } from '../appointments/zoned';
@@ -18,6 +18,7 @@ import AppointmentPointField from './AppointmentPointField.vue';
 import Icon from './Icon.vue';
 import PlaylistPicker from './PlaylistPicker.vue';
 import { useConfirm } from './useConfirm';
+import { useUnsavedGuard } from './useUnsavedGuard';
 import { usePreview } from './usePreview';
 import { vTip } from './tip';
 import {
@@ -58,7 +59,7 @@ const savedJson = ref('');
 /** A rule added while there was no second playlist: its picker opens with the name field. */
 const createFor = ref<number | null>(null);
 
-const dirty = computed(() => JSON.stringify([defaultPlaylistId.value, rules.value]) !== savedJson.value);
+const dirty = computed(() => !!screen.value && JSON.stringify([defaultPlaylistId.value, rules.value]) !== savedJson.value);
 /** The screen as it would run with this schedule. */
 const planned = computed<ScreenDoc | null>(() =>
     screen.value ? { ...screen.value, defaultPlaylistId: defaultPlaylistId.value, schedule: rules.value } : null,
@@ -139,7 +140,13 @@ async function saveAndClose(expectedRevision = scheduleRevision.value): Promise<
     if (await save(expectedRevision)) emit('saved');
 }
 
+useUnsavedGuard(() => dirty.value, t.schedules.dialog.discard);
+
+// Nothing is typed or closed while it is being written; the focus the lock took comes back (Plan.md 161).
+watch(saving, (on) => on || void nextTick(() => dialog.value?.focus()));
+
 async function close(): Promise<void> {
+    if (saving.value) return;
     if (dirty.value && !(await confirm({ message: t.schedules.dialog.discard, confirmLabel: t.common.discard, danger: true }))) return;
     emit('close');
 }
@@ -306,6 +313,7 @@ function segmentLabel(segment: { start: number; end: number; playlistId: string 
     <div class="d-dialog-backdrop" @click.self="close">
         <section
             ref="dialog"
+            :inert="saving || undefined"
             class="d-dialog schedule"
             role="dialog"
             aria-modal="true"
