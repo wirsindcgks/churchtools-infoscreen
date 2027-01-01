@@ -4,7 +4,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 
 ## Auf einen Blick
 
-**Stand 2027-01-01.** Veröffentlicht sind `v0.1.0` bis `v0.87.0`; was jede Version brachte, steht im [`CHANGELOG.md`](CHANGELOG.md); das Modul läuft im echten ChurchTools der Testinstanz. **Auf der Produktivinstanz ist es seit dem 2026-10-05 installiert** (der erste Versuch scheiterte am Kürzel, Befunde.md G52); **dort läuft `v0.87.0` (seit dem 2027-01-01; davor `v0.86.2`, `v0.86.1`, `v0.86.0`, `v0.85.0`, `v0.84.0`, `v0.83.0`, `v0.82.0`, `v0.81.0`, `v0.80.0`, `v0.79.0`, `v0.78.1`, `v0.78.0`, `v0.77.1`, `v0.77.0`, `v0.76.2`, `v0.76.1`, `v0.75.1`, `v0.75.0`, `v0.74.1`, `v0.74.0`, `v0.73.1`, `v0.72.0`, `v0.71.0`, `v0.70.3`, `v0.70.2`, `v0.70.1`, `v0.69.0`, `v0.68.0`, `v0.67.0`, `v0.66.0`, `v0.65.1`, `v0.65.0`, `v0.64.1`, `v0.64.0`, `v0.63.0`, `v0.62.1`, `v0.62.0`, `v0.58.0`, `v0.52.0`, `v0.49.0`, `v0.48.2`, `v0.48.1`, `v0.48.0`, `v0.46.1`, `v0.45.1`, `v0.45.0`, `v0.43.0`, `v0.41.0`, `v0.39.0`, `v0.38.0`, `v0.36.0`, `v0.35.0`, `v0.33.0` und `v0.31.0`), beide Screens „online“. Der erste Nutzer von außen ist über `v0.22.0` informiert (2026-10-15). Der Gerätetest P4 ist bestanden (2026-10-14), der Feature-Stopp ist aufgehoben.** Die Fernseher melden sich über ihre Adresse selbst an (Weg B, Abschnitt D). Das Repository ist seit dem 2026-09-25 öffentlich.
+**Stand 2027-01-01.** Veröffentlicht sind `v0.1.0` bis `v0.88.0`; was jede Version brachte, steht im [`CHANGELOG.md`](CHANGELOG.md); das Modul läuft im echten ChurchTools der Testinstanz. **Auf der Produktivinstanz ist es seit dem 2026-10-05 installiert** (der erste Versuch scheiterte am Kürzel, Befunde.md G52); **dort läuft `v0.87.0` (seit dem 2027-01-01; davor `v0.86.2`, `v0.86.1`, `v0.86.0`, `v0.85.0`, `v0.84.0`, `v0.83.0`, `v0.82.0`, `v0.81.0`, `v0.80.0`, `v0.79.0`, `v0.78.1`, `v0.78.0`, `v0.77.1`, `v0.77.0`, `v0.76.2`, `v0.76.1`, `v0.75.1`, `v0.75.0`, `v0.74.1`, `v0.74.0`, `v0.73.1`, `v0.72.0`, `v0.71.0`, `v0.70.3`, `v0.70.2`, `v0.70.1`, `v0.69.0`, `v0.68.0`, `v0.67.0`, `v0.66.0`, `v0.65.1`, `v0.65.0`, `v0.64.1`, `v0.64.0`, `v0.63.0`, `v0.62.1`, `v0.62.0`, `v0.58.0`, `v0.52.0`, `v0.49.0`, `v0.48.2`, `v0.48.1`, `v0.48.0`, `v0.46.1`, `v0.45.1`, `v0.45.0`, `v0.43.0`, `v0.41.0`, `v0.39.0`, `v0.38.0`, `v0.36.0`, `v0.35.0`, `v0.33.0` und `v0.31.0`), beide Screens „online“. Der erste Nutzer von außen ist über `v0.22.0` informiert (2026-10-15). Der Gerätetest P4 ist bestanden (2026-10-14), der Feature-Stopp ist aufgehoben.** Die Fernseher melden sich über ihre Adresse selbst an (Weg B, Abschnitt D). Das Repository ist seit dem 2026-09-25 öffentlich.
 
 **Dieser Abschnitt ist die vollständige Liste dessen, was offen ist.** Wer wissen will, was als Nächstes kommt, liest ihn und sonst nichts. Erledigtes steht mit seiner Nummer in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md) und wird nur nachgeschlagen, wenn jemand die Begründung einer alten Entscheidung braucht.
 
@@ -46,7 +46,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
 32. **Liedblatt: „Zeilen je Teil“** (Archiv Punkt 159) – **veröffentlicht mit `v0.87.0`**, dazu die ruhigere Handyseite (Entwurf A) und „keine Probe, solange ein Ablauf läuft“. Offen: „Zeilen je Teil“ am Fernseher mit dem Handy durchspielen.
-33. **Sofortmeldung über den ganzen Bildschirm** (Punkt 160) – Designs und Entscheidungen freigegeben am 2027-01-01, Bauplan steht: A Speichern und Player, B Bedienung, C Rückmeldung. A, B und C gebaut (unveröffentlicht), als Nächstes: Release.
+33. **Sofortmeldung über den ganzen Bildschirm** (Archiv Punkt 160) – **veröffentlicht mit `v0.88.0`**. Offen: am Fernseher Tempo, Lesbarkeit aus der Entfernung, das Ende zur eingestellten Zeit und „Angekommen auf n von m“ prüfen. „Steuerung“ am Handy und „Zeitpläne“ zeigen die Meldung nicht; kein Auftrag, bis jemand es wählt.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -565,30 +565,6 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - **Live-Agenda bleibt unabhängig:** Wer sie weiterschaltet, regelt ChurchTools über den Dienst am Termin (`allowControlLiveAgenda`, G83); wir lesen sie nur.
       - **Warum geparkt:** Die Ankündigungen sind ein Punkt im Ablauf, den die Leitung über die Live-Agenda schaltet; während des Gottesdienstes läuft per Terminregel die Gottesdienst-Präsentation, und ein Agendapunkt holt keine andere Präsentation auf den Bildschirm. Folien zum Klicken gibt es für die Leitung also nicht – die eigentliche Lücke wäre „Agendapunkt holt Präsentation“ (unter „Ideen, nicht gewählt“). Ohne Bau geht es schon heute: die Leitungsgruppe zusätzlich als Bandgruppe wählen (dann sieht sie auch Liedteile und „Probe starten“).
 
-160. **Sofortmeldung über den ganzen Bildschirm** *(D2 aus [`docs/analyse.md`](docs/analyse.md); Designs und Entscheidungen vom Nutzer freigegeben am 2027-01-01: „Sieht gut aus! Bitte umsetzen“)*. Je Stück ein PR, ein Release am Ende.
-    - **Zweck:** „Gottesdienst fällt aus“ oder „Bitte Parkplatz räumen“ füllt in etwa 20 Sekunden die gewählten Bildschirme und verschwindet zur Endzeit von selbst. **Nicht dabei:** echte Alarme (steht im Dialog), Signalton, Auslösen von der Handyseite der Musiker, mehrere Meldungen zugleich.
-    - **Riskanteste Annahme:** Die Meldung kommt schnell an, und ältere Player stört sie nicht. Tempo gemessen (G16 „Anfragen je Gerät“: Der Schnellcheck liest `playlists` alle 20 s ganz). Ältere Player: am Lesecode von `v0.87.0` mit einem Test geprüft (2027-01-01) – das unbekannte Dokument wird übersprungen, der Bildschirm lädt weiter; nicht am Fernseher.
-    - **Entscheidungen** *(Nutzer, 2027-01-01)*
-      - Bildschirme mit „Ablauf“ oder „Liedblatt“ sind nicht vorgewählt, weil die Meldung sonst den Liedtext verdeckt; dazuwählen geht.
-      - Endzeit ist Pflicht, vorbelegt 1 Stunde, höchstens 24 Stunden, weil sonst etwas stehen bleibt.
-      - Zwei Aussehen: „Dringend“ (Rot `#b3141c`, weiß, Megafon) und „Hinweis“ (Farben des Designs, Balken oben in der Akzentfarbe, Info-Zeichen). Keine freie Gestaltung.
-      - Alle Gestalter dürfen senden, weil sie auch sonst alles veröffentlichen können; keine neuen Rechte.
-    - **Technik** *(Festlegung beim Planen)*: ein Dokument `kind: 'alert'` mit fester ID in `playlists` (Schema 1.79): `title` (1–80), `text` (bis 300, freiwillig), `look`, `until` als Ortszeit der Gemeinde wie beim Band, `screenIds`. „Beenden“ löscht es. Der Schnellcheck meldet es nur den gewählten Bildschirmen und stößt das gewöhnliche Neuladen an; so liegt es auch in der Offline-Kopie und endet ohne Netz pünktlich.
-    - **A. Speichern und Player** – hängt ab von: –. Gebaut am 2027-01-01, unveröffentlicht. Nicht geprüft: Ton beim Ende der Meldung in einem echten Browser. Ton eingebetteter Webseiten lässt sich nicht abschalten. Fertig, wenn:
-      - [x] eine gespeicherte Meldung auf genau den gewählten Bildschirmen erscheint, über Folien, Band, Fortschritt und „Schwarz“, und nach `until` oder „Beenden“ die Präsentation weiterläuft;
-      - [x] die Schrift auch bei 80 und 300 Zeichen quer und hoch ganz auf den Bildschirm passt;
-      - [x] Videos darunter stumm sind und Tippen am Touch-Bildschirm nichts verstellt;
-      - [x] zwei Gestalter gleichzeitig sich nicht still überschreiben, und Lese-, Speicher- und Playertests das decken.
-    - **B. Bedienung** – hängt ab von A. Gebaut am 2027-01-01, unveröffentlicht. Beim Bauen entschieden: Hat jemand die Meldung beendet, während ein anderer sie ändert, bleibt dessen Text stehen und der nächste Klick sendet sie neu. Nicht geprüft: echte Instanz. Bekannt: In der Nacht der Herbstumstellung kann „30 Min.“ eine Stunde länger stehen. Noch ohne Meldung: „Steuerung“ am Handy und „Zeitpläne“. Dateien: `NoticesView`, neuer Dialog, `ScreenCard`, Verlauf, `docs/Funktionen.md`. Fertig, wenn:
-      - [x] „Sofortmeldung“ auf „Hinweise“ den Dialog nach Entwurf öffnet, mit Vorschau und „Auf n Bildschirmen zeigen“, am Handy mit immer sichtbarem Sendeknopf;
-      - [x] die laufende Meldung oben steht, mit Restzeit, „Ändern“ und „Beenden“, und die Kachel „Sofortmeldung bis 11:30“ samt Bild zeigt;
-      - [x] der Verlauf Senden, Ändern und Beenden nennt; der Dunkelmodus lesbar ist; e2e-Tests den Weg decken.
-    - **C. Rückmeldung** – hängt ab von B. Gebaut am 2027-01-01, unveröffentlicht. Zustände: angekommen, wird übertragen (bis 2 Minuten), keine Verbindung, nicht angekommen, keine Rückmeldung (nie gemeldet). Das Lebenszeichen nennt die gezeigte Meldung. Fertig, wenn:
-      - [x] „Angekommen auf n von m“ stimmt und Bildschirme ohne Verbindung mit Namen dastehen;
-      - [x] die Kachel eines nicht erreichten Bildschirms „Sofortmeldung nicht angekommen“ und weiter das Bild der Präsentation zeigt;
-      - [x] kurz nach dem Senden „wird übertragen“ steht statt einer Fehlmeldung.
-    - **Nur echt prüfbar** *(Nutzer, nach dem Release)*: am Fernseher Tempo, Lesbarkeit aus der Entfernung und das Ende zur eingestellten Zeit.
-
 ### Verzeichnis der erledigten Punkte
 
 Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der ersten Liste (Fixtures, Testinstanz, Entwicklungsumgebung, Phasen 1 bis 3) stehen dort davor.
@@ -738,6 +714,10 @@ Volltext in [`docs/Plan-Archiv.md`](docs/Plan-Archiv.md). Die Punkte 1 bis 6 der
 | 154 | „Ablauf“ ohne laufendes Event: das nächste Event nennen |
 | 155 | Handyseite: Liedsuche oben, „Lied wechseln“ |
 | 156 | Kachel meldet fehlende Rechte für Events |
+| 157 | Mediathek: Meldung, wenn Löschen scheitert |
+| 158 | Mediathek: mehr Zeit zum Hochladen |
+| 159 | Liedblatt: „Zeilen je Teil“ |
+| 160 | Sofortmeldung über den ganzen Bildschirm |
 
 ## Quellen
 
