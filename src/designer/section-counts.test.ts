@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const listScreens = vi.fn();
 const listPlaylists = vi.fn();
 const listMedia = vi.fn();
+const loadAlert = vi.fn();
 
-vi.mock('../store/backend', () => ({ getRepository: async () => ({ repository: { listScreens, listPlaylists } }) }));
+vi.mock('../store/backend', () => ({ getRepository: async () => ({ repository: { listScreens, listPlaylists, loadAlert } }) }));
 vi.mock('../media/library', () => ({
     wikiBackend: {},
     MediaLibrary: class {
@@ -23,6 +24,7 @@ beforeEach(() => {
     listScreens.mockReset().mockResolvedValue([screen(1920, 1080), screen(1080, 1920), screen(1920, 1080)]);
     listPlaylists.mockReset().mockResolvedValue([overview(), overview({ text: 'laufend' }), overview({ text: 'abgelaufen', until: new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 16) })]);
     listMedia.mockReset().mockResolvedValue([{}, {}, {}, {}]);
+    loadAlert.mockReset().mockResolvedValue(null);
 });
 
 describe('setScreenCounts', () => {
@@ -56,6 +58,12 @@ describe('ensureSectionCounts', () => {
     it('counts the running notices, not the expired ones', async () => {
         await ensureSectionCounts();
         expect(sectionCounts.value.notices).toBe(1);
+    });
+
+    it('counts a running immediate alert along (Plan.md 160)', async () => {
+        loadAlert.mockResolvedValue({ until: '2099-01-01T00:00' });
+        await ensureSectionCounts();
+        expect(sectionCounts.value.notices).toBe(2);
     });
 
     it('does not overwrite what a page set, and does not load what it need not', async () => {

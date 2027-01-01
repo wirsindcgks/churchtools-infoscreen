@@ -365,6 +365,13 @@ export interface ScreenOverview {
     rehearsalPlaylistIds?: string[];
 }
 
+/** A screen an immediate alert can go to (Plan.md 160), with what of the musicians' it may show. */
+export interface AlertTarget {
+    screen: ScreenDoc;
+    agenda: boolean;
+    songsheet: boolean;
+}
+
 /** A playlist of a screen, as its tile shows it. */
 export interface ScreenPlaylist {
     id: string;
@@ -392,6 +399,11 @@ export interface SaveOptions {
     attemptAt?: string;
     /** {@link ScreenRepository.saveAlert} only: the stored one's time is over – for the changelog this is a new one. */
     replacesExpired?: boolean;
+    /**
+     * {@link ScreenRepository.saveAlert} only: `updatedAt` of the one the editor started from. The revision starts again at 1
+     * once an alert was ended, so it alone would take someone else's new one for the own.
+     */
+    expectedUpdatedAt?: string;
 }
 
 export class ScreenRepository {
@@ -1174,6 +1186,39 @@ export class ScreenRepository {
     }
 
     /**
+     * Every screen by name, with whether it may show an "Ablauf" or a "Liedblatt" (Plan.md 160): in its standard
+     * presentation, those of its rules, the embedded ones and – where released – the rehearsal presentations. Slides
+     * switched off do not count.
+     */
+    async alertTargets(): Promise<AlertTarget[]> {
+        const running = await this.readRunningScreens();
+        const screens = running.screens.map((s) => s.doc).sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+        const [slidesRead, settings] = await Promise.all([this.readSlides(), this.loadSettings().catch(() => null)]);
+        const all = running.playlists.map((p) => p.doc);
+        const playlists = new Map(all.map((p) => [p.id, p]));
+        const templateById = new Map(running.templates.map((t) => [t.doc.id, t.doc]));
+        const slides = new Map(slidesRead.docs.map((s) => [s.doc.id, expandTemplates(s.doc, templateById)]));
+        const withSheet = new Set(rehearsalPlaylists(all, [...slides.values()]).map((p) => p.id));
+        return screens.map((screen) => {
+            const rehearsal = settings?.rehearsalScreenIds?.includes(screen.id)
+                ? (settings.rehearsalPlaylistIds ?? []).filter((id) => withSheet.has(id))
+                : [];
+            const types = new Set(
+                [...playlistIdsOf(screen), ...rehearsal]
+                    .flatMap((id) => {
+                        const playlist = playlists.get(id);
+                        return playlist ? shownSlideIds(playlist, all) : [];
+                    })
+                    .flatMap((id) => {
+                        const slide = slides.get(id);
+                        return slide?.enabled ? slide.blocks.map((b) => b.type) : [];
+                    }),
+            );
+            return { screen, agenda: types.has('agenda'), songsheet: types.has('songsheet') };
+        });
+    }
+
+    /**
      * Sends or changes the immediate alert (Plan.md 160), against its revision like the theme: `expectedRevision` is null
      * while there is none. One whose time is over is replaced against its revision like any other.
      */
@@ -1183,7 +1228,9 @@ export class ScreenRepository {
     ): Promise<AlertDoc> {
         const stored = (await this.readPlaylistCategory()).alerts[0];
         const current = stored ? stored.doc.revision : null;
-        if (current !== options.expectedRevision) throw alertConflict(stored?.doc, alert.title);
+        if (current !== options.expectedRevision || (stored && isOtherAlert(stored.doc, options.expectedUpdatedAt))) {
+            throw alertConflict(stored?.doc, alert.title);
+        }
         const doc: AlertDoc = {
             ...alert,
             schema: { ...SCHEMA_VERSION },
@@ -1209,11 +1256,13 @@ export class ScreenRepository {
     }
 
     /** Ends the immediate alert by deleting it; without one nothing happens. Doubles of a simultaneous first send go too. */
-    async endAlert(options: { expectedRevision: number; updatedBy: string; now?: Date }): Promise<void> {
+    async endAlert(options: Pick<SaveOptions, 'expectedUpdatedAt' | 'updatedBy' | 'now'> & { expectedRevision: number }): Promise<void> {
         const { alerts } = await this.readPlaylistCategory();
         const stored = alerts[0];
         if (!stored) return;
-        if (stored.doc.revision !== options.expectedRevision) throw alertConflict(stored.doc, stored.doc.title);
+        if (stored.doc.revision !== options.expectedRevision || isOtherAlert(stored.doc, options.expectedUpdatedAt)) {
+            throw alertConflict(stored.doc, stored.doc.title);
+        }
         const ids = await this.ensureCategories();
         try {
             for (const { valueId } of alerts) await this.kv.deleteValue(ids.playlists, valueId);
@@ -2097,6 +2146,12 @@ function alertFor(alert: AlertDoc | undefined, screenId: string): AlertDoc | nul
     return alert?.screenIds.includes(screenId) ? alert : null;
 }
 
+/** Same revision, but sent after the one the editor knew was ended. */
+function isOtherAlert(stored: AlertDoc, expectedUpdatedAt: string | undefined): boolean {
+    return expectedUpdatedAt !== undefined && stored.updatedAt !== expectedUpdatedAt;
+}
+
+/** Revision 0 in the conflict: there is none any more. */
 function alertConflict(stored: AlertDoc | undefined, title: string): ConflictError {
     return new ConflictError({
         name: stored?.title ?? title,

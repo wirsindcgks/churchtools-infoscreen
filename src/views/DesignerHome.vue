@@ -12,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { currentPerson, displayName, NotAuthenticatedError } from '../ct/client';
 import { aliveState } from '../designer/alive';
 import { useHeartbeats } from '../designer/useHeartbeats';
+import { useAlert } from '../designer/useAlert';
 import { useOwnEvents } from '../designer/useOwnEvents';
 import CreateScreenDialog from '../designer/CreateScreenDialog.vue';
 import FilterChips from '../designer/FilterChips.vue';
@@ -108,6 +109,10 @@ const aliveOf = (o: ScreenOverview) => {
     return aliveState(heartbeat, now.value, context.timeZone, published, undefined, ownEvents.value);
 };
 
+/** The immediate alert (Plan.md 160); the tiles of its screens show it while its time runs. */
+const { alert, refreshAlert } = useAlert(repository);
+const alertOf = (o: ScreenOverview) => (alert.value?.screenIds.includes(o.screen.id) ? alert.value : null);
+
 /** The latest override per screen id by the musicians (Plan.md 125 D); read only while a screen is released for rehearsals. */
 const overrides = ref<Record<string, OverrideDoc>>({});
 const OVERRIDE_REFRESH_MS = 60_000;
@@ -166,6 +171,7 @@ async function refresh(): Promise<void> {
         repository.value.loadTheme().catch(() => null),
         repository.value.listTemplates().catch(() => []),
         refreshHeartbeats(),
+        refreshAlert(),
     ]);
     overviews.value = list;
     await refreshOverrides();
@@ -318,6 +324,7 @@ async function remove(overview: ScreenOverview): Promise<void> {
                         :admin="screensAdmin"
                         :running="runningNow(o.screen, context, overrideOf(o))"
                         :alive="aliveOf(o)"
+                        :alert="alertOf(o)"
                         @remove="remove(o)"
                         @settings="configuring = { screen: o.screen, mode: 'settings' }"
                         @rename="configuring = { screen: o.screen, mode: 'rename' }"

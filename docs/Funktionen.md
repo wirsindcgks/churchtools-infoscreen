@@ -262,6 +262,11 @@ eingestellten Zeit von selbst; eine Zeitleiste zeigt, wann es auf welchem Fernse
 
 ![Seite „Hinweise": Kacheln mit Vorschau des Bands, Zeitleiste über sieben Tage und den Bildschirmen](bilder/hinweise.png)
 
+Für alles, was sofort alle sehen sollen, gibt es die **Sofortmeldung**: „Gottesdienst fällt heute aus" füllt nach etwa
+20 Sekunden den ganzen Bildschirm, als **Dringend** (rot) oder als **Hinweis** in deinen Farben. Du wählst die
+Bildschirme und wie lange sie steht, höchstens 24 Stunden; dann verschwindet sie von selbst. Ändern und beenden kannst du
+sie auf derselben Seite. Für Notfälle ist sie nicht gedacht: Ohne Netz kommt sie nicht an.
+
 ## Mediathek
 
 Bilder und Videos einmal hochladen und überall verwenden. Unter jeder Datei steht, wo sie läuft; „Unbenutzt" hilft

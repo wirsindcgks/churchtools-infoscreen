@@ -1336,13 +1336,55 @@ export const t = {
         },
     },
 
+    /** The immediate alert over the whole screen (Plan.md 160): its dialog, its card on "Hinweise" and the line on a screen's tile. */
+    alert: {
+        title: 'Sofortmeldung',
+        look: 'Aussehen',
+        looks: { urgent: 'Dringend', note: 'Hinweis' },
+        headline: 'Überschrift',
+        text: 'Text (freiwillig)',
+        showFor: 'Zeigen für',
+        spans: { half: '30 Min.', one: '1 Std.', three: '3 Std.', until: 'Bis …' },
+        goesAt: (time: string) => `Verschwindet um ${time} Uhr von selbst.`,
+        goesOn: (day: string, time: string) => `Verschwindet am ${day} um ${time} Uhr von selbst.`,
+        problems: {
+            missing: 'Wähle, bis wann die Meldung stehen soll.',
+            past: 'Diese Zeit ist schon vorbei.',
+            long: 'Eine Sofortmeldung steht höchstens 24 Stunden.',
+        },
+        noScreens: 'Es gibt noch keinen Bildschirm.',
+        online: 'online',
+        offlineSince: (when: string) => `keine Verbindung seit ${when}`,
+        showsBoth: 'zeigt Ablauf und Liedblatt',
+        showsAgenda: 'zeigt Ablauf',
+        showsSheet: 'zeigt Liedblatt',
+        hint: 'Erscheint nach etwa 20 Sekunden. Nicht für Notfälle gedacht: Ohne Netz kommt die Meldung nicht an.',
+        send: (n: number) => (n === 1 ? 'Auf 1 Bildschirm zeigen' : `Auf ${n} Bildschirmen zeigen`),
+        sending: 'Sende …',
+        discard: 'Änderungen an der Sofortmeldung verwerfen?',
+        conflict: (by: string | null | undefined) => `${by ?? 'Jemand'} hat die Sofortmeldung inzwischen geändert.`,
+        ended: 'Die Sofortmeldung wurde inzwischen beendet. Mit einem weiteren Klick zeigst du sie neu.',
+        running: 'Sofortmeldung läuft',
+        until: (when: string) => `bis ${when} Uhr`,
+        left: (minutes: number) => {
+            if (minutes === 1) return 'noch 1 Minute';
+            if (minutes < 120) return `noch ${minutes} Minuten`;
+            return minutes % 60 ? `noch ${Math.floor(minutes / 60)} Std. ${minutes % 60} Min.` : `noch ${minutes / 60} Stunden`;
+        },
+        change: 'Ändern',
+        end: 'Beenden',
+        endConfirm: (title: string) => `Sofortmeldung „${title}“ beenden?`,
+        tile: (when: string) => `Sofortmeldung bis ${when}`,
+        tileTip: 'Steht gerade über der Präsentation. Ändern oder beenden unter „Hinweise“.',
+    },
+
     /** The notices page, its dialog and the form of the band. */
     notices: {
         title: 'Hinweise',
         new: 'Neuer Hinweis',
         intro:
             'Ein Band über allen Folien der gewählten Präsentationen, etwa „Heute Parkplatz gesperrt". ' +
-            'Es verschwindet zur eingestellten Zeit von selbst.',
+            'Es verschwindet zur eingestellten Zeit von selbst. Eine Sofortmeldung füllt den ganzen Bildschirm.',
         endConfirm: (text: string) => `Hinweis „${text}“ auf allen Präsentationen beenden?`,
         modeStatic: 'Stehend',
         modeTicker: 'Laufschrift',

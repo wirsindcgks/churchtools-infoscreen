@@ -196,3 +196,36 @@ test('eine Sofortmeldung „Hinweis“ liegt über Band und Bedienung und versch
     await expect(alert).toHaveCount(0);
     await expect(page.getByText('Herzlich willkommen!')).toBeVisible();
 });
+
+test('eine Sofortmeldung über die Oberfläche senden, ändern und beenden', async ({ page }) => {
+    await page.goto('./hinweise');
+    await page.getByTestId('new-alert').click();
+    const dialog = page.getByTestId('alert-dialog');
+    await dialog.getByTestId('alert-title').fill('Gottesdienst fällt aus');
+    await expect(dialog.getByTestId('alert-screen-demo-screen')).toBeChecked();
+    await dialog.getByTestId('alert-send').click();
+    await expect(dialog).toBeHidden();
+    const card = page.getByTestId('alert-card');
+    await expect(card).toContainText('Gottesdienst fällt aus');
+
+    const alert = page.getByTestId('player').getByTestId('alert');
+    await page.goto('./player?screen=demo');
+    await expect(alert).toContainText('Gottesdienst fällt aus');
+    await page.goto('./');
+    await expect(page.getByTestId('screen-alert').first()).toContainText('Sofortmeldung bis');
+
+    await page.goto('./hinweise');
+    await page.getByTestId('alert-edit').click();
+    await expect(dialog.getByTestId('alert-title')).toHaveValue('Gottesdienst fällt aus');
+    await dialog.getByTestId('alert-title').fill('Bitte Parkplatz räumen');
+    await dialog.getByTestId('alert-send').click();
+    await expect(dialog).toBeHidden();
+    await expect(card).toContainText('Bitte Parkplatz räumen');
+
+    await page.getByTestId('alert-end').click();
+    await page.getByTestId('confirm-ok').click();
+    await expect(card).toHaveCount(0);
+    await page.goto('./player?screen=demo');
+    await expect(page.getByText('Herzlich willkommen!')).toBeVisible();
+    await expect(alert).toHaveCount(0);
+});
