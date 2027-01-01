@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { openSection, pickOption } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 720 } });
@@ -16,7 +16,7 @@ test('designer lists the demo screen and opens it in the player', async ({ page 
     await player.screenshot({ path: 'test-results/player-welcome.png' });
 });
 
-test('player shows real appointments from the instance', async ({ page }) => {
+test('player shows real appointments from the instance', { tag: '@instanz' }, async ({ page }) => {
     await page.goto('./player?screen=demo');
     // Slide 2 (next service) after 8 s, slide 3 (list) after 18 s.
     await expect(page.getByText('Nächster Termin')).toBeVisible({ timeout: 15_000 });

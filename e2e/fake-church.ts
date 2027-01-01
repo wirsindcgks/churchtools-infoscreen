@@ -3,7 +3,7 @@
  * in the browser – for the pictures of the documentation (`docs-screenshots.spec.ts`) and the click test (`crawl.ts`). No name,
  * appointment or picture of a real instance.
  */
-import type { Page, Route } from '@playwright/test';
+import type { BrowserContext, Page, Route } from '@playwright/test';
 
 const CALENDARS = [
     { id: 1, name: 'Gottesdienste', color: '#2e7d8c' },
@@ -239,10 +239,10 @@ function bookings(resourceId: number): unknown[] {
 }
 
 /**
- * Every answer of the made-up church; writes stop here. What it does not know goes to the instance (reading is free) – unless
- * `onUnknown` is given: then nothing leaves the browser, the path is reported and answered with a `404`.
+ * Every answer of the made-up church; writes stop here. What it does not know goes on to the next route (the made-up church of
+ * `church-test.ts`) – unless `onUnknown` is given: then the path is reported and answered with a `404`.
  */
-export async function fakeChurch(page: Page, at: string, onUnknown?: (path: string) => void): Promise<void> {
+export async function fakeChurch(page: Page | BrowserContext, at: string, onUnknown?: (path: string) => void): Promise<void> {
     origin = at;
     // From this moment on the clock runs: a frozen one makes Vue drop every handler after the first of an event
     // (its time stamp is never later than the handler's), and a press on a block would not choose it.
@@ -251,7 +251,8 @@ export async function fakeChurch(page: Page, at: string, onUnknown?: (path: stri
         const id = Number(/\/images\/(\d+)\//.exec(route.request().url())?.[1]);
         return route.fulfill({ contentType: 'image/svg+xml', body: PICTURES[id] ?? poster('Bild', '#334155', '#64748b') });
     });
-    await page.route('**/logo', (route) => route.fulfill({ status: 302, headers: { location: `${origin}/images/77/logo.svg` } }));
+    // The real one answers with a redirect to the picture; WebKit refuses a made-up redirect.
+    await page.route('**/logo', (route) => route.fulfill({ contentType: 'image/svg+xml', body: PICTURES[77] }));
     await page.route('**/api/**', (route: Route) => {
         const request = route.request();
         const path = new URL(request.url()).pathname.replace(/^.*?\/api/, '');
@@ -315,13 +316,13 @@ export async function fakeChurch(page: Page, at: string, onUnknown?: (path: stri
             onUnknown(path);
             return route.fulfill({ status: 404, json: { message: 'nicht nachgestellt' } });
         }
-        // Reading the rest is free (/config …): it shows nothing of the instance.
-        return route.continue();
+        // The rest to the made-up church of `church-test.ts`, if there is one.
+        return route.fallback();
     });
 }
 
 /** A made-up service that runs since twelve minutes: its agenda with two songs, their sheets, and the live position on the first song. */
-export async function answerService(page: Page): Promise<void> {
+export async function answerService(page: Page | BrowserContext): Promise<void> {
     const at = (minutes: number) => new Date(DOC_NOW.getTime() + minutes * 60_000).toISOString();
     const song = (title: string, arrangementId: number) => ({
         type: 'song',

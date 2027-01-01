@@ -83,7 +83,7 @@ Danach im Browser:
 
 Code-Änderungen erscheinen sofort; bei Änderungen an `vite.config.ts` oder `.env` startet der Server selbst neu.
 
-**Einen anderen Port** nimmt man, wenn 5173 belegt ist, etwa während die e2e-Tests laufen sollen:
+**Einen anderen Port** nimmt man, wenn 5173 belegt ist:
 
 ```sh
 npm run dev -- --port 5174
@@ -108,7 +108,8 @@ Die Demo-Screens bleiben im Browser erhalten und sind beim nächsten Start wiede
 | `npm run lint` | ESLint | nein |
 | `npm run typecheck` | TypeScript, auch in `.vue`-Dateien | nein |
 | `npm run build` | Release-Bündel plus `scripts/check-dist.js`: ein JS-Bündel, kein Inline-Skript, keine Instanz-URL, keine fremde Schriftquelle, Lizenztexte der Schriften, kein Demo-Code | nein |
-| `npm run smoke` | e2e-Tests (Playwright) in **Chromium und WebKit** | **ja** – über die `.env` |
+| `npm run smoke` | e2e-Tests (Playwright) in **Chromium und WebKit**, in der erfundenen Gemeinde | nein |
+| `npm run smoke:instanz` | Die wenigen e2e-Tests, die das echte ChurchTools brauchen (`@instanz`) | **ja** – über die `.env` |
 | `npm run flows` | Feste Abläufe: die Wege, die nie brechen dürfen (rund 10 Sekunden) | nein |
 | `npm run crawl` | Klicktest: klickt sich ohne festen Weg durch alle Bereiche | nein |
 
@@ -162,19 +163,26 @@ geht keine Anfrage. Ein laufender Dev-Server dieses Ordners muss vorher beendet 
 ### e2e-Tests
 
 ```sh
-npm run smoke                                   # alle, Chromium und WebKit
+npm run smoke                                   # alle ohne Instanz, Chromium und WebKit
+npm run smoke:instanz -- --project=chromium     # die mit Instanz; eine davon: … -- e2e/setup.spec.ts:7
 npx playwright test e2e/player.spec.ts          # eine Datei
-npx playwright test --project chromium          # nur ein Browser
-npx playwright test --grep-invert "upload an image"   # ohne den schreibenden Test
+npx playwright test --project=chromium          # nur ein Browser
+npm run smoke:instanz -- --grep-invert "upload an image"   # ohne den schreibenden Test
 ```
 
-- Playwright startet den Dev-Server auf Port 5173 selbst oder **nutzt einen laufenden mit**.
+- **Zwei Läufe** *(seit 2027-01-02)*: Fast alle Tests laufen nebeneinander in der erfundenen Gemeinde des Klicktests (Port 5199, keine
+  `.env`). Früher fragten sie alle die Testinstanz und stießen an deren Anfragegrenze (G16). Mit der Instanz laufen nur die Tests mit
+  `{ tag: '@instanz' }`, einer nach dem anderen.
+- **Neuer Test:** `test` und `expect` aus `e2e/church-test.ts`, nicht aus `@playwright/test`. Eigene Antworten mit `page.route`; was sie
+  nicht betreffen, gibt `route.fallback()` an die erfundene Gemeinde weiter (`route.continue()` ginge an ihr vorbei). Den Editor öffnet
+  `openEditor` aus `e2e/helpers.ts`. `@instanz` nur, wenn die Aussage das echte ChurchTools braucht.
+- Ein laufender Dev-Server dieses Ordners muss beendet sein (Vite lässt nur einen zu); `smoke:instanz` nutzt einen auf Port 5173 mit.
 - Jeder Test beginnt mit frischem Browser, also neuem Demo-Screen. Bildschirmfotos: `test-results/` (nicht versioniert).
 - **`e2e/media.spec.ts` schreibt auf die Testinstanz:** lädt ein Testbild in den Wiki-Bereich „Infoscreen" und löscht es am
   Ende. Scheitert er vorher, bleibt die Datei liegen. Schreibende Zugriffe vorher besprechen, im Zweifel mit
   `--grep-invert "upload an image"` ausschließen.
 - Zwei Tests in `e2e/editor.spec.ts` (Beiträge- und Gruppen-Baustein) brauchen Daten der eigenen Testinstanz und werden
-  sonst übersprungen; wer sie hat, setzt `E2E_INSTANCE_DATA=1`.
+  sonst übersprungen; wer sie hat, startet `E2E_INSTANCE_DATA=1 npm run smoke:instanz`.
 - Alle anderen e2e-Tests lesen nur; Rechte und Anmeldungen spielen sie durch veränderte Antworten im Browser durch.
 
 ### Bilder für die Anleitungen
@@ -226,12 +234,13 @@ Agenten nutzen den persönlichen Skill `/release` (`/release nachtrag` für die 
 [`AGENTS.md`](AGENTS.md), „Release“. Ein Tag `vX.Y.Z` baut das Release selbst (`.github/workflows/release.yml`). ChurchTools
 holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter und in der Extension-Verwaltung hoch.
 
-1. **Browser-Tests** in Chromium (rund 17 Minuten, Port 5173 muss frei sein). Rotes einmal wiederholen; was rot bleibt, vor
+1. **Browser-Tests** in Chromium (rund 5 Minuten, kein Dev-Server dieses Ordners darf laufen). Rotes einmal wiederholen; was rot bleibt, vor
    dem Release klären:
 
    ```sh
-   npm run smoke -- --project chromium
-   npm run smoke -- --project chromium --last-failed   # nur, wenn etwas rot war
+   npm run smoke -- --project=chromium
+   npm run smoke:instanz -- --project=chromium
+   npm run smoke -- --project=chromium --last-failed   # nur, wenn etwas rot war
    ```
 
 2. **`CHANGELOG.md`**: über der letzten Version einen neuen Abschnitt `## [X.Y.Z] – JJJJ-MM-TT` mit den Änderungen als

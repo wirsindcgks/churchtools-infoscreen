@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { expectSlides, openInspector, openSection } from './helpers';
 
 // Linked slides (Plan.md 49): the very same slide in several playlists, in demo mode.

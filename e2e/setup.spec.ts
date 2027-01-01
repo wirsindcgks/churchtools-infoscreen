@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { pickOption } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
 // Reads groups and rights of the test instance; saving writes only the demo store of this browser.
-test('the setup page checks the chosen groups and keeps the choice', async ({ page }) => {
+test('the setup page checks the chosen groups and keeps the choice', { tag: '@instanz' }, async ({ page }) => {
     await page.goto('./');
     await page.getByTestId('sidebar-setup').click();
     await expect(page.getByTestId('setup-heading')).toHaveText('Einstellungen');
@@ -24,7 +24,7 @@ test('the setup page checks the chosen groups and keeps the choice', async ({ pa
     await page.getByTestId('settings-card-groups').click();
     await expect(page).toHaveURL(/\/einstellungen\/gruppen$/);
 
-    // Group checks read live from the test instance, which can take longer than the default 5 s.
+    // Against the instance (`@instanz`) the checks can take longer than the default 5 s.
     const LIVE = { timeout: 15_000 };
     await pickOption(page, 'group-device', 'Infoscreen-Devices');
     const device = page.getByTestId('setup-device');
@@ -43,7 +43,6 @@ test('the setup page checks the chosen groups and keeps the choice', async ({ pa
     await expect(device.locator('.checks')).toContainText('Die Gruppe ist aktiv.', LIVE);
 });
 
-// The overview reads a little of the test instance for its marks; it writes nothing.
 test('the overview is one column of whole rows: symbol, title with its sentence, the mark, then the arrow (Plan.md 79, B3)', async ({ page }) => {
     await page.goto('./einstellungen');
     const rows = page.locator('a[data-testid^="settings-card-"]');
@@ -115,7 +114,6 @@ test('a red notice stays readable in the dark mode', async ({ page }) => {
     expect(lightness).toBeLessThan(80);
 });
 
-// Reads groups and rights of the test instance, writes nothing.
 test('the checks of a group are folded by category, and the head names what is not fine', async ({ page }, testInfo) => {
     const LIVE = { timeout: 15_000 };
     await page.goto('./einstellungen/gruppen');

@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, choose, expectSlides, nudgeRow, openInspectorOnPhone, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -721,7 +722,7 @@ test('the cards of the list: date column of one width, place under the date, thr
 test('visitor overview is offered by the appointment list and shares its rooms and paging', async ({ page }) => {
     await page.route('**/*', (route) => {
         const host = new URL(route.request().url()).hostname;
-        return host === '127.0.0.1' || host === 'localhost' ? route.continue() : route.abort();
+        return host === '127.0.0.1' || host === 'localhost' ? route.fallback() : route.abort();
     });
     const appointments = [
         scheduled(19, GOTTESDIENSTE, 'Gemeindefrühstück', '2026-10-04T07:00:00Z', { subtitle: 'Herzlich willkommen', place: 'Marktplatz 1' }),

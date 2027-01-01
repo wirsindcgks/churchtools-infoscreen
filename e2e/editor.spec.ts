@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addBlock, dragRow, nudgeRow, chooseFont, chosen, choose, customColor, openInspector, openSection, openSlides, pickOption } from './helpers';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, inChurch, test } from './church-test';
+import { addBlock, choose, chooseFont, chosen, customColor, dragRow, nudgeRow, openEditor, openInspector, openSection, openSlides, pickOption } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -173,7 +174,7 @@ test('blocks snap to the grid and to the stage centre with a guide line', async 
     expect(y % 20 === 0 || y === 390).toBe(true); // grid, or centred vertically
 });
 
-test('the header block shows the church logo in the size of the block (G29)', async ({ page }) => {
+test('the header block shows the church logo in the size of the block (G29)', { tag: '@instanz' }, async ({ page }) => {
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
     await page.getByTestId('frame-church-header').first().click();
@@ -542,11 +543,6 @@ test.describe('with a finger, in both browsers', () => {
 test.describe('on a tablet (Plan.md 45)', () => {
     test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true });
 
-    async function openEditor(page: Page): Promise<void> {
-        await page.goto('./');
-        await page.getByTestId('open-editor').first().click();
-        await expect(page.getByTestId('leave-editor')).toBeVisible();
-    }
     async function stageWidth(page: Page): Promise<number> {
         return Math.round((await page.locator('.editor-stage').boundingBox())!.width);
     }
@@ -1446,7 +1442,7 @@ test('the design page sets the look of all screens: corners, large appointments,
     await choose(page, 'theme-image-ratio', '1:1');
     await openSection(page, 'design-surfaces');
     await page.getByTestId('corners-square').check();
-    // The preview shows the first calendars of the instance: which of the four appointments that is, is theirs to say.
+    // The preview shows the first calendars of the church: which of the four appointments that is, does not matter here.
     await expect(preview.getByTestId('list-card').first()).toBeVisible();
     await expect(preview.getByTestId('next-card')).toBeVisible();
     await expect(preview.locator('.slide')).toHaveAttribute('style', /--isd-radius: 0/);
@@ -1588,7 +1584,7 @@ test('an embed code in the website block gives its address (Plan.md 55 C)', asyn
 // Needs data of the own test instance (E2E_INSTANCE_DATA) and reads it (nur lesend, Plan.md 33): the group "ISD-Beitragstest" is public,
 // posts are switched on, and it has posts – among them "Biete Akkuschrauber" with an image (Befunde G37).
 // A fresh, empty slide keeps the card free of anything from the demo slides underneath it.
-test('a posts block shows a public group\'s posts, as a card and as a list (Plan.md 33)', async ({ page }) => {
+test('a posts block shows a public group\'s posts, as a card and as a list (Plan.md 33)', { tag: '@instanz' }, async ({ page }) => {
     test.skip(!process.env.E2E_INSTANCE_DATA, 'Setzt Daten der eigenen Testinstanz voraus (öffentliche Gruppe „ISD-Beitragstest“ mit Beiträgen) – nur mit E2E_INSTANCE_DATA=1.');
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
@@ -1643,7 +1639,7 @@ test('a posts block shows a public group\'s posts, as a card and as a list (Plan
 
 // Needs data of the own test instance (E2E_INSTANCE_DATA) and reads it (nur lesend, Plan.md 43): the homepage at group 10, titled "Gottesdienst |
 // Gottesdienste", holds group 8 "Kinderkirche" among its groups, with a leader entered (Befunde G40).
-test('a groups block shows a group homepage\'s groups, as a card and as a list (Plan.md 43)', async ({ page }) => {
+test('a groups block shows a group homepage\'s groups, as a card and as a list (Plan.md 43)', { tag: '@instanz' }, async ({ page }) => {
     test.skip(!process.env.E2E_INSTANCE_DATA, 'Setzt Daten der eigenen Testinstanz voraus (Gruppen-Homepage „Gottesdienst | Gottesdienste“ mit der Gruppe „Kinderkirche“) – nur mit E2E_INSTANCE_DATA=1.');
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
@@ -1859,12 +1855,6 @@ async function railButton(page: Page, testid: string, rail: string): Promise<{ c
 }
 
 test.describe('the heads of the editor stand on one line (Plan.md 47)', () => {
-    async function openEditor(page: Page): Promise<void> {
-        await page.goto('./');
-        await page.getByTestId('open-editor').first().click();
-        await expect(page.getByTestId('add-block-menu')).toBeVisible();
-    }
-
     test('at a desktop the slides head, "+ Baustein" and the inspector head are equally tall and flush; the columns are cards with air around them', async ({ page }) => {
         await openEditor(page);
         await page.getByTestId('frame-text').first().click();
@@ -1964,12 +1954,6 @@ async function duplicateButtonColor(page: Page): Promise<string> {
 }
 
 test.describe('the slides "<" and the two-line block head (Plan.md 47)', () => {
-    async function openEditor(page: Page): Promise<void> {
-        await page.goto('./');
-        await page.getByTestId('open-editor').first().click();
-        await expect(page.getByTestId('add-block-menu')).toBeVisible();
-    }
-
     for (const [name, viewport] of [
         ['lying', { width: 1180, height: 820 }],
         ['upright', { width: 820, height: 1180 }],
@@ -2101,7 +2085,7 @@ test('a groups block sorts every group by weekday, name A–Z or Z–A, until a 
                 ],
             });
         }
-        return route.continue();
+        return route.fallback();
     });
     await page.goto('./');
     await page.getByTestId('open-editor').first().click();
@@ -2430,8 +2414,9 @@ test.describe('the bar of the editor stands flush with the cards (third round of
         await page.screenshot({ path: 'test-results/look3-editor-desktop.png' });
     });
 
-    test('phone: the grey ground reaches the lower edge of the window', async ({ browser }) => {
+    test('phone: the grey ground reaches the lower edge of the window', async ({ baseURL, browser }) => {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        await inChurch(context, baseURL!);
         const page = await context.newPage();
         await page.goto('./');
         await page.getByTestId('open-editor').first().click();

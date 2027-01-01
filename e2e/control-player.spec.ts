@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { answerService, fakeChurch } from './fake-church';
 
 // The player and the phone page together (Plan.md 148): the player reports agenda and part, the phone takes them from there. Both pages

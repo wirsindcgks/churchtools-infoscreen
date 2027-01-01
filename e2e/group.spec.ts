@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { addBlock, dragRow, openSection } from './helpers';
 
 // Grouping blocks (Plan.md 79, D9): a group is chosen and moved as one; a double click picks one member.

@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { addBlock, openSlides } from './helpers';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
+import { addBlock, openEditor, openSlides } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -8,17 +9,14 @@ function chip(page: Page, name: string | RegExp) {
     return page.getByTestId('quick-menu').getByTestId('quick-chip').and(page.getByLabel(name));
 }
 
-/** The editor with the first demo screen's playlist open. */
-async function openEditor(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByTestId('open-editor').first().click();
-    await expect(page.getByTestId('slide-item')).toHaveCount(3);
-    // A fresh slide, so nothing else stands on the stage.
+/** A fresh slide, so nothing else stands on the stage. */
+async function openFreshSlide(page: Page): Promise<void> {
+    await openEditor(page);
     await page.getByTestId('add-slide').click();
 }
 
 test('the short menu stands above the chosen block and is gone while it is dragged (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     const menu = page.getByTestId('quick-menu');
     await expect(menu).toBeVisible();
@@ -44,7 +42,7 @@ test('the short menu stands above the chosen block and is gone while it is dragg
 });
 
 test('nothing is chosen, no menu; a click on the empty stage takes it away (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await expect(page.getByTestId('quick-menu')).toHaveCount(0);
     await addBlock(page, 'shape');
     await expect(page.getByTestId('quick-menu')).toBeVisible();
@@ -53,7 +51,7 @@ test('nothing is chosen, no menu; a click on the empty stage takes it away (Plan
 });
 
 test('duplicate and lock from the short menu; locked, only unlock and "⋯" are left (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     await expect(page.getByTestId('frame-shape')).toHaveCount(1);
     await page.getByTestId('quick-duplicate').click();
@@ -87,7 +85,7 @@ test('duplicate and lock from the short menu; locked, only unlock and "⋯" are 
 });
 
 test('the list behind "⋯" copies, pastes and layers (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     await addBlock(page, 'clock');
     const menu = page.getByTestId('quick-menu');
@@ -109,7 +107,7 @@ test('the list behind "⋯" copies, pastes and layers (Plan.md 79, C1)', async (
 });
 
 test('the colour of a shape changes through its swatch, and one undo takes it back (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     const colour = chip(page, 'Farbe');
     const swatch = colour.locator('.quick-swatch');
@@ -137,7 +135,7 @@ test('the colour of a shape changes through its swatch, and one undo takes it ba
 });
 
 test('only one field is open, and a click beside it closes it (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     await chip(page, 'Farbe').click();
     await expect(page.getByTestId('quick-popover')).toHaveCount(1);
@@ -151,7 +149,7 @@ test('only one field is open, and a click beside it closes it (Plan.md 79, C1)',
 });
 
 test('"Alle Einstellungen" opens the folded inspector column and rolls to the block (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await page.getByTestId('desktop-inspector-collapse').click();
     await addBlock(page, 'shape');
     // A chosen block does not unfold the column at a desktop (Plan.md 45).
@@ -163,7 +161,7 @@ test('"Alle Einstellungen" opens the folded inspector column and rolls to the bl
 });
 
 test('a double click on an empty image opens the library; so does the button on it (Plan.md 79, C5, C6)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'image');
     const button = page.getByTestId('empty-block-action');
     await expect(button).toHaveText('Bild wählen');
@@ -179,7 +177,7 @@ test('a double click on an empty image opens the library; so does the button on 
 });
 
 test('a double click on the button of an empty image keeps the library open (Plan.md 79, C6)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'image');
     await page.getByTestId('empty-block-action').dblclick();
     await expect(page.getByTestId('media-library')).toBeVisible();
@@ -189,7 +187,7 @@ test('a double click on the button of an empty image keeps the library open (Pla
 });
 
 test('a block covered in the middle has no button on it (Plan.md 79, C6)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'qr');
     await expect(page.getByTestId('empty-block-action')).toHaveCount(1);
     await addBlock(page, 'clock');
@@ -197,7 +195,7 @@ test('a block covered in the middle has no button on it (Plan.md 79, C6)', async
 });
 
 test('Delete on a focused button of the menu does not remove the block (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     await page.getByTestId('quick-duplicate').focus();
     await page.keyboard.press('Delete');
@@ -206,7 +204,7 @@ test('Delete on a focused button of the menu does not remove the block (Plan.md 
 });
 
 test('the button on an empty block leads to its first field; a double click does the same (Plan.md 79, C5, C6)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'web');
     await expect(page.getByTestId('empty-block-action')).toHaveText('Adresse eingeben');
     await page.getByTestId('empty-block-action').click();
@@ -226,7 +224,7 @@ test('the button on an empty block leads to its first field; a double click does
 });
 
 test('a locked block has no button and does not react to a double click (Plan.md 79, C5, C6)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'image');
     await page.getByTestId('quick-lock').click();
     await expect(page.getByTestId('empty-block-action')).toHaveCount(0);
@@ -236,7 +234,7 @@ test('a locked block has no button and does not react to a double click (Plan.md
 });
 
 test('the arrows hop between the buttons of the menu and do not move the block (Plan.md 79, C1)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'shape');
     const frame = page.getByTestId('frame-shape');
     const before = await frame.boundingBox();
@@ -266,7 +264,7 @@ function drawn(page: Page) {
 }
 
 test('a double click on a text writes on the stage; Escape ends it and one undo brings the old text back (Plan.md 79, C4)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'text');
     const before = await drawn(page).innerText();
     await page.getByTestId('frame-text').dblclick();
@@ -291,7 +289,7 @@ test('a double click on a text writes on the stage; Escape ends it and one undo 
 });
 
 test('the text field stands where the player draws the text (Plan.md 79, C4)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'text');
     await page.getByTestId('text-input').fill('Hallo Welt');
     const lines = (await drawn(page).boundingBox())!;
@@ -306,7 +304,7 @@ test('the text field stands where the player draws the text (Plan.md 79, C4)', a
 });
 
 test('a click beside the field ends the writing; the text level in the menu does not (Plan.md 79, C4)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'text');
     await page.getByTestId('frame-text').dblclick();
     const field = page.getByTestId('text-edit');
@@ -321,7 +319,7 @@ test('a click beside the field ends the writing; the text level in the menu does
 });
 
 test('"Fertig" ends the writing and keeps the block chosen (Plan.md 79, C4)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'text');
     await page.getByTestId('frame-text').dblclick();
     const menu = page.getByTestId('quick-menu');
@@ -335,7 +333,7 @@ test('"Fertig" ends the writing and keeps the block chosen (Plan.md 79, C4)', as
 });
 
 test('an empty text shows a pale hint in the editor, and Enter on a chosen text starts the writing (Plan.md 79, C4)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'text');
     await page.getByTestId('text-input').fill('');
     const hint = page.getByTestId('text-placeholder');
@@ -351,7 +349,7 @@ test('an empty text shows a pale hint in the editor, and Enter on a chosen text 
 });
 
 test('a list in a chip takes the choice: its floating list counts as part of the chip (Plan.md 98 A)', async ({ page }) => {
-    await openEditor(page);
+    await openFreshSlide(page);
     await addBlock(page, 'web');
     await chip(page, /Größe der Seite/).click();
     const popover = page.getByTestId('quick-popover');

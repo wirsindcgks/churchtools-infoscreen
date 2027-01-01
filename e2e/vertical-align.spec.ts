@@ -1,13 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addBlock, chosen, choose, openSection } from './helpers';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, test } from './church-test';
+import { addBlock, choose, chosen, openEditor, openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
-
-async function openEditor(page: Page): Promise<void> {
-    await page.goto('./');
-    await page.getByTestId('open-editor').first().click();
-    await expect(page.getByTestId('slide-item')).toHaveCount(3);
-}
 
 async function setHeight(page: Page, height: number): Promise<void> {
     const inspector = page.getByTestId('block-inspector');

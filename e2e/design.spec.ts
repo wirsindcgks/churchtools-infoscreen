@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './church-test';
 import { openSection } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });

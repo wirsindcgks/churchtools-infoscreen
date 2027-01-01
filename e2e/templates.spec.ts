@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './church-test';
 import { expectSlides, openInspector } from './helpers';
 
 // Templates (Plan.md 87): blocks saved once, standing on many slides, changed in one place – in demo mode.
