@@ -4,6 +4,27 @@ Alle nennenswerten Änderungen am Infoscreen Designer. Aufbau nach [Keep a Chang
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Wie eine Version entsteht, steht in
 [`LocalTests.md`](LocalTests.md) unter „Release veröffentlichen".
 
+## [0.87.0] – 2027-01-01
+
+### Neu
+
+- **„Liedblatt“: Zeilen je Teil** (Plan.md 159). Im Designer wählst du unter „Darstellung“, wie viele Zeilen höchstens auf
+  einmal stehen, von 1 bis 8. Weniger Zeilen werden größer und sind von weit hinten besser zu lesen. Das Handy schaltet in
+  denselben Schritten weiter. Weniger als 4 Zeilen zeigen nur Bildschirme, die für die Musiker freigegeben sind.
+- **Keine Probe, solange ein Ablauf läuft** (Plan.md 159). Läuft in ChurchTools ein Ablauf, lässt sich am Handy keine Probe
+  starten oder verlängern. Ist noch eine Probe an, fragt die Seite, ob du sie beenden willst.
+
+### Geändert
+
+- **Die Handyseite der Musiker ist ruhiger** (Plan.md 159). Die Zeile „Jetzt“ entfällt: Die blaue Kachel zeigt, was läuft, und
+  bei mehreren Schritten steht darauf „1 von 2“. Was der Bildschirm gerade zeigt, steht oben in einer schlichten Zeile.
+
+### Behoben
+
+- **Liedtitel brechen auf dem Handy nicht mehr mitten im Wort um.** Passt ein langes Wort nicht neben die Knöpfe, rutschen
+  diese in eine eigene Zeile.
+- **An Tagen ohne Gottesdienst blitzt auf der Handyseite nicht mehr „Wird geladen …“ auf,** wenn du sie erneut öffnest.
+
 ## [0.86.2] – 2026-12-31
 
 ### Geändert
@@ -2667,6 +2688,7 @@ Die erste Version: Infoscreens für die Fernseher der Gemeinde, gestaltet direkt
 [0.67.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.67.0
 [0.66.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.66.0
 [0.68.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.68.0
+[0.87.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.87.0
 [0.86.2]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.2
 [0.86.1]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.1
 [0.86.0]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/v0.86.0
