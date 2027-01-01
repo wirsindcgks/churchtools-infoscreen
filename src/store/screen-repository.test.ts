@@ -625,12 +625,12 @@ describe('ScreenRepository', () => {
         it('tells the player cheaply what was last saved: one read of the playlists (Plan.md 26)', async () => {
             const { screen } = await created();
             const ids = await repo.ensureCategories();
-            expect(await repo.contentRevisions(screen.id)).toEqual({ schedule: null, playlists: { [makePlaylist().id]: 0 }, theme: null, templates: {} });
+            expect(await repo.contentRevisions(screen.id)).toEqual({ schedule: null, playlists: { [makePlaylist().id]: 0 }, theme: null, templates: {}, alert: null });
             const loaded = await repo.loadPlaylist(makePlaylist().id);
             await repo.savePlaylist(loaded, { expectedRevision: 0, updatedBy: 'Anna' });
             await repo.saveSchedule(screen.id, { defaultPlaylistId: makePlaylist().id, rules: [] }, { expectedRevision: null, updatedBy: 'Anna' });
             kv.reads.length = 0;
-            expect(await repo.contentRevisions(screen.id)).toEqual({ schedule: 1, playlists: { [makePlaylist().id]: 1 }, theme: null, templates: {} });
+            expect(await repo.contentRevisions(screen.id)).toEqual({ schedule: 1, playlists: { [makePlaylist().id]: 1 }, theme: null, templates: {}, alert: null });
             expect(kv.reads).toEqual([ids.playlists]);
         });
 
@@ -1396,3 +1396,113 @@ describe('embedded presentations (Plan.md 120)', () => {
     });
 });
 
+
+describe('the immediate alert (Plan.md 160)', () => {
+    const message = { title: 'Gottesdienst fällt aus', look: 'urgent' as const, until: '2027-01-03T11:30', screenIds: ['screen-1'] };
+    const at = (minute: number) => new Date(Date.UTC(2027, 0, 3, 8, minute));
+    let kv: MemoryKv;
+    let repo: ScreenRepository;
+
+    beforeEach(async () => {
+        kv = new MemoryKv();
+        repo = new ScreenRepository(kv);
+        await repo.saveScreen(bundle(), { ...save, expectedRevision: null });
+    });
+
+    it('is sent, changed and ended, and stands in the changelog each time', async () => {
+        await repo.changelog.ensureCategory();
+        expect(await repo.loadAlert()).toBeNull();
+        const sent = await repo.saveAlert(message, { ...save, expectedRevision: null, now: at(0) });
+        await repo.changelogSettled();
+        const changed = await repo.saveAlert({ ...message, title: 'Bitte Parkplatz räumen' }, { ...save, expectedRevision: sent.revision, now: at(1) });
+        await repo.changelogSettled();
+        expect(changed.revision).toBe(2);
+        expect((await repo.loadAlert())?.title).toBe('Bitte Parkplatz räumen');
+        await repo.endAlert({ expectedRevision: 2, ...save, now: at(2) });
+        await repo.changelogSettled();
+        expect(await repo.loadAlert()).toBeNull();
+        await expect(repo.endAlert({ expectedRevision: 2, ...save })).resolves.toBeUndefined();
+        const lines = ((await repo.changelog.list(at(3))) ?? []).filter((e) => e.area === 'alert');
+        expect(lines.map((e) => [e.action, e.targetName]).sort()).toEqual([
+            ['created', 'Gottesdienst fällt aus'],
+            ['deleted', 'Bitte Parkplatz räumen'],
+            ['saved', 'Bitte Parkplatz räumen'],
+        ]);
+    });
+
+    it('does not let two designers overwrite or end each other unnoticed', async () => {
+        await repo.saveAlert(message, { ...save, expectedRevision: null });
+        await expect(repo.saveAlert(message, { updatedBy: 'Ben', expectedRevision: null })).rejects.toThrow(ConflictError);
+        await repo.saveAlert(message, { updatedBy: 'Ben', expectedRevision: 1 });
+        await expect(repo.endAlert({ expectedRevision: 1, ...save })).rejects.toThrow(ConflictError);
+        expect(await repo.loadAlert()).not.toBeNull();
+    });
+
+    it('tells both designers where they stand when they send the first one at once', async () => {
+        const other = new ScreenRepository(kv);
+        const results = await Promise.allSettled([
+            repo.saveAlert(message, { updatedBy: 'Anna', expectedRevision: null }),
+            other.saveAlert({ ...message, title: 'Bitte Parkplatz räumen' }, { updatedBy: 'Ben', expectedRevision: null }),
+        ]);
+        const sent = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.title] : []));
+        const refused = results.flatMap((r) => (r.status === 'rejected' ? [r.reason as unknown] : []));
+        expect(sent).toHaveLength(1);
+        expect(refused).toHaveLength(1);
+        expect(refused[0]).toBeInstanceOf(ConflictError);
+        expect((await repo.loadAlert())?.title).toBe(sent[0]);
+        const values = await kv.listValues((await repo.ensureCategories()).playlists);
+        expect(values.filter((v) => v.value.includes('"kind":"alert"'))).toHaveLength(1);
+    });
+
+    it('ends doubles along with it, and does not mind that someone else was quicker', async () => {
+        const doc = await repo.saveAlert(message, { ...save, expectedRevision: null });
+        const category = (await repo.ensureCategories()).playlists;
+        await kv.createValue(category, JSON.stringify(doc));
+        await repo.endAlert({ expectedRevision: 1, ...save });
+        expect(await repo.loadAlert()).toBeNull();
+
+        await repo.saveAlert(message, { ...save, expectedRevision: null });
+        const remove = kv.deleteValue.bind(kv);
+        const gone = vi.spyOn(kv, 'deleteValue').mockImplementationOnce(async (categoryId, valueId) => {
+            await remove(categoryId, valueId); // the other designer
+            throw new Error('404');
+        });
+        await expect(repo.endAlert({ expectedRevision: 1, ...save })).resolves.toBeUndefined();
+        await repo.saveAlert(message, { ...save, expectedRevision: null });
+        gone.mockRejectedValueOnce(new Error('403'));
+        await expect(repo.endAlert({ expectedRevision: 1, ...save })).rejects.toThrow('403');
+        gone.mockRestore();
+    });
+
+    it('counts the replacement of an expired one as sent, not as changed', async () => {
+        await repo.changelog.ensureCategory();
+        await repo.saveAlert(message, { ...save, expectedRevision: null, now: at(0) });
+        await repo.saveAlert(message, { ...save, expectedRevision: 1, now: at(1), replacesExpired: true });
+        await repo.changelogSettled();
+        const lines = ((await repo.changelog.list(at(3))) ?? []).filter((e) => e.area === 'alert');
+        expect(lines.map((e) => e.action)).toEqual(['created', 'created']);
+    });
+
+    it('reaches only the chosen screens, with a mark that does not repeat after it was ended', async () => {
+        const first = await repo.saveAlert(message, { ...save, expectedRevision: null, now: at(0) });
+        expect((await repo.loadScreen('foyer-links')).alert?.title).toBe(message.title);
+        expect((await repo.contentRevisions('screen-1')).alert).toBe(first.updatedAt);
+        expect((await repo.contentRevisions('screen-2')).alert).toBeNull();
+        await repo.saveAlert({ ...message, screenIds: ['screen-2'] }, { ...save, expectedRevision: 1, now: at(1) });
+        expect((await repo.loadScreen('foyer-links')).alert).toBeNull();
+        expect((await repo.contentRevisions('screen-1')).alert).toBeNull();
+        await repo.endAlert({ expectedRevision: 2, ...save });
+        const again = await repo.saveAlert(message, { ...save, expectedRevision: null, now: at(2) });
+        expect(again.revision).toBe(1);
+        expect((await repo.contentRevisions('screen-1')).alert).not.toBe(first.updatedAt);
+    });
+
+    it('is no presentation and leaves their slides alone', async () => {
+        await repo.saveAlert(message, { ...save, expectedRevision: null });
+        expect((await repo.listPlaylists()).map((p) => p.playlist.id)).toEqual(['playlist-1']);
+        expect(Object.keys((await repo.contentRevisions('screen-1')).playlists)).toEqual(['playlist-1']);
+        await repo.deleteUnusedSlides(new Date(Date.now() + 2 * ORPHAN_GRACE_MS));
+        expect((await repo.loadScreen('foyer-links')).slides).toHaveLength(2);
+        expect(await repo.loadAlert()).not.toBeNull();
+    });
+});

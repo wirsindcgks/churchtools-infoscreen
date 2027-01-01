@@ -56,6 +56,10 @@ export function describeChange(doc: ChangeDoc): ChangeLine {
         ];
         return { text: parts.length ? `${s.screenSettings(name)}: ${parts.join(', ')}` : s.screenSettings(name), names: '' };
     }
+    if (doc.area === 'alert') {
+        const say = doc.action === 'created' ? s.alertSent : doc.action === 'deleted' ? s.alertEnded : s.alertChanged;
+        return { text: say(name), names: '' };
+    }
     if (doc.area === 'theme') return { text: s.theme, names: '' };
     if (doc.area === 'settings') return { text: s.settings, names: '' };
     if (doc.action === 'created') return { text: s.created(name), names: '' };

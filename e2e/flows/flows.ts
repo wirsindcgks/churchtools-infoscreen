@@ -4,6 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { answerChurch, settle, type Church } from '../crawl/church';
+import { addToDemo } from '../fake-church';
 import { addBlock, openSection } from '../helpers';
 
 let state: { church: Church };
@@ -130,4 +131,68 @@ test('ein fehlerhafter Baustein lässt den Rest der Folie stehen', async ({ page
     expect(faults[0]).toContain('Baustein „clock“ auf der Folie „Willkommen“');
     // Expected here; every other path must stay without.
     faults = [];
+});
+
+test('eine Sofortmeldung füllt nur die gewählten Bildschirme und passt quer und hoch', async ({ page }) => {
+    const screen = (id: string, slug: string, width: number, height: number) => ({
+        shorty: 'screens',
+        name: 'Screens',
+        doc: { kind: 'screen', id, slug, name: slug, stage: { width, height }, defaultPlaylistId: 'demo-playlist', schedule: [], revision: 1 },
+    });
+    const title = 'Gottesdienst fällt heute aus – bitte Parkplatz sofort räumen, danke euch allen!!'.slice(0, 80);
+    const text = `Donaudampfschifffahrtsgesellschaftskapitänsmützenhalterungsbefestigungsschraubendreher${'x'.repeat(60)}\n${'Wir sehen uns nächsten Sonntag wieder. '.repeat(5)}`.slice(0, 300);
+    await addToDemo(page, [
+        screen('hoch-screen', 'hoch', 1080, 1920),
+        screen('anderer-screen', 'anderer', 1920, 1080),
+        { shorty: 'playlists', name: 'Playlists', doc: { kind: 'alert', id: 'alert', title, text, look: 'urgent', until: '2099-01-01T00:00', screenIds: ['demo-screen', 'hoch-screen'], revision: 1, updatedBy: 'Anna Beispiel', updatedAt: '2027-01-01T09:00:00Z' } },
+    ]);
+
+    for (const slug of ['demo', 'hoch']) {
+        await page.goto(`./player?screen=${slug}`);
+        const alert = page.getByTestId('alert');
+        await expect(alert).toContainText('Gottesdienst fällt heute aus');
+        // Nothing reaches beyond the stage, neither below nor to the side.
+        await expect
+            .poll(() =>
+                alert.evaluate((view) => {
+                    const outer = view.getBoundingClientRect();
+                    return [...view.querySelectorAll('h1, p, svg')].every((el) => {
+                        const box = el.getBoundingClientRect();
+                        return box.top >= outer.top && box.bottom <= outer.bottom && box.left >= outer.left && box.right <= outer.right && el.scrollWidth <= el.clientWidth + 1;
+                    });
+                }),
+            )
+            .toBe(true);
+    }
+
+    await page.goto('./player?screen=anderer');
+    await expect(page.getByText('Herzlich willkommen!')).toBeVisible();
+    await expect(page.getByTestId('alert')).toHaveCount(0);
+});
+
+test('eine Sofortmeldung „Hinweis“ liegt über Band und Bedienung und verschwindet zur Endzeit', async ({ page }) => {
+    await addToDemo(page, [
+        { shorty: 'playlists', name: 'Playlists', doc: { kind: 'playlist', id: 'band-playlist', name: 'Mit Band', slideIds: ['demo-welcome'], stage: { width: 1920, height: 1080 }, revision: 1, banner: { text: 'Kaffee im Foyer', mode: 'static', height: 120, background: '#1e293b', style: { fontFamily: 'lato', fontSize: 48, color: '#ffffff' } } } },
+        { shorty: 'screens', name: 'Screens', doc: { kind: 'screen', id: 'touch-screen', slug: 'touch', name: 'Touch', stage: { width: 1920, height: 1080 }, defaultPlaylistId: 'band-playlist', schedule: [], revision: 1, interactive: true } },
+        { shorty: 'playlists', name: 'Playlists', doc: { kind: 'alert', id: 'alert', title: 'Bitte Parkplatz räumen', look: 'note', until: '2099-01-01T00:00', screenIds: ['touch-screen'], revision: 1, updatedBy: 'Anna Beispiel', updatedAt: '2027-01-01T09:00:00Z' } },
+    ]);
+    await page.clock.install();
+    await page.goto('./player?screen=touch');
+    const alert = page.getByTestId('alert');
+    await expect(alert.locator('.bar')).toBeVisible();
+    await expect(page.getByTestId('banner')).toBeAttached();
+    await expect(page.getByTestId('kiosk-forward')).toBeAttached();
+    // The middle, the lower edge with the band and the left half with its tap zone.
+    const onTop = () =>
+        alert.evaluate((view) => {
+            const box = view.getBoundingClientRect();
+            const middle = [box.left + box.width / 2, box.top + box.height / 2];
+            const points = [middle, [middle[0]!, box.bottom - 3], [box.left + 3, middle[1]!]];
+            return points.every(([x, y]) => view.contains(document.elementFromPoint(x!, y!)));
+        });
+    await expect.poll(onTop).toBe(true);
+
+    await page.clock.setSystemTime(new Date('2099-01-02T12:00:00Z'));
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByText('Herzlich willkommen!')).toBeVisible();
 });

@@ -34,6 +34,8 @@ const playing = computed(() => context.paging !== false);
 /** The preview never plays sound by itself; it offers a button instead. */
 const silenced = computed(() => context.silent === true);
 const muted = ref(!props.block.sound || silenced.value);
+/** Mute for as long as an immediate alert covers the video (Plan.md 160). */
+const hushed = computed(() => context.hushed === true);
 
 watch([() => props.block.sound, silenced], () => (muted.value = !props.block.sound || silenced.value));
 // Sound switched on while the video runs – e.g. the fresh state after the cached one: start again, so that a refused
@@ -46,6 +48,15 @@ watch(src, () => {
     failed.value = false;
     void nextTick(start);
 });
+
+// The browser may pause a video that is unmuted again without a click: start it as usual, muted if refused.
+watch(
+    hushed,
+    () =>
+        void nextTick(() => {
+            if (!hushed.value && video.value?.paused) void start();
+        }),
+);
 
 function report(): void {
     const element = video.value;
@@ -109,7 +120,7 @@ onBeforeUnmount(() => {
             ref="video"
             class="video"
             :src="src"
-            :muted="muted || !playing"
+            :muted="muted || !playing || hushed"
             :preload="playing ? 'auto' : 'metadata'"
             :style="{ objectFit: block.fit }"
             loop

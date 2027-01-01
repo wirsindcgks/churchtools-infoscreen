@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 /** Bump `major` only for changes an older player cannot survive. */
-export const SCHEMA_VERSION = { major: 1, minor: 78 } as const;
+export const SCHEMA_VERSION = { major: 1, minor: 79 } as const;
 
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Px = v.pipe(v.number(), v.finite());
@@ -851,8 +851,29 @@ export const SlideDraftDoc = v.object({
     updatedAt: v.string(),
 });
 
+/** The one immediate alert of a module: a fixed id, as there is never more than one. */
+export const ALERT_ID = 'alert';
+
+/**
+ * Since 1.79 (Plan.md 160): an immediate alert that fills the chosen screens until `until`, above everything of the
+ * presentation. Lives in the category `playlists`; ending it deletes it. Older players skip the document.
+ */
+export const AlertDoc = v.object({
+    ...DocumentBase,
+    kind: v.literal('alert'),
+    id: v.literal(ALERT_ID),
+    title: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+    text: v.optional(v.pipe(v.string(), v.maxLength(300))),
+    look: v.picklist(['urgent', 'note']),
+    /** The church's wall time, like `Banner.until`. */
+    until: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)),
+    screenIds: v.pipe(v.array(Id), v.minLength(1)),
+    revision: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    updatedBy: v.string(),
+});
+
 /** Where a change happened (schema 1.49, Plan.md 100). */
-export const CHANGE_AREAS = ['playlist', 'screen', 'theme', 'template', 'media', 'settings'] as const;
+export const CHANGE_AREAS = ['playlist', 'screen', 'theme', 'template', 'media', 'settings', 'alert'] as const;
 export type ChangeArea = (typeof CHANGE_AREAS)[number];
 
 /**
@@ -1211,6 +1232,7 @@ export type BlockType = Block['type'];
 export type ContentBlock = Exclude<Block, { type: 'template' }>;
 export type ContentBlockType = ContentBlock['type'];
 export type TemplateDoc = v.InferOutput<typeof TemplateDoc>;
+export type AlertDoc = v.InferOutput<typeof AlertDoc>;
 export type SlideLayout = v.InferOutput<typeof SlideLayout>;
 export type SlideDoc = v.InferOutput<typeof SlideDoc>;
 export type PlaylistDoc = v.InferOutput<typeof PlaylistDoc>;
@@ -1238,6 +1260,7 @@ export type AnyDoc =
     | SettingsDoc
     | ThemeDoc
     | TemplateDoc
+    | AlertDoc
     | PlaylistDraftDoc
     | SlideDraftDoc;
 

@@ -67,6 +67,8 @@ export interface StageContext {
     faults?: FaultLog;
     /** Videos stay mute whatever their block says – the designer preview, which offers a button for the sound (Plan.md 52). */
     silent?: boolean;
+    /** An immediate alert covers the stage (Plan.md 160): videos below it are mute meanwhile. Missing = no. */
+    hushed?: boolean;
     /** The look of all screens (schema 1.9); missing or null means the defaults. */
     theme?: ThemeDoc | null;
     /** The templates the designer's slides use (schema 1.41), by id; the player's slides are already expanded. */
