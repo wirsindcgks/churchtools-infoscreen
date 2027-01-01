@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '../i18n/designer';
 import type { HeartbeatDoc } from '../model/heartbeat';
 import { SCHEMA_VERSION, type AlertDoc } from '../model/schema';
 import { makeScreen } from '../model/testing';
-import { alertArrival, arrivalSummary } from './alert-arrival';
+import { alertArrival, alertLine, arrivalSummary } from './alert-arrival';
 
 const ZONE = 'Europe/Berlin';
 const SENT = '2026-10-04T08:00:00.000Z';
@@ -45,5 +46,18 @@ describe('alertArrival (Plan.md 160)', () => {
         expect(arrivalSummary(alert, screens, null, now2, ZONE)).toBeNull();
         expect(arrivalSummary(null, screens, new Map(), now2, ZONE)).toBeNull();
         expect(arrivalSummary(alert, screens, new Map(), after(24 * 3_600_000), ZONE)).toBeNull();
+    });
+});
+
+describe('alertLine', () => {
+    const now = after(30_000);
+    it('says until when it stands, or that it is on its way or did not arrive; nothing once its time is over', () => {
+        const text = (arrival: Parameters<typeof alertLine>[1], at = now) => alertLine(alert, arrival, at, ZONE)?.text;
+        for (const arrival of ['arrived', 'unknown', null] as const) expect(text(arrival)).toContain('Sofortmeldung bis');
+        expect(text('pending')).toBe(t.alert.tileSending);
+        expect(text('offline')).toBe(t.alert.tileMissed);
+        expect(text('missing')).toBe(t.alert.tileMissed);
+        expect(text('arrived', new Date('2026-10-04T12:00:00Z'))).toBeUndefined();
+        expect(alertLine(null, null, now, ZONE)).toBeNull();
     });
 });

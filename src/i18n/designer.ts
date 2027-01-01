@@ -1339,7 +1339,7 @@ export const t = {
     alert: {
         title: 'Sofortmeldung',
         look: 'Aussehen',
-        looks: { urgent: 'Dringend', note: 'Hinweis' },
+        looks: { urgent: 'Dringend', note: 'Information' },
         headline: 'Überschrift',
         text: 'Text (freiwillig)',
         showFor: 'Zeigen für',
@@ -1803,6 +1803,7 @@ Damit er im Wiki nicht stört, lässt er sich in den Einstellungen des Designers
         readerReset: (size: string) => `Schrift ${size} – zurück auf 100 %`,
         presenterDetected: 'Presenter erkannt: Vor und Zurück schalten wie die Knöpfe.',
         monitorSwitchLabel: (name: string) => `Bildschirm wechseln, jetzt „${name}“`,
+        alertRuns: (when: string) => `Sofortmeldung auf dem Bildschirm bis ${when} Uhr. Darunter läuft alles weiter.`,
         monitorSilent: 'Der Bildschirm meldet sich nicht – ist er an?',
         monitorService: 'Gottesdienst',
         monitorRehearsal: 'Probe',

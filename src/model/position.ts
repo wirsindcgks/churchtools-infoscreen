@@ -47,6 +47,8 @@ export interface PositionDoc {
     choice?: ControlDoc | null;
     /** The same for a songsheet of the rehearsal: the choice as stored, an ended one included; `null` = none. */
     song?: RehearsalDoc | null;
+    /** An immediate alert (Plan.md 160) covers the presentation: until when, in the church's wall time; missing = none, or an older player. */
+    alert?: string;
     /** The stage is black. */
     black?: true;
     /** The `seq` of the click applied last; 0 where none was. */
@@ -146,6 +148,7 @@ export function readPosition(raw: unknown): PositionDoc | null {
     if (typeof r.by === 'string' && r.by) doc.by = r.by;
     if (typeof r.clickAt === 'string' && !Number.isNaN(Date.parse(r.clickAt))) doc.clickAt = r.clickAt;
     if (r.black === true) doc.black = true;
+    if (typeof r.alert === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(r.alert)) doc.alert = r.alert;
     return doc;
 }
 

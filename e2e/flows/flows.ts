@@ -170,7 +170,7 @@ test('eine Sofortmeldung füllt nur die gewählten Bildschirme und passt quer un
     await expect(page.getByTestId('alert')).toHaveCount(0);
 });
 
-test('eine Sofortmeldung „Hinweis“ liegt über Band und Bedienung und verschwindet zur Endzeit', async ({ page }) => {
+test('eine Sofortmeldung „Information“ liegt über Band und Bedienung und verschwindet zur Endzeit', async ({ page }) => {
     await addToDemo(page, [
         { shorty: 'playlists', name: 'Playlists', doc: { kind: 'playlist', id: 'band-playlist', name: 'Mit Band', slideIds: ['demo-welcome'], stage: { width: 1920, height: 1080 }, revision: 1, banner: { text: 'Kaffee im Foyer', mode: 'static', height: 120, background: '#1e293b', style: { fontFamily: 'lato', fontSize: 48, color: '#ffffff' } } } },
         { shorty: 'screens', name: 'Screens', doc: { kind: 'screen', id: 'touch-screen', slug: 'touch', name: 'Touch', stage: { width: 1920, height: 1080 }, defaultPlaylistId: 'band-playlist', schedule: [], revision: 1, interactive: true } },
@@ -308,4 +308,34 @@ test('nach dem Einfügen schreibt die Eingabetaste im neuen Baustein und öffnet
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('block-sheet')).toHaveCount(0);
     await expect(page.locator('[contenteditable="true"], textarea:focus').first()).toBeVisible();
+});
+
+test('eine laufende Sofortmeldung steht auch in „Zeitpläne“ und in der Steuerung', async ({ page }) => {
+    const until = '2099-01-01T10:30';
+    // The screen itself tells the phones: they may not read the alert. A device login lets it report; here the question is left out.
+    await page.route('**/src/player/data.ts*', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replaceAll('if (!login) return;', '') });
+    });
+    await addToDemo(page, [
+        { shorty: 'playlists', name: 'Playlists', doc: { kind: 'alert', id: 'alert', title: 'Bitte Parkplatz räumen', look: 'urgent', until, screenIds: ['demo-screen'], revision: 1, updatedBy: 'Anna Beispiel', updatedAt: new Date().toISOString() } },
+    ]);
+    // Released for rehearsals: only such a screen reports where it stands.
+    await page.evaluate(() => {
+        const key = 'infoscreen-designer.demo-store';
+        const state = JSON.parse(localStorage.getItem(key)!) as { values: [number, { value: string }[]][] };
+        for (const entry of state.values.flatMap(([, list]) => list)) {
+            const doc = JSON.parse(entry.value) as { kind?: string };
+            if (doc.kind === 'settings') entry.value = JSON.stringify({ ...doc, rehearsalScreenIds: ['demo-screen'] });
+            if (doc.kind === 'rehearsalCatalog') entry.value = JSON.stringify({ ...doc, screens: [{ id: 'demo-screen', name: 'Bühne' }], playlists: [] });
+        }
+        localStorage.setItem(key, JSON.stringify(state));
+    });
+    await page.goto('./player?screen=demo');
+    await expect(page.getByTestId('alert')).toBeVisible();
+    await expect.poll(() => page.evaluate((text) => Object.values(localStorage).some((v) => v.includes(text)), `\\"alert\\":\\"${until}`), { timeout: 15_000 }).toBe(true);
+    await page.goto('./zeitplaene');
+    await expect(page.getByTestId('schedule-alert')).toContainText('Sofortmeldung bis');
+    await page.goto('./steuerung');
+    await expect(page.getByTestId('control-alert')).toContainText('10:30 Uhr');
 });
