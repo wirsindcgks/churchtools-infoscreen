@@ -16,12 +16,14 @@ import {
     MediaDoc,
     PlaylistDoc,
     PlaylistDraftDoc,
+    PlaylistPreviousDoc,
     SCHEMA_VERSION,
     ScheduleDoc,
     ScreenDoc,
     SettingsDoc,
     SlideDoc,
     SlideDraftDoc,
+    SlidePreviousDoc,
     TemplateDoc,
     ThemeDoc,
     type AnyDoc,
@@ -257,19 +259,21 @@ export function readSlide(raw: unknown): ReadResult<SlideDoc> {
 }
 
 /**
- * A draft of the category `drafts` (Plan.md 79): a playlist's or a slide's. The slide inside goes through
- * {@link readSlide}, so an old draft is treated like an old slide after a schema update.
+ * A document of the category `drafts`: a playlist's or a slide's draft (Plan.md 79) or kept previous version (161 H).
+ * The slide inside goes through {@link readSlide}, so an old one is treated like an old slide after a schema update.
  */
 export function readDraft(
     raw: unknown,
-): ReadResult<PlaylistDraftDoc> | ReadResult<SlideDraftDoc> {
+): ReadResult<PlaylistDraftDoc> | ReadResult<SlideDraftDoc> | ReadResult<PlaylistPreviousDoc> | ReadResult<SlidePreviousDoc> {
     checkVersion(raw);
     const kind = (raw as { kind?: unknown } | null)?.kind;
     if (kind === 'playlist-draft') return { doc: parseStrict(PlaylistDraftDoc, raw, 'playlist-draft'), issues: [] };
-    if (kind !== 'slide-draft') throw new InvalidDocumentError('draft', `Unbekannte Art „${String(kind)}".`);
+    if (kind === 'playlist-previous') return { doc: parseStrict(PlaylistPreviousDoc, raw, 'playlist-previous'), issues: [] };
+    if (kind !== 'slide-draft' && kind !== 'slide-previous') throw new InvalidDocumentError('draft', `Unbekannte Art „${String(kind)}".`);
     const inner = readSlide((raw as { slide?: unknown }).slide);
-    const doc = parseStrict(SlideDraftDoc, { ...(raw as object), slide: { ...inner.doc, blocks: [] } }, 'slide-draft');
-    return { doc: { ...doc, slide: inner.doc }, issues: inner.issues };
+    const schema = kind === 'slide-draft' ? SlideDraftDoc : SlidePreviousDoc;
+    const doc = parseStrict(schema, { ...(raw as object), slide: { ...inner.doc, blocks: [] } }, kind);
+    return { doc: { ...doc, slide: inner.doc }, issues: inner.issues } as ReadResult<SlideDraftDoc> | ReadResult<SlidePreviousDoc>;
 }
 
 /** An entry of the category `protokoll` (Plan.md 100). */
@@ -281,7 +285,7 @@ export function readChange(raw: unknown): ChangeDoc {
 /** The name a user knows a document by, for {@link ValueTooLargeError}. */
 function nameOf(doc: AnyDoc | ChangeDoc): { slide?: string; name?: string } {
     if (doc.kind === 'slide') return { slide: doc.name };
-    if (doc.kind === 'slide-draft') return { slide: doc.slide.name };
+    if (doc.kind === 'slide-draft' || doc.kind === 'slide-previous') return { slide: doc.slide.name };
     if ('name' in doc && typeof doc.name === 'string') return { name: doc.name };
     const kinds: Partial<Record<string, string>> = tr.kinds;
     return { name: kinds[doc.kind] };
@@ -305,6 +309,8 @@ export function serialize(doc: AnyDoc | ChangeDoc): string {
         alert: AlertDoc,
         'playlist-draft': PlaylistDraftDoc,
         'slide-draft': SlideDraftDoc,
+        'playlist-previous': PlaylistPreviousDoc,
+        'slide-previous': SlidePreviousDoc,
         change: ChangeDoc,
     } as const;
     const schema = schemas[doc.kind];

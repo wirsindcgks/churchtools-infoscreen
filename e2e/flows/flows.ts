@@ -90,6 +90,21 @@ test('eine Änderung kommt erst mit dem Veröffentlichen auf den Bildschirm', as
     await expect(page.getByText('Willkommen im Advent')).toBeVisible();
 });
 
+test('die vorherige Fassung lässt sich laden und wieder veröffentlichen', async ({ page }) => {
+    await openEditor(page);
+    await writeWelcome(page, 'Willkommen im Advent');
+    await publish(page);
+    await writeWelcome(page, 'Aus Versehen veröffentlicht');
+    await publish(page);
+    await page.getByTestId('editor-more').click();
+    await page.getByTestId('more-previous').click();
+    await page.getByRole('button', { name: 'Laden', exact: true }).click();
+    await expect(page.locator('.editor-stage').getByText('Willkommen im Advent').first()).toBeVisible();
+    await publish(page);
+    await page.goto('./player?screen=demo');
+    await expect(page.getByText('Willkommen im Advent')).toBeVisible();
+});
+
 test('eine abgelaufene Folie verschwindet vom Bildschirm und steht blass in der Leiste', async ({ page }) => {
     await openEditor(page);
     await openSection(page, 'slide');

@@ -169,4 +169,48 @@ describe('DraftStore', () => {
         await drafts.save(change({ embeds: [] }), { ...anna, expectedRevision: 1 });
         expect((await drafts.load('p1'))?.playlist).not.toHaveProperty('embeds');
     });
+
+    describe('the version before the last publishing (Plan.md 161 H)', () => {
+        const head = { id: 'p1', name: 'Sonntag', slideIds: ['s1', 's2'], publishedBy: 'Anna', publishedAt: '2026-10-09T08:00:00.000Z' };
+        const ben = { updatedBy: 'Ben', now: new Date('2026-10-10T10:00:00Z') };
+
+        it('is kept apart from the draft: discarding, listing and the slides in use do not see it', async () => {
+            await drafts.savePrevious(head, [makeSlide({ id: 's2', name: 'Alt' })], ben);
+            expect(await drafts.load('p1')).toBeNull();
+            expect((await drafts.list()).size).toBe(0);
+            expect(await drafts.listSlides()).toEqual([]);
+            expect(await drafts.slideIdsInUse()).toEqual(new Set());
+            await drafts.save(change(), anna);
+            await drafts.discard('p1');
+            const kept = await drafts.loadPrevious('p1');
+            expect(kept?.playlist).toMatchObject({ publishedBy: 'Anna', updatedBy: 'Ben', updatedAt: '2026-10-10T10:00:00.000Z' });
+            expect(kept?.slides.map((s) => s.name)).toEqual(['Alt']);
+        });
+
+        it('replaces the one before and drops its surplus slides; discardPrevious removes all of it', async () => {
+            await drafts.savePrevious(head, [makeSlide({ id: 's1' }), makeSlide({ id: 's2' })], ben);
+            await drafts.savePrevious(head, [makeSlide({ id: 's2', name: 'Zweite' })], ben);
+            expect((await drafts.loadPrevious('p1'))?.slides.map((s) => s.name)).toEqual(['Zweite']);
+            expect(await kv.listValues((await drafts.categoryId())!)).toHaveLength(2);
+            await drafts.discardPrevious('p1');
+            expect(await drafts.loadPrevious('p1')).toBeNull();
+            expect(await kv.listValues((await drafts.categoryId())!)).toEqual([]);
+        });
+
+        it('says when a kept slide cannot be read', async () => {
+            await drafts.savePrevious(head, [makeSlide({ id: 's1' })], ben);
+            expect((await drafts.loadPrevious('p1'))?.damaged).toBe(false);
+            const categoryId = (await drafts.categoryId())!;
+            const slide = (await kv.listValues(categoryId)).find((x) => x.value.includes('slide-previous'))!;
+            await kv.updateValue(categoryId, slide.id, '{"kaputt"');
+            expect((await drafts.loadPrevious('p1'))?.damaged).toBe(true);
+        });
+
+        it('offers nothing after a save that broke off', async () => {
+            await drafts.savePrevious(head, [makeSlide({ id: 's1' })], ben);
+            kv.failFromWrite = kv.writes.length + 1; // the old one is gone, the slide is not written
+            await expect(drafts.savePrevious(head, [makeSlide({ id: 's1', name: 'Neu' })], ben)).rejects.toThrow('simulated');
+            expect(await drafts.loadPrevious('p1')).toBeNull();
+        });
+    });
 });

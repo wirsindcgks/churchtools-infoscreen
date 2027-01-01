@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, toRaw } from 'vue';
 import { DraftsUnavailableError } from '../store/drafts';
 import { MemoryKv } from '../store/memory-kv';
 import { ORPHAN_GRACE_MS, ScreenRepository } from '../store/screen-repository';
@@ -2131,5 +2131,99 @@ describe('templates (schema 1.41, Plan.md 87)', () => {
             expect(editor.templateEdit).toBeNull();
         });
     });
+    });
+
+    it('loads the version before the last publishing as one step, and publishing it brings the old content back (Plan.md 161 H)', async () => {
+        const { editor, repository, playlistId } = await setup();
+        await repository.drafts.ensureCategory();
+        await editor.open(playlistId);
+        const yes = () => Promise.resolve(true);
+        expect(await editor.loadPrevious(yes)).toBe('none');
+
+        editor.addSlide();
+        editor.updateSlide({ name: 'Alt' });
+        editor.renamePlaylist('Vorher');
+        await editor.publish();
+        const removed = editor.slides[0]!.id;
+        editor.removeSlide(removed);
+        editor.updateSlide({ name: 'Versehen' });
+        editor.renamePlaylist('Nachher');
+        await editor.publish();
+        const published = editor.slides.map((s) => s.name);
+
+        const asked: unknown[] = [];
+        expect(await editor.loadPrevious((previous) => Promise.resolve(!asked.push(previous)))).toBe('cancelled');
+        expect(asked[0]).toMatchObject({ publishedBy: 'Anna', linked: [] });
+        expect(editor.dirty).toBe(false);
+
+        expect(await editor.loadPrevious(yes)).toBe('loaded');
+        expect(editor.playlist!.name).toBe('Vorher');
+        expect(editor.slides.map((s) => s.name).at(-1)).toBe('Alt');
+        expect(editor.slides.map((s) => s.id)).toContain(removed);
+        editor.undo();
+        expect(editor.slides.map((s) => s.name)).toEqual(published);
+        expect(editor.dirty).toBe(false);
+
+        editor.redo();
+        await editor.publish();
+        expect(editor.status).toBe('published');
+        const loaded = await repository.loadPlaylist(playlistId);
+        expect(loaded.playlist.name).toBe('Vorher');
+        expect(loaded.slides.map((s) => s.name).at(-1)).toBe('Alt');
+        expect(loaded.slides.map((s) => s.id)).toContain(removed);
+    });
+
+    it('brings a removed slide back as another presentation shows it today (Plan.md 161 H)', async () => {
+        const { editor, repository, playlistId } = await setup();
+        await repository.drafts.ensureCategory();
+        await editor.open(playlistId);
+        editor.addSlide();
+        editor.updateSlide({ name: 'Gemeinsam' });
+        await editor.publish();
+        const shared = structuredClone(toRaw(editor.slide!));
+        const other = await repository.createPlaylist({ name: 'Andere', stage: { ...editor.playlist!.stage } }, 'Ben');
+        const add = async (slide: typeof shared, revision: number) =>
+            repository.savePlaylist({ playlist: { ...other, slideIds: [slide.id] }, slides: [slide] }, { expectedRevision: revision, updatedBy: 'Ben' });
+        const linked = await add(shared, other.revision);
+        editor.removeSlide(shared.id);
+        await editor.publish();
+        const today = (await repository.loadPlaylist(other.id)).slides[0]!;
+        await add({ ...today, name: 'Weiterbearbeitet' }, linked.revision);
+
+        const asked: { linked: string[] }[] = [];
+        expect(await editor.loadPrevious((previous) => Promise.resolve(!!asked.push(previous)))).toBe('loaded');
+        expect(asked[0]!.linked).toEqual([]);
+        expect(editor.slides.find((s) => s.id === shared.id)?.name).toBe('Weiterbearbeitet');
+        await editor.publish();
+        expect(editor.status).toBe('published');
+        expect((await repository.loadPlaylist(other.id)).slides[0]!.name).toBe('Weiterbearbeitet');
+    });
+
+    it('offers no version that would mix two states, and says what cannot come back (Plan.md 161 H)', async () => {
+        const { editor, repository, playlistId } = await setup();
+        await repository.drafts.ensureCategory();
+        await editor.open(playlistId);
+        editor.addSlide();
+        editor.updateSlide({ name: 'Zweite' });
+        await editor.publish();
+        const [first, second] = editor.slides.map((s) => s.id);
+        editor.updateSlide({ name: 'Zweite neu' });
+        await editor.publish();
+        const kept = (await repository.drafts.loadPrevious(playlistId))!;
+        vi.spyOn(repository.drafts, 'loadPrevious').mockResolvedValueOnce({ ...kept, damaged: true });
+        const asked: { incomplete: boolean }[] = [];
+        await editor.loadPrevious((previous) => Promise.resolve(!asked.push(previous)));
+        expect(asked[0]!.incomplete).toBe(true);
+
+        // Someone without the right to keep a version publishes the other slide.
+        const loaded = await repository.loadPlaylist(playlistId);
+        vi.spyOn(repository.drafts, 'categoryId').mockResolvedValue(null);
+        await repository.savePlaylist(
+            { playlist: loaded.playlist, slides: loaded.slides.map((s) => (s.id === first ? { ...s, name: 'Erste neu' } : s)) },
+            { expectedRevision: loaded.playlist.revision, updatedBy: 'Ben', changedSlideIds: [first!], now: new Date(Date.now() + 60_000) },
+        );
+        vi.restoreAllMocks();
+        expect(second).not.toBe(first);
+        expect(await editor.loadPrevious(() => Promise.resolve(true))).toBe('none');
     });
 });

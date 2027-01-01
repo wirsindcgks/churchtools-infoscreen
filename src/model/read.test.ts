@@ -300,6 +300,17 @@ describe('readSlide – tolerant towards newer data', () => {
         expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(78);
     });
 
+    it('reads the version before the last publishing (schema 1.80, Plan.md 161 H) like a draft', () => {
+        const base = { schema: { ...SCHEMA_VERSION }, updatedBy: 'Anna', updatedAt: '2026-10-10T10:00:00.000Z' };
+        const playlist = { ...base, kind: 'playlist-previous', id: 'p1', name: 'Foyer', slideIds: ['s1'], keptSlideIds: ['s1'] };
+        expect(readDraft(playlist).doc).toMatchObject({ kind: 'playlist-previous', slideIds: ['s1'] });
+        const slide = { ...base, kind: 'slide-previous', id: 'p1/s1', playlistId: 'p1', slide: makeSlide({ id: 's1' }) };
+        const read = readDraft({ ...slide, slide: { ...slide.slide, blocks: [{ id: 'x', type: 'neu' }] } });
+        expect(read.doc).toMatchObject({ kind: 'slide-previous', slide: { id: 's1', blocks: [] } });
+        expect(read.issues).toHaveLength(1);
+        expect(SCHEMA_VERSION.minor).toBeGreaterThanOrEqual(80);
+    });
+
     it('fills defaults for optional fields', () => {
         const raw = makeSlide();
         delete (raw as { enabled?: boolean }).enabled;

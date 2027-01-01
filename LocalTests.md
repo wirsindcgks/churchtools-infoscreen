@@ -135,7 +135,7 @@ Browser läuft, steht in `AGENTS.md` unter „Sparsam arbeiten“.
 `npm run flows` geht in der erfundenen Gemeinde des Klicktests fünf Wege: Präsentation anlegen und veröffentlichen, Entwurf
 erst nach dem Veröffentlichen auf dem Bildschirm, abgelaufene Folie, Neustart ohne ChurchTools, fehlerhafter Baustein. Die
 Liste bleibt kurz: Hierher gehört nur, was einen Bildschirm oder eine Präsentation unbrauchbar machen würde; alles Feinere
-ist ein Unit-Test. Der Job `flows` ist keine Pflichtprüfung. Ist er rot, vor dem Mergen den Grund ansehen.
+ist ein Unit-Test. Der Job `flows` ist seit 2027-01-02 Pflichtprüfung wie `check`: Ist er rot, lässt sich nicht mergen.
 
 ### Klicktest
 
@@ -260,7 +260,7 @@ holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter 
    ```
 
 5. **Zweig, PR, taggen** – mit dem Konto `cgksmedia` (Admin der Organisation `wirsindcgks`, der das Repo gehört). Direkt nach
-   `main` geht nichts: Commit „Version X.Y.Z“ auf einem Zweig, PR, Prüfung `check` grün, Squash-Merge. Danach den
+   `main` geht nichts: Commit „Version X.Y.Z“ auf einem Zweig, PR, Prüfungen `check` und `flows` grün, Squash-Merge. Danach den
    Merge-Commit auf `main` taggen:
 
    ```sh

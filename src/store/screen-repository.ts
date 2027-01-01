@@ -73,7 +73,7 @@ import type { KvBackend, KvCategory, KvValue } from './kv';
 import { LOCALE, tp } from '../i18n/player';
 import { tr } from '../i18n/repository';
 import { ChangelogStore, type ChangeEntry } from './changelog';
-import { DraftStore } from './drafts';
+import { DraftStore, playlistContent } from './drafts';
 import { createQueue } from './write-queue';
 
 export const CATEGORIES = {
@@ -271,6 +271,8 @@ export interface LoadedPlaylist extends PlaylistBundle {
     screens: ScreenRef[];
     /** By slide id of this playlist: the other playlists that show it too; only slides with at least one. */
     sharedWith: Record<string, { id: string; name: string }[]>;
+    /** The slides of `extraSlideIds` that the published playlist does not list but the store still has. */
+    extraSlides: SlideDoc[];
     /** The presentations embedded in this one (and those asked for with `extraEmbedIds`) with their slides in order (Plan.md 120). */
     embedded: { playlist: StagedPlaylist; slides: SlideDoc[] }[];
     /** The presentations that embed this one, by name. */
@@ -1352,6 +1354,7 @@ export class ScreenRepository {
         return {
             playlist: withPlaylistDefaults(stored.doc, screens),
             slides,
+            extraSlides: extraSlideIds.filter((sid) => !stored.doc.slideIds.includes(sid)).flatMap((sid) => byId.get(sid) ?? []),
             media,
             screens: screensShowing(id, screens, docs),
             sharedWith,
@@ -1513,10 +1516,13 @@ export class ScreenRepository {
         const others = running.playlists.filter((p) => p.doc.id !== bundle.playlist.id);
         const sharedIds = new Set(others.flatMap((p) => p.doc.slideIds));
         const shared = toWrite.filter((doc) => sharedIds.has(doc.id));
+        // Read once, for the shared slides and for the version to keep.
+        let slidesRead: Map<string, SlideDoc> | null = null;
+        const storedDocs = async () => (slidesRead ??= new Map((await this.readSlides()).docs.map((s) => [s.doc.id, s.doc])));
         if (shared.length) {
-            const storedDocs = new Map((await this.readSlides()).docs.map((s) => [s.doc.id, s.doc]));
+            const onDiskById = await storedDocs();
             for (const doc of shared) {
-                const onDisk = storedDocs.get(doc.id);
+                const onDisk = onDiskById.get(doc.id);
                 if (!onDisk || onDisk.updatedAt === doc.updatedAt) continue;
                 // Already there, only the time differs: this very save reached the store before, though its answer did not come back.
                 if (sameSlide(onDisk, doc)) continue;
@@ -1536,6 +1542,14 @@ export class ScreenRepository {
         const ids = await this.ensureCategories();
         this.kv.assertWritable(ids.playlists, [stored.valueId]);
         this.kv.assertWritable(ids.slides, toWrite.map((doc) => storedSlides.get(doc.id)));
+        // Before the first slide is written (Plan.md 161 H). Publishing matters more than keeping: a failure only warns.
+        try {
+            await this.keepPrevious(withPlaylistDefaults(stored.doc, screens), playlist, toWrite, storedDocs, options, now);
+        } catch (error) {
+            console.warn('Die vorherige Fassung konnte nicht aufgehoben werden:', error);
+            // The one kept before is no longer the version before this publishing.
+            await this.drafts.discardPrevious(playlist.id).catch(() => undefined);
+        }
         const written: string[] = [];
         try {
             for (const [i, doc] of toWrite.entries()) {
@@ -1571,6 +1585,46 @@ export class ScreenRepository {
             now: options.now,
         });
         return playlist;
+    }
+
+    /**
+     * Keeps what publishing is about to replace: the playlist as stored, and of its slides those that are overwritten or
+     * removed. After a try that broke off the stored state is half new already: the version kept by that try stays and only
+     * gains slides – none, when it kept none. It is told by its `publishedAt`: still the time of the stored playlist, which
+     * is written last. That holds for whoever publishes next, also after a reload.
+     */
+    private async keepPrevious(
+        before: PlaylistDoc,
+        after: PlaylistDoc,
+        toWrite: readonly SlideDoc[],
+        storedDocs: () => Promise<Map<string, SlideDoc>>,
+        options: SaveOptions,
+        now: string,
+    ): Promise<void> {
+        if ((await this.drafts.categoryId()) === null) return;
+        const last = await this.drafts.loadPrevious(before.id);
+        const brokeOff = before.updatedAt !== undefined && last?.playlist.publishedAt === before.updatedAt && last.playlist.updatedAt !== before.updatedAt;
+        // All of the last try arrived, only its answer was lost.
+        const arrived = options.attemptAt !== undefined && options.attemptAt === before.updatedAt && last?.playlist.updatedAt === options.attemptAt;
+        const kept = brokeOff || arrived ? last : null;
+        if (options.attemptAt !== undefined && !kept) return;
+        const head = kept?.playlist ?? { ...before, publishedBy: before.updatedBy, publishedAt: before.updatedAt };
+        const old = new Set(head.slideIds);
+        const removed = before.slideIds.filter((id) => !after.slideIds.includes(id));
+        const docs = toWrite.length || removed.length ? await storedDocs() : new Map<string, SlideDoc>();
+        const overwritten = toWrite.filter((doc) => {
+            const onDisk = docs.get(doc.id);
+            return !!onDisk && !sameSlide(onDisk, doc);
+        });
+        const held = new Set(kept?.slides.map((s) => s.id));
+        const added = [...overwritten.map((s) => s.id), ...removed].flatMap((id) => (old.has(id) && !held.has(id) ? (docs.get(id) ?? []) : []));
+        const time = { updatedBy: options.updatedBy, now: new Date(now) };
+        if (!kept) {
+            const same = JSON.stringify(playlistContent(before)) === JSON.stringify(playlistContent(after));
+            if (same && !overwritten.length) return;
+            if (!before.slideIds.length) return this.drafts.discardPrevious(before.id);
+        }
+        await this.drafts.savePrevious(head, [...(kept?.slides ?? []), ...added], time);
     }
 
     /**
@@ -1632,7 +1686,7 @@ export class ScreenRepository {
         return saved;
     }
 
-    /** Deletes a playlist no screen shows, its draft, and the slides no other playlist and no draft lists. */
+    /** Deletes a playlist no screen shows, its draft and kept version, and the slides no other playlist and no draft lists. */
     async deletePlaylist(id: string): Promise<void> {
         const running = await this.readRunningScreens();
         const stored = running.playlists.find((p) => p.doc.id === id);
@@ -1650,6 +1704,11 @@ export class ScreenRepository {
             await this.drafts.discard(id);
         } catch (error) {
             console.warn('Der Entwurf der Präsentation konnte nicht verworfen werden:', error);
+        }
+        try {
+            await this.drafts.discardPrevious(id);
+        } catch (error) {
+            console.warn('Die vorherige Fassung der Präsentation konnte nicht gelöscht werden:', error);
         }
         await this.tidySlides();
     }

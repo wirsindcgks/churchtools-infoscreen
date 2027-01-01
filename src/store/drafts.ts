@@ -1,7 +1,7 @@
 /**
  * Drafts of playlists and slides (Plan.md 79, Paket E): what a designer changed and has not published.
  * They live in their own category `drafts`, which devices cannot see – a TV cannot show a draft, not even
- * through a mistake in the player.
+ * through a mistake in the player. The version before the last publishing lies there too (Plan.md 161 H).
  */
 import { httpStatus } from '../ct/client';
 import { tr } from '../i18n/repository';
@@ -14,10 +14,13 @@ import {
 } from '../model/read';
 import {
     SCHEMA_VERSION,
+    type PlaylistDoc,
     type PlaylistDraftDoc,
     type PlaylistEmbed,
+    type PlaylistPreviousDoc,
     type SlideDoc,
     type SlideDraftDoc,
+    type SlidePreviousDoc,
 } from '../model/schema';
 import { GuardedKv } from './guarded-kv';
 import type { KvBackend, KvValue } from './kv';
@@ -82,15 +85,48 @@ export interface DraftSaveOptions {
     now?: Date;
 }
 
+type Content = Pick<PlaylistDoc, 'name' | 'slideIds' | 'embeds' | 'progress' | 'progressPlacement' | 'progressStyle' | 'advance'>;
+
+/** The playlist a kept version is taken from: its content, and who saved it when. */
+export type PreviousHead = Content & { id: string; publishedBy?: string; publishedAt?: string };
+
+export interface PreviousVersion {
+    playlist: PlaylistPreviousDoc;
+    /** The slides the publishing overwrote or removed, in the order of `playlist.slideIds`; the others are still as they were. */
+    slides: SlideDoc[];
+    /** A kept slide or a block of one cannot be read. */
+    damaged: boolean;
+}
+
+/** A playlist's content as it is stored: what is a default is left out, so that two of them compare as text. */
+export function playlistContent(source: Content): Content {
+    return {
+        name: source.name,
+        slideIds: source.slideIds,
+        ...(source.progress ? { progress: true } : {}),
+        ...(source.progressPlacement === 'edge' ? { progressPlacement: 'edge' as const } : {}),
+        ...(source.progressStyle === 'segments' ? { progressStyle: 'segments' as const } : {}),
+        ...(source.advance && source.advance !== 'time' ? { advance: source.advance } : {}),
+        ...(source.embeds?.length ? { embeds: source.embeds } : {}),
+    };
+}
+
 interface Entry {
     value: KvValue;
-    doc: PlaylistDraftDoc | SlideDraftDoc;
+    doc: PlaylistDraftDoc | SlideDraftDoc | PlaylistPreviousDoc | SlidePreviousDoc;
     slide?: SlideDoc;
     issues: ReadIssue[];
 }
 
-function belongsTo(entry: Entry, playlistId: string): boolean {
-    return entry.doc.kind === 'playlist-draft' ? entry.doc.id === playlistId : entry.doc.playlistId === playlistId;
+/** The draft of this playlist – not its kept version, which outlives a discarded or published draft. */
+function belongsTo({ doc }: Entry, playlistId: string): boolean {
+    if (doc.kind === 'playlist-draft') return doc.id === playlistId;
+    return doc.kind === 'slide-draft' && doc.playlistId === playlistId;
+}
+
+function isPreviousOf({ doc }: Entry, playlistId: string): boolean {
+    if (doc.kind === 'playlist-previous') return doc.id === playlistId;
+    return doc.kind === 'slide-previous' && doc.playlistId === playlistId;
 }
 
 /** A missing right comes as `401` or `403` – the `401` even says „Session abgelaufen" (G56). */
@@ -182,13 +218,7 @@ export class DraftStore {
                 schema,
                 kind: 'playlist-draft',
                 id: change.playlistId,
-                name: change.name,
-                slideIds: change.slideIds,
-                ...(change.progress ? { progress: true } : {}),
-                ...(change.progressPlacement === 'edge' ? { progressPlacement: 'edge' as const } : {}),
-                ...(change.progressStyle === 'segments' ? { progressStyle: 'segments' as const } : {}),
-                ...(change.advance && change.advance !== 'time' ? { advance: change.advance } : {}),
-                ...(change.embeds?.length ? { embeds: change.embeds } : {}),
+                ...playlistContent(change),
                 revision: current + 1,
                 updatedBy: options.updatedBy,
                 updatedAt,
@@ -231,6 +261,93 @@ export class DraftStore {
             const { entries } = await this.readEntries(categoryId);
             this.assertNotNewer(categoryId, entries, playlistId);
             for (const entry of entries) if (belongsTo(entry, playlistId)) await this.kv.deleteValue(categoryId, entry.value.id);
+        });
+    }
+
+    /** The version before the last publishing; null without the category or when none is kept. */
+    async loadPrevious(playlistId: string): Promise<PreviousVersion | null> {
+        return this.guarded(async () => {
+            const categoryId = await this.categoryId();
+            if (categoryId === null) return null;
+            const { entries } = await this.readEntries(categoryId);
+            const playlist = entries.find((e) => e.doc.kind === 'playlist-previous' && e.doc.id === playlistId)
+                ?.doc as PlaylistPreviousDoc | undefined;
+            if (!playlist) return null;
+            const byId = new Map<string, SlideDoc>();
+            let damaged = false;
+            for (const entry of entries) {
+                if (entry.doc.kind === 'slide-previous' && entry.doc.playlistId === playlistId && entry.slide) {
+                    byId.set(entry.slide.id, entry.slide);
+                    if (entry.issues.length) damaged = true;
+                }
+            }
+            damaged ||= playlist.keptSlideIds.some((id) => !byId.has(id));
+            return { playlist, slides: playlist.slideIds.flatMap((id) => byId.get(id) ?? []), damaged };
+        });
+    }
+
+    /**
+     * Keeps a version in place of the one before. Without the category there is nothing to do. The playlist's value is
+     * deleted first and written last: a save that broke off in between offers nothing instead of a mixed version.
+     */
+    async savePrevious(head: PreviousHead, slides: SlideDoc[], options: { updatedBy: string; now?: Date }): Promise<void> {
+        await this.guarded(async () => {
+            const categoryId = await this.categoryId();
+            if (categoryId === null) return;
+            const entries = (await this.readEntries(categoryId)).entries.filter((e) => isPreviousOf(e, head.id));
+            this.kv.assertWritable(categoryId, entries.map((e) => e.value.id));
+            const schema = { ...SCHEMA_VERSION };
+            const updatedAt = (options.now ?? new Date()).toISOString();
+            const playlist: PlaylistPreviousDoc = {
+                schema,
+                kind: 'playlist-previous',
+                id: head.id,
+                ...playlistContent(head),
+                ...(head.publishedBy ? { publishedBy: head.publishedBy } : {}),
+                ...(head.publishedAt ? { publishedAt: head.publishedAt } : {}),
+                keptSlideIds: slides.map((slide) => slide.id),
+                updatedBy: options.updatedBy,
+                updatedAt,
+            };
+            const slideDocs: SlidePreviousDoc[] = slides.map((slide) => ({
+                schema,
+                kind: 'slide-previous',
+                id: `${head.id}/${slide.id}`,
+                playlistId: head.id,
+                slide,
+                updatedBy: options.updatedBy,
+                updatedAt,
+            }));
+            const slideTexts = slideDocs.map((doc) => ({ id: doc.id, text: serialize(doc) }));
+            const playlistText = serialize(playlist);
+
+            for (const entry of entries) {
+                if (entry.doc.kind === 'playlist-previous') await this.kv.deleteValue(categoryId, entry.value.id);
+            }
+            const reused = new Set<number>();
+            for (const { id, text } of slideTexts) {
+                const found = entries.find((e) => e.doc.kind === 'slide-previous' && e.doc.id === id);
+                if (found) {
+                    reused.add(found.value.id);
+                    await this.kv.updateValue(categoryId, found.value.id, text);
+                } else await this.kv.createValue(categoryId, text);
+            }
+            for (const entry of entries) {
+                if (entry.doc.kind === 'slide-previous' && !reused.has(entry.value.id)) await this.kv.deleteValue(categoryId, entry.value.id);
+            }
+            await this.kv.createValue(categoryId, playlistText);
+        });
+    }
+
+    /** Deletes the kept version of a playlist, the playlist's value first. */
+    async discardPrevious(playlistId: string): Promise<void> {
+        await this.guarded(async () => {
+            const categoryId = await this.categoryId();
+            if (categoryId === null) return;
+            const entries = (await this.readEntries(categoryId)).entries.filter((e) => isPreviousOf(e, playlistId));
+            this.kv.assertWritable(categoryId, entries.map((e) => e.value.id));
+            const head = (e: Entry) => (e.doc.kind === 'playlist-previous' ? 0 : 1);
+            for (const entry of entries.sort((a, b) => head(a) - head(b))) await this.kv.deleteValue(categoryId, entry.value.id);
         });
     }
 
@@ -279,8 +396,13 @@ export class DraftStore {
             if (categoryId === null) return null;
             const { entries, issues } = await this.readEntries(categoryId);
             if (issues.length) return null;
-            this.kv.assertWritable(categoryId, entries.map((e) => e.value.id));
-            return new Set(entries.flatMap(({ doc }) => (doc.kind === 'playlist-draft' ? doc.slideIds : [doc.slide.id])));
+            // A kept version does not use a slide: it holds its own copy.
+            const drafts = entries.filter(({ doc }) => doc.kind === 'playlist-draft' || doc.kind === 'slide-draft');
+            this.kv.assertWritable(categoryId, drafts.map((e) => e.value.id));
+            return new Set(entries.flatMap(({ doc }) => {
+                if (doc.kind === 'playlist-draft') return doc.slideIds;
+                return doc.kind === 'slide-draft' ? [doc.slide.id] : [];
+            }));
         } catch (error) {
             if (missingRight(error) || error instanceof NewerDataError) return null;
             throw error;
@@ -302,7 +424,7 @@ export class DraftStore {
         for (const value of await this.kv.listValues(categoryId)) {
             try {
                 const read = readDraft(JSON.parse(value.value));
-                const slide = read.doc.kind === 'slide-draft' ? read.doc.slide : undefined;
+                const slide = read.doc.kind === 'slide-draft' || read.doc.kind === 'slide-previous' ? read.doc.slide : undefined;
                 entries.push({ value, doc: read.doc, slide, issues: read.issues });
             } catch (error) {
                 if (error instanceof SchemaTooNewError) throw error;

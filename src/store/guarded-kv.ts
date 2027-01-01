@@ -10,7 +10,7 @@ import { SCHEMA_VERSION } from '../model/schema';
 import { NewerDataError } from '../model/read';
 import type { KvBackend } from './kv';
 
-const EDITED_KINDS = new Set(['screen', 'playlist', 'schedule', 'slide', 'media', 'settings', 'theme', 'template', 'playlist-draft', 'slide-draft']);
+const EDITED_KINDS = new Set(['screen', 'playlist', 'schedule', 'slide', 'media', 'settings', 'theme', 'template', 'playlist-draft', 'slide-draft', 'playlist-previous', 'slide-previous']);
 
 /** Whether a document was written with a newer schema than this build knows (same major; a newer major is not read at all). */
 export function isNewer(doc: { schema?: { major?: unknown; minor?: unknown } } | null | undefined): boolean {

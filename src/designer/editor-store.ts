@@ -1740,6 +1740,8 @@ export const useEditorStore = defineStore('editor', () => {
         if (!conflict.value) return false;
         revision.value = conflict.value.revision;
         conflict.value = null;
+        // A try of one's own that broke off before is no longer what is stored.
+        attemptAt = undefined;
         return publish({ mine: true });
     }
 
@@ -1749,6 +1751,78 @@ export const useEditorStore = defineStore('editor', () => {
         unlinkSlide(slideConflict.value.slide.id);
         slideConflict.value = null;
         return publish();
+    }
+
+    /**
+     * Loads the version before the last publishing into the draft, as one step of the history (Plan.md 161 H) – the screens
+     * change only with publishing it. `ask` is shown what would be loaded. `none` = nothing is kept.
+     */
+    async function loadPrevious(
+        ask: (previous: { publishedBy?: string; publishedAt?: string; linked: string[]; incomplete: boolean }) => Promise<boolean>,
+    ): Promise<'none' | 'loaded' | 'cancelled'> {
+        const repo = repository.value;
+        const allowed = () => draftsOn.value && !templateEdit.value && !templatePage.value && !outdated.value && status.value !== 'publishing';
+        if (!repo || !draft.value || !allowed()) return 'cancelled';
+        const id = draft.value.playlist.id;
+        const run = openRun;
+        const gone = () => run !== openRun || draft.value?.playlist.id !== id || !allowed();
+        error.value = null;
+        try {
+            const previous = await repo.drafts.loadPrevious(id);
+            if (gone()) return 'cancelled';
+            if (!previous) return 'none';
+            if ([previous.playlist, ...previous.slides].some(isNewer)) {
+                error.value = tr.newerData;
+                return 'cancelled';
+            }
+            const old = previous.playlist;
+            const loaded = await repo.loadPlaylist(id, old.slideIds, old.embeds?.map((e) => e.playlistId) ?? []);
+            if (gone()) return 'cancelled';
+            const kept = new Map(previous.slides.map((s) => [s.id, s]));
+            const current = new Map([...loaded.slides, ...loaded.extraSlides].map((s) => [s.id, s]));
+            // Removed here but still shown elsewhere: it comes back as it is today – the other presentation may have gone on with it.
+            const elsewhere = new Set(loaded.extraSlides.map((s) => s.id));
+            const linked = [...new Set(previous.slides.filter((s) => !elsewhere.has(s.id)).flatMap((s) => loaded.sharedWith[s.id]?.map((p) => p.name) ?? []))];
+            const known = new Set(loaded.embedded.map((e) => e.playlist.id));
+            const { slideIds, embeds } = fromEntries(
+                playlistEntries(old.slideIds, old.embeds).filter((e) => (e.kind === 'slide' ? kept.has(e.id) || current.has(e.id) : known.has(e.playlistId))),
+            );
+            // Published since by someone who cannot keep a version: what is kept would mix two states.
+            const held = new Set(old.keptSlideIds);
+            if (loaded.slides.some((s) => old.slideIds.includes(s.id) && !held.has(s.id) && !loaded.sharedWith[s.id] && (s.updatedAt ?? '') > old.updatedAt)) return 'none';
+            const incomplete = previous.damaged || slideIds.length < old.slideIds.length || (embeds?.length ?? 0) < (old.embeds?.length ?? 0);
+            if (!(await ask({ publishedBy: old.publishedBy, publishedAt: old.publishedAt, linked, incomplete })) || gone()) return 'cancelled';
+            // The published time stays: the next publishing compares a linked slide against it.
+            const restored = new Map(slideIds.map((sid) => {
+                const now = current.get(sid);
+                const then = (elsewhere.has(sid) ? now : kept.get(sid)) ?? now!;
+                return [sid, now ? { ...then, updatedAt: now.updatedAt } : then] as const;
+            }));
+            embedded.value = { ...embedded.value, ...Object.fromEntries(loaded.embedded.map((e) => [e.playlist.id, { playlist: e.playlist, slides: e.slides }])) };
+            sharedWith.value = { ...sharedWith.value, ...cloneJson(loaded.sharedWith) };
+            endTextEdit();
+            endCrop();
+            change((b) => {
+                Object.assign(b.playlist, { name: old.name, slideIds, progress: old.progress, progressPlacement: old.progressPlacement, progressStyle: old.progressStyle, advance: old.advance });
+                if (embeds) b.playlist.embeds = embeds;
+                else delete b.playlist.embeds;
+                // Slides staying keep their place in the array, like in `open()`.
+                const here = new Set(b.slides.map((s) => s.id));
+                b.slides = cloneJson([
+                    ...b.slides.flatMap((s) => restored.get(s.id) ?? []),
+                    ...[...restored.values()].filter((s) => !here.has(s.id)),
+                ]);
+            });
+            if (!slides.value.some((s) => s.id === selectedSlideId.value)) {
+                selectedSlideId.value = slides.value[0]?.id ?? null;
+                selectedBlockIds.value = [];
+            }
+            pruneSelection();
+            return 'loaded';
+        } catch (e) {
+            if (run === openRun) error.value = failureReason(e);
+            return 'cancelled';
+        }
     }
 
     /** Drop the draft and my changes, and load what is published now. */
@@ -1908,6 +1982,7 @@ export const useEditorStore = defineStore('editor', () => {
         unsavedDraft,
         overwrite,
         keepAsCopy,
+        loadPrevious,
         discardAndReload,
     };
 });

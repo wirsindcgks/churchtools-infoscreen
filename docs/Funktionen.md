@@ -190,6 +190,10 @@ Ausprobieren ist gefahrlos: Alles ist zunächst **Entwurf**, die Fernseher zeige
 **Vorschau** zeigt den Entwurf wie am Fernseher, erst **„Veröffentlichen"** bringt ihn dorthin. Der Entwurf gehört der
 Präsentation, nicht der Person: Wer sie als Nächstes öffnet, arbeitet daran weiter.
 
+**Etwas Falsches veröffentlicht?** Im Editor unter **„…“ → „Vorherige Fassung laden“** holt ihr den Stand vor dem letzten
+Veröffentlichen zurück. Seht ihn euch an und klickt dann auf „Veröffentlichen“ – erst dann ändern sich die Fernseher.
+„Rückgängig“ führt zurück. Was noch nicht veröffentlicht war, wird dabei ersetzt.
+
 ![Vollbild-Vorschau: zwei Gruppen-Karten mit QR-Code, unten ein Hinweisband](bilder/vorschau.png)
 
 **Ist ein Baustein beschädigt,** sagt es der Editor beim Öffnen und nennt die Folie. Legt den Baustein dann neu an.
