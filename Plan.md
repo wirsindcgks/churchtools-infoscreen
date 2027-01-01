@@ -47,6 +47,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
 32. **Liedblatt: „Zeilen je Teil“** (Archiv Punkt 159) – **veröffentlicht mit `v0.87.0`**, dazu die ruhigere Handyseite (Entwurf A) und „keine Probe, solange ein Ablauf läuft“. Offen: „Zeilen je Teil“ am Fernseher mit dem Handy durchspielen.
 33. **Sofortmeldung über den ganzen Bildschirm** (Archiv Punkt 160) – **veröffentlicht mit `v0.88.0`**. Offen: am Fernseher Tempo, Lesbarkeit aus der Entfernung, das Ende zur eingestellten Zeit und „Angekommen auf n von m“ prüfen. „Steuerung“ am Handy und „Zeitpläne“ zeigen die Meldung nicht; kein Auftrag, bis jemand es wählt.
+34. **Aus der Bestandsaufnahme vom 2027-01-01** (Punkt 161) – Code, Tests und Bedienung geprüft; die Pakete A bis I stehen unten, der Reihe nach, ein Release am Ende.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -564,6 +565,19 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
       - **Nebenbefund, gilt heute:** Die Freigabeliste für Proben und Klicks liegt in `steuerung`; Musiker könnten sie mit „bearbeiten“ überschreiben. Der Player liest die Klickfreigabe aus den Einstellungen (`effectiveAdvance` in `src/player/click.ts`), die Liste wirkt nur auf die Anzeige am Handy.
       - **Live-Agenda bleibt unabhängig:** Wer sie weiterschaltet, regelt ChurchTools über den Dienst am Termin (`allowControlLiveAgenda`, G83); wir lesen sie nur.
       - **Warum geparkt:** Die Ankündigungen sind ein Punkt im Ablauf, den die Leitung über die Live-Agenda schaltet; während des Gottesdienstes läuft per Terminregel die Gottesdienst-Präsentation, und ein Agendapunkt holt keine andere Präsentation auf den Bildschirm. Folien zum Klicken gibt es für die Leitung also nicht – die eigentliche Lücke wäre „Agendapunkt holt Präsentation“ (unter „Ideen, nicht gewählt“). Ohne Bau geht es schon heute: die Leitungsgruppe zusätzlich als Bandgruppe wählen (dann sieht sie auch Liedteile und „Probe starten“).
+
+161. **Aus der Bestandsaufnahme** *(Nutzer, 2027-01-01: „durchgehen, planen und in der empfohlenen Reihenfolge beheben“; geprüft wurde `v0.88.0`)*. Je Paket ein PR, ein Release am Ende.
+    - **Abnahme durch Dritte wartet** *(Nutzer, 2027-01-01)*: „Ablauf“, Probe und „Liedblatt“ werden noch geschliffen, bevor sie in den Gottesdienst kommen. Kein Stopp für neue Funktionen; die Abnahme steht vor der Einführung.
+    - **Entscheidungen** *(Empfehlungen aus dem Bericht, mit dem Auftrag übernommen)*: Serverzeit für Sofortmeldung, Band und Zeitraum der Folie, nicht nur für die Meldung; `flows` wird Pflichtprüfung; es wird nur die letzte veröffentlichte Fassung aufgehoben; beim Kontrast der grünen Knöpfe zuerst in ChurchTools messen.
+    - **A. Steuerung: schnelle Taps** – zwei Taps konnten sich überholen, der Bildschirm blieb dann auf dem ersten stehen (mit verzögertem Schreiben nachgestellt, im Betrieb nicht gesehen). Jetzt schreibt ein Handy nacheinander; was im Warten überholt wird, entfällt. Gilt je Handy, nicht zwischen zweien.
+    - **B. Nichts geht still verloren** – Änderungen, während das Design gespeichert wird; „Zurück“ im Browser bei offenem Zeitplan, Hinweis und Sofortmeldung.
+    - **C. Verständliche Fehler** – `failureReason` auf allen Seiten statt „Request failed with status code …“.
+    - **D. Uhr des Geräts** – Sofortmeldung, Band und Zeitraum der Folie rechnen mit der Serverzeit.
+    - **E. Dialoge** – Tastatur bleibt im Dialog, Escape schließt überall, danach steht der Fokus wieder am Auslöser.
+    - **F. Lesbarkeit und Begriffe** – Kontrast der grünen Knöpfe; „Hinweis“ heißt zweierlei; laufende Sofortmeldung auch in „Zeitpläne“ und „Steuerung“.
+    - **G. Testlauf** – der Gesamtlauf stößt an die Anfragegrenze (G16, zehn falsche Fehler am 2027-01-01); `flows` als Pflichtprüfung; ein `openEditor`.
+    - **H. Letzte Fassung wiederherstellen.**
+    - **I. Einstellungen aufteilen** – `SetupView.vue` je Unterseite, mit Tests.
 
 ### Verzeichnis der erledigten Punkte
 

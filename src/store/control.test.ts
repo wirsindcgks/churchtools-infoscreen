@@ -21,6 +21,25 @@ describe('writeControl', () => {
         expect(kv.writes.filter((w) => w.op === 'createValue')).toHaveLength(1);
     });
 
+    it('keeps the last of several quick taps, though the first write is slow, and leaves out the overtaken ones (Plan.md 161)', async () => {
+        const kv = new MemoryKv();
+        const repo = new ScreenRepository(kv);
+        await repo.ensureControlCategory();
+        await repo.writeControl(choice(0, '2026-11-11T10:00:00Z'));
+        const update = kv.updateValue.bind(kv);
+        const written: number[] = [];
+        kv.updateValue = async (category, id, text) => {
+            if (!written.length) await new Promise((resolve) => setTimeout(resolve, 30));
+            written.push((JSON.parse(text) as ControlDoc).section);
+            return update(category, id, text);
+        };
+        const first = repo.writeControl(choice(1, '2026-11-11T10:05:00Z'));
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        await Promise.all([first, repo.writeControl(choice(2, '2026-11-11T10:05:01Z')), repo.writeControl(choice(3, '2026-11-11T10:05:02Z'))]);
+        expect((await repo.readControls())[5]!.section).toBe(3);
+        expect(written).toEqual([1, 3]);
+    });
+
     it('removes old choices of other events', async () => {
         const kv = new MemoryKv();
         const repo = new ScreenRepository(kv);

@@ -21,7 +21,7 @@ import ControlRehearsal from './ControlRehearsal.vue';
 import ControlRehearsalSheet from './ControlRehearsalSheet.vue';
 import ControlService from './ControlService.vue';
 import ControlSlides from './ControlSlides.vue';
-import { buildClick, movedSlide, pollDelay } from './click-steering';
+import { movedSlide, pollDelay, sendClick } from './click-steering';
 import { leaveControl } from './control-back';
 import './control-card.css';
 import './control-wide.css';
@@ -177,10 +177,7 @@ async function goNextSlide(): Promise<void> {
     nextSlideNotSaved.value = false;
     clicked();
     try {
-        const current = await repo.readClick(monitor.value.id);
-        await repo.writeClick(
-            buildClick(current, { screenId: monitor.value.id, playlistId: p.playlistId, action: { do: 'goto', slideId: target.id }, at: new Date().toISOString(), by: author.value || undefined }),
-        );
+        await sendClick(repo, { screenId: monitor.value.id, playlistId: p.playlistId, action: { do: 'goto', slideId: target.id }, at: new Date().toISOString(), by: author.value || undefined });
         clicked();
     } catch (error) {
         console.warn('Der Klick konnte nicht gespeichert werden:', error);

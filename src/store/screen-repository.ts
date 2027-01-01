@@ -74,6 +74,7 @@ import { LOCALE, tp } from '../i18n/player';
 import { tr } from '../i18n/repository';
 import { ChangelogStore, type ChangeEntry } from './changelog';
 import { DraftStore } from './drafts';
+import { createQueue } from './write-queue';
 
 export const CATEGORIES = {
     screens: { name: 'Screens', description: 'Infoscreen: ein Index-Wert je Screen' },
@@ -423,6 +424,9 @@ export class ScreenRepository {
     /** Who is working, for the changelog: the name as in `updatedBy`, and the person. Set where the repository is made. */
     actor: (() => Promise<{ by: string; personId?: number } | null>) | null = null;
     private readonly logging = new Set<Promise<void>>();
+    private readonly controlWrites = createQueue();
+    /** The latest write per value of `steuerung`. */
+    private readonly controlTurns = new Map<string, number>();
     /** The settings `loadScreen` used last – what a player falls back to while they cannot be read. */
     private lastSettings: SettingsDoc | null = null;
 
@@ -551,23 +555,40 @@ export class ScreenRepository {
     }
 
     /**
+     * Writes one value of `steuerung`, one after the other (Plan.md 161): every write reads the list and changes the same value, so of two
+     * quick taps the slower one would win. One that is overtaken while it waits is left out – its successor holds everything it says.
+     */
+    private async writeControlValue(
+        key: string,
+        text: string,
+        planWrite: (values: readonly { id: number; value: string }[]) => { updateId: number | null; removeIds: number[] },
+        cleanupFailed: string,
+    ): Promise<void> {
+        const turn = (this.controlTurns.get(key) ?? 0) + 1;
+        this.controlTurns.set(key, turn);
+        await this.controlWrites(async () => {
+            if (this.controlTurns.get(key) !== turn) return;
+            const categoryId = await this.controlCategoryId();
+            if (categoryId === null) throw new Error(tr.controlUnavailable);
+            const plan = planWrite(await this.kv.listValues(categoryId));
+            if (plan.updateId !== null) await this.kv.updateValue(categoryId, plan.updateId, text);
+            else await this.kv.createValue(categoryId, text);
+            for (const id of plan.removeIds) {
+                try {
+                    await this.kv.deleteValue(categoryId, id);
+                } catch (error) {
+                    console.warn(cleanupFailed, error);
+                }
+            }
+        });
+    }
+
+    /**
      * Writes the choice of a musician (Plan.md 121 E): changes the value of the event or creates it, then cleans up (old choices
      * of other events, doubles). Throws where the category is missing; a failed cleanup is only logged.
      */
     async writeControl(doc: ControlDoc): Promise<void> {
-        const categoryId = await this.controlCategoryId();
-        if (categoryId === null) throw new Error(tr.controlUnavailable);
-        const plan = planControlWrite(await this.kv.listValues(categoryId), doc, Date.now());
-        const text = JSON.stringify(doc);
-        if (plan.updateId !== null) await this.kv.updateValue(categoryId, plan.updateId, text);
-        else await this.kv.createValue(categoryId, text);
-        for (const id of plan.removeIds) {
-            try {
-                await this.kv.deleteValue(categoryId, id);
-            } catch (error) {
-                console.warn('Eine alte Wahl der Steuerung konnte nicht entfernt werden:', error);
-            }
-        }
+        await this.writeControlValue(`control ${doc.eventId}`, JSON.stringify(doc), (values) => planControlWrite(values, doc, Date.now()), 'Eine alte Wahl der Steuerung konnte nicht entfernt werden:');
     }
 
     /** The latest override of a screen by the musicians (Plan.md 125 B); `null` where there is none, the category is missing or unreadable (`403`). */
@@ -603,19 +624,7 @@ export class ScreenRepository {
      * go. Every other value of `steuerung` stays. Throws where the category is missing; a failed cleanup is only logged.
      */
     async writeOverride(doc: OverrideDoc): Promise<void> {
-        const categoryId = await this.controlCategoryId();
-        if (categoryId === null) throw new Error(tr.controlUnavailable);
-        const plan = planOverrideWrite(await this.kv.listValues(categoryId), doc.screenId, Date.now());
-        const text = JSON.stringify(doc);
-        if (plan.updateId !== null) await this.kv.updateValue(categoryId, plan.updateId, text);
-        else await this.kv.createValue(categoryId, text);
-        for (const id of plan.removeIds) {
-            try {
-                await this.kv.deleteValue(categoryId, id);
-            } catch (error) {
-                console.warn('Ein altes Überschreiben konnte nicht entfernt werden:', error);
-            }
-        }
+        await this.writeControlValue(`override ${doc.screenId}`, JSON.stringify(doc), (values) => planOverrideWrite(values, doc.screenId, Date.now()), 'Ein altes Überschreiben konnte nicht entfernt werden:');
     }
 
     /** The click value of a screen (Plan.md 124 C); `null` where there is none, the category is missing or unreadable (`403`). */
@@ -635,19 +644,7 @@ export class ScreenRepository {
      * `steuerung` stays. Throws where the category is missing; a failed cleanup is only logged.
      */
     async writeClick(doc: ClickDoc): Promise<void> {
-        const categoryId = await this.controlCategoryId();
-        if (categoryId === null) throw new Error(tr.controlUnavailable);
-        const plan = planClickWrite(await this.kv.listValues(categoryId), doc.screenId);
-        const text = JSON.stringify(doc);
-        if (plan.updateId !== null) await this.kv.updateValue(categoryId, plan.updateId, text);
-        else await this.kv.createValue(categoryId, text);
-        for (const id of plan.removeIds) {
-            try {
-                await this.kv.deleteValue(categoryId, id);
-            } catch (error) {
-                console.warn('Ein doppelter Klickwert konnte nicht entfernt werden:', error);
-            }
-        }
+        await this.writeControlValue(`click ${doc.screenId}`, JSON.stringify(doc), (values) => planClickWrite(values, doc.screenId), 'Ein doppelter Klickwert konnte nicht entfernt werden:');
     }
 
     /** The latest rehearsal choice of the musicians (Plan.md 121, "Proben"); `null` where there is none, the category is missing or unreadable (`403`). */
@@ -667,19 +664,7 @@ export class ScreenRepository {
      * the category is missing; a failed cleanup is only logged.
      */
     async writeRehearsal(doc: RehearsalDoc): Promise<void> {
-        const categoryId = await this.controlCategoryId();
-        if (categoryId === null) throw new Error(tr.controlUnavailable);
-        const plan = planRehearsalWrite(await this.kv.listValues(categoryId), Date.now());
-        const text = JSON.stringify(doc);
-        if (plan.updateId !== null) await this.kv.updateValue(categoryId, plan.updateId, text);
-        else await this.kv.createValue(categoryId, text);
-        for (const id of plan.removeIds) {
-            try {
-                await this.kv.deleteValue(categoryId, id);
-            } catch (error) {
-                console.warn('Eine alte Probenwahl konnte nicht entfernt werden:', error);
-            }
-        }
+        await this.writeControlValue('rehearsal', JSON.stringify(doc), (values) => planRehearsalWrite(values, Date.now()), 'Eine alte Probenwahl konnte nicht entfernt werden:');
     }
 
     /** The list of the released screens and rehearsal presentations (Plan.md 125 A); `null` where there is none, the category is missing or unreadable (`403`). */
@@ -699,20 +684,9 @@ export class ScreenRepository {
      * `steuerung` stays. Throws where the category is missing or the value would be too large; a failed cleanup is only logged.
      */
     async writeRehearsalCatalog(doc: RehearsalCatalogDoc): Promise<void> {
-        const categoryId = await this.controlCategoryId();
-        if (categoryId === null) throw new Error(tr.controlUnavailable);
         const text = JSON.stringify(doc);
         if (text.length > MAX_VALUE_LENGTH) throw new ValueTooLargeError('rehearsalCatalog', text.length);
-        const plan = planRehearsalCatalogWrite(await this.kv.listValues(categoryId));
-        if (plan.updateId !== null) await this.kv.updateValue(categoryId, plan.updateId, text);
-        else await this.kv.createValue(categoryId, text);
-        for (const id of plan.removeIds) {
-            try {
-                await this.kv.deleteValue(categoryId, id);
-            } catch (error) {
-                console.warn('Eine alte Probenliste konnte nicht entfernt werden:', error);
-            }
-        }
+        await this.writeControlValue('catalog', text, planRehearsalCatalogWrite, 'Eine alte Probenliste konnte nicht entfernt werden:');
     }
 
     /** The presentations with a song sheet of the source "Probe" in one of their slides (Plan.md 125 A), by name. */

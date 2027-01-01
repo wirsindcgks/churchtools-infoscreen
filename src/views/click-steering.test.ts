@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClickDoc } from '../agenda/control';
-import { buildClick, createQueue, FAST_POLL_MS, movedSlide, pollDelay, positionSettled, SLOW_POLL_MS } from './click-steering';
+import { buildClick, FAST_POLL_MS, movedSlide, pollDelay, positionSettled, SLOW_POLL_MS } from './click-steering';
 
 const base = { screenId: 's1', playlistId: 'p1', at: '2026-11-26T10:00:00.000Z', by: 'Anna' };
 const old = (seqs: number[], over: Partial<ClickDoc> = {}): ClickDoc => ({
@@ -39,36 +39,6 @@ describe('buildClick (Plan.md 124 D)', () => {
 
     it('leaves out the name where there is none', () => {
         expect(buildClick(null, { ...base, by: undefined, action: { do: 'next' } }).by).toBeUndefined();
-    });
-});
-
-describe('createQueue', () => {
-    it('runs the tasks one after the other, in order, though they take different times', async () => {
-        const queue = createQueue();
-        const log: string[] = [];
-        const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-        const a = queue(async () => {
-            log.push('a start');
-            await wait(20);
-            log.push('a end');
-            return 1;
-        });
-        const b = queue(async () => {
-            log.push('b start');
-            return 2;
-        });
-        expect(await Promise.all([a, b])).toEqual([1, 2]);
-        expect(log).toEqual(['a start', 'a end', 'b start']);
-    });
-
-    it('goes on after a failing task, which still fails for its caller', async () => {
-        const queue = createQueue();
-        const failing = queue(async () => {
-            throw new Error('nein');
-        });
-        const next = queue(async () => 'ja');
-        await expect(failing).rejects.toThrow('nein');
-        await expect(next).resolves.toBe('ja');
     });
 });
 

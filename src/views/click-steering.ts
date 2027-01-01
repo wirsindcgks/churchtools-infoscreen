@@ -1,5 +1,7 @@
 import { CLICK_KEEP, type ClickAction, type ClickDoc } from '../agenda/control';
 import type { ClickPosition, PositionDoc } from '../model/position';
+import type { ScreenRepository } from '../store/screen-repository';
+import { createQueue } from '../store/write-queue';
 
 /** The pure parts of the click steering of the phone page (Plan.md 124 D): the pace of reading and the clicks written. */
 
@@ -34,14 +36,16 @@ export function buildClick(current: ClickDoc | null, input: { screenId: string; 
     return doc;
 }
 
-/** Runs the tasks one after the other, in the order they were given; a failing task does not stop the ones behind it. Returns the result of the task. */
-export function createQueue(): <T>(task: () => Promise<T>) => Promise<T> {
-    let tail: Promise<unknown> = Promise.resolve();
-    return (task) => {
-        const run = tail.then(task, task);
-        tail = run.catch(() => undefined);
-        return run;
-    };
+/** One for the whole page: the list of slides and "Nächste Folie" write the same value. */
+const clicks = createQueue();
+
+/** Reads the click value of the screen, adds the action and writes it – one after the other, so that no `seq` is given twice. Returns its `seq`. */
+export function sendClick(repository: Pick<ScreenRepository, 'readClick' | 'writeClick'>, input: Parameters<typeof buildClick>[1]): Promise<number> {
+    return clicks(async () => {
+        const doc = buildClick(await repository.readClick(input.screenId), input);
+        await repository.writeClick(doc);
+        return doc.actions[doc.actions.length - 1]!.seq;
+    });
 }
 
 /** Whether the position the screen reported has caught up with the own click: its `seq` is the own one or higher. */
