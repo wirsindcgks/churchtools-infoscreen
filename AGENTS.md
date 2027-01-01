@@ -199,7 +199,7 @@ veröffentlichen“.*
 - **Konto:** `cgksmedia` (Admin der Organisation `wirsindcgks`), Repository `wirsindcgks/churchtools-infoscreen`.
   `gh` mit `GH_TOKEN=$(gh auth token -u cgksmedia)`; Git je Aufruf mit
   `git -c credential.helper= -c 'credential.helper=!f() { test "$1" = get || exit 0; echo username=cgksmedia; echo "password=$(gh auth token -u cgksmedia)"; }; f' …`.
-- **Zweig und Betreff:** `version-X.Y.Z`, Commit und PR `Version X.Y.Z`. **Squash-Merge**, Prüfung `check` muss grün sein.
+- **Zweig und Betreff:** `version-X.Y.Z`, Commit und PR `Version X.Y.Z`. **Squash-Merge**, Prüfungen `check` und `flows` müssen grün sein.
 - **Versionsdateien:** `npm version X.Y.Z --no-git-tag-version` (schreibt `package.json` und `package-lock.json`).
 - **Changelog:** `## [X.Y.Z] – JJJJ-MM-TT` (Gedankenstrich), Abschnitte „Neu“, „Geändert“, „Behoben“, je Eintrag die
   Plan-Nummer; Link-Definition `[X.Y.Z]: https://github.com/wirsindcgks/churchtools-infoscreen/releases/tag/vX.Y.Z` am Ende.

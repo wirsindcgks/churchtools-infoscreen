@@ -260,7 +260,7 @@ holt keine Updates; ein Administrator lädt das ZIP unter „Releases" herunter 
    ```
 
 5. **Zweig, PR, taggen** – mit dem Konto `cgksmedia` (Admin der Organisation `wirsindcgks`, der das Repo gehört). Direkt nach
-   `main` geht nichts: Commit „Version X.Y.Z“ auf einem Zweig, PR, Prüfung `check` grün, Squash-Merge. Danach den
+   `main` geht nichts: Commit „Version X.Y.Z“ auf einem Zweig, PR, Prüfungen `check` und `flows` grün, Squash-Merge. Danach den
    Merge-Commit auf `main` taggen:
 
    ```sh
