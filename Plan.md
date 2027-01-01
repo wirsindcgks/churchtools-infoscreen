@@ -45,6 +45,7 @@ Ein ChurchTools Custom Module (CCM), mit dem angemeldete ChurchTools-Anwender In
 29. **Handyseite: Liedsuche oben, „Lied wechseln“** (Archiv Punkt 155) – veröffentlicht mit `v0.85.1`. Offen: am iPhone mit echter Tastatur prüfen.
 30. **Kachel meldet fehlende Rechte für Events** (Archiv Punkt 156) – veröffentlicht mit `v0.86.0`. Der schwarze „Ablauf“ in der Halle war kein Rechteproblem, sondern schwarze Schrift auf schwarzer Folie (Archiv Punkt 154, Nachtrag „Dunkle Kacheln ohne Event“; veröffentlicht mit `v0.86.1`). Offen: „Ablauf“ und Kachel am Fernseher ansehen *(Nutzer)*.
 31. **Mediathek: Fortschritt und „Abbrechen“ beim Hochladen** (Rest aus Archiv Punkt 158, mehr Zeit zum Hochladen; veröffentlicht mit `v0.86.2`) – hängt die Verbindung, ohne abzureißen, kommt die Meldung bei großen Dateien erst nach vielen Minuten. Kein Auftrag, bis jemand es wählt.
+32. **Liedblatt: „Zeilen je Teil“** (Punkt 159) – in Arbeit seit dem 2027-01-01.
 
 **Kleine Reste, kein Auftrag, bis jemand sie wählt** *(durchgesehen mit dem Nutzer am 2026-10-10: später; „Rechte aktualisieren“ echt ausprobiert, ohne Auffälligkeiten)*:
 
@@ -408,6 +409,14 @@ Hier stehen nur Punkte, die noch nicht veröffentlicht sind, mit vollem Text. Di
 87. **Wiederverwendbare Designs – Reste** *(Idee von außen; Pakete A und B veröffentlicht mit `v0.27.0` und `v0.28.0`, Bauplan und Stand im Archiv, Punkt 87)*.
     - **Darstellungen für Listen-Bausteine** – wörtlich „für die verschiedenen Darstellungen von Sammlungen und Gruppen und Gruppenmitgliedern etc.“ das Design in den Einstellungen bereitstellen, „out of the Box“ mit einer Standardeinstellung je Baustein. Neu wären benannte Stile je Bausteinart, die ein Baustein wählt, statt alles selbst einzustellen. **Vorher beim Ideengeber nachfragen, was mit „Sammlungen“ gemeint ist** (Nutzer; Bernhard gefragt am 2026-10-21); einen Baustein dieses Namens gibt es nicht. Hierher gehört auch die Idee aus Punkt 86, frei zu wählen, welche Angaben eines Termins erscheinen, samt Reihenfolge.
     - **Kleine Reste aus Paket A:** (1) `mediaUses` zählt keine Bilder einer Vorlage, die auf keiner Folie steht. (2) Kein e2e für die Handy-Leiste im Bearbeiten-Modus. (3) Der Player bemerkt eine Vorlage, die beim Laden noch fehlte, erst mit der nächsten Änderung der Playlist (`contentChanged`).
+
+159. **Liedblatt: „Zeilen je Teil“** *(Nutzer, 2027-01-01: „dass man am Liedblatt Baustein wählt wieviele Zeilen angezeigt werden soll“)*. **Bauplan.**
+    - **Gemessen vorab** (Liedblatt über die ganze Folie, 1920 × 1080, mit Akkorden, „Automatisch“): 4 Zeilen 72–76 px, 2 Zeilen 92 px (lange Liedzeilen) bis 118 px (kurze), 1 Zeile 118–140 px. Die 140 px aus Archiv Punkt 153 (Schriftgröße, Bühnenmonitor) gibt es also nur mit einer Zeile: Lange Zeilen begrenzt die Breite. Zwei Zeilen sind trotzdem rund 30 bis 55 % größer.
+    - **Baustein:** `SongsheetBlock.sectionLines` (1–8, fehlend = 4, Schema 1.78), Feld „Zeilen je Teil“ unter „Darstellung“. Höchstens so viele Zeilen; ein Teil wird gleichmäßig geteilt, wie bisher.
+    - **Die Stelle im Lied bleibt in Viererteilen gespeichert** (`section`), dazu `line` (erste Zeile darin) und `lines` (in welchen Schritten das Handy schaltet). So lesen alte und neue Handys und Fernseher dieselbe Wahl.
+    - **Das Handy erfährt die Zahl vom Fernseher** (`PositionDoc.songsheet.lines`). Kennt es sie nicht, schaltet es in Viererteilen.
+    - **Kein Text geht verloren:** Der Fernseher zeigt nie weniger Zeilen, als das Handy auf einmal weiterschaltet. Ein nicht freigegebener Bildschirm zeigt deshalb mindestens 4; das steht am Feld.
+    - **Der Lesemodus bleibt bei Viererteilen:** Zum Mitlesen wären viele Überschriften im Text nur unruhig.
 
 *Die Punkte 92 bis 101 sind Vorschläge aus GitHub-Issues (2026-10-16/17), mit dem Nutzer durchgesehen und aufgenommen am 2026-10-17. 92 und 93 sind mit `v0.32.0`, 94 A mit `v0.33.0`, 94 B mit `v0.39.0`, 97 mit `v0.34.0`, 96 mit `v0.35.0` veröffentlicht (Archiv); #131 (YouTube/Vimeo) steht bei Punkt 46.6, #129 (Mitarbeiterkarten) ist seit dem 2026-10-28 Punkt 112.*
 
