@@ -299,9 +299,10 @@ Beides stellst du an der Kachel des Bildschirms ein: **„…“ → „Einstell
 - **Neue Fassung:** Die Fernseher fragen alle 15 Minuten danach und laden sich selbst neu. Zeigt ein Bildschirm „Ablauf“ oder
   „Liedblatt“, wartet er bis eine Stunde nach dem Ende der Veranstaltung, ebenso nach einer Probe. Solange nennt die Kachel die
   ältere Fassung. Spätestens das nächtliche Neuladen bringt die neue.
-- **„Zeigen ab“ und „Zeigen bis“ einer Folie** gelten nach der Uhr des Fernsehers. Geht sie falsch, sagt es die Kachel, und die
-  Folie kommt oder geht um so viel zu früh oder zu spät. Eine ältere Fassung kennt die Angaben nicht und zeigt die Folie
-  weiter, bis der Fernseher die neue geladen hat.
+- **Anfang und Ende richten sich nach ChurchTools,** nicht nach der Uhr des Fernsehers: „Zeigen ab“ und „Zeigen bis“ einer Folie,
+  das Ende eines Hinweises und der Sofortmeldung. Nur wenn der Fernseher seit dem Einschalten keine Verbindung hatte, zählt seine
+  eigene Uhr. Der Zeitplan eines Bildschirms wartet, bis die Uhr des Geräts stimmt, und zeigt so lange die Standard-Präsentation.
+  Eine ältere Fassung kennt den Zeitraum einer Folie nicht und zeigt sie weiter, bis der Fernseher die neue geladen hat.
 
 ## Gesperrte Rechte
 

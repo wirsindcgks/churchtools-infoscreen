@@ -8,6 +8,8 @@
 import { tp } from '../i18n/player';
 
 export const INTERVALS = {
+    /** Until the next question for the time of ChurchTools, after the device's clock was set and no answer came. */
+    clockRetryMs: 30_000,
     /** Screen configuration: short, so a designer sees the change before leaving. */
     configMs: 2 * 60_000,
     /**

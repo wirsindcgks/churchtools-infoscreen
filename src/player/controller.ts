@@ -24,7 +24,7 @@ import { reviveRooms, type RoomBookings } from '../rooms/normalize';
 import type { AgendaReport } from '../model/heartbeat';
 import { ScreenNotFoundError, type ContentRevisions, type LoadedScreen } from '../store/screen-repository';
 import { loadCached, reviveAppointments, saveCached, type CachedState } from './cache';
-import { checkClock } from './clock';
+import { checkClock, serverTime } from './clock';
 import { agendaNeeds, agendaRuleBufferMs, agendaRuleCalendars, appointmentNeeds, appointmentWindow, groupNeeds, mergePosts, peopleAny, peopleNeeds, postNeeds, readPeopleGroups, roomNeeds, sheetsNeeded, type PlayerData } from './data';
 import { createFaultLog } from './faults';
 import { activeOverride, activePlaylistId, type ScheduleContext } from './schedule';
@@ -63,6 +63,8 @@ export interface PlayerState {
     churchName: string;
     churchLogo: string | null;
     clockConfirmed: boolean;
+    /** Server time minus device time from the last clock check; 0 while none is known. */
+    clockSkewMs: number;
     /** Set while the shown content is older than the last failed refresh. */
     staleSince: Date | null;
     error: string | null;
@@ -181,6 +183,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         churchName: '',
         churchLogo: null,
         clockConfirmed: false,
+        clockSkewMs: 0,
         staleSince: null,
         error: null,
     });
@@ -194,8 +197,6 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
      * the error. Only a successful configuration refresh lifts it.
      */
     let blocked = false;
-    /** Server time minus device time from the last clock check; 0 while none is known. */
-    let clockSkewMs = 0;
     /** The blocks that fail while they are drawn (Plan.md 149), for the sign of life. */
     const faults = createFaultLog();
     /** Number of the last data refresh started, and of the one shown. */
@@ -365,14 +366,45 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
     /** What the last reading brought for the blocks "Ablauf" and "Liedblatt" (Plan.md 156), for the sign of life; `null` = no such block or not read yet. */
     let agendaReport: AgendaReport | null = null;
 
+    /** Whether the clock was wrong at the last check, as the sign of life tells it: not measured yet – after a start from the offline copy – is not "wrong". */
+    let clockWrong = false;
+
+    /** Taken as the answer comes, not at the end of a refresh: by then the clock may have been set, and a failing calendar must not hold it back. */
+    function takeClock(serverDate: string | null): void {
+        const clock = checkClock(serverDate, deps.now());
+        state.clockConfirmed = clock.confirmed;
+        state.clockSkewMs = clock.skewMs ?? 0;
+        const wrong = !clock.confirmed && state.clockSkewMs !== 0;
+        if (wrong === clockWrong) return;
+        clockWrong = wrong;
+        // The tile says at once that the clock went wrong or is right again; before the first beat this does nothing.
+        beatNow();
+    }
+
+    let measuring = false;
+    /**
+     * The device's clock was set, or the device slept (`createJumpWatch`): the deviation known so far may no longer hold. Until ChurchTools
+     * answers the device's own time counts – NTP has most likely just put it right.
+     */
+    function measureClock(): void {
+        state.clockSkewMs = 0;
+        askClock();
+    }
+    function askClock(): void {
+        if (measuring) return;
+        measuring = true;
+        data.serverDate()
+            .then(takeClock, () => later(INTERVALS.clockRetryMs, askClock))
+            .finally(() => (measuring = false));
+    }
+
     async function refreshData(): Promise<void> {
         if (!state.screen || blocked) return;
         const run = ++dataRun;
-        const [timeZone, churchName, clock, churchLogo] = await Promise.all([
+        const [timeZone, churchName, , churchLogo] = await Promise.all([
             data.timeZone(),
             data.churchName(),
-            // Measured as the answer comes: a slow neighbour must not count as a deviation.
-            data.serverDate().then((serverDate) => checkClock(serverDate, deps.now())),
+            data.serverDate().then(takeClock),
             // A logo is decoration: its failure keeps the last one and fails nothing else.
             data.churchLogo().catch(() => state.churchLogo),
         ]);
@@ -461,10 +493,6 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         agendaReport = agendaCalendars.length
             ? { calendars: agendaCalendars.flatMap((id) => (upcoming ? [{ id, events: upcoming.filter((e) => e.calendarId === id).length }] : [])), ...(denied ? { denied } : {}) }
             : null;
-        // Compared as the sign of life tells it: after a start from the offline copy the clock is not measured yet, which is not "wrong".
-        const wasWrong = !state.clockConfirmed && clockSkewMs !== 0;
-        clockSkewMs = clock.skewMs ?? 0;
-        const clockTurned = wasWrong !== (!clock.confirmed && clockSkewMs !== 0);
         Object.assign(state, {
             timeZone,
             churchName,
@@ -475,13 +503,10 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
             people,
             agenda,
             rooms,
-            clockConfirmed: clock.confirmed,
             phase: 'running',
             staleSince: null,
             error: null,
         } satisfies Partial<PlayerState>);
-        // The tile says at once that the clock went wrong or is right again; before the first beat this does nothing.
-        if (clockTurned) beatNow();
         await deps.saveCached(slug, {
             screen: state.screen,
             appointments,
@@ -559,16 +584,16 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 // The live position has a right of its own (331, G81); `null` = refused.
                 const noPosition = !!state.agenda?.events.some((e) => state.agenda?.positions[e.eventId] === null);
                 const agenda: AgendaReport | null = agendaReport && noPosition ? { denied: 'agendas', ...agendaReport } : agendaReport;
-                alertAt = alertShown(loaded.alert, now, state.timeZone) ? loaded.alert.updatedAt : undefined;
+                alertAt = alertShown(loaded.alert, serverTime(now, state.clockSkewMs), state.timeZone) ? loaded.alert.updatedAt : undefined;
                 await data.reportAlive({
                     kind: 'heartbeat',
                     screen: slug,
-                    at: new Date(now.getTime() + clockSkewMs).toISOString(),
+                    at: new Date(now.getTime() + state.clockSkewMs).toISOString(),
                     version: __APP_VERSION__,
                     playlistId,
                     clockConfirmed: state.clockConfirmed,
                     // Without a measured deviation (no answer yet) nothing is known to be wrong.
-                    ...(!state.clockConfirmed && clockSkewMs ? { clockSkewMs } : {}),
+                    ...(!state.clockConfirmed && state.clockSkewMs ? { clockSkewMs: state.clockSkewMs } : {}),
                     ...(contentAt ? { contentAt } : {}),
                     ...(alertAt ? { alertAt } : {}),
                     ...(broken.length ? { faults: broken } : {}),
@@ -641,10 +666,10 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 const playlistId = activePlaylistId(loaded.screen, scheduleContext(loaded, now, feed));
                 const playlist = loaded.playlists.find((p) => p.id === playlistId);
                 const shown = new Set(playlist ? shownSlideIds(playlist, loaded.playlists) : []);
-                const calendars = new Set([...agendaNeeds(loaded.slides.filter((s) => shown.has(s.id) && slideShown(s, now, state.timeZone))), ...agendaRuleCalendars(loaded.screen)]);
+                const calendars = new Set([...agendaNeeds(loaded.slides.filter((s) => shown.has(s.id) && slideShown(s, serverTime(now, state.clockSkewMs), state.timeZone))), ...agendaRuleCalendars(loaded.screen)]);
                 const due = pollableEvents(
                     feed.events.filter((e) => calendars.has(e.calendarId)),
-                    now.getTime() + clockSkewMs,
+                    now.getTime() + state.clockSkewMs,
                     Math.max(POLL_AFTER_MS, agendaRuleBufferMs(loaded.screen)),
                 );
                 if (due.length) {
@@ -669,7 +694,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         const playlistId = activePlaylistId(loaded.screen, scheduleContext(loaded, now, state.agenda ?? { events: [], positions: {} }));
         const playlist = loaded.playlists.find((p) => p.id === playlistId);
         const shown = new Set(playlist ? shownSlideIds(playlist, loaded.playlists) : []);
-        return loaded.slides.filter((s) => shown.has(s.id) && slideShown(s, now, state.timeZone));
+        return loaded.slides.filter((s) => shown.has(s.id) && slideShown(s, serverTime(now, state.clockSkewMs), state.timeZone));
     }
 
     /**
@@ -685,7 +710,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 const doc = await data.rehearsal();
                 state.rehearsalChoice = doc;
                 const before = state.rehearsal;
-                if (!doc || doc.ended || deps.now().getTime() + clockSkewMs - Date.parse(doc.at) > REHEARSAL_MAX_AGE_MS) {
+                if (!doc || doc.ended || deps.now().getTime() + state.clockSkewMs - Date.parse(doc.at) > REHEARSAL_MAX_AGE_MS) {
                     state.rehearsal = null;
                 } else if (
                     before &&
@@ -722,7 +747,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                 }
                 const due = pollableEvents(
                     feed.events.filter((e) => calendars.has(e.calendarId)),
-                    now.getTime() + clockSkewMs,
+                    now.getTime() + state.clockSkewMs,
                     Math.max(POLL_AFTER_MS, agendaRuleBufferMs(loaded.screen)),
                 );
                 if (due.length) {
@@ -762,7 +787,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
                         clickSeq = null;
                     }
                     const doc = await data.click(loaded.screen.id);
-                    const result = pendingClicks(doc, clickSeq, playlistId, deps.now().getTime() + clockSkewMs);
+                    const result = pendingClicks(doc, clickSeq, playlistId, deps.now().getTime() + state.clockSkewMs);
                     if (clickPlaylistId === playlistId && (result.seq !== clickSeq || result.actions.length)) {
                         clickSeq = result.seq;
                         state.clicks = { playlistId, seq: result.seq, actions: result.actions, ...(doc?.by ? { by: doc.by } : {}), ...(doc ? { at: doc.at } : {}) };
@@ -821,7 +846,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         }
         positionPending = null;
         try {
-            await data.reportPosition({ kind: 'position', screenId: loaded.screen.id, ...position, at: new Date(now.getTime() + clockSkewMs).toISOString() });
+            await data.reportPosition({ kind: 'position', screenId: loaded.screen.id, ...position, at: new Date(now.getTime() + state.clockSkewMs).toISOString() });
             positionWritten = JSON.stringify(position);
         } catch (error) {
             console.warn('Der Stand des Bildschirms konnte nicht gemeldet werden:', error);
@@ -850,7 +875,7 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         const calendars = new Set([...agendaNeeds(shownSlides(loaded, now)), ...agendaRuleCalendars(loaded.screen)]);
         const due = pollableEvents(
             agenda.events.filter((e) => calendars.has(e.calendarId)),
-            now.getTime() + clockSkewMs,
+            now.getTime() + state.clockSkewMs,
             Math.max(POLL_AFTER_MS, agendaRuleBufferMs(loaded.screen)),
         );
         return due.length > 0;
@@ -919,5 +944,5 @@ export function createPlayer(slug: string, data: PlayerData, deps: PlayerDeps = 
         timers.clear();
     }
 
-    return { state, start, stop, refreshNow, newVersion, reportPosition, faults };
+    return { state, start, stop, refreshNow, measureClock, newVersion, reportPosition, faults };
 }

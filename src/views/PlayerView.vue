@@ -6,6 +6,7 @@ import type { ClickAction } from '../agenda/control';
 import { shownSlideIds } from '../model/embeds';
 import { INTERACTION_WAIT_SECONDS, type MediaDoc, type SlideDoc } from '../model/schema';
 import { imageSource, provideStageContext, themeOf, type StageContext } from '../player/context';
+import { createJumpWatch, serverTime } from '../player/clock';
 import { browserDeps, createPlayer } from '../player/controller';
 import { createChurchToolsPlayerData } from '../player/data';
 import { readDeviceLogin, reloadWithDeviceLogin, withDeviceLogin } from '../player/device-login';
@@ -157,6 +158,9 @@ watch(
     { immediate: true },
 );
 
+/** What ends and begins at a set time – alert, band, slides – goes by ChurchTools' clock, not by that of the device (Plan.md 161). */
+const serverNow = computed(() => serverTime(context.now, state?.clockSkewMs ?? 0));
+
 /** What the schedule decides with: the override of the musicians included (Plan.md 125 B). */
 const scheduleContext = computed<ScheduleContext | null>(() => {
     const loaded = state?.screen;
@@ -206,19 +210,19 @@ const slides = computed<SlideDoc[]>(() => {
     const loaded = state?.screen;
     if (!loaded || !playlist.value) return [];
     const byId = new Map(loaded.slides.map((s) => [s.id, s]));
-    return shownSlideIds(playlist.value, loaded.playlists).map((id) => byId.get(id)).filter((s): s is SlideDoc => !!s && slideShown(s, context.now, context.timeZone));
+    return shownSlideIds(playlist.value, loaded.playlists).map((id) => byId.get(id)).filter((s): s is SlideDoc => !!s && slideShown(s, serverNow.value, context.timeZone));
 });
 
 /** The playlist's band (Plan.md 32), until its time is up. */
 const banner = computed(() => {
     const band = playlist.value?.banner;
-    return bannerShown(band, context.now, context.timeZone) ? band : null;
+    return bannerShown(band, serverNow.value, context.timeZone) ? band : null;
 });
 
 /** The immediate alert for this screen (Plan.md 160), until its time is up; the presentation runs on below it. */
 const alert = computed(() => {
     const stored = state?.screen?.alert;
-    return alertShown(stored, context.now, context.timeZone) ? stored : null;
+    return alertShown(stored, serverNow.value, context.timeZone) ? stored : null;
 });
 watchEffect(() => (context.hushed = !!alert.value));
 
@@ -391,7 +395,7 @@ watch(
             return;
         }
         if (!slide) return;
-        const place = placeInRotation(slides.value, slide.id, new Date(), context.timeZone);
+        const place = placeInRotation(slides.value, slide.id, serverNow.value, context.timeZone);
         player.reportPosition({
             ...common,
             slideId: slide.id,
@@ -417,7 +421,11 @@ let unsubscribe: () => void = () => {};
 onMounted(() => {
     window.addEventListener('resize', onResize);
     window.addEventListener('keydown', onPresenterKey);
-    ticker = setInterval(() => (context.now = new Date()), 1000);
+    const clockJumped = createJumpWatch();
+    ticker = setInterval(() => {
+        context.now = new Date();
+        if (clockJumped()) player?.measureClock();
+    }, 1000);
     scheduleNext();
     void player?.start();
     if (player) unsubscribe = onStoreChanged(player.refreshNow);
