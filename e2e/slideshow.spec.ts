@@ -356,7 +356,13 @@ test('a saved block with the old transition "zoom" shows as fade with zooming in
     await expect.poll(() => chosen(page, 'slideshow-motion')).toBe('in');
     await page.getByTestId('save').click();
     await expect(page.getByTestId('save-status')).toHaveText('Veröffentlicht');
-    expect(await page.evaluate(() => (localStorage.getItem('infoscreen-designer.demo-store') ?? '').includes('zoom\\"'))).toBe(false);
+    // The version before keeps the old word (Plan.md 161 H); the slides themselves no longer have it.
+    const slides = await page.evaluate(() => {
+        const state = JSON.parse(localStorage.getItem('infoscreen-designer.demo-store')!) as { values: [number, { value: string }[]][] };
+        return state.values.flatMap(([, list]) => list.map((v) => v.value)).filter((v) => (JSON.parse(v) as { kind?: string }).kind === 'slide');
+    });
+    expect(slides.length).toBeGreaterThan(0);
+    expect(slides.filter((v) => v.includes('"zoom"'))).toEqual([]);
 });
 
 // Wide column, tablet sheet, tablet lying down, phone sheet: the buttons of a row stay inside the inspector.
